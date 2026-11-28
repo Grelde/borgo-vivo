@@ -1,5 +1,10 @@
 # Changelog
 
+## v98 – 2026-11-28
+Correzione: i cespugli del sottobosco erano neri.
+- Causa: `setColorAt` crea il buffer dei colori lungo `count`, e i cespugli (e le bacche) avevano `count=0` al momento della creazione, quindi il buffer era vuoto e i colori scritti dopo andavano persi (nella v96 bianchi, poi neri). Ora il buffer si crea a piena capienza.
+- Non verificato in un browser: serve un controllo a vista dei cespugli verdi e delle bacche rosse.
+
 ## v97 – 2026-11-28
 Le bacche sono un cibo a parte.
 - Le bacche non finiscono più negli ortaggi: ogni casa ha la dispensa «bacche» (`TYPES`, `GN.berries`), la famiglia le porta a casa (carico `berries`) e le mangia come pasto a sé, contando nella varietà (ora 6 cibi freschi).
