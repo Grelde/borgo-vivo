@@ -1,5 +1,12 @@
 # Changelog
 
+## v111 – 2026-11-29
+Funzione nuova: fiera del patrono e mercato sul sagrato.
+- **Progetto «Fiera del patrono e mercato sul sagrato»** (ramo Chiesa e Curia, titolo 4, richiede la birra della chiesa; 12 legno, 2 Favori). Con una chiesa servita, ogni festa di paese diventa anche una fiera (`festFair`, chiamata all'inizio della festa insieme alla birra della chiesa): i banchi sul sagrato rendono alla cassa 6 argenti + 2 per titolo, le offerte del giorno del patrono valgono 1 Favore e fino a 3 forestieri arrivano alla locanda (se ha scorte). Niente fiera in quarantena né con la chiesa senza religioso.
+- Contatore `S.dio.fairs` (default 0 per i vecchi salvataggi), riga nel pannello sacro.
+- Test: `tests/fiera.js` (18 controlli); `albero` conta già il nuovo progetto tra quelli con prerequisiti nello stesso ramo.
+- Non verificato in un browser WebGL (la riga nuova nel pannello sacro non è stata vista a schermo; i forestieri sono i viandanti già esistenti, senza bancarelle disegnate).
+
 ## v110 – 2026-11-29
 Funzione nuova: governo del villaggio, due editti nel ramo «Editti del Re».
 - **Banalità del forno e del mulino** (titolo 4; 12 legno, 8 pietra): ogni giorno ogni mulino (4 argenti) e ogni forno (3) con addetti rende un canone alla cassa (`banalityFee`, registro `S.fin.fees`). Tutti gli abitanti ne sono scontenti (−4 di contentezza).

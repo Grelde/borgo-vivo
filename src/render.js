@@ -1706,6 +1706,7 @@ function refreshSel(){
       +'<div>Il primo posto è del monaco che ha condotto la carovana; se l\'edificio viene demolito il religioso passa a un altro edificio sacro con un posto libero, se muore la Diocesi ne manda un altro.</div>'
       +`<div>Aiuti dati ai messi della diocesi vicina: ${D.helped|0}.</div>`
       +(Sim.PORTICO_CAP[b.type]&&Sim.owns('c_portico')?`<div>Scuola nel portico: iscritti ${b.enr|0}/${Sim.PORTICO_CAP[b.type]} · a lezione ora: ${b.pupils|0}${w.length?'':' (chiusa senza religioso)'}.</div>`:'')
+      +(Sim.owns('c_fair')?`<div>Fiera del patrono: a ogni festa di paese il mercato sul sagrato rende alla cassa e porta forestieri e Favori. Fiere tenute: ${D.fairs|0}.</div>`:'')
       +(Sim.owns('c_refuge')&&Sim.SAC[b.type].tier>=2?`<div>Torre-rifugio: i cittadini entro ${Sim.REFUGE_R} celle non sono chiamati alle armi e metà del bottino dei briganti è messo in salvo tra le sue mura${w.length?'':' (serve un religioso che apra le porte)'}. Bottino salvato finora: ${S.raid.saved|0}.</div>`:'')
       +(D.bNext?`<div>Visita del vescovo tra ${Math.max(0,Math.ceil((D.bNext-S.t)/Sim.DAY))} giorni${D.bLast?` · l'ultima ha portato ${D.bLast.fav} Favori`:''}.</div>`:'');
   }
