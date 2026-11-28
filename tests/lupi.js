@@ -46,6 +46,10 @@ const pack=wolves();
 ok(pack.length>=4&&pack.length<=8,'il branco ha almeno 4 lupi ('+pack.length+')');
 ok(pack.every(w=>w.target===prey.id),'vanno al giardino con allevamento');
 const w0=pack[0];
+ok(S.wolf.forest===true,'v94: il branco esce dal bosco (non dal bordo della mappa)');
+const pd=w=>Math.hypot(w.cell%Sim.N-prey.cell%Sim.N,((w.cell/Sim.N)|0)-((prey.cell/Sim.N)|0));
+ok(pack.every(w=>pd(w)<=40),'v94: il covo è vicino al borgo ('+Math.round(Math.max(...pack.map(pd)))+' celle al massimo)');
+ok(pack.every(w=>{const x=w.cell%Sim.N,y=(w.cell/Sim.N)|0;return x>0&&y>0&&x<Sim.N-1&&y<Sim.N-1;}),'v94: nessun lupo parte dal bordo della mappa');
 ok(near(w0.mhp/(24*w0.pw),1/6)&&near(w0.dps/(4*w0.pw),1/6),'ogni lupo ha 1/6 della forza di un brigante (pf '+(w0.mhp/(24*w0.pw)).toFixed(3)+')');
 ok(near(w0.mhp/(24*Sim.FRATIO.citizen*w0.pw),0.5),'ed è la metà di un cittadino');
 
@@ -60,8 +64,12 @@ ok(Sim.hpOf(pv)<100||!Sim.villagers().some(v=>v.id===pv.id),'il lupo ha azzannat
 ok(S.wolf.bitten>=1,'morso contato');
 ok(wolves().some(w=>w.hp<w.mhp)||S.wolf.killed>0,'l\'adulto si è difeso (un lupo ferito o morto)');
 let g3=0;while(wolves().length&&g3++<1500)Sim.step(0.2);
-ok(S.wolf.eaten>0&&prey.goods.meat<6,'sbranati degli animali ('+S.wolf.eaten+', carne '+prey.goods.meat+')');
 ok(!wolves().length,'il branco se ne va o muore');
+// senza nessuno fuori il branco va dritto agli animali (v94: dal bosco ci arriva ancora di notte)
+const prey3=town(42);S.wolf.next=1;waitPack();
+const t0=S.t;let g4=0;while(wolves().length&&S.wolf.eaten===0&&g4++<1500)Sim.step(0.2);
+ok(S.wolf.eaten>0&&prey3.goods.meat<6,'sbranati degli animali ('+S.wolf.eaten+', carne '+prey3.goods.meat+')');
+ok(S.t-t0<Sim.DAY*0.2,'dal covo agli animali in meno di un quinto di giornata ('+Math.round(S.t-t0)+' s)');
 
 console.log('4) di giorno niente morsi: i lupi cacciano solo di sera e di notte');
 town(43);const hvs=Sim.villagers().filter(v=>!v.child)[0];

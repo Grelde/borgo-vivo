@@ -352,7 +352,7 @@ body{--sb:env(safe-area-inset-bottom,0px);--sl:env(safe-area-inset-left,0px);--s
 <div id="app">
   <canvas id="cv" tabindex="0" aria-label="Mappa del borgo"></canvas>
   <div id="top">
-    <div class="panel brand">Borgo Vivo <small id="ver" title="Versione del gioco">v94</small></div>
+    <div class="panel brand">Borgo Vivo <small id="ver" title="Versione del gioco">v95</small></div>
     <div class="panel stats">
       <span class="chip" title="Legno nei magazzini"><i class="sw w"></i>Legno <b id="rWood">0</b></span>
       <span class="chip" title="Pietra nei magazzini"><i class="sw s"></i>Pietra <b id="rStone">0</b></span>
@@ -3838,22 +3838,49 @@ function wolfTick(){
   if(Wf.next>0||S.ph!=='night')return; // i lupi arrivano di notte
   if(!spawnWolves())Wf.next=15;
 }
+// v94: i lupi escono dal bosco più vicino al borgo (non dal bordo della mappa): così arrivano durante la notte
+const WOLF_MIN_D=7,WOLF_DEN_R=5;
+function wolfDens(t){
+  const tx=t.cell%N,ty=(t.cell/N)|0,list=[];
+  for(let c=0;c<N*N;c++){
+    if(!tree[c]||occ[c]||water[c]||rock[c])continue;
+    const d=Math.hypot(c%N-tx,((c/N)|0)-ty);if(d>=WOLF_MIN_D)list.push([d,c]);
+  }
+  list.sort((a,b)=>a[0]-b[0]);
+  return list.slice(0,24).map(x=>x[1]);
+}
+function denCells(den,n){
+  const dx=den%N,dy=(den/N)|0,out=[];
+  for(let y=Math.max(0,dy-WOLF_DEN_R);y<=Math.min(N-1,dy+WOLF_DEN_R);y++)for(let x=Math.max(0,dx-WOLF_DEN_R);x<=Math.min(N-1,dx+WOLF_DEN_R);x++){
+    const c=y*N+x;if(tree[c]&&!occ[c]&&!water[c]&&!rock[c])out.push(c);
+  }
+  for(let i=out.length-1;i>0;i--){const j=(Math.random()*(i+1))|0;[out[i],out[j]]=[out[j],out[i]];}
+  return out.slice(0,n);
+}
 function spawnWolves(){
   const t=pickWolfTarget();if(!t)return false;
   const R=S.raid,Wf=S.wolf,pow=enemiesOf('raid').length?(R.pow||1):raidPower().pow;
-  const side=['w','n','e','s'][(Math.random()*4)|0],n=4+((Math.random()*3)|0)+(S.rank>=4?1:0),bid=++Wf.seq;let made=0;
-  for(let k=0;k<n;k++){
-    const c=edgeCell(side);if(c<0)continue;
-    const path=astar(c,t.cell,t.id);if(!path)continue;
-    const g=newMil('wolf','wolf',c,path,t.id,pow);g.band=bid;g.prey=0;g.eat=0;guests.push(g);hooks.villager(g);made++;
+  const n=4+((Math.random()*3)|0)+(S.rank>=4?1:0),bid=++Wf.seq;let made=0,side='w',forest=false;
+  const add=(c,path)=>{const g=newMil('wolf','wolf',c,path,t.id,pow);g.band=bid;g.prey=0;g.eat=0;guests.push(g);hooks.villager(g);made++;};
+  const dens=wolfDens(t);
+  for(let a=0;a<3&&dens.length&&made<4;a++){ // un covo nel bosco vicino; se non basta (poca foresta, nessun passaggio) si prova il successivo
+    for(const g of guests.filter(x=>x.mil&&x.side==='wolf'&&x.band===bid))endGuest(g);made=0;
+    const den=dens[(Math.random()*Math.min(dens.length,8))|0];
+    for(const c of denCells(den,n)){const path=astar(c,t.cell,t.id);if(path)add(c,path);}
+    forest=made>=4;
+  }
+  if(!forest){ // senza bosco vicino escono dal bordo della mappa, come prima
+    for(const g of guests.filter(x=>x.mil&&x.side==='wolf'&&x.band===bid))endGuest(g);made=0;
+    side=['w','n','e','s'][(Math.random()*4)|0];
+    for(let k=0;k<n;k++){const c=edgeCell(side);if(c<0)continue;const path=astar(c,t.cell,t.id);if(path)add(c,path);}
   }
   if(made<4){ // un branco ha almeno 4 lupi: se non c'è posto per tutti il branco non esce
     for(const g of guests.filter(x=>x.mil&&x.side==='wolf'&&x.band===bid))endGuest(g);
     return false;
   }
-  Wf.bands[bid]={n:made,k:0,l:0};R.pow=pow;R.drafted=0;
+  Wf.bands[bid]={n:made,k:0,l:0};R.pow=pow;R.drafted=0;Wf.forest=forest;
   Wf.next=Math.round(DAY*(2.2+Math.random()*2.5));
-  hooks.toast('Ululati nella notte! Un branco di '+made+' lupi arriva da '+SIDE_TXT[side]+': cerca '+(t.type==='sheepfold'?"l'ovile":'gli animali delle case')+' e azzanna chi è rimasto fuori. Un guerriero li batte da solo, ma ne esce ferito: serve un cerusico.');
+  hooks.toast('Ululati nella notte! Un branco di '+made+' lupi '+(forest?'esce dal bosco':'arriva da '+SIDE_TXT[side])+': cerca '+(t.type==='sheepfold'?"l'ovile":'gli animali delle case')+' e azzanna chi è rimasto fuori. Un guerriero li batte da solo, ma ne esce ferito: serve un cerusico.');
   return true;
 }
 // la preda: l'abitante più vicino rimasto fuori di sera o di notte (non chi è in casa, al lavoro dentro un edificio o già in battaglia)

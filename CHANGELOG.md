@@ -1,5 +1,13 @@
 # Changelog
 
+## v95 – 2026-11-28
+I lupi escono dal bosco vicino al borgo invece di attraversare la mappa: arrivano durante la notte, non dopo l'alba.
+- **Difetto:** il branco partiva da un bordo della mappa (`edgeCell`); il viaggio durava più della notte (~27 s), quindi spesso i lupi arrivavano di giorno, quando non cacciano più (`preyFor` vale solo di sera e di notte).
+- **Covo nel bosco:** `spawnWolves` sceglie il bosco più vicino al bersaglio (`wolfDens`: celle d'albero libere ad almeno `WOLF_MIN_D` = 7 celle dal bersaglio, le 24 più vicine) e fa uscire i lupi da celle d'albero entro `WOLF_DEN_R` = 5 celle dal covo (`denCells`). Se un covo non dà 4 lupi con un percorso valido si prova un altro (fino a 3); senza bosco vicino ripiega sul bordo della mappa, come prima. Il branco resta di almeno 4 lupi.
+- Messaggio: «un branco di N lupi esce dal bosco»; `S.wolf.forest` dice da dove è uscito l'ultimo branco.
+- **Test:** `tests/lupi.js` (42 controlli): il branco parte da alberi vicini al borgo, mai dal bordo; arriva agli animali in meno di un quinto di giornata. Lo scenario degli animali sbranati ora gira su un borgo senza nessuno fuori, perché con il covo vicino i difensori fermano il branco prima.
+- Non verificato in un browser WebGL (solo la logica di simulazione).
+
 ## v94 – 2026-11-28
 Nuovo ramo «Chiesa e Curia»: dalla Cappella alla Cattedrale, con Fede e Favori.
 - **Catena di edifici sacri** (edifici separati, `SAC` in `sim.js`): Cappella (5×5, raggio 36) → Chiesa (9×9, 54) → Pieve (12×10, 66) → Abbazia (18×14, 78) → Cattedrale (24×30, 96). Ognuno ha il suo modello 3D (campanile a vela, abside, transetto, chiostro, due torri con guglia e rosone). Le chiese già in partita restano.
