@@ -2223,14 +2223,17 @@ function renderProjects(force){
   let h='<div class="prGrid"><div class="prCorner"></div>';
   for(let r=1;r<=6;r++)h+=`<div class="prColH${inf.rank<r?' lock':''}">${esc(Sim.RANK_NAMES[r])}${inf.rank<r?' 🔒':''}</div>`;
   for(const br of Sim.BRANCHES){
-    h+=`<div class="prRowH">${esc(br.n)}</div>`;
-    for(let r=1;r<=6;r++){
-      h+='<div class="prCell">';
-      for(const p of Sim.PROJ)if(p.br===br.id&&p.rank===r){
-        const q=sts[p.id];
-        h+=`<button type="button" class="prN ${prNodeCls(q)}${prSel===p.id?' sel':''}" data-n="${p.id}"><b>${esc(prName(p.id))}</b><small>${esc(prNodeTxt(q))}</small></button>`;
+    const gl=br.groups||[null];
+    for(let gi=0;gi<gl.length;gi++){
+      h+=`<div class="prRowH">${esc(br.n)}${gl[gi]?`<small>${esc(gl[gi])}</small>`:''}</div>`;
+      for(let r=1;r<=6;r++){
+        h+='<div class="prCell">';
+        for(const p of Sim.PROJ)if(p.br===br.id&&p.rank===r&&(p.g|0)===gi){
+          const q=sts[p.id];
+          h+=`<button type="button" class="prN ${prNodeCls(q)}${prSel===p.id?' sel':''}" data-n="${p.id}"><b>${esc(prName(p.id))}</b><small>${esc(prNodeTxt(q))}</small></button>`;
+        }
+        h+='</div>';
       }
-      h+='</div>';
     }
   }
   h+='</div><svg id="prLines" xmlns="http://www.w3.org/2000/svg"></svg>';

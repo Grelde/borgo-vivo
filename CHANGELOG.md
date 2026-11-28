@@ -1,5 +1,13 @@
 # Changelog
 
+## v99.1 – 2026-11-28
+Ritocco all'albero (ramo Chiesa della v94): la Scuola e gli abbellimenti tornano in «Vita e comunità», a gruppi.
+- **Scuola e Cerusico** stanno in «Vita e comunità» (la scuola non richiede più la chiesa; il cerusico richiede la scuola). Ospizio e Cimitero restano nel ramo «Chiesa e Curia».
+- **Il ramo «Decoro e feste» sparisce:** Piazza, Sala delle feste, Fiori e Statua passano in «Vita e comunità».
+- **Gruppi:** un ramo può avere più righe (`BRANCHES[].groups`, `PROJ[].g`). «Vita e comunità» ne ha tre: Acqua (pozzo, rabdomante), Scuola e cura (scuola, cerusico), Piazza e abbellimenti.
+- **Test:** `albero` aggiornato (scuola in Vita senza chiesa).
+- Non verificato in un browser WebGL (la nuova disposizione a righe dell'albero non è stata vista a schermo).
+
 ## v99 – 2026-11-28
 Cambio di regole: le botteghe producono solo con la materia prima che hanno davvero.
 - **Dispensa (`b.sup`):** falegname, fabbro, carbonaio, fonditore, fornace, calcinaio, macellaio, affumicatoio, caseificio, birrificio, conceria, calzolaio e forno consumano la materia prima della propria dispensa, non più direttamente la scorta del paese. Se la dispensa non basta per un ciclo, l'addetto va al Magazzino più vicino (al Centro se non ce n'è), ritira per circa 4 cicli (al massimo 12 per merce) e la porta alla bottega: **al ritiro la scorta scende**. Senza materia prima in Magazzino la bottega non produce e lo dice (`why`).
