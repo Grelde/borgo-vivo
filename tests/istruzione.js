@@ -3,6 +3,7 @@
 // almeno un addetto istruito rende il 30% in più.
 const Sim=require('../src/sim.js');const S=Sim.S;
 let fails=0;const ok=(c,m)=>{console.log((c?'  ok ':'  ERRORE ')+m);if(!c)fails++;};
+for(const k of Object.keys(Sim.PORTICO_CAP))delete Sim.PORTICO_CAP[k]; // v108: questo test misura solo la scuola; la scuola nel portico è in tests/vescovo.js
 Sim.init(7,'lake');S.stock.wood=600;S.stock.stone=400;S.stock.planks=80;
 Sim.paintDistrict(60,100,125,128,1);Sim.paintDistrict(100,70,130,92,3);Sim.paintDistrict(60,60,90,92,5);
 const hold=()=>{S.stock.wood=Math.max(S.stock.wood,300);S.stock.stone=Math.max(S.stock.stone,200);S.stock.iron=Math.max(S.stock.iron,60);S.stock.flour=Math.max(S.stock.flour,60);S.stock.planks=Math.max(S.stock.planks,60);};

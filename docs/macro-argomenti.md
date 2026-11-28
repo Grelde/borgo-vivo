@@ -111,4 +111,6 @@ Le botteghe che trasformano materie prime hanno una dispensa (`b.sup`): l'addett
 ## Chiesa, clero e Diocesi (v100)
 - Clero (`v.cleric`, `CLERIC_BLD`): solo monaci e preti istruiti servono gli edifici sacri; il monaco iniziale va alla prima chiesa e la Diocesi manda sostituti a pagamento (`S.dio`, `dioTick`).
 - Messi della diocesi vicina con richieste filtrate dal titolo; ricompensa in Favori (`S.favors`), unica valuta, spendibile in materiali (`favorExchange`) o nel ramo «Chiesa e Curia».
+- Visita del vescovo (`bishopTick`, ogni 12 giorni dal titolo storia) e scuola nel portico (`PORTICO_CAP`, progetto `c_portico`, `isSchoolB`) (v108).
+- Torre-rifugio (v109): progetto `c_refuge`, `refugeBuildings`/`refugeAt`, `REFUGE_R`; esclude i cittadini dalla chiamata alle armi (`deployTick`) e dimezza il bottino (`loot`, `S.raid.saved`).
 - Dettagli storici e scelte di gioco: `docs/chiesa-medievale.md`. Test: `tests/clero.js`, `tests/chiesa.js`.

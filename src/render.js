@@ -1704,7 +1704,10 @@ function refreshSel(){
     list=w.map(v=>`<div>${v.cleric==='monk'?'Monaco':'Prete'}: ${esc(v.name)}</div>`).join('')
       +(b.state==='done'&&w.length<b.want?(D.off||[]).some(o=>o.ch===b.id)?'<div>La Diocesi ha proposto un religioso: accettalo o rifiutalo nel riquadro in alto a sinistra.</div>':'<div>Posto vacante: la Diocesi manderà presto un religioso istruito (a pagamento, puoi rifiutare).</div>':'')
       +'<div>Il primo posto è del monaco che ha condotto la carovana; se l\'edificio viene demolito il religioso passa a un altro edificio sacro con un posto libero, se muore la Diocesi ne manda un altro.</div>'
-      +`<div>Aiuti dati ai messi della diocesi vicina: ${D.helped|0}.</div>`;
+      +`<div>Aiuti dati ai messi della diocesi vicina: ${D.helped|0}.</div>`
+      +(Sim.PORTICO_CAP[b.type]&&Sim.owns('c_portico')?`<div>Scuola nel portico: iscritti ${b.enr|0}/${Sim.PORTICO_CAP[b.type]} · a lezione ora: ${b.pupils|0}${w.length?'':' (chiusa senza religioso)'}.</div>`:'')
+      +(Sim.owns('c_refuge')&&Sim.SAC[b.type].tier>=2?`<div>Torre-rifugio: i cittadini entro ${Sim.REFUGE_R} celle non sono chiamati alle armi e metà del bottino dei briganti è messo in salvo tra le sue mura${w.length?'':' (serve un religioso che apra le porte)'}. Bottino salvato finora: ${S.raid.saved|0}.</div>`:'')
+      +(D.bNext?`<div>Visita del vescovo tra ${Math.max(0,Math.ceil((D.bNext-S.t)/Sim.DAY))} giorni${D.bLast?` · l'ultima ha portato ${D.bLast.fav} Favori`:''}.</div>`:'');
   }
   else if(b.type==='school'){const w=Sim.villagers().filter(v=>v.job===b.id);info=`Maestri: ${w.length}/${b.want} · iscritti: ${b.enr|0}/${Sim.SCHOOL_CAP} · a lezione ora: ${b.pupils|0} · persone istruite: ${stt.schooled}`;
     list=w.map(v=>`<div>Maestro: ${esc(Sim.roleText(v))}</div>`).join('')+'<div>I bambini dai 6 anni vengono al mattino (con l\'editto sull\'istruzione obbligatoria anche al pomeriggio). A 14 anni chi ha studiato abbastanza sa leggere e scrivere: la sua casa migliora più in fretta.</div>'+(w.length===0?'<div>Senza maestro la scuola resta chiusa.</div>':'')+((b.enr|0)>=Sim.SCHOOL_CAP?'<div>Aula piena: i bambini senza posto non studiano. Costruisci un\'altra scuola.</div>':'');}

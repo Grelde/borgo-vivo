@@ -20,4 +20,6 @@ Le fonti descrivono soprattutto l'Inghilterra. Le visite periodiche del vescovo 
 - I monaci dell'abbazia danno Favori al giorno (il doppio con lo scriptorium) e l'abbazia cura anche gli esterni (infermeria).
 - Albero «Chiesa e Curia», voci aggiunte: elemosina (rango 3), birra della chiesa alla festa (rango 4), foresteria dei pellegrini e scriptorium (rango 5, richiedono l'abbazia).
 - La decima e il monastero a parte della v93 sono stati assorbiti da Favori e abbazia.
-- Non ancora: torre-rifugio, scuola nel portico, visita del vescovo, forno/mulino a canone, gogna.
+- **v108:** visita del vescovo due volte l'anno (verdetto su religiosi, sepolture, fede; Favori o raffreddamento della Diocesi) e **scuola nel portico** (progetto dell'albero: le chiese servite iscrivono 4-10 bambini).
+- **v109:** torre-rifugio (la torre della chiesa dava riparo e custodiva i beni): col progetto, i cittadini vicini alla chiesa servita non sono chiamati alle armi e metà del bottino è messo in salvo.
+- Non ancora: forno/mulino a canone, gogna, mercato sul sagrato e fiera del patrono.

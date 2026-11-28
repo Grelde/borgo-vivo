@@ -1,5 +1,21 @@
 # Changelog
 
+## v109 – 2026-11-28
+Funzione nuova: torre-rifugio (la chiesa fortificata).
+- **Progetto «Torre-rifugio»** (ramo Chiesa e Curia, titolo 4, richiede la chiesa; 20 legno, 30 pietra, 2 Favori). Con una chiesa, pieve, abbazia o cattedrale servita da un religioso (la cappella non basta), i cittadini entro `REFUGE_R`=48 celle ci si rifugiano: non sono chiamati alle armi dai briganti (`deployTick`) e quindi non cadono in combattimento. I guerrieri della caserma e le torri di guardia continuano a difendere.
+- **Bottino dimezzato:** i briganti portano via metà (`REFUGE_LOOT`) di legno, pietra e argento; il resto è messo in salvo tra le mura (`S.raid.saved`, mostrato nel pannello sacro). Senza religioso la torre è chiusa.
+- Salvataggio: `S.raid.saved` (default 0 per i vecchi salvataggi).
+- Test: `tests/rifugio.js` (17 controlli: progetto, cappella non basta, bottino pieno/dimezzato, chiamata alle armi con e senza torre, torre chiusa senza religioso, salvataggio).
+- Non verificato in un browser WebGL (riga nuova nel pannello sacro non vista a schermo; non c'è un disegno apposito della torre).
+- Numerata v109 (e la visita del vescovo/scuola nel portico v108) perché un'altra chat aveva già pubblicato le v101-v107.
+
+## v108 – 2026-11-28
+Funzioni nuove sul clero: visita del vescovo e scuola nel portico.
+- **Visita del vescovo (`bishopTick`, `bishopVisit`):** con un edificio sacro servito (solo storia) il vescovo viene dopo 8 giorni e poi ogni 12 (due volte l'anno). Giudica tre cose: ogni edificio sacro ha il suo religioso, i morti sono sepolti (`S.unburied===0`), la Fede è almeno 30. Ogni voto positivo vale 1 Favore (+1 con tutti e tre dal titolo 5). Con uno o zero voti la Diocesi si raffredda (messi più rari); con tre si scalda. Il pannello sacro mostra i giorni alla prossima visita.
+- **Scuola nel portico:** nuovo progetto «Scuola nel portico» (ramo Chiesa e Curia, titolo 3, richiede la chiesa, 1 Favore). Una chiesa/pieve/abbazia/cattedrale servita da un religioso istruito iscrive bambini dai 6 anni come una piccola scuola: 4, 6, 8 e 10 posti (`PORTICO_CAP`). Senza religioso è chiusa. In modalità libera il progetto è già disponibile.
+- Salvataggio: `S.dio.bNext/bVisits/bFav/bLast`, default per i vecchi salvataggi.
+- Test: `tests/vescovo.js` (23 controlli). `tests/istruzione.js` ora disattiva il portico (misura solo la scuola).
+- Non verificato in un browser WebGL (righe nuove nel pannello sacro non viste a schermo).
 ## v107 – 2026-11-28
 Funzione nuova: Scuderia e maniscalco (cavalli).
 - **Scuderia** (ramo Difesa, titolo 6, dopo la caserma): il maniscalco alleva 1 **cavallo** da 3 grano (oltre la riserva dei Granai) + 1 barra di ferro + 1 cuoio, fino a `HORSE_CAP` = 6.
