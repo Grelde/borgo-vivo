@@ -1,5 +1,17 @@
 # Changelog
 
+## v100 – 2026-11-28
+Funzione nuova: clero, Diocesi e messi sopra la catena sacra della v94 (una sola valuta: i Favori).
+- **Clero:** all'inizio c'è un monaco istruito (guida della carovana) che serve la prima chiesa con posto fisso; se la chiesa è demolita passa a un'altra, se muore la Diocesi propone un sostituto. Gli edifici sacri (`SAC`) sono lavorabili solo dal clero (`v.cleric`, `canWorkAt`); chi non è staffato non conta per case, preghiera ed epidemie.
+- **Diocesi (`S.dio`, `dioTick`):** propone a pagamento (25 argento, 3 giorni di validità) un prete istruito per ogni edificio sacro scoperto, monaci per abbazia e cattedrale; il giocatore può rifiutare (2 giorni di pausa).
+- **Messi (`REQ_POOL`):** richieste coerenti col titolo del paese (legno e pietra dal rango 0, assi e pane dal 3, cuoio/barre/armi dal 4), quantità crescenti col rango. Aiutare dà Favori (`S.favors`), rifiutare allunga l'attesa.
+- **Favori:** `favorExchange` (legno, pietra, assi) e progetti dell'albero «Chiesa e Curia» (elemosina, birra della chiesa, foresteria dei pellegrini, scriptorium). I monaci dell'abbazia producono Favori (`S.favM`).
+- Interfaccia: proposte e messi in `#petBox`, scambio Favori nel pannello di selezione, stato del prete nel pannello sacro.
+- Salvataggio: `S.dio`, `S.favors` e il clero vengono salvati e ripristinati; vecchi salvataggi ricevono i valori di default.
+- Test: `tests/clero.js` (54 controlli); `smoke-render` mette un'abbazia e una chiesa. Non ancora: torre-rifugio, scuola nel portico, visita del vescovo, forno/mulino a canone, gogna.
+- Test di regressione: `lupi` (sezione 5, seed 45) e `posti-vuoti` (seed 3, n=1) falliscono di misura con i semi fissi perché il monaco iniziale sposta la sequenza casuale; `lupi` fallisce uguale sulla base con il seed 46, `posti-vuoti` passa con altri semi. `save` e `population` non sono finiti entro 15 minuti.
+- Numerata v100 perché un'altra chat aveva già pubblicato la v99. Non verificato in un browser WebGL (pannelli messi/proposte e scambio Favori non visti a schermo).
+
 ## v99.2 – 2026-11-28
 Ritocco all'albero: «Vita e comunità» torna un ramo unico e il panificio richiede il pozzo.
 - **Un solo ramo:** tolti i tre gruppi di righe (il supporto `groups`/`g` resta nel disegno dell'albero ma nessun ramo lo usa).
@@ -22,7 +34,7 @@ Cambio di regole: le botteghe producono solo con la materia prima che hanno davv
 - Salvataggi: nessun cambio di formato; `b.sup` è facoltativo (vecchi salvataggi: dispensa vuota).
 - Estesa alle botteghe nuove (segheria, bottaio, carradore, cantiere navale, armeria, arcaio, ceraiolo): le altre si derivano dal loro `run`. Test nuovo: `tests/dispensa.js`. Non verificata la grafica degli addetti che portano la materia prima (usano i carichi già esistenti).
 
-
+## v98 – 2026-11-28
 Correzione: i cespugli del sottobosco erano neri.
 - Causa: `setColorAt` crea il buffer dei colori lungo `count`, e i cespugli (e le bacche) avevano `count=0` al momento della creazione, quindi il buffer era vuoto e i colori scritti dopo andavano persi (nella v96 bianchi, poi neri). Ora il buffer si crea a piena capienza.
 - Non verificato in un browser: serve un controllo a vista dei cespugli verdi e delle bacche rosse.

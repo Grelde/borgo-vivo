@@ -102,3 +102,8 @@ Granaiolo e prezzi del cibo (v88): il Granaio ha 2 posti (`BT.granary.slots`); `
 
 ## Dispensa delle botteghe (v99)
 Le botteghe che trasformano materie prime hanno una dispensa (`b.sup`): l'addetto porta la materia dal Magazzino/Centro e la scorta scende al ritiro; senza dispensa non si produce.
+
+## Chiesa, clero e Diocesi (v100)
+- Clero (`v.cleric`, `CLERIC_BLD`): solo monaci e preti istruiti servono gli edifici sacri; il monaco iniziale va alla prima chiesa e la Diocesi manda sostituti a pagamento (`S.dio`, `dioTick`).
+- Messi della diocesi vicina con richieste filtrate dal titolo; ricompensa in Favori (`S.favors`), unica valuta, spendibile in materiali (`favorExchange`) o nel ramo «Chiesa e Curia».
+- Dettagli storici e scelte di gioco: `docs/chiesa-medievale.md`. Test: `tests/clero.js`, `tests/chiesa.js`.

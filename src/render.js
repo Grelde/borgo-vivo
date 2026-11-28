@@ -1586,7 +1586,7 @@ function refreshSel(){
       +`<div>Tasse dovute in una settimana: ${Sim.money(ts.weekly)} · riscosse in tutto: ${Sim.money(ts.tax)} · mancate per cassa vuota: ${Sim.money(ts.short)}.</div>`
       +(w.length===0?'<div>Nessun esattore: servono abitanti liberi. Senza esattore non si pagano tasse.</div>':'');
   }
-  else if(t.slots&&b.type!=='inn'&&b.type!=='school'&&b.type!=='infirmary'&&b.type!=='surgeon'&&b.type!=='sheepfold'){
+  else if(t.slots&&b.type!=='inn'&&b.type!=='school'&&b.type!=='infirmary'&&b.type!=='surgeon'&&b.type!=='sheepfold'&&!Sim.CLERIC_BLD[b.type]){
     const res=b.type==='wood'?'wood':b.type==='mine'?'iron':'stone';
     const prod=b.buf!==undefined;
     const full=prod&&(b.buf>=Sim.BUFCAP||(S.stock[res]>=Sim.capRes(res)*0.9&&b.buf>=2));
@@ -1613,7 +1613,14 @@ function refreshSel(){
   else if(b.type==='well')info=`Acqua per le case entro ${Sim.WELL_R} celle. Luogo piacevole.`;
   else if(b.type==='watchtower')info=`Arcieri: tirano al nemico più vicino entro ${Sim.TOWER_R} celle (${Sim.TOWER_DPS} colpi al secondo). Predoni uccisi finora: ${S.raid.killed}.`;
   else if(b.type==='barracks'){const w=Sim.villagers().filter(v=>v.job===b.id);info=`Guerrieri: ${w.length}/${b.want}. Escono quando arrivano i nemici: senza arma valgono quanto un brigante, con un'arma 5/3 (ne usano una ciascuno, torna in magazzino se sopravvivono). Armi nel magazzino: ${S.stock.weapons|0}. Se un guerriero non basta, i cittadini vicini combattono con 1/3 della forza di un brigante e rischiano di morire.`;}
-  else if(Sim.SAC[b.type]){const fi=Sim.faithInfo();info=`Le case entro ${Sim.SAC[b.type].r} celle possono salire oltre il livello 2. Luogo molto attraente.`+` Fede ${Math.round(fi.faith)}/100 · ${fi.favors} Favori.`+(b.cem?' Il cimitero sorge accanto.':'');}
+  else if(Sim.SAC[b.type]){
+    const fi=Sim.faithInfo(),w=Sim.villagers().filter(v=>v.job===b.id),D=S.dio||{off:[],req:[]};
+    info=`Le case entro ${Sim.SAC[b.type].r} celle possono salire oltre il livello 2. Luogo molto attraente.`+` Fede ${Math.round(fi.faith)}/100 · ${fi.favors} Favori.`+(b.cem?' Il cimitero sorge accanto.':'')+(w.length?'':' Senza un prete l\'edificio è chiuso: non conta per le case, per la preghiera né per le epidemie.');
+    list=w.map(v=>`<div>${v.cleric==='monk'?'Monaco':'Prete'}: ${esc(v.name)}</div>`).join('')
+      +(b.state==='done'&&w.length<b.want?(D.off||[]).some(o=>o.ch===b.id)?'<div>La Diocesi ha proposto un religioso: accettalo o rifiutalo nel riquadro in alto a sinistra.</div>':'<div>Posto vacante: la Diocesi manderà presto un religioso istruito (a pagamento, puoi rifiutare).</div>':'')
+      +'<div>Il primo posto è del monaco che ha condotto la carovana; se l\'edificio viene demolito il religioso passa a un altro edificio sacro con un posto libero, se muore la Diocesi ne manda un altro.</div>'
+      +`<div>Aiuti dati ai messi della diocesi vicina: ${D.helped|0}.</div>`;
+  }
   else if(b.type==='school'){const w=Sim.villagers().filter(v=>v.job===b.id);info=`Maestri: ${w.length}/${b.want} · iscritti: ${b.enr|0}/${Sim.SCHOOL_CAP} · a lezione ora: ${b.pupils|0} · persone istruite: ${stt.schooled}`;
     list=w.map(v=>`<div>Maestro: ${esc(Sim.roleText(v))}</div>`).join('')+'<div>I bambini dai 6 anni vengono al mattino (con l\'editto sull\'istruzione obbligatoria anche al pomeriggio). A 14 anni chi ha studiato abbastanza sa leggere e scrivere: la sua casa migliora più in fretta.</div>'+(w.length===0?'<div>Senza maestro la scuola resta chiusa.</div>':'')+((b.enr|0)>=Sim.SCHOOL_CAP?'<div>Aula piena: i bambini senza posto non studiano. Costruisci un\'altra scuola.</div>':'');}
   else if(b.type==='infirmary'){const w=Sim.villagers().filter(v=>v.job===b.id);const near=Sim.villagers().filter(v=>{if(!v.ill)return false;const hb=Sim.buildings().get(v.home);return hb&&Math.hypot(hb.cell%N-b.cell%N,(hb.cell/N|0)-(b.cell/N|0))<=Sim.HEAL_R;}).length;
@@ -1624,7 +1631,7 @@ function refreshSel(){
     list=w.map(v=>`<div>Cerusico: ${esc(Sim.roleText(v))}${v.schooled?'':' (non istruito)'}</div>`).join('')+'<div>Il cerusico deve essere una persona istruita, che ha frequentato la scuola: senza una scuola e abitanti che sanno leggere la bottega resta vuota.</div><div>Cura i feriti delle case entro '+Sim.HEAL_R+' celle: guariscono in circa un giorno invece che in una settimana.</div>'+(Sim.surgeonOpen(b)?'':'<div>Per ora non cura: manca un addetto istruito.</div>');}
   else if(b.type==='cemetery'){info=`Sepolti: ${S.buried} · defunti senza sepoltura: ${S.unburied||0}`;list='<div>I defunti ricevono sepoltura qui: senza un cimitero i morti rendono la zona meno piacevole.</div>';}
   // v65: istruzione. Edifici per istruiti: serve chi ha studiato. Le altre botteghe: con un addetto istruito rendono il 30% in più.
-  if(b.state==='done'&&t.slots>0&&b.type!=='store'&&!(b.owner&&(b.type==='sheepfold'||b.type==='farm'))){
+  if(b.state==='done'&&t.slots>0&&b.type!=='store'&&!Sim.CLERIC_BLD[b.type]&&!(b.owner&&(b.type==='sheepfold'||b.type==='farm'))){
     const lit=b.workers.some(id=>{const w=VM(id);return w&&w.schooled;});
     list+=Sim.EDUREQ[b.type]?`<div>Ci lavora solo chi ha studiato.${b.workers.length===0?' Nessuna persona istruita libera: i figli del paese devono prima andare a scuola.':''}</div>`
       :`<div>${lit?`C'è un addetto istruito: la bottega rende il ${Math.round((Sim.EDU_BLD-1)*100)}% in più.`:`Con un addetto istruito (che ha studiato a scuola) la bottega rende il ${Math.round((Sim.EDU_BLD-1)*100)}% in più.`}</div>`;
@@ -1633,9 +1640,10 @@ function refreshSel(){
   if(b.state==='done'&&!b.owner&&Sim.WAGE_JOB[b.type])info+=` · stipendio ${Sim.wageJob(b.type)} arg/giorno${Sim.EDU_JOBS.has(b.type)?' (istruiti; senza scuola 2)':''}`;
   $('selName').textContent=name;$('selInfo').textContent=info;if(selCacheList!==list){selCacheList=list;$('selList').innerHTML=list;}
   updStoreCfg((b.type==='granary'||(b.type==='store'&&!b.center))&&b.state==='done'?b:null);
-  $('selJobs').hidden=!(b.state==='done'&&t.slots>0&&!(b.type==='sheepfold'&&b.owner));
+  $('selJobs').hidden=!(b.state==='done'&&t.slots>0&&!(b.type==='sheepfold'&&b.owner)&&!Sim.SAC[b.type]);
   $('selZone').hidden=!(Sim.ZONED[b.type]&&b.state==='done');if(!$('selZone').hidden){$('zR').textContent=b.zone?b.zone.r:(b.type==='forester'?72:39);$('zSet').textContent=zoneEdit===b.id?'Clicca sulla mappa…':(b.zone?'Sposta zona':'Scegli sulla mappa');}$('wCount').textContent=b.want;
   $('selCem').hidden=!(Sim.SAC[b.type]&&b.state==='done'&&!b.cem&&Sim.owns('cemetery'));
+  {const sf=$('selFav');sf.hidden=!(Sim.SAC[b.type]&&b.state==='done');if(!sf.hidden){const f=S.favors|0;$('favN').textContent=f;for(const bt of sf.querySelectorAll('[data-fav]'))bt.disabled=f<1;}}
   $('selFest').hidden=!(b.type==='plaza'&&b.state==='done');
   // v74: assunzione da fuori di una persona istruita (solo se in edificio non c'è già un istruito)
   {const can=Sim.hireNeeded(b)&&!b.workers.some(id=>{const w=VM(id);return w&&w.schooled;});
@@ -1691,6 +1699,7 @@ $('selStore').addEventListener('change',ev=>{
   refreshSel();
 });
 $('selCem').addEventListener('click',()=>{const b=selB();if(!b||!Sim.SAC[b.type])return;const res=Sim.addCemetery(b.id);toast(res.ok?'Cantiere del cimitero avviato accanto alla chiesa.':(res.msg||'Non c\'è spazio per il cimitero'));refreshSel();});
+$('selFav').addEventListener('click',ev=>{const bt=ev.target.closest&&ev.target.closest('[data-fav]');if(!bt)return;const r=Sim.favorExchange(bt.getAttribute('data-fav'));toast(r.msg,!r.ok);refreshSel();});
 $('selHire').addEventListener('click',()=>{const b=selB();if(!b)return;const r=Sim.hireEducated(b.id);toast(r.ok?'Una persona istruita arriva da fuori e prenderà servizio qui.':r.msg,!r.ok);refreshSel();});
 $('selFest').addEventListener('click',()=>{const b=selB();if(!b||b.type!=='plaza')return;const st=b.fest&&b.fest.st;
   if(st==='prep'||st==='ready'){Sim.cancelFest(b.id);toast('Festa annullata: il legno raccolto torna al magazzino.');}
@@ -2475,23 +2484,27 @@ for(const [id,tab] of [['chipPop','pop'],['chipJoy','joy'],['chipFood','food']])
 let petSig='';
 function renderPets(){
   const box=$('petBox');if(!box)return;
-  const L=(S.pet||[]);
-  const sig=L.map(p=>p.id).join(',');
+  const L=(S.pet||[]),O=(S.dio&&S.dio.off)||[],Q=(S.dio&&S.dio.req)||[];
+  const sig=L.map(p=>p.id).join(',')+'|'+O.map(o=>o.id).join(',')+'|'+Q.map(q=>q.id).join(',');
   if(sig!==petSig){
     petSig=sig;
-    box.hidden=!L.length;
-    box.innerHTML=L.map(p=>`<div class="pet" data-pid="${p.id}"><b>Famiglia ${p.fam}</b><div class="pt">${Sim.famText(p)} chiedono di fermarsi in paese<span class="pl"></span></div><div class="pb"><button class="btn" type="button" data-pa="1">Accetta</button><button class="btn" type="button" data-pa="0">Rifiuta</button></div></div>`).join('');
+    box.hidden=!(L.length||O.length||Q.length);
+    box.innerHTML=L.map(p=>`<div class="pet" data-pid="${p.id}"><b>Famiglia ${p.fam}</b><div class="pt">${Sim.famText(p)} chiedono di fermarsi in paese<span class="pl"></span></div><div class="pb"><button class="btn" type="button" data-pa="1">Accetta</button><button class="btn" type="button" data-pa="0">Rifiuta</button></div></div>`).join('')
+      +O.map(o=>`<div class="pet dio" data-oid="${o.id}"><b>La Diocesi manda ${o.kind==='priest'?'un prete':'un monaco'}</b><div class="pt">Istruito, per ${esc(BT[(Sim.buildings().get(o.ch)||{type:'church'}).type].name.toLowerCase())} · costa ${Sim.money(o.cost)}<span class="pl"></span></div><div class="pb"><button class="btn" type="button" data-oa="1">Accetta</button><button class="btn" type="button" data-oa="0">Rifiuta</button></div></div>`).join('')
+      +Q.map(q=>`<div class="pet dio" data-qid="${q.id}"><b>Un messo di ${esc(q.from)}</b><div class="pt">${esc(Sim.reqText(q))} Ricompensa: ${q.fav} Favore<span class="pl"></span></div><div class="pb"><button class="btn" type="button" data-qa="1">Aiuta</button><button class="btn" type="button" data-qa="0">Rifiuta</button></div></div>`).join('');
   }
   for(const el of box.querySelectorAll('.pet')){
-    const p=L.find(x=>x.id===+el.getAttribute('data-pid'));const sp=el.querySelector('.pl');
+    const p=L.find(x=>x.id===+el.getAttribute('data-pid'))||O.find(x=>x.id===+el.getAttribute('data-oid'))||Q.find(x=>x.id===+el.getAttribute('data-qid'));const sp=el.querySelector('.pl');
     if(p&&sp)sp.textContent=' · restano '+Math.max(0,Math.ceil((p.exp-S.t)/Sim.DAY*10)/10).toFixed(1).replace('.',',')+' giorni';
   }
 }
 if($('petBox'))$('petBox').addEventListener('click',ev=>{
-  const bt=ev.target.closest&&ev.target.closest('[data-pa]');if(!bt)return;
-  const el=bt.closest('.pet'),id=+el.getAttribute('data-pid');
-  const r=bt.getAttribute('data-pa')==='1'?Sim.acceptPetition(id):Sim.refusePetition(id);
-  toast(r.msg,!r.ok);renderPets();
+  const t=ev.target.closest&&ev.target.closest('[data-pa],[data-oa],[data-qa]');if(!t)return;
+  const el=t.closest('.pet');let r;
+  if(t.hasAttribute('data-pa')){const id=+el.getAttribute('data-pid');r=t.getAttribute('data-pa')==='1'?Sim.acceptPetition(id):Sim.refusePetition(id);}
+  else if(t.hasAttribute('data-oa')){const id=+el.getAttribute('data-oid');r=t.getAttribute('data-oa')==='1'?Sim.acceptOffer(id):Sim.refuseOffer(id);}
+  else{const id=+el.getAttribute('data-qid');r=t.getAttribute('data-qa')==='1'?Sim.acceptRequest(id):Sim.refuseRequest(id);}
+  toast(r.msg,!r.ok);petSig='';renderPets();
 });
 // ---------- HUD ----------
 let hudT=0;const PHN={work:'lavoro',meal:'pasto',evening:'sera',night:'notte'};
