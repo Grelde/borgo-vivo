@@ -18,6 +18,7 @@ function put1(type,x0,y0){
 }
 const put=(type,x0,y0)=>put1(type,x0,y0)||[[90,125],[115,80],[75,100],[120,115],[65,115],[95,70],[110,135]].map(o=>put1(type,o[0],o[1])).find(Boolean)||null;
 for(const [t,x,y] of [['plaza',90,90],['well',84,96],['church',90,108],['store',96,98]])Sim.place(t,x,y,0);
+put('store',96,112); // v94: il centro tiene solo 30 materie prime: serve un Magazzino vero
 const ct=Sim.costOf('tannery'); // senza fornace e calcinaio, prima di costruirli
 // le botteghe si piazzano subito, a mappa ancora libera
 const ta=put('tannery',118,138),co=put('cobbler',108,112),lk=put('limekiln',104,104),hu=put('hunter',70,70);
@@ -60,7 +61,7 @@ console.log('6) commercio, magazzini e salvataggi');
 S.stock.shoes=30;S.stock.leather=20;
 ok(Sim.TOWNS.w.buys.leather>0&&Sim.TOWNS.w.buys.shoes>0&&Sim.TOWNS.e.buys.hides>0&&Sim.TOWNS.s.buys.shoes>0,'le città comprano cuoio, scarpe e pelli');
 ok(Sim.surplusOf('shoes')>0&&Sim.surplusOf('leather')>0,'scarpe e cuoio in eccedenza da vendere: '+Sim.surplusOf('shoes')+', '+Sim.surplusOf('leather'));
-const mi=Sim.storeInfo(done('store')[0]);ok(['hides','leather','shoes'].every(k=>mi.keys.includes(k)),'il Magazzino accoglie pelli, cuoio e scarpe');
+const mi=Sim.storeInfo(done('store').find(b=>!b.center));ok(['hides','leather','shoes'].every(k=>mi.keys.includes(k)),'il Magazzino accoglie pelli, cuoio e scarpe');
 S.stock.hides=7;
 const dump=JSON.parse(JSON.stringify(Sim.exportState()));
 Sim.init(9,'lake');Sim.importState(dump);

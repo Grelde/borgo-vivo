@@ -352,7 +352,7 @@ body{--sb:env(safe-area-inset-bottom,0px);--sl:env(safe-area-inset-left,0px);--s
 <div id="app">
   <canvas id="cv" tabindex="0" aria-label="Mappa del borgo"></canvas>
   <div id="top">
-    <div class="panel brand">Borgo Vivo <small id="ver" title="Versione del gioco">v97</small></div>
+    <div class="panel brand">Borgo Vivo <small id="ver" title="Versione del gioco">v99</small></div>
     <div class="panel stats">
       <span class="chip" title="Legno nei magazzini"><i class="sw w"></i>Legno <b id="rWood">0</b></span>
       <span class="chip" title="Pietra nei magazzini"><i class="sw s"></i>Pietra <b id="rStone">0</b></span>
@@ -1167,6 +1167,7 @@ const costRes=b=>b.cost||costOf(b.type);
 const isSite=b=>b.state==='site'||!!b.work;
 const siteCell=s=>s.type==='house'?s.gc:s.cell;
 function uncommitted(res){
+  if(typeof SUPRUN!=='undefined'&&SUPRUN)return S.stock[res]||0;
   let v=S.stock[res]||0;
   for(const b of buildings.values())if(isSite(b)){const c=costRes(b);v-=(c[res]||0)-(b.got[res]||0)-(b.fly[res]||0);}   // v65.1: got/fly non hanno corde, barre, armi: prima davano NaN (e denari NaN al commercio) con un cantiere aperto
   return v;
@@ -1198,7 +1199,7 @@ function dropMarket(v){
 function release(vid){
   const v=vmap.get(vid);if(!v)return;
   v.job=null;
-  if(v.state==='toDeliver'||v.state==='toStockG'||v.state==='toHut'||v.state==='toMSell'||v.state==='shop'||v.state==='toShop'){abortTask(v);return;}
+  if(v.state==='toDeliver'||v.state==='toSupS'||v.state==='toSupW'||v.state==='toStockG'||v.state==='toHut'||v.state==='toMSell'||v.state==='shop'||v.state==='toShop'){abortTask(v);return;}
   if((v.state==='toCenterT'||v.state==='toWhT')&&v.xr){S.xf[v.xr]=Math.max(0,S.xf[v.xr]-1);v.xr=null;}
   if(JOBSTATES.has(v.state)){resv.delete(v.target);plantResv.delete(v.target);v.path=[];v.carry=null;v.state='idle';v.moving=false;v.inside=false;}
 }
@@ -1795,18 +1796,66 @@ function startStock(v,b,g){
   if(q<1||!route(v,best.cell,best.id))return false;
   b.out[g]-=q;v.cargo={g,q,s:best.id,from:b.id};v.carry=g;v.cq=q;v.state='toStockG';return true;
 }
+
+// v90: le botteghe producono solo con la materia prima che hanno davvero in dispensa (b.sup): la porta l'addetto stesso dal Magazzino (o dal centro)
+// e la scorta del Magazzino scende al ritiro. ALT = alternative di consumo di un ciclo (la prima soddisfatta vince).
+const SUPALT={
+  carpenter:[{wood:1}],smithy:[{bars:1},{iron:2},{iron:1}],charcoal:[{wood:3}],smelter:[{iron:2,charcoal:1}],
+  brickworks:[{clay:2,charcoal:1},{clay:2,wood:3}],limekiln:[{stone:3,charcoal:1},{stone:3,wood:3}],
+  butcher:[{meat:2,salt:1}],smokehouse:[{fish:2,salt:1,wood:1}],dairy:[{salt:1}],brewery:[{grain:2,wood:1}],
+  bakery:[{flour:1}],tannery:[{hides:2,lime:1,wood:1}],cobbler:[{leather:1}],
+  sawmill:[{wood:1}],chandler:[{wax:1}],bowyer:[{planks:1,rope:1}],cooper:[{planks:2,bars:1},{planks:2,iron:1}],wheelwright:[{planks:3,bars:1},{planks:3,iron:1}],
+  shipyard:[{planks:3,rope:1,pitch:1},{planks:6,rope:2,pitch:2,bars:1}],armory:[{bars:1,charcoal:1,leather:1},{planks:1,bars:1},{planks:1,iron:2}]
+};
+// ogni altra bottega nuova che consuma scorte (S.stock.x-- / -=n nel suo run) riceve la dispensa in automatico: un'unica alternativa con tutto ciò che consuma
+for(const t in WS){if(SUPALT[t])continue;const o={};String(WS[t].run).replace(/S\.stock\.(\w+)(?:--|\s*-=\s*(\d+))/g,(m,k,n)=>{o[k]=Math.max(o[k]||0,n?+n:1);return m;});if(Object.keys(o).length)SUPALT[t]=[o];}
+let SUPRUN=false; // durante il ciclo la scorta vista è la dispensa: niente sottrazione dei cantieri
+const SUPBATCH=4,SUPMAX=12;
+const supKeys=type=>{const a=SUPALT[type];if(!a)return null;const r=new Set();for(const o of a)for(const k in o)r.add(k);return [...r];};
+const supOK=b=>{const a=SUPALT[b.type];if(!a)return true;const p=b.sup||{};return a.some(o=>{for(const k in o)if((p[k]||0)<o[k])return false;return true;});};
+const withView=(b,f,mode)=>{ // mode 'all': scorta vista = magazzino + dispensa; 'sup': solo dispensa
+  const ks=supKeys(b.type);if(!ks)return f();
+  const real={},p=b.sup||(b.sup={});
+  for(const k of ks){real[k]=S.stock[k]||0;S.stock[k]=mode==='sup'?(p[k]||0):real[k]+(p[k]||0);}
+  const prevRun=SUPRUN;SUPRUN=(mode==='sup');
+  let r;try{r=f();}finally{SUPRUN=prevRun;
+    for(const k of ks){
+      if(mode==='sup'){const left=S.stock[k];if(left>=0)p[k]=left;else{p[k]=0;real[k]=Math.max(0,real[k]+left);} S.stock[k]=real[k];}
+      else{const used=(real[k]+(p[k]||0))-S.stock[k];/* consumo in 'all' non previsto: lo si toglie dalla scorta vera */S.stock[k]=real[k];if(used>0)S.stock[k]=Math.max(0,real[k]-used);}
+    }
+  }
+  return r;
+};
+const canWS=b=>{const sp=WS[b.type];return withView(b,()=>sp.can(b),'all');};
+// quale alternativa si può portare dal magazzino: la prima per cui la scorta vera basta almeno a un ciclo
+function supPlan(b){
+  const a=SUPALT[b.type];if(!a)return null;
+  for(const o of a){let ok=true;for(const k in o)if(Math.floor(S.stock[k]||0)<o[k]){ok=false;break;}
+    if(!ok)continue;
+    const want={};for(const k in o){const have=(b.sup&&b.sup[k])||0;want[k]=Math.min(SUPMAX,Math.min(Math.floor(S.stock[k]||0),o[k]*SUPBATCH)-Math.min(have,o[k]*SUPBATCH));if(want[k]<=0)delete want[k];}
+    if(!Object.keys(want).length){for(const k in o)want[k]=Math.min(Math.floor(S.stock[k]||0),o[k]);}
+    return want;}
+  return null;
+}
+function startSupply(v,b){
+  const want=supPlan(b);if(!want){b.why='Il magazzino non ha la materia prima da portare alla bottega';return false;}
+  const st=nearestStore(v.cell);if(!st)return false;
+  if(!route(v,st.cell,st.id))return false;
+  v.cargo={sup:want,w:b.id};v.state='toSupS';return true;
+}
 function startShop(v,b){
   const sp=WS[b.type],g=PROD[b.type];
   v.carry=null;
   const hut=(b.type==='fisher'||b.type==='hunter')&&granaryOpen(); // v86: la capanna tiene il prodotto, lo ritira il granaiolo
   if(!hut&&g&&b.out[g]+S.stock[g]>=2&&startDeliver(v,b,g))return;
   if(!hut&&g&&b.out[g]>=STOCKAT&&startStock(v,b,g))return;
-  if(!sp.can(b)||(hut&&b.out[g]>=HUTCAP)){
+  if(!canWS(b)||(hut&&b.out[g]>=HUTCAP)){
     b.why=hut&&b.out[g]>=HUTCAP?'La capanna è piena: aspetta il granaiolo':(sp.why||'');
     if(!hut&&g&&b.out[g]+S.stock[g]>=1&&startDeliver(v,b,g))return;
     helpMode(v);return;
   }
   b.why='';
+  if(SUPALT[b.type]&&!supOK(b)){if(startSupply(v,b))return;helpMode(v);return;}
   // v66.1: il pescatore pesca sulla riva vicino alla capanna (cella ricordata in b.shore); se non c'è una riva raggiungibile resta in bottega come prima
   // v74: il cacciatore fa lo stesso nel bosco: va in un albero del folto vicino alla capanna (b.shore, rifatto se l'albero viene tagliato) e caccia là fuori
   if(b.type==='fisher'||b.type==='hunter'){
@@ -1824,7 +1873,7 @@ function endShop(v){
   const b=v.job&&buildings.get(v.job),sp=b&&WS[b.type];
   v.inside=false;v.state='idle';
   if(!sp||b.state!=='done')return;
-  if(sp.can(b)){sp.run(b);S.made[b.type]=(S.made[b.type]||0)+1;if(b.out)for(const k in b.out)b.out[k]=Math.min(OUTCAP,b.out[k]);}
+  if(canWS(b)&&supOK(b)){withView(b,()=>sp.run(b),'sup');S.made[b.type]=(S.made[b.type]||0)+1;if(b.out)for(const k in b.out)b.out[k]=Math.min(OUTCAP,b.out[k]);}
 }
 // taverna e sala delle feste: chi vive vicino a un edificio con addetti è più contento
 const FUN={tavern:{r:36,joy:4},hall:{r:45,joy:6}},DRINK_JOY=2;
@@ -2182,6 +2231,17 @@ function onArrive(v){
         if(c.q>q)S.stock[c.g]+=c.q-q;
       }
       v.cargo=null;v.carry=null;v.state='idle';break;}
+    case 'toSupS':{const c=v.cargo,b=c&&buildings.get(c.w);
+      if(!b||b.state!=='done'){v.cargo=null;v.carry=null;v.state='idle';break;}
+      const got={};let any=false;
+      for(const k in c.sup){const q=Math.min(c.sup[k],Math.floor(S.stock[k]||0));if(q>0){S.stock[k]-=q;got[k]=q;any=true;}}
+      if(!any){v.cargo=null;v.carry=null;v.state='idle';break;}
+      v.cargo={sup:got,w:b.id};v.carry=Object.keys(got)[0];v.cq=Math.min(3,got[v.carry]);
+      if(route(v,b.cell,b.id))v.state='toSupW';else{for(const k in got)S.stock[k]+=got[k];v.cargo=null;v.carry=null;v.state='idle';}
+      break;}
+    case 'toSupW':{const c=v.cargo,b=c&&buildings.get(c.w);
+      if(c)for(const k in c.sup){if(b&&b.state==='done'){b.sup=b.sup||{};b.sup[k]=(b.sup[k]||0)+c.sup[k];}else S.stock[k]+=c.sup[k];}
+      v.cargo=null;v.carry=null;v.state='idle';break;}
     case 'toStockG':{const c=v.cargo;
       if(c){const room=Math.min(c.q,stockRoom(c.g));S.stock[c.g]+=room;const fb=buildings.get(c.from);if(c.q>room&&fb&&fb.out)fb.out[c.g]+=c.q-room;}
       v.cargo=null;v.carry=null;v.state='idle';break;}
@@ -2325,6 +2385,7 @@ function abortTask(v){
     case 'toHomeF':{if(h)h.goods.grain=Math.min(12,h.goods.grain+(v.cq||1));break;}
     case 'toGranary':S.stock.grain+=Math.min(v.cq||1,stockRoom('grain'));break;
     case 'toStockG':{const c=v.cargo;if(c){const fb=buildings.get(c.from);if(fb&&fb.out)fb.out[c.g]+=c.q;}break;}
+    case 'toSupW':{const c=v.cargo,b=c&&buildings.get(c.w);if(c)for(const k in c.sup){if(b&&b.state==='done'){b.sup=b.sup||{};b.sup[k]=(b.sup[k]||0)+c.sup[k];}else S.stock[k]+=c.sup[k];}break;}
     case 'toMSell':{const c=v.cargo;if(c)S.stock[c.g]+=c.q;break;}
     case 'toWork':{const b=v.job&&buildings.get(v.job);if(b&&b.buf!==undefined)b.buf=Math.min(BUFCAP+2,b.buf+1);break;}
     case 'toInnSup':{const b=v.job&&buildings.get(v.job);if(b&&b.type==='inn')b.pantry=Math.min(20,b.pantry+(v.cq||1));break;}
@@ -2349,7 +2410,7 @@ function updV(v,dt){
   switch(v.state){
     case 'idle':v.moving=false;decide(v);break;
     case 'toSchool':case 'toCenterT':case 'toWhT':case 'toStore':case 'toSite':case 'toTree':case 'toRock':case 'toWork':case 'toField':case 'toHomeF':case 'toGarden':case 'toStall':case 'toMarket':case 'toHomeT':
-    case 'toHomeLife':case 'toWell':case 'toChurch':case 'toPlaza':case 'toHelp':case 'toCollect':case 'toStoreC':case 'toErr':case 'toHomeErr':case 'toPlant':case 'toMill':case 'toShop':case 'toShore':case 'toDeliver':case 'toStockG':case 'toHut':case 'toMSell':case 'toGranary':case 'toGraze':case 'toBuild':case 'toStoreSleep':case 'toSupply':case 'toInnSup':case 'toFest':case 'toRepair':case 'toRetting':case 'toTax':case 'toTaxDep':
+    case 'toHomeLife':case 'toWell':case 'toChurch':case 'toPlaza':case 'toHelp':case 'toCollect':case 'toStoreC':case 'toErr':case 'toHomeErr':case 'toPlant':case 'toMill':case 'toShop':case 'toShore':case 'toDeliver':case 'toSupS':case 'toSupW':case 'toStockG':case 'toHut':case 'toMSell':case 'toGranary':case 'toGraze':case 'toBuild':case 'toStoreSleep':case 'toSupply':case 'toInnSup':case 'toFest':case 'toRepair':case 'toRetting':case 'toTax':case 'toTaxDep':
       if(moveV(v,dt))onArrive(v);break;
     case 'tax':v.moving=false;v.timer-=dt;if(v.timer<=0)taxCollectAt(v);break;
     case 'war':{v.moving=false;if(!guests.some(x=>x.id===v.fid&&x.hp>0)){v.inside=false;v.state='idle';v.fid=0;}break;}
@@ -4623,6 +4684,8 @@ function roleText(v){
     case 'toDeliver':{const mh=v.cargo&&buildings.get(v.cargo.h);return mh&&mh.type==='mercery'?'Porta la merce alla merceria':'Porta la merce alle famiglie';}
     case 'toHut':return 'Va a prendere il pescato e la caccia con la cariola';
     case 'toMSell':return 'Porta il cibo in eccedenza alla merceria';
+    case 'toSupS':return 'Va al magazzino a prendere la materia prima per la bottega';
+    case 'toSupW':return 'Porta la materia prima alla bottega';
     case 'toStockG':{const sb=v.cargo&&buildings.get(v.cargo.s);return sb&&sb.type==='granary'?'Porta le scorte al granaio':'Porta le scorte al magazzino';}
     case 'toGranary':return 'Porta il grano al granaio';
     case 'toGraze':case 'graze':return 'Porta le pecore al pascolo';

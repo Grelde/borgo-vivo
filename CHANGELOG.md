@@ -1,6 +1,13 @@
 # Changelog
 
-## v98 – 2026-11-28
+## v99 – 2026-11-28
+Cambio di regole: le botteghe producono solo con la materia prima che hanno davvero.
+- **Dispensa (`b.sup`):** falegname, fabbro, carbonaio, fonditore, fornace, calcinaio, macellaio, affumicatoio, caseificio, birrificio, conceria, calzolaio e forno consumano la materia prima della propria dispensa, non più direttamente la scorta del paese. Se la dispensa non basta per un ciclo, l'addetto va al Magazzino più vicino (al Centro se non ce n'è), ritira per circa 4 cicli (al massimo 12 per merce) e la porta alla bottega: **al ritiro la scorta scende**. Senza materia prima in Magazzino la bottega non produce e lo dice (`why`).
+- Le soglie di abbondanza (es. carbonaia con legno oltre 30) si valutano su scorta + dispensa, come prima.
+- Salvataggi: nessun cambio di formato; `b.sup` è facoltativo (vecchi salvataggi: dispensa vuota).
+- Estesa alle botteghe nuove (segheria, bottaio, carradore, cantiere navale, armeria, arcaio, ceraiolo): le altre si derivano dal loro `run`. Test nuovo: `tests/dispensa.js`. Non verificata la grafica degli addetti che portano la materia prima (usano i carichi già esistenti).
+
+
 Correzione: i cespugli del sottobosco erano neri.
 - Causa: `setColorAt` crea il buffer dei colori lungo `count`, e i cespugli (e le bacche) avevano `count=0` al momento della creazione, quindi il buffer era vuoto e i colori scritti dopo andavano persi (nella v96 bianchi, poi neri). Ora il buffer si crea a piena capienza.
 - Non verificato in un browser: serve un controllo a vista dei cespugli verdi e delle bacche rosse.
