@@ -1,0 +1,25 @@
+// v100: svaghi di «Vita e comunità» (altalena, lavatoio, campo dei giochi, giostra): felicità senza addetti, una volta per tipo.
+const Sim=require('../src/sim.js');const S=Sim.S;
+const mulberry=a=>()=>{a|=0;a=a+0x6D2B79F5|0;let t=Math.imul(a^a>>>15,1|a);t=t+Math.imul(t^t>>>7,61|t)^t;return((t^t>>>14)>>>0)/4294967296;};
+let fail=0,n=0;const ok=(c,m)=>{n++;if(!c){fail++;console.log('FALLITO:',m);}};
+const T=['swing','washhouse','games','carousel'];
+Math.random=mulberry(21);Sim.init(21,'lake',undefined,{story:true});S.stock.wood=500;S.stock.stone=500;S.stock.planks=200;
+const P=id=>Sim.PROJ.find(x=>x.id===id);
+console.log('1) albero');
+ok(T.every(t=>Sim.BT[t]&&P(t)&&P(t).br==='vita'),'i quattro svaghi sono in Vita e comunità');
+ok(P('swing').rank===2&&P('washhouse').rank===2&&P('games').rank===3&&P('carousel').rank===5,'titoli: Villaggio, Villaggio, Borgo, Terra murata');
+ok(P('washhouse').req[0]==='well'&&P('games').req[0]==='swing'&&P('carousel').req[0]==='games','catena: pozzo→lavatoio, altalena→campo→giostra');
+ok(Sim.BT.carousel.w*Sim.BT.carousel.h>Sim.BT.swing.w*Sim.BT.swing.h,'la giostra è più grande dell\'altalena');
+ok(T.every(t=>Sim.FUN[t]&&Sim.FUN[t].free&&Sim.BT[t].slots===0),'nessun addetto richiesto');
+ok(Sim.FUN.carousel.joy>Sim.FUN.games.joy&&Sim.FUN.games.joy>Sim.FUN.swing.joy&&Sim.FUN.carousel.r>Sim.FUN.games.r,'più grande, più felicità e più raggio');
+console.log('2) felicità');
+const build=(t,x,y)=>{for(let d=0;d<=40;d++)for(let dy=-d;dy<=d;dy++)for(let dx=-d;dx<=d;dx++)if(Math.max(Math.abs(dx),Math.abs(dy))===d&&Sim.canPlace(t,x+dx,y+dy,0)===''){const b=Sim._t.addBuilding(t,x+dx,y+dy,true,{rot:0});b.state='done';return b;}return null;};
+const N=Sim.N,h={cell:93*N+93,x:93,y:93};
+const f=Sim._t.funOf;
+ok(typeof f==='function','funOf è raggiungibile dai test');
+const f0=f(h);
+const sw=build('swing',h.x+7,h.y);ok(f(h)===f0+2,'un\'altalena vicina: +2 ('+(f(h)-f0)+')');
+build('swing',h.x,h.y+7);ok(f(h)===f0+2,'una seconda altalena non si somma');
+build('carousel',h.x-9,h.y);ok(f(h)===f0+2+5,'la giostra si somma ad altro tipo: +7');
+Sim.removeBuilding(sw.id);
+console.log(fail?fail+' FALLITI su '+n:'SVAGHI_OK '+n+' controlli');process.exit(fail?1:0);

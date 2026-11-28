@@ -353,7 +353,7 @@ body{--sb:env(safe-area-inset-bottom,0px);--sl:env(safe-area-inset-left,0px);--s
 <div id="app">
   <canvas id="cv" tabindex="0" aria-label="Mappa del borgo"></canvas>
   <div id="top">
-    <div class="panel brand">Borgo Vivo <small id="ver" title="Versione del gioco">v102</small></div>
+    <div class="panel brand">Borgo Vivo <small id="ver" title="Versione del gioco">v103</small></div>
     <div class="panel stats">
       <span class="chip" title="Legno nei magazzini"><i class="sw w"></i>Legno <b id="rWood">0</b></span>
       <span class="chip" title="Pietra nei magazzini"><i class="sw s"></i>Pietra <b id="rStone">0</b></span>
@@ -521,6 +521,10 @@ const BT={
   plaza:{name:'Piazza con fontana',w:9,h:9,cost:{wood:0,stone:14},time:10,slots:0,want:0},
   flowers:{name:'Aiuola',w:3,h:3,cost:{wood:2,stone:0},time:2,slots:0,want:0},
   statue:{name:'Statua',w:3,h:3,cost:{wood:0,stone:8},time:5,slots:0,want:0},
+  swing:{name:'Altalena e giochi',w:5,h:5,cost:{wood:6,stone:0,planks:2},time:6,slots:0,want:0},
+  washhouse:{name:'Lavatoio',w:5,h:4,cost:{wood:6,stone:8},time:8,slots:0,want:0},
+  games:{name:'Campo dei giochi',w:8,h:8,cost:{wood:12,stone:4,planks:4},time:12,slots:0,want:0},
+  carousel:{name:'Giostra',w:7,h:7,cost:{wood:18,stone:8,planks:10},time:20,slots:0,want:0},
   school:{name:'Scuola',w:6,h:6,cost:{wood:14,stone:8,planks:4},time:14,slots:1,want:1},
   infirmary:{name:'Ospizio',w:6,h:6,cost:{wood:12,stone:8,planks:4},time:12,slots:1,want:1},
   // v65: il cerusico (barbiere-chirurgo medievale) cura i feriti; l'addetto deve aver frequentato la scuola (sa leggere e scrivere)
@@ -545,10 +549,10 @@ const BT={
   barracks:{name:'Caserma',w:6,h:6,cost:{wood:26,stone:12,planks:4,bricks:6,lime:4},time:16,slots:3,want:2}
 };
 // attrattiva: [forza, raggio in celle]. Positivo = piacevole, negativo = rumore e disagio.
-const ATTR={apiary:[1,15],church:[4,36],sawmill:[-2.5,21],tannery:[-3.5,24],well:[2.5,24],stall:[1.2,18],wood:[-3,24],quarry:[-4.5,33],mine:[-5,36],farm:[-1.5,18],forester:[0.6,18],granary:[-0.8,15],mill:[-1.5,21],inn:[1,21],sheepfold:[-0.8,15],school:[1,18],infirmary:[0.5,15],cemetery:[-0.5,15],plaza:[3.2,30],flowers:[0.9,12],statue:[2,21],carpenter:[-1.2,18],mason:[-1.2,18],smithy:[-1.8,21],bakery:[0.4,15],weaver:[-0.3,12],tailor:[0.2,12],mercery:[0.8,18],fisher:[-0.3,12],hunter:[-0.4,12],tavern:[1.6,24],hall:[2.6,30],taxoffice:[-0.5,15]};
+const ATTR={swing:[1.5,18],washhouse:[1.2,18],games:[2.5,30],carousel:[4,42],apiary:[1,15],church:[4,36],sawmill:[-2.5,21],tannery:[-3.5,24],well:[2.5,24],stall:[1.2,18],wood:[-3,24],quarry:[-4.5,33],mine:[-5,36],farm:[-1.5,18],forester:[0.6,18],granary:[-0.8,15],mill:[-1.5,21],inn:[1,21],sheepfold:[-0.8,15],school:[1,18],infirmary:[0.5,15],cemetery:[-0.5,15],plaza:[3.2,30],flowers:[0.9,12],statue:[2,21],carpenter:[-1.2,18],mason:[-1.2,18],smithy:[-1.8,21],bakery:[0.4,15],weaver:[-0.3,12],tailor:[0.2,12],mercery:[0.8,18],fisher:[-0.3,12],hunter:[-0.4,12],tavern:[1.6,24],hall:[2.6,30],taxoffice:[-0.5,15]};
 ATTR.watchtower=[0.4,15];ATTR.barracks=[-0.6,15];ATTR.surgeon=[0.3,15];ATTR.chapel=[2,24];ATTR.parish=[4.6,42];ATTR.abbey=[5.4,52];ATTR.cathedral=[7,66];
 const DECO={flowers:1,statue:1};
-const NOGATE={house:1,stall:1,flowers:1,statue:1,plaza:1,well:1,cemetery:1,tent:1};
+const NOGATE={house:1,stall:1,flowers:1,statue:1,swing:1,washhouse:1,games:1,carousel:1,plaza:1,well:1,cemetery:1,tent:1};
 // Tempo (v20): 1 anno di vita = AGEY secondi; un'annata del calendario (4 stagioni) = YEARL secondi = 10 anni di vita.
 const AGEY=240*DK;
 const UPC={2:{wood:4,stone:0},3:{wood:4,stone:4},4:{wood:6,stone:8},5:{wood:8,stone:14}};
@@ -1548,7 +1552,7 @@ const MERC=['tools','bread','cloth','clothes'],SHELFCAP=40,MERC_LOT=6,MERC_LOW={
 const DIFFS={facile:{n:'Facile',decay:1.5,min:0.5,ruin:false,d:'Gli edifici si logorano piano e, anche rovinati, lavorano a metà ritmo. Nulla crolla.'},
   normale:{n:'Normale',decay:3,min:0.15,ruin:false,d:'Gli edifici si logorano e, se non riparati, quasi smettono di lavorare. Nulla crolla.'},
   difficile:{n:'Difficile',decay:5,min:0,ruin:true,d:'Gli edifici si logorano in fretta: senza riparazioni smettono di lavorare e poi crollano.'}};
-const MAINT_SKIP=new Set(['flowers','statue','plaza','well','cemetery','stall']);
+const MAINT_SKIP=new Set(['flowers','statue','swing','washhouse','games','carousel','plaza','well','cemetery','stall']);
 const REPAIR_AMT=30,REPAIR_MASON=45,REPAIR_T=8,REPAIR_BELOW=70,WORN_AT=60,WARN_AT=25;
 const diffOf=()=>DIFFS[S.diff]||DIFFS.normale;
 const maintainable=b=>!!b&&b.state==='done'&&!b.center&&!MAINT_SKIP.has(b.type);
@@ -1911,10 +1915,13 @@ function endShop(v){
   if(canWS(b)&&supOK(b)){withView(b,()=>sp.run(b),'sup');S.made[b.type]=(S.made[b.type]||0)+1;if(b.out)for(const k in b.out)b.out[k]=Math.min(OUTCAP,b.out[k]);}
 }
 // taverna e sala delle feste: chi vive vicino a un edificio con addetti è più contento
-const FUN={tavern:{r:36,joy:4},hall:{r:45,joy:6}},DRINK_JOY=2;
+// v100: svaghi senza addetti (free): ogni tipo conta una volta sola per casa, il più vicino basta
+const FUN={tavern:{r:36,joy:4},hall:{r:45,joy:6},swing:{r:30,joy:2,free:1},washhouse:{r:30,joy:2,free:1},games:{r:42,joy:3,free:1},carousel:{r:54,joy:5,free:1}},DRINK_JOY=2;
 function funOf(h){
-  let f=0;
-  for(const b of buildings.values()){const q=FUN[b.type];if(!q||b.state!=='done'||!b.workers.length)continue;if(cellDist(h.cell,b.cell)<=q.r)f+=q.joy+(b.type==='tavern'&&(b.drink||0)>S.t?DRINK_JOY:0);}
+  let f=0,seen=null;
+  for(const b of buildings.values()){const q=FUN[b.type];if(!q||b.state!=='done')continue;
+    if(q.free){if(seen&&seen[b.type])continue;if(cellDist(h.cell,b.cell)<=q.r){(seen||(seen={}))[b.type]=1;f+=q.joy;}continue;}
+    if(!b.workers.length)continue;if(cellDist(h.cell,b.cell)<=q.r)f+=q.joy+(b.type==='tavern'&&(b.drink||0)>S.t?DRINK_JOY:0);}
   return f;
 }
 // ---- v37: festa di paese ----
@@ -3798,6 +3805,8 @@ const PROJ=[
   {id:'tannery',br:'tessile',rank:5,cost:{wood:16,stone:8,coins:30}},{id:'cobbler',br:'tessile',rank:6,req:['tannery'],cost:{wood:14,stone:6,coins:40}},
   {id:'sawmill',br:'legno',rank:5,req:['carpenter'],cost:{wood:20,stone:10,coins:30}},{id:'cooper',br:'legno',rank:6,req:['sawmill'],cost:{wood:16,stone:6,coins:30}},{id:'wheelwright',br:'legno',rank:6,req:['sawmill'],cost:{wood:16,stone:8,coins:40}},
   {id:'dyehouse',br:'tessile',rank:6,req:['retting','weaver'],cost:{wood:20,stone:10,coins:40}},
+  {id:'swing',br:'vita',rank:2,cost:{wood:8}},{id:'washhouse',br:'vita',rank:2,req:['well'],cost:{wood:8,stone:6}},
+  {id:'games',br:'vita',rank:3,req:['swing'],cost:{wood:16,stone:8}},{id:'carousel',br:'vita',rank:5,req:['games'],cost:{wood:30,stone:12,coins:50}},
   {id:'flowers',br:'vita',rank:6,req:['plaza'],cost:{wood:4,coins:10}},{id:'statue',br:'vita',rank:6,req:['plaza'],cost:{stone:16,coins:50}},
   // v88: ramo «Chiesa e Curia». Dalla Chiesa in su i progetti costano Favori, che la Curia concede in proporzione alla Fede.
   {id:'parish',br:'chiesa',rank:4,req:['church'],cost:{wood:30,stone:40,favors:4}},
@@ -4995,7 +5004,7 @@ return {acceptOffer,refuseOffer,acceptRequest,refuseRequest,favorExchange,reqTex
   TOWNS,ROUTE_IDS,TGN,T_KEEP,T_TARGET,VISIT_CAP,CARAVAN_GAP,COINS0,BUY_SHARE,WAGE_JOB,EDU_JOBS,CITY_RANK,WAGE_OWE_CAP,wageJob,wageOf,wagePayer,TAX_TABLE,TAX_WEEK,TAX_POUCH,WAGE,WAGE_SEC,SILVER_GOLD,TAX_MARGIN,MSELL,MSELL_KEEP,MSELL_LIM,taxOf,joyOf,TAX_RATES,TAX_JOY,setTaxRate,taxForecast,ledgerTick,money,taxActive,taxStats,taxDue,taxRefuses,merceryTakes,merceryBuy,merceryBuyer,jobless,kingJob,cityMakes,unlockRoute,setTradeOpt,tradeStatus,surplusOf,demandOf,needAll,
   setFarmCrop,fibreCrop,sinkOf,CHAR_CAP,BAR_CAP,CLAY_CAP,BRICK_CAP,LIME_CAP,MATS,BAND,POTASH_CAP,TALLOW_CAP,SOAP_CAP,SOAP_PER,SOAP_COVER,SOAP_RED,soapCover,HONEY_CAP,WAX_CAP,CANDLE_CAP,MEAD_CAP,CANDLE_PER,CANDLE_JOY,CANDLE_COVER,candleCover,PITCH_CAP,BOAT_CAP,BARGE_CAP,BOAT_FISH,BOAT_TRIPS,BARGE_VISIT,BARGE_TRIPS,BARREL_CAP,CART_CAP,CART_AUX,CART_TRIPS,haulCap,HIDE_CAP,LEATHER_CAP,SHOE_CAP,shoeCover,SALT_CAP,CURED_CAP,CHEESE_CAP,BEER_CAP,WINE_CAP,MILK_CAP,MEAT_KEEP,FISH_KEEP,GRAIN_KEEP,retInfo,RET_CAP,DIFFS,diffOf,maintStats,condOf,condLabel,maintainable,REPAIR_BELOW,WORN_AT,
   STORE_KEYS,GRAN_KEYS,GRAN_TOTAL,CENTER_CAP,setPolicy,storeInfo,stockRoom,capRes,reconcileStock,extraTotal,festTakeFood,
-  _t:{finish,dioTick,makeCleric,dio0,WS,soapTick,candleTick,boatBonus,visitCap,useCart,wt,BARROW_LOAD,HUTCAP,FOOD_P,MERC_PAY,GRAN_PRICE,FOOD_RES,foodSurplus,gPrice,granaryOpen,joyOf,eatOne,drinkTick,shoeTick,FISH_CYCLE,FAM_FISH_RATE,FAM_FISH_Q,famFishTime,jobNeed,jobSurplus,rebalanceJobs,dutyPass,vacancyOpen,VAC_DAYS,JOBRES,JOB_MARGIN,JOB_DWELL,tradeTick,doTrade,chooseTier,startPlague,fallIll,killV,tick1,addVillager,addBuilding,vmap,buildings:()=>buildings},
+  _t:{funOf,finish,dioTick,makeCleric,dio0,WS,soapTick,candleTick,boatBonus,visitCap,useCart,wt,BARROW_LOAD,HUTCAP,FOOD_P,MERC_PAY,GRAN_PRICE,FOOD_RES,foodSurplus,gPrice,granaryOpen,joyOf,eatOne,drinkTick,shoeTick,FISH_CYCLE,FAM_FISH_RATE,FAM_FISH_Q,famFishTime,jobNeed,jobSurplus,rebalanceJobs,dutyPass,vacancyOpen,VAC_DAYS,JOBRES,JOB_MARGIN,JOB_DWELL,tradeTick,doTrade,chooseTier,startPlague,fallIll,killV,tick1,addVillager,addBuilding,vmap,buildings:()=>buildings},
   env:{fert,flowS,flowX,flowY,FERT_HIGH,flowSeason,riverInfo,windNow,windAt,flowLabel,windLabel,COMPASS8,WIND_NAME,FLOW_MS},
   grids:{prot,undP,aq,aqK,tree,rock,ore,water,sap,sapT,road,dist,occ,wear,plev,field,door,attr,cen},guests:()=>guests,buildings:()=>buildings,villagers:()=>villagers};
 })();
@@ -5003,7 +5012,7 @@ if(typeof module!=='undefined')module.exports=Sim;
 (function(){
 'use strict';
 const {N,CS,W,BT,PATH,S,SC}=Sim;
-const NOGATE={house:1,stall:1,flowers:1,statue:1,plaza:1,well:1,cemetery:1};
+const NOGATE={house:1,stall:1,flowers:1,statue:1,swing:1,washhouse:1,games:1,carousel:1,plaza:1,well:1,cemetery:1};
 const {tree,rock,ore,water,sap,road,dist,occ,wear,plev,field,door,attr,aq,aqK}=Sim.grids;const fert=Sim.env.fert; // v76: la fertilità 0-100 è quella dell'ambiente (v69)
 let attrOn=false,capNow=80,capStoneNow=80;
 // v63: mappa del suolo (tasto L): 0 spenta, 1 fertilità, 2 giacimenti, 3 falde. Si accende da sola con gli strumenti che c'entrano (zone, guardaboschi, cava, miniera, pozzo, rabdomante)
@@ -5859,6 +5868,42 @@ const BUILD={
     bx(g,1.5,.2,1.5,MAT.log,0,.1,0);bx(g,1.3,.1,1.3,MAT.soil,0,.22,0);
     const cols=[MAT.flower1,MAT.flower2,MAT.flower3];
     for(let k=0;k<7;k++)sph(g,.1,cols[(k+b.id)%3],-.45+(k%3)*.45,.35,-.4+((k/3)|0)*.4,1,1,1);return g;},
+  swing(b){const g=new THREE.Group();
+    bx(g,4.0,.12,3.4,MAT.leaf,0,.06,0);
+    for(const sx of[-1,1]){bx(g,.14,2.2,.14,MAT.timber,sx*.9-.55,1.1,-.9,0).rotation.z=sx*.18;bx(g,.14,2.2,.14,MAT.timber,sx*.9-.55,1.1,-.9,0).rotation.z=-sx*.18;}
+    bx(g,2.0,.14,.14,MAT.timber,-.55,2.15,-.9);
+    for(const x of[-1.0,-.1]){bx(g,.04,1.6,.04,MAT.log,x,1.3,-.9);bx(g,.5,.07,.3,MAT.fw,x,.5,-.9);}
+    bx(g,2.0,.08,.3,MAT.timber,.9,.45,.8).rotation.z=.12;cyl(g,.12,.16,.4,6,MAT.stoneD,.9,.2,.8);
+    bx(g,1.2,.16,1.2,MAT.sand,-1.2,.1,1.0);bx(g,1.3,.1,.1,MAT.timber,-1.2,.2,.38);
+    return g;},
+  washhouse(b){const g=new THREE.Group();
+    bx(g,3.0,.45,1.8,MAT.stone,0,.22,0);bx(g,2.6,.12,1.4,MAT.water,0,.46,0);
+    for(const sx of[-1,1])for(const sz of[-1,1])bx(g,.14,1.6,.14,MAT.timber,sx*1.4,.8,sz*.85);
+    gab(g,3.2,2.0,.7,MAT.tile,1.6,0,0);
+    bx(g,.1,.1,2.0,MAT.timber,0,1.7,0);
+    for(const x of[-.8,0,.8])bx(g,.4,.06,.7,MAT.stoneD,x,.5,-1.15);
+    bx(g,.5,.35,.4,MAT.wattle,1.05,.2,1.2);cyl(g,.18,.14,.3,8,MAT.timber,-1.1,.15,1.2);
+    return g;},
+  games(b){const g=new THREE.Group();
+    bx(g,6.0,.1,5.8,MAT.sand,0,.05,0);
+    cyl(g,.12,.16,5.2,6,MAT.timber,-1.8,2.6,-1.2);bx(g,.5,.28,.3,MAT.meatM,-1.8,5.3,-1.2);bx(g,.7,.05,.7,MAT.timber,-1.8,5.1,-1.2);
+    bx(g,.1,.9,.1,MAT.timber,1.3,.5,1.3);bx(g,.1,.9,.1,MAT.timber,2.6,.5,1.3);bx(g,2.2,.06,.06,MAT.cloth,1.95,.9,1.3);
+    cyl(g,.04,.04,4.0,5,MAT.hay,0,.25,1.2,0,Math.PI/2);bx(g,.16,.5,.16,MAT.red,-1.4,.35,1.2);bx(g,.16,.5,.16,MAT.blue,1.4,.35,1.2);
+    for(let i=0;i<6;i++){bx(g,.5,.35,.04,i%2?MAT.red:MAT.cream,-2.5+i*1.0,1.9,2.6);}bx(g,5.2,.04,.04,MAT.log,0,2.1,2.6);
+    bx(g,.1,2.2,.1,MAT.timber,-2.7,1.1,2.6);bx(g,.1,2.2,.1,MAT.timber,2.7,1.1,2.6);
+    bx(g,1.4,.5,.7,MAT.timber,2.0,.25,-2.0);bx(g,1.6,.1,.9,MAT.cloth,2.0,.55,-2.0);
+    return g;},
+  carousel(b){const g=new THREE.Group();
+    cyl(g,2.4,2.5,.3,16,MAT.timber,0,.15,0);cyl(g,2.2,2.2,.1,16,MAT.cream,0,.33,0);
+    cyl(g,.18,.18,3.4,8,MAT.gold,0,1.9,0);
+    cyl(g,2.5,2.5,.18,16,MAT.red,0,3.55,0);cone(g,2.7,1.4,16,MAT.cloth,0,4.35,0);
+    bx(g,.08,.5,.08,MAT.gold,0,5.3,0);sph(g,.12,MAT.gold,0,5.6,0);
+    for(let i=0;i<6;i++){const a=i*Math.PI/3,x=Math.cos(a)*1.5,z=Math.sin(a)*1.5;
+      cyl(g,.03,.03,2.9,5,MAT.gold,x,1.95,z);
+      const hs=new THREE.Group();bx(hs,.7,.38,.22,i%2?MAT.horse:MAT.hen,0,0,0);bx(hs,.2,.45,.2,i%2?MAT.horse:MAT.hen,.35,.25,0);bx(hs,.22,.2,.2,MAT.horse,.5,.4,0);bx(hs,.08,.35,.08,MAT.timber,-.2,-.3,.06);bx(hs,.08,.35,.08,MAT.timber,.2,-.3,.06);
+      hs.position.set(x,1.1+(i%2)*.35,z);hs.rotation.y=-a+Math.PI/2;g.add(hs);}
+    for(let i=0;i<8;i++){const a=i*Math.PI/4;bx(g,.06,.35,.06,i%2?MAT.red:MAT.cream,Math.cos(a)*2.45,3.25,Math.sin(a)*2.45);}
+    return g;},
   statue(b){const g=new THREE.Group();
     bx(g,1.2,.4,1.2,MAT.stoneD,0,.2,0);bx(g,.8,.8,.8,MAT.stone,0,.8,0);
     cyl(g,.2,.3,.9,8,MAT.stone,0,1.65,0);sph(g,.2,MAT.stone,0,2.25,0);bx(g,.1,.8,.1,MAT.stone,.3,1.9,0).rotation.z=-.5;
@@ -6451,6 +6496,10 @@ const TOOLS=[
   {id:'plaza',label:'Piazza',key:'z',hint:'Piazza con fontana: abbellimento che rende molto più piacevole la zona.'},
   {id:'flowers',label:'Aiuola',key:'u',hint:'Piccola decorazione: più attrattiva nei dintorni.'},
   {id:'statue',label:'Statua',key:'t',hint:'Monumento: aumenta l\'attrattiva della zona.'},
+  {id:'swing',label:'Altalena e giochi',key:'',hint:'Altalene, dondolo e sabbia per i bambini: chi abita entro 30 celle ha +2 di felicità. Non servono addetti.'},
+  {id:'washhouse',label:'Lavatoio',key:'',hint:'Vasca comune dove si lava e si chiacchiera: chi abita entro 30 celle ha +2 di felicità. Va vicino a un pozzo. Non servono addetti.'},
+  {id:'games',label:'Campo dei giochi',key:'',hint:'Palo della cuccagna, tiro alla fune e giochi di paese: chi abita entro 42 celle ha +3 di felicità. Non servono addetti.'},
+  {id:'carousel',label:'Giostra',key:'',hint:'Cavalli di legno e musicanti: l\'attrazione più amata. Chi abita entro 54 celle ha +5 di felicità. Non servono addetti.'},
   {id:'store',label:'Magazzino',key:'9',hint:'Secondo deposito con 3 addetti e scorte fino a 80. Un po\' rumoroso.'},
   {id:'well',label:'Pozzo',key:'0',hint:'Dà acqua alle case entro 30 celle e rende la zona più piacevole. Si scava solo su una falda scoperta (zone azzurre): le altre si cercano con il Rabdomante.'},
   {id:'dowse',label:'Rabdomante',key:'b',hint:'Clicca un punto: cerca acqua sotto terra in un raggio di 27 celle e scopre le falde (2 legni). Il pozzo si scava sulle zone azzurre.'},
@@ -6478,6 +6527,7 @@ const CATS=[
   {id:'serv',label:'Servizi',ids:['store','well','dowse','school','infirmary','surgeon','inn','tavern','hall','taxoffice']},
   {id:'sacred',label:'Chiesa',ids:['chapel','church','parish','abbey','cathedral']},
   {id:'deco',label:'Decorazioni',ids:['plaza','flowers','statue']},
+  {id:'fun',label:'Svago',ids:['swing','washhouse','games','carousel']},
   {id:'def',label:'Difesa',ids:['watchtower','barracks','armory','bowyer']}];
 const CATOF={};CATS.forEach(c=>c.ids.forEach(i=>{CATOF[i]=c.id;}));
 const catBtns={};
@@ -6616,6 +6666,7 @@ function refreshSel(){
     else if(st==='cool'&&S.t<f.coolT)info=`Il paese ha festeggiato: tra ${Math.ceil((f.coolT-S.t)/Sim.DAY)} giorni si potrà indire un'altra festa.`;
     else if(b.state==='done')list=`<div>Clicca "Indici la festa di paese": dopo ${Math.round(F.prep/Sim.DAY)} giorni di preparativi (legno ${F.need.wood}, cibo ${F.need.food}) tutto il borgo si raduna in piazza e la felicità sale.</div>`;
   }
+  else if(Sim.FUN[b.type]&&Sim.FUN[b.type].free)info=`Svago di paese: chi abita entro ${Sim.FUN[b.type].r} celle ha +${Sim.FUN[b.type].joy} di felicità. Non servono addetti.`;
   else if(b.type==='flowers'||b.type==='statue')info='Abbellimento: rende più piacevole la zona e attira nuovi abitanti.';
   else if(b.type==='granary'){const si=b.state==='done'?Sim.storeInfo(b):null;
     info=si?`Contiene ${si.tot}/${si.total} · grano ${S.stock.grain} · farina ${S.stock.flour} · pane ${S.stock.bread} · pesce ${S.stock.fish} · carne ${S.stock.meat} · selvaggina ${S.stock.game|0}`:'Granaio in costruzione.';

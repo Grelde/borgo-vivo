@@ -1,6 +1,13 @@
 # Changelog
 
-## v102 – 2026-11-28
+## v103 – 2026-11-28
+«Vita e comunità» ha ora svaghi: Altalena e giochi, Lavatoio, Campo dei giochi, Giostra.
+- **Quattro edifici nuovi** (senza addetti, ognuno col suo modello 3D): Altalena e giochi 5×5 (+2 felicità entro 30 celle, titolo Villaggio), Lavatoio 5×4 (+2 entro 30, Villaggio, richiede il pozzo), Campo dei giochi 8×8 (+3 entro 42, Borgo, richiede l'altalena), Giostra 7×7 (+5 entro 54, Terra murata, richiede il campo dei giochi).
+- **Felicità:** `FUN` ha ora la voce `free` (nessun addetto); per ogni casa conta una sola volta ogni tipo (il più vicino), ma i tipi si sommano con Taverna e Sala delle feste.
+- **Interfaccia:** nuova categoria «Svago» negli strumenti, testo nel pannello dell'edificio.
+- **Test:** nuovo `tests/svaghi.js` (10 controlli). Passano anche `albero`, `regno`, `guida`, `chiesa`, `smoke-prebegin`, `smoke-render`, `specialization`, `save-render`.
+- Non verificato in un browser WebGL (i quattro modelli 3D non sono stati visti a schermo).
+
 Cambio di regole: le strade si sbloccano nell'albero e costano pietra.
 - **Progetto «Strade selciate»** (`road`, ramo «Legno, pietra e ferro», titolo Villaggio, richiede il Muratore; costa 8 legno e 12 pietra). In modalità storia lo strumento Strada non è più iniziale: finché il progetto non è tuo la strada non si traccia e un messaggio spiega dove comprarlo. Fuori dalla modalità storia resta disponibile come prima.
 - **Costo in pietra:** ogni cella di strada consuma `ROAD_STONE` = 1 pietra, presa dalla pietra libera (quella già destinata ai cantieri non si tocca). Senza pietra il tracciato si ferma e compare «Non basta la pietra…» (al massimo un avviso ogni 2 secondi durante il trascinamento). Demolire una strada non restituisce la pietra. I sentieri che nascono dai passi restano gratuiti.
