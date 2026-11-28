@@ -8,6 +8,7 @@
 - **Test:** nuovo `tests/svaghi.js` (10 controlli). Passano anche `albero`, `regno`, `guida`, `chiesa`, `smoke-prebegin`, `smoke-render`, `specialization`, `save-render`.
 - Non verificato in un browser WebGL (i quattro modelli 3D non sono stati visti a schermo).
 
+## v102 – 2026-11-28
 Cambio di regole: le strade si sbloccano nell'albero e costano pietra.
 - **Progetto «Strade selciate»** (`road`, ramo «Legno, pietra e ferro», titolo Villaggio, richiede il Muratore; costa 8 legno e 12 pietra). In modalità storia lo strumento Strada non è più iniziale: finché il progetto non è tuo la strada non si traccia e un messaggio spiega dove comprarlo. Fuori dalla modalità storia resta disponibile come prima.
 - **Costo in pietra:** ogni cella di strada consuma `ROAD_STONE` = 1 pietra, presa dalla pietra libera (quella già destinata ai cantieri non si tocca). Senza pietra il tracciato si ferma e compare «Non basta la pietra…» (al massimo un avviso ogni 2 secondi durante il trascinamento). Demolire una strada non restituisce la pietra. I sentieri che nascono dai passi restano gratuiti.
@@ -15,13 +16,6 @@ Cambio di regole: le strade si sbloccano nell'albero e costano pietra.
 - Salvataggi: nessun cambio di formato (il progetto sta già in `S.proj`); le partite vecchie in modalità storia non hanno il progetto e dovranno comprarlo (le strade già posate restano).
 - **Test:** nuovo `tests/strade.js` (24 controlli); aggiornati `albero`, `regno`, `guida` (la strada non è più uno strumento iniziale). `lotti` fallisce già alla v99.1 senza queste modifiche.
 - Non verificato in un browser WebGL (pulsante, costo mostrato e avviso a schermo non visti).
-
-## v101 – 2026-11-28
-Funzione nuova: filiera cenere e sapone (igiene).
-- **Potassa:** la carbonaia produce anche 1 potassa (cenere) ogni 3 cicli (`POTASH_CAP` 30). **Sego:** il macellaio produce 1 sego per ciclo (`TALLOW_CAP` 30). Merci del Magazzino.
-- **Bottega del saponaio** (ramo Chiesa e Curia, titolo 4, dopo l'ospizio): 1 potassa + 1 sego → 3 **saponi** (`SOAP_CAP` 30), con la dispensa di bottega della v99.
-- **Sapone:** si consuma (1 ogni `SOAP_PER` = 12 abitanti al giorno); con sapone per il `SOAP_COVER` = 25% degli abitanti il rischio di ammalarsi (febbre, dissenteria, peste) scende fino a `SOAP_RED` = 40%.
-- Grafica, hint, pannello, mestiere (saponaio) e salari. Test: `tests/sapone.js`; `tests/storage.js` aggiornato. Non si commercia. Non verificato in un browser WebGL.
 
 ## v101 – 2026-11-28
 Funzione nuova: filiera cenere e sapone (igiene).
