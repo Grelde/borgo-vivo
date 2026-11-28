@@ -55,7 +55,7 @@ const c1=G.citizenMsg(1).x.join(' ');
 ok(/acqua fresca/.test(c1)&&/pozzo/.test(c1)&&/mercato/.test(c1)&&/barattare|scambiar/.test(c1),'titolo 1: acqua fresca, pozzo e mercato');
 ok(/fiume/.test(c1),'in partita sul fiume si parla del fiume');
 ok(G.citizenMsg(7)===null,'nessuna pergamena dei cittadini a titolo 7');
-S.rank=1;S.war.phase='none';S.proj={};for(const id of ['d1','wood','quarry','select','road','well','d3','store','d4','forester'])S.proj[id]=true;
+S.rank=1;S.war.phase='none';S.proj={};for(const id of ['d1','wood','quarry','select','well','d3','store','d4','forester'])S.proj[id]=true;
 for(const d of [0,2,4,6,8,10,12,14]){S.day=d;S.season=(d/2)%4|0;const l=G.adviceLine({...base,pop:99,dc:[0,99,99,99,99,99],houses:9,built:{wood:1,quarry:1,well:1}},Sim.regnoInfo(st0()));ok(!/guardaboschi|magazzin/i.test(l.t),'titolo 1, giorno '+d+': nessun consiglio su guardaboschi o magazzino: '+l.t);}
 ok(!/guardaboschi|magazzin/i.test(G.adviceLine({...base,sites:2},Sim.regnoInfo(st0())).t),'legno finito: niente guardaboschi');
 console.log(fails?`${fails} FALLITI su ${n}`:`GUIDA_OK ${n} controlli`);process.exit(fails?1:0);

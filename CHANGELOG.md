@@ -1,5 +1,14 @@
 # Changelog
 
+## v102 – 2026-11-28
+Cambio di regole: le strade si sbloccano nell'albero e costano pietra.
+- **Progetto «Strade selciate»** (`road`, ramo «Legno, pietra e ferro», titolo Villaggio, richiede il Muratore; costa 8 legno e 12 pietra). In modalità storia lo strumento Strada non è più iniziale: finché il progetto non è tuo la strada non si traccia e un messaggio spiega dove comprarlo. Fuori dalla modalità storia resta disponibile come prima.
+- **Costo in pietra:** ogni cella di strada consuma `ROAD_STONE` = 1 pietra, presa dalla pietra libera (quella già destinata ai cantieri non si tocca). Senza pietra il tracciato si ferma e compare «Non basta la pietra…» (al massimo un avviso ogni 2 secondi durante il trascinamento). Demolire una strada non restituisce la pietra. I sentieri che nascono dai passi restano gratuiti.
+- `Sim.paintRoad` ora ritorna `'ok'`, `'skip'` (cella occupata o già strada, nessun costo) o il motivo del rifiuto. Il pulsante Strada mostra il costo per cella.
+- Salvataggi: nessun cambio di formato (il progetto sta già in `S.proj`); le partite vecchie in modalità storia non hanno il progetto e dovranno comprarlo (le strade già posate restano).
+- **Test:** nuovo `tests/strade.js` (24 controlli); aggiornati `albero`, `regno`, `guida` (la strada non è più uno strumento iniziale). `lotti` fallisce già alla v99.1 senza queste modifiche.
+- Non verificato in un browser WebGL (pulsante, costo mostrato e avviso a schermo non visti).
+
 ## v101 – 2026-11-28
 Funzione nuova: filiera cenere e sapone (igiene).
 - **Potassa:** la carbonaia produce anche 1 potassa (cenere) ogni 3 cicli (`POTASH_CAP` 30). **Sego:** il macellaio produce 1 sego per ciclo (`TALLOW_CAP` 30). Merci del Magazzino.

@@ -1402,7 +1402,7 @@ const TOOLS=[
   {id:'nocut',label:'Bosco protetto',key:'j',nc:1,col:0x2f8f6a,hint:'Trascina: gli alberi di questa zona non vengono tagliati dai taglialegna (la zona si vede con un velo verde). Il sottobosco con le bacche resta finché ci sono gli alberi.'},
   {id:'cutok',label:'Togli protezione',nc:0,col:0xd9a03f,hint:'Trascina per togliere la protezione: gli alberi tornano tagliabili.'},
   {id:'undistrict',label:'Togli zona',key:'5',dt:0,col:0xd9553f,hint:'Trascina per cancellare un quartiere.'},
-  {id:'road',label:'Strada',key:'6',hint:'Trascina per tracciare una strada: resta a lungo anche senza passaggi, poi torna sentiero e sparisce. Puoi demolirla.'},
+  {id:'road',label:'Strada',key:'6',hint:'Trascina per selciare una strada: ogni cella costa pietra. Resta a lungo anche senza passaggi, poi torna sentiero e sparisce. Puoi demolirla (la pietra non torna).'},
   {id:'wood',label:'Taglialegna',key:'7',hint:'Vicino a un bosco. Rumoroso: le case vicine perdono attrattiva. Non taglia i boschi protetti (Zone e strade: Bosco protetto).'},
   {id:'quarry',label:'Cava',key:'8',hint:'Vicino alle rocce. Molto rumorosa: tienila lontana dalle case. I massi più grossi (e le zone gialle della mappa del suolo, tasto L) sono giacimenti ricchi: durano di più.'},
   {id:'forester',label:'Guardaboschi',key:'g',hint:'Pianta alberi nelle zone forestali. Servono circa 2 minuti perché crescano.'},
@@ -1486,7 +1486,7 @@ let tool='select';const toolBtns={};let drag=null,hover=null,pend=false;
 const costHTML=c=>(c.wood?`<span><i class="sw w"></i>${c.wood}</span>`:'')+(c.stone?`<span><i class="sw s"></i>${c.stone}</span>`:'')+(c.planks?`<span><i class="sw p"></i>${c.planks}</span>`:'')+(c.bricks?`<span><i class="sw b"></i>${c.bricks}</span>`:'')+(c.lime?`<span><i class="sw l"></i>${c.lime}</span>`:'');
 for(const t of TOOLS){
   const b=document.createElement('button');b.className='btn';b.type='button';
-  b.innerHTML=`<span class="nm">${t.label}${t.key?`<kbd>${t.key.toUpperCase()}</kbd>`:''}</span><span class="cs">${BT[t.id]?costHTML(BT[t.id].cost):''}</span>`;
+  b.innerHTML=`<span class="nm">${t.label}${t.key?`<kbd>${t.key.toUpperCase()}</kbd>`:''}</span><span class="cs">${BT[t.id]?costHTML(BT[t.id].cost):t.id==='road'?costHTML({stone:Sim.ROAD_STONE})+'<span>/cella</span>':''}</span>`;
   b.addEventListener('click',()=>setTool(t.id));$('tools').appendChild(b);toolBtns[t.id]=b;
 }
 function setTool(id){if(!Sim.owns(id)){toast('Questo progetto non è ancora tuo: compralo tra i Progetti del Re (🏛️).',true);return;}pend=false;hover=null;$('pbar').hidden=true;if(CATOF[id]&&CATOF[id]!==curCat)setCat(CATOF[id]);tool=id;ghost.visible=false;arrow.visible=false;$('rotBtn').style.display=(BT[id]&&!NOGATE[id])?'':'none';for(const k in toolBtns)toolBtns[k].classList.toggle('on',k===id);$('hint').textContent=(TOOL[id].hint||'')+((BT[id]&&!NOGATE[id])?' R = ruota: la freccia gialla è l\'ingresso.':'');if(id!=='select')select(null);ovLegend();groundDirty=true;if(document.body.classList.contains('touch')&&id!=='select')toast(TOOL[id].hint+(BT[id]?' Tocca o trascina sulla mappa, poi conferma con ✓.':''));}
@@ -1871,6 +1871,14 @@ function ptrUp(e){
   if(t&&!(wasPlace||pend))hover=null;
 }
 cv.addEventListener('contextmenu',e=>e.preventDefault());
+// v102: la strada costa pietra; se la pietra finisce (o il progetto non è tuo) il tracciato si ferma e il motivo compare una volta ogni due secondi
+let roadMsgT=0;
+function paintRoadCell(x,y){
+  const r=Sim.paintRoad(x,y);
+  if(r==='ok'||r==='skip')return true;
+  const now=performance.now();if(now-roadMsgT>2000){toast(r,true);roadMsgT=now;}
+  return false;
+}
 cv.addEventListener('pointerdown',e=>{
   cv.focus();cv.setPointerCapture(e.pointerId);const touch=e.pointerType==='touch';
   if(touch){document.body.classList.add('touch');ptrs.set(e.pointerId,{x:e.clientX,y:e.clientY});if(ptrs.size>=2){drag=null;startGest();return;}if(lockPtr)return;}
@@ -1883,7 +1891,7 @@ cv.addEventListener('pointerdown',e=>{
   if(tool==='select'){drag={m:'selpan',x:e.clientX,y:e.clientY,sx:e.clientX,sy:e.clientY,moved:false};return;}
   if(!c)return;
   if(isDist(tool)){drag={m:tool,a:c,b:c};return;}
-  if(tool==='road'){drag={m:'road',last:c};Sim.paintRoad(c.cx,c.cy);return;}
+  if(tool==='road'){drag={m:'road',last:c};paintRoadCell(c.cx,c.cy);return;}
   if(tool==='demolish'){const r=Sim.demolishAt(c.cx,c.cy);if(r&&r!=='ok')toast(r,true);return;}
   if(tool==='dowse'){const r=Sim.dowse(c.cx,c.cy);toast(r.msg,!r.ok);return;}
   if(BT[tool]){if(touch){hover=c;pend=true;drag={m:'place'};updPbar();return;}const a=anchor(tool,c),r=Sim.place(tool,a.x,a.y,rot);if(!r.ok)toast(r.msg,true);}
@@ -1907,7 +1915,7 @@ cv.addEventListener('pointermove',e=>{
   if(drag&&c){
     if(isDist(drag.m))drag.b=c;
     else if(drag.m==='road'){let x=drag.last.cx,y=drag.last.cy;const dx=Math.abs(c.cx-x),dy=Math.abs(c.cy-y),sx=x<c.cx?1:-1,sy=y<c.cy?1:-1;let er=dx-dy;
-      while(true){Sim.paintRoad(x,y);if(x===c.cx&&y===c.cy)break;const e2=2*er;if(e2>-dy){er-=dy;x+=sx;}if(e2<dx){er+=dx;y+=sy;}}drag.last=c;}
+      while(true){if(!paintRoadCell(x,y))break;if(x===c.cx&&y===c.cy)break;const e2=2*er;if(e2>-dy){er-=dy;x+=sx;}if(e2<dx){er+=dx;y+=sy;}}drag.last=c;}
   }
 });
 function endDrag(){

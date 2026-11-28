@@ -18,7 +18,7 @@ run(300);ok(Sim.msgCount()===0&&mil().length===0,'nessun messo e nessuna truppa'
 console.log('2) modalità storia: progetti e acquisti');
 story(3);
 ok(S.story&&S.rank===0,'si parte da Accampamento');
-ok(Sim.owns('d1')&&Sim.owns('wood')&&Sim.owns('quarry')&&Sim.owns('select')&&Sim.owns('road'),'strumenti iniziali: quartiere residenziale, taglialegna, cava, strade');
+ok(Sim.owns('d1')&&Sim.owns('wood')&&Sim.owns('quarry')&&Sim.owns('select')&&!Sim.owns('road'),'strumenti iniziali: quartiere residenziale, taglialegna, cava (le strade sono un progetto)');
 ok(!Sim.owns('chapel')&&!Sim.owns('well')&&!Sim.owns('d2')&&!Sim.owns('watchtower'),'gli edifici avanzati non sono ancora tuoi');
 let r=Sim.buyProject('chapel');ok(!r.ok&&/Villaggio/.test(r.msg),'cappella bloccata fino al titolo di Villaggio: '+r.msg);
 S.rank=2;S.stock.wood=5;S.stock.stone=5;r=Sim.buyProject('chapel');ok(!r.ok&&/Non basta/.test(r.msg),'senza risorse non si compra: '+r.msg);

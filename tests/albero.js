@@ -158,7 +158,7 @@ console.log('9) copertura: ogni strumento della palette sta nell\'albero (tranne
   const src=require('fs').readFileSync(__dirname+'/../src/render.js','utf8');
   const a=src.indexOf('const TOOLS=['),b=src.indexOf('const TOOL=Object.fromEntries');
   const tools=[...src.slice(a,b).matchAll(/\{id:'([a-z0-9]+)',label:/g)].map(m=>m[1]);
-  const START=['select','pan','demolish','d1','undistrict','road','wood','quarry'];
+  const START=['select','pan','demolish','d1','undistrict','wood','quarry'];
   const free=tools.filter(t=>!Sim.PROJ.some(p=>p.id===t)&&!(Sim.OWN_VIA[t]&&Sim.PROJ.some(p=>p.id===Sim.OWN_VIA[t])));
   ok(tools.length>=50,'letti gli strumenti della palette ('+tools.length+')');
   ok(free.every(t=>START.includes(t)),'strumenti fuori dall\'albero oltre a quelli iniziali: '+free.filter(t=>!START.includes(t)).join(', ')+' (ogni novità va messa nell\'albero con titolo e ramo)');
