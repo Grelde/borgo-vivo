@@ -1,5 +1,11 @@
 # Changelog
 
+## v104 – 2026-11-28
+Funzione nuova: Follone (finitura del tessuto).
+- **Follone** (ramo Tessile e cuoio, titolo 6, dopo il tessitore): sulla riva di lago o fiume (magli ad acqua), 2 posti, puzza (`ATTR` negativo). Il follatore trasforma 1 tessuto del telaio + 1 argilla (terra da follone, dalla dispensa/Magazzino) in 1 **panno follato** (`b.out.fulled`).
+- **Sarto:** dai panni follati ricava 3 abiti invece di 2 (come con le pezze tinte; ordine: tinte, follate, tessuto semplice).
+- Grafica, hint, pannello, mestiere (follatore) e salari. Test: `tests/follone.js`. Non commerciabile. Non verificato in un browser WebGL.
+
 ## v103 – 2026-11-28
 «Vita e comunità» ha ora svaghi: Altalena e giochi, Lavatoio, Campo dei giochi, Giostra.
 - **Quattro edifici nuovi** (senza addetti, ognuno col suo modello 3D): Altalena e giochi 5×5 (+2 felicità entro 30 celle, titolo Villaggio), Lavatoio 5×4 (+2 entro 30, Villaggio, richiede il pozzo), Campo dei giochi 8×8 (+3 entro 42, Borgo, richiede l'altalena), Giostra 7×7 (+5 entro 54, Terra murata, richiede il campo dei giochi).
