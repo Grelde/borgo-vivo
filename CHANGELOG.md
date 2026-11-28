@@ -23,6 +23,13 @@ Funzione nuova: filiera cenere e sapone (igiene).
 - **Sapone:** si consuma (1 ogni `SOAP_PER` = 12 abitanti al giorno); con sapone per il `SOAP_COVER` = 25% degli abitanti il rischio di ammalarsi (febbre, dissenteria, peste) scende fino a `SOAP_RED` = 40%.
 - Grafica, hint, pannello, mestiere (saponaio) e salari. Test: `tests/sapone.js`; `tests/storage.js` aggiornato. Non si commercia. Non verificato in un browser WebGL.
 
+## v101 – 2026-11-28
+Funzione nuova: filiera cenere e sapone (igiene).
+- **Potassa:** la carbonaia produce anche 1 potassa (cenere) ogni 3 cicli (`POTASH_CAP` 30). **Sego:** il macellaio produce 1 sego per ciclo (`TALLOW_CAP` 30). Merci del Magazzino.
+- **Bottega del saponaio** (ramo Chiesa e Curia, titolo 4, dopo l'ospizio): 1 potassa + 1 sego → 3 **saponi** (`SOAP_CAP` 30), con la dispensa di bottega della v99.
+- **Sapone:** si consuma (1 ogni `SOAP_PER` = 12 abitanti al giorno); con sapone per il `SOAP_COVER` = 25% degli abitanti il rischio di ammalarsi (febbre, dissenteria, peste) scende fino a `SOAP_RED` = 40%.
+- Grafica, hint, pannello, mestiere (saponaio) e salari. Test: `tests/sapone.js`; `tests/storage.js` aggiornato. Non si commercia. Non verificato in un browser WebGL.
+
 ## v100.1 – 2026-11-28
 Ritocco di bilanciamento e test sul clero/Diocesi (nessuna funzione nuova).
 - **Messi più frequenti:** ogni 5-8 giorni (prima 6-10), come le famiglie in cerca di casa. Con ~1,8 Favori a messo sono circa 0,25 Favori al giorno, che si sommano alla Curia (fino a 0,25-0,5 al giorno con Fede alta) e ai monaci dell'abbazia. L'intero ramo «Chiesa e Curia» costa 37 Favori.
