@@ -1,5 +1,14 @@
 # Changelog
 
+## v107 – 2026-11-28
+Funzione nuova: Scuderia e maniscalco (cavalli).
+- **Scuderia** (ramo Difesa, titolo 6, dopo la caserma): il maniscalco alleva 1 **cavallo** da 3 grano (oltre la riserva dei Granai) + 1 barra di ferro + 1 cuoio, fino a `HORSE_CAP` = 6.
+- **Mantenimento:** ogni cavallo mangia `HORSE_FEED` = 0,5 grano al giorno (solo oltre la riserva dei Granai); dopo 4 giorni senza cibo ne muore uno.
+- **Trasporti:** con almeno un cavallo e un carro anche chi non lavora al Magazzino porta 3 pezzi per viaggio (invece di 2 col solo carro).
+- **Difesa:** ogni cavallo aggiunge `HORSE_DEF` = 0,03 alla difesa (`raidPower`).
+- Lo Scriptorium richiesto non si duplica: l'altra chat l'ha già inserito come progetto dell'abbazia (v99).
+- Grafica, hint, pannello, mestiere (maniscalco) e salari. Test: `tests/scuderia.js`; `tests/storage.js` aggiornato. Non commerciabile. Non verificato in un browser WebGL.
+
 ## v106 – 2026-11-28
 Funzione nuova: Vetreria (vetrate).
 - **Vetreria** (ramo Legno, titolo 5, dopo vasaio e carbonaia): 2 pietra + 1 potassa + 1 carbone (o 3 legni con legno ≥30) → 2 **vetri** (`GLASS_CAP` 30), con la dispensa di bottega.
