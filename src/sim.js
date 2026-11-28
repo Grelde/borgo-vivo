@@ -66,7 +66,9 @@ const BT={
   // v65: il cerusico (barbiere-chirurgo medievale) cura i feriti; l'addetto deve aver frequentato la scuola (sa leggere e scrivere)
   surgeon:{name:'Bottega del cerusico',w:6,h:6,cost:{wood:14,stone:8,planks:4},time:12,slots:1,want:1},
   cemetery:{name:'Cimitero',w:9,h:4,cost:{wood:6,stone:10},time:12,slots:0,want:0},
-  church:{name:'Chiesa',w:9,h:9,cost:{wood:10,stone:16,planks:8,lime:8},time:20,slots:0,want:0},
+  // v93: la chiesa ha un posto per il prete (o il monaco): senza di lui non conta per case, preghiera e malattie. Il monastero ha 3 posti per i monaci.
+  church:{name:'Chiesa',w:9,h:9,cost:{wood:10,stone:16,planks:8,lime:8},time:20,slots:1,want:1},
+  monastery:{name:'Monastero',w:9,h:9,cost:{wood:24,stone:30,planks:8,lime:6},time:24,slots:3,want:2},
   // v55: tenda dei senza casa (la costruiscono da soli vicino al centro; si smonta, con metà dei materiali recuperati, quando la famiglia si trasferisce in una casa)
   tent:{name:'Tenda',w:2,h:2,cost:{wood:4,stone:0},time:6,slots:0,want:0,auto:true},
   well:{name:'Pozzo',w:2,h:2,cost:{wood:2,stone:6},time:6,slots:0,want:0},
@@ -81,7 +83,7 @@ const BT={
 };
 // attrattiva: [forza, raggio in celle]. Positivo = piacevole, negativo = rumore e disagio.
 const ATTR={church:[4,36],sawmill:[-2.5,21],tannery:[-3.5,24],well:[2.5,24],stall:[1.2,18],wood:[-3,24],quarry:[-4.5,33],mine:[-5,36],farm:[-1.5,18],forester:[0.6,18],granary:[-0.8,15],mill:[-1.5,21],inn:[1,21],sheepfold:[-0.8,15],school:[1,18],infirmary:[0.5,15],cemetery:[-0.5,15],plaza:[3.2,30],flowers:[0.9,12],statue:[2,21],carpenter:[-1.2,18],mason:[-1.2,18],smithy:[-1.8,21],bakery:[0.4,15],weaver:[-0.3,12],tailor:[0.2,12],mercery:[0.8,18],fisher:[-0.3,12],hunter:[-0.4,12],tavern:[1.6,24],hall:[2.6,30],taxoffice:[-0.5,15]};
-ATTR.watchtower=[0.4,15];ATTR.barracks=[-0.6,15];ATTR.surgeon=[0.3,15];
+ATTR.watchtower=[0.4,15];ATTR.barracks=[-0.6,15];ATTR.surgeon=[0.3,15];ATTR.monastery=[2,30];
 const DECO={flowers:1,statue:1};
 const NOGATE={house:1,stall:1,flowers:1,statue:1,plaza:1,well:1,cemetery:1,tent:1};
 // Tempo (v20): 1 anno di vita = AGEY secondi; un'annata del calendario (4 stagioni) = YEARL secondi = 10 anni di vita.
@@ -95,8 +97,18 @@ const YEARL=SEASON_DAYS*4*DAY;
 // v65: la scuola ha 10 posti (iscritti dai 6 ai 14 anni); chi non trova posto non studia. EDUREQ = edifici in cui lavora solo chi ha studiato.
 // Una bottega con almeno un addetto istruito rende il 30% in più (EDU_BLD). IMM_LIT = probabilità (10%) che chi arriva da fuori sappia già leggere e scrivere; HIRE_COST = argento per assumere da fuori una persona istruita (`hireEducated`).
 const SCHOOL_CAP=10,HEAL_R=45;
-const EDUREQ={taxoffice:1,school:1,mercery:1,surgeon:1},EDU_BLD=1.3,IMM_LIT=0.10,HIRE_COST=25;
-const canWorkAt=(v,type)=>!EDUREQ[type]||!!v.schooled;
+const EDUREQ={taxoffice:1,school:1,mercery:1,surgeon:1,church:1,monastery:1},EDU_BLD=1.3,IMM_LIT=0.10,HIRE_COST=25;
+// v93: chiesa e monastero sono serviti solo dal clero (`v.cleric` = 'monk' o 'priest'), che non lavora altrove: il monaco che ha guidato la carovana, poi i sacerdoti mandati dalla Diocesi.
+const CLERIC_BLD={church:1,monastery:1};
+const canWorkAt=(v,type)=>CLERIC_BLD[type]?!!v.cleric:(!v.cleric&&(!EDUREQ[type]||!!v.schooled));
+// v93: clero. Il monaco (carovana) e i sacerdoti mandati dalla Diocesi sono uomini istruiti, senza famiglia, che servono solo chiesa e monastero.
+const CLERIC_TITLE={monk:'Fra',priest:'Don'};
+function makeCleric(v,kind,logTxt){
+  v.cleric=kind;v.sex='M';v.schooled=true;v.edu=Math.max(v.edu||0,300);
+  const first=pick(MNAMES);v.name=CLERIC_TITLE[kind]+' '+first;
+  const r=reg.get(v.id);if(r){r.name=v.name;r.sex='M';r.schooled=true;r.cleric=kind;}
+  if(logTxt)logV(v,logTxt);
+}
 function arrivalLit(v,sure){if(sure||Math.random()<IMM_LIT){v.schooled=true;v.edu=300;const r=reg.get(v.id);if(r)r.schooled=true;}}
 // malattie: durata [min,max] in secondi, mortalità al secondo
 const DIS={
@@ -104,7 +116,7 @@ const DIS={
   flux:{n:'Dissenteria',dur:[30,60],mort:0.0007},
   plague:{n:'Peste',dur:[70,120],mort:0.0035}
 };
-const TRADENAME={granary:'granaiolo',wood:'taglialegna',quarry:'cavatore',mine:'minatore',forester:'guardaboschi',farm:'contadino',store:'magazziniere',mill:'mugnaio',school:'maestro',inn:'oste',sheepfold:'pastore',infirmary:'erborista',carpenter:'falegname',mason:'muratore',smithy:'fabbro',bakery:'panettiere',weaver:'tessitore',tailor:'sarto',fisher:'pescatore',hunter:'cacciatore',tavern:'taverniere',hall:'musicante',mercery:'merciaio',claypit:'argillaio',brickworks:'fornaciaio',limekiln:'calcinaio',saltworks:'salinaro',tannery:'conciatore',shipyard:'calafato',armory:'armaiolo',bowyer:'arcaio',sawmill:'segantino',cooper:'bottaio',wheelwright:'carradore',cobbler:'calzolaio',butcher:'macellaio',smokehouse:'affumicatore',dairy:'casaro',brewery:'birraio',winery:'vinaio',retting:'maceratore',ropewalk:'cordaio',dyehouse:'tintore',charcoal:'carbonaio',smelter:'fonditore',barracks:'guerriero',surgeon:'cerusico',taxoffice:'esattore'};
+const TRADENAME={granary:'granaiolo',wood:'taglialegna',quarry:'cavatore',mine:'minatore',forester:'guardaboschi',farm:'contadino',store:'magazziniere',mill:'mugnaio',school:'maestro',inn:'oste',sheepfold:'pastore',infirmary:'erborista',carpenter:'falegname',mason:'muratore',smithy:'fabbro',bakery:'panettiere',weaver:'tessitore',tailor:'sarto',fisher:'pescatore',hunter:'cacciatore',tavern:'taverniere',hall:'musicante',mercery:'merciaio',claypit:'argillaio',brickworks:'fornaciaio',limekiln:'calcinaio',saltworks:'salinaro',tannery:'conciatore',shipyard:'calafato',armory:'armaiolo',bowyer:'arcaio',sawmill:'segantino',cooper:'bottaio',wheelwright:'carradore',cobbler:'calzolaio',butcher:'macellaio',smokehouse:'affumicatore',dairy:'casaro',brewery:'birraio',winery:'vinaio',retting:'maceratore',ropewalk:'cordaio',dyehouse:'tintore',charcoal:'carbonaio',smelter:'fonditore',barracks:'guerriero',surgeon:'cerusico',taxoffice:'esattore',church:'prete',monastery:'monaco'};
 // tratti di carattere (negativi): ogni abitante ne ha al massimo uno; i figli lo ereditano da un genitore con probabilità 35%
 const TRAITS={pigro:{n:'Pigro',d:'Lavora più lentamente e controvoglia.'},cagionevole:{n:'Cagionevole',d:'Si ammala più facilmente.'},brontolone:{n:'Brontolone',d:'Si lamenta di tutto: è sempre meno felice degli altri.'},litigioso:{n:'Litigioso',d:'Litiga con chi vive in casa e ne abbassa la felicità.'}};
 const TRAITK=Object.keys(TRAITS);
@@ -489,7 +501,7 @@ function init(sd,mode,diff,opt){
   buildings.clear();stCache=null;villagers=[];vmap.clear();reg.clear();resv.clear();plantResv.clear();nextId=1;guests.length=0;
   S.t=0;S.cartTrips=0;S.fishN=0;S.boatWear=0;S.bargeTrips=0;S.wtype={spear:0,sword:0,bow:0};S.festA=[];S.fests=0;festSeq=0;S.edicts=EDICT0();S.births=0;S.deaths=0;S.buried=0;S.unburied=0;S.extra={};S.wh={wood:0,stone:0,iron:0};S.xf={wood:0,stone:0,iron:0};S.stock={wood:30,stone:10,iron:0,grain:0,flour:0,planks:0,tools:0,cloth:0,clothes:0,bread:0,fish:0,meat:0,game:0,rope:0,charcoal:0,bars:0,weapons:0,clay:0,bricks:0,lime:0,salt:0,cured:0,cheese:0,beer:0,wine:0,hides:0,leather:0,shoes:0,barrels:0,carts:0,pitch:0,boats:0,barges:0};S.inflight={wood:0,stone:0,iron:0};S.grow=0;S.left=0;S.att={joy:0,unemp:0,a:0,bonus:0};S.pet=[];S.petNext=0;S.petSeq=0;S.petOk=0;S.petNo=0;S.petLate=0;S.arrivedFam=0;S.barters=0;S.helps=0;S.visits=0;S.settled=0;S.season=0;S.year=1;S.frozen=false;acc.a1=0;acc.a05=0;acc.farm=0;acc.attr=99;for(const k in told)delete told[k];
   S.deathsBy={age:0,cold:0,hunger:0,ill:0};S.plague={on:false,since:0,dead:0};S.inherits=0;S.cured=0;S.sickTot=0;S.moves=0;S.made={};S.delivered=0;S.coins=COINS0;S.fin=mkFin();S.taxDay=-1;S.taxRate='normal';S.ledger={snap:null,rows:[]};S.routes=mkRoutes();S.tradeOpt={sell:true,buy:true};S.tlog=[];S.trade={sold:0,bought:0,visits:0};
-  S.story=!!(opt&&opt.story);S.rank=0;S.proj={};S.edp=1;S.msgs=[];S.raid=raid0();S.wolf=wolf0();S.war=war0();S.rk=0;
+  S.story=!!(opt&&opt.story);S.rank=0;S.proj={};S.edp=1;S.msgs=[];S.raid=raid0();S.wolf=wolf0();S.war=war0();S.rk=0;S.dio=dio0();
   let okT=false,att=0;const base=(sd||7)|0;
   for(;att<48&&!okT;att++){genTerrain(S.mode,base,att);okT=terrainOK(S.mode);}
   S.seed=base;S.mapTries=att;S.mapOK=okT;
@@ -501,7 +513,9 @@ function init(sd,mode,diff,opt){
   windP=null;computeEnv();
   updClock();
   addBuilding('store',(CT-1)*SC,(CT-1)*SC,true,{center:true});
-  for(let k=0;k<3;k++){const v=addVillager(cx2w((CT-1)*SC+1+k*2),cy2w((CT-1)*SC+9),22+k*4);arrivalLit(v,true);logV(v,'Partito da Rocca Nera con la carovana: uno dei primi abitanti del borgo.');}
+  for(let k=0;k<3;k++){const v=addVillager(cx2w((CT-1)*SC+1+k*2),cy2w((CT-1)*SC+9),22+k*4);arrivalLit(v,true);logV(v,'Partito da Rocca Nera con la carovana: uno dei primi abitanti del borgo.');
+    // v93: uno dei tre è il monaco che ha condotto la carovana fin qui: servirà nella prima chiesa
+    if(k===2)makeCleric(v,'monk','Il monaco che ha condotto la carovana fin qui: servirà nella prima chiesa del borgo.');}
   computeAttr();
   hooks.trees();hooks.rocks();hooks.saps();hooks.ground();
 }
@@ -907,7 +921,7 @@ function moveV(v,dt){
 }
 function nearestOf(type,cell,maxd){
   let best=null,bd=maxd*maxd;const cx=cell%N,cy=(cell/N)|0;
-  for(const b of buildings.values()){if(b.type!==type||b.state!=='done')continue;const d=(b.cell%N-cx)**2+((b.cell/N|0)-cy)**2;if(d<bd){bd=d;best=b;}}
+  for(const b of buildings.values()){if(b.type!==type||b.state!=='done'||(type==='church'&&!b.workers.length))continue;const d=(b.cell%N-cx)**2+((b.cell/N|0)-cy)**2;if(d<bd){bd=d;best=b;}}
   return best;
 }
 // v62: i materiali si consegnano al Magazzino più vicino; il centro cittadino solo se non c'è nessun Magazzino
@@ -1405,7 +1419,7 @@ function festTick(){
       }
     }
     if(f.st==='ready'&&((S.ph==='work'&&S.f>=FEST.from)||S.ph==='evening')){
-      f.st='on';f.q=festQ(f);f.att=0;
+      f.st='on';f.q=festQ(f);f.att=0;festAle();
       hooks.toast(f.q>=0.9?'Comincia la festa di paese! La piazza è addobbata e tutti si radunano.':'Comincia la festa di paese, ma i preparativi sono stati scarsi: sarà una festa modesta.');
     }else if(f.st==='on'&&S.ph==='night'){
       f.st='cool';f.glowT=S.t+FEST.glowT;f.coolT=S.t+FEST.cool;S.fests=(S.fests|0)+1;
@@ -1439,7 +1453,7 @@ function startWork(v){
   if(WS[b.type]){startShop(v,b);return;}
   if(b.type==='granary'){startGranary(v,b);return;}
   if(b.type==='store'){if(findBuild(v,true))return;if(findHaul(v))return;if(findBuild(v))return;if(tryCollect(v))return;if(!b.center&&startTransfer(v,b))return;v.state='wait';v.timer=2.5;return;}
-  if(b.type==='school'||b.type==='infirmary'){
+  if(b.type==='school'||b.type==='infirmary'||CLERIC_BLD[b.type]){
     if(v.cell===b.entrance){v.state='wait';v.timer=3;}else if(route(v,b.cell,b.id))v.state='toWork';else{v.state='wait';v.timer=3;}
     return;
   }
@@ -1986,14 +2000,15 @@ function rebalanceJobs(){
 function assignJobs(){
   const all=[...buildings.values()].filter(b=>b.state==='done'&&BT[b.type].slots>0);
   const order=all.filter(b=>b.type==='store').concat(all.filter(b=>b.type!=='store'));
-  let free=villagers.filter(v=>!v.job&&!v.duty&&!v.child&&!v.ill);
+  let free=villagers.filter(v=>!v.job&&!v.duty&&!v.child&&!v.ill&&!v.cleric);
   const reserve=0;
   const wantOf=b=>b.sur?0:(b.type==='store'&&b.center&&villagers.length<9)?Math.min(b.want,Math.max(1,Math.floor(villagers.length/3))):b.want;
   for(const b of order){const wn=wantOf(b);while(b.workers.length>wn){const id=b.workers.pop();release(id);}}
   // v65: negli edifici per istruiti non può restare chi non ha studiato (salvataggi vecchi, eredità)
-  for(const b of order)if(EDUREQ[b.type])for(const id of b.workers.slice()){const w=vmap.get(id);if(w&&!w.schooled){b.workers=b.workers.filter(x=>x!==id);release(id);}}
+  for(const b of order)if(EDUREQ[b.type])for(const id of b.workers.slice()){const w=vmap.get(id);if(w&&!canWorkAt(w,b.type)){b.workers=b.workers.filter(x=>x!==id);release(id);}}
   // un addetto per edificio alla volta, cosi' con pochi abitanti nessun mestiere resta scoperto
   for(let pass=1;pass<=3;pass++)for(const b of order){
+    if(CLERIC_BLD[b.type])continue;
     const isStore=b.type==='store',wn=Math.min(wantOf(b),pass);
     while(b.workers.length<wn&&(isStore||free.length>reserve)){
       const cand=free.filter(v=>(v.state==='idle'||v.state==='sleep'||v.state==='eat'||v.state==='wait')&&!v.carry&&canWorkAt(v,b.type));if(!cand.length)break;
@@ -2003,11 +2018,23 @@ function assignJobs(){
     }
   }
   for(const b of order){
-    if(b.workers.length>0||wantOf(b)<1||free.length>0||b.type==='surgeon')continue;
-    let donor=null;for(const d of order)if(d!==b&&d.type!=='store'&&d.workers.length>=2&&(!donor||d.workers.length>donor.workers.length))donor=d;
+    if(b.workers.length>0||wantOf(b)<1||free.length>0||b.type==='surgeon'||CLERIC_BLD[b.type])continue;
+    let donor=null;for(const d of order)if(d!==b&&d.type!=='store'&&!CLERIC_BLD[d.type]&&d.workers.length>=2&&(!donor||d.workers.length>donor.workers.length))donor=d;
     if(!donor)break;
     const di=donor.workers.findLastIndex(x=>{const w=vmap.get(x);return w&&canWorkAt(w,b.type);});if(di<0)continue;
     const id=donor.workers.splice(di,1)[0];release(id);const v=vmap.get(id);if(v){setJob(v,b);b.workers.push(id);}
+  }
+  // v93: il clero (monaco della carovana, sacerdoti della Diocesi) va a chiesa e monastero, prima le chiese. Se una chiesa viene demolita o il suo prete muore, chi resta libero prende il posto vuoto di un'altra.
+  const freeCl=villagers.filter(v=>v.cleric&&!v.job&&!v.child&&!v.ill&&!v.carry&&!v.cargo&&!v.task);
+  for(const b of order.filter(x=>CLERIC_BLD[x.type]).sort((a,c)=>(a.type==='church'?0:1)-(c.type==='church'?0:1))){
+    const wn=wantOf(b);
+    while(b.workers.length<wn&&freeCl.length){
+      let best=null,bd=1e9;for(const v of freeCl){const d=(v.x-cx2w(b.cell%N))**2+(v.z-cy2w((b.cell/N)|0))**2;if(d<bd){bd=d;best=v;}}
+      freeCl.splice(freeCl.indexOf(best),1);
+      release(best.id);best.path=[];best.moving=false;best.inside=false;best.state='idle'; // lascia le faccende di casa
+      setJob(best,b);b.workers.push(best.id);
+      logV(best,(best.cleric==='monk'?'Il monaco':'Il prete')+' prende servizio: '+BT[b.type].name+'.');
+    }
   }
   for(const b of buildings.values())if(b.workers.length){b.workers=b.workers.filter(id=>{const v=vmap.get(id);return v&&v.job===b.id;});}
   trackVacancies();
@@ -2401,7 +2428,7 @@ function trySpawnHouse(){
 }
 function nearDone(type,cell,r){
   const cx=cell%N,cy=(cell/N)|0;
-  for(const b of buildings.values()){if(b.type!==type||b.state!=='done')continue;if(Math.hypot(b.cell%N-cx,(b.cell/N|0)-cy)<=r)return true;}
+  for(const b of buildings.values()){if(b.type!==type||b.state!=='done'||(type==='church'&&!b.workers.length))continue;if(Math.hypot(b.cell%N-cx,(b.cell/N|0)-cy)<=r)return true;}
   return false;
 }
 function chooseTier(b,shopOnly){
@@ -2443,7 +2470,8 @@ function schooledIn(b){for(const id of b.members){const v=vmap.get(id);if(v&&v.s
 // chiesa (20, solo dal livello 2 in poi: ai livelli bassi non conta e il punteggio si calcola sugli altri tre)
 function needsOf(b){
   const f=b.flags,ch=b.level>=2;
-  const food=(f.food?20:0)+(b.hungry<10?10:0);
+  // v93: con l'elemosina della chiesa (albero sacerdotale) chi ha una chiesa servita vicino riceve pane anche quando il cibo scarseggia
+  const food=(f.food?20:0)+(b.hungry<10?10:0)+(!f.food&&f.church&&owns('c_alms')?8:0);
   const home=(f.heat?10:0)+8*Math.min(1,b.goods.firewood/fuelNeed())+(f.attr?4:0)+(b.members.length<=capOf(b)?3:0);
   const water=f.water?25:0,church=ch&&f.church?20:0;
   return {food,home,water,church,hasChurch:ch,max:ch?100:80};
@@ -2549,7 +2577,7 @@ function birthTick(b){
   const bonus=S.edicts.birthBonus;
   b.birthT=S.t+DAY*(bonus?(1+Math.random()*2):(2+Math.random()*3));
   if(b.members.length>=capOf(b)+2||b.hungry>=30||!b.flags.heat||b.well<30)return;
-  const ad=b.members.map(id=>vmap.get(id)).filter(v=>v&&!v.child&&v.age>=17&&v.age<50&&!v.ill);
+  const ad=b.members.map(id=>vmap.get(id)).filter(v=>v&&!v.child&&v.age>=17&&v.age<50&&!v.ill&&!v.cleric);
   if(ad.length<2||Math.random()>(bonus?0.9:0.7))return;
   const hd=b.head&&vmap.get(b.head);
   const pt=[ad[0].trait,ad[1].trait].filter(Boolean);
@@ -2627,7 +2655,7 @@ function inherit(v,h,jobId,wasHead){
   if(!heir)return;
   if(wasHead){h.head=heir.id;S.inherits++;logV(heir,'Diventa capofamiglia dopo la morte di '+v.name+'.');tell('heirhead','Il capofamiglia è morto: il ruolo passa al più anziano degli adulti di casa.');}
   const jb=jobId&&buildings.get(jobId);
-  const jh=jb&&EDUREQ[jb.type]&&!heir.schooled?ms.find(x=>!x.ill&&!x.job&&x.schooled):heir;
+  const jh=jb&&CLERIC_BLD[jb.type]?null:jb&&EDUREQ[jb.type]&&!heir.schooled?ms.find(x=>!x.ill&&!x.job&&x.schooled):heir;
   if(jb&&jh&&jb.state==='done'&&BT[jb.type].slots>0&&!jh.job&&!jh.ill){
     setJob(jh,jb);jh.duty=false;jh.inh=true;jb.workers.push(jh.id);S.inherits++;
     logV(jh,'Eredita il posto di '+TRADENAME[jb.type]+' di '+v.name+'.');
@@ -2662,7 +2690,7 @@ function lifeTick(){
     needsTick(v,hasPlaza);v.joy=joyOf(v);skillTick(v);wageTick(v);
     // chi resta a lungo molto infelice se ne va (mai sotto gli 8 abitanti)
     if(!v.child&&v.joy<25)v.sad++;else v.sad=Math.max(0,v.sad-2);
-    if(v.sad>=DAY*1.5&&villagers.length-leavers.length>8)leavers.push(v);
+    if(v.sad>=DAY*1.5&&villagers.length-leavers.length>8&&!v.cleric)leavers.push(v); // v93: il clero ha giurato di restare
     if(v.child&&v.age>=14){
       v.child=false;v.schooled=v.edu>=300;
       const ft0=h?famTrade(h):null,ft=ft0&&canWorkAt(v,ft0)?ft0:null;
@@ -2693,7 +2721,7 @@ function lifeTick(){
 function careNear(cell){
   const cx=cell%N,cy=(cell/N)|0;
   for(const b of buildings.values()){
-    if(b.type!=='infirmary'||b.state!=='done'||!b.workers.length)continue;
+    if((b.type!=='infirmary'&&b.type!=='monastery')||b.state!=='done'||!b.workers.length)continue; // v93: l'infermeria del monastero cura anche gli esterni
     if(Math.hypot(b.cell%N-cx,(b.cell/N|0)-cy)<=HEAL_R)return true;
   }
   return false;
@@ -2723,7 +2751,7 @@ function outbreakP(hs){
   for(const h of hs){if(h.members.length>capOf(h))crowd++;if(h.hungry>=30)hung++;}
   if(crowd*3>hs.length)f+=0.5;
   if(hung*3>hs.length)f+=0.5;
-  if(countDone('church'))f*=0.6;
+  if([...buildings.values()].some(b=>b.type==='church'&&b.state==='done'&&b.workers.length))f*=0.6;
   if(countDone('infirmary'))f*=0.6;
   if(S.edicts.quarantine)f*=0.5;
   return 0.00015*f;
@@ -2898,10 +2926,10 @@ const dutyIdle=h=>{for(const id of h.members){const v=vmap.get(id);if(v&&!v.chil
 const marketMember=h=>freeMember(h)||dutyIdle(h);
 function dutyPass(){
   // se un mestiere produttivo (taglialegna, cava...) è senza addetti, o ha perso da poco un addetto (v87.1, `vacancyOpen`), ogni casa lascia almeno un adulto libero per il lavoro
-  let unmet=0;for(const b of buildings.values())if(b.state==='done'&&BT[b.type].slots>0&&b.type!=='store'&&!b.sur&&b.want>=1&&(b.workers.length<1||vacancyOpen(b)))unmet++;
+  let unmet=0;for(const b of buildings.values())if(b.state==='done'&&BT[b.type].slots>0&&b.type!=='store'&&!CLERIC_BLD[b.type]&&!b.sur&&b.want>=1&&(b.workers.length<1||vacancyOpen(b)))unmet++;
   for(const h of buildings.values()){
     if(h.type!=='house'||h.state!=='done')continue;
-    const m=h.members.map(id=>vmap.get(id)).filter(v=>v&&!v.child&&!v.ill);
+    const m=h.members.map(id=>vmap.get(id)).filter(v=>v&&!v.child&&!v.ill&&!v.cleric);
     const extras=(h.craft?1:0)+(h.bake?1:0)+(h.weave?1:0)+(h.tailor?1:0);
     let want=Math.min(m.length,2+extras);if(unmet>0)want=Math.min(want,Math.max(1,m.length-1));let have=0;
     for(const v of m)if(v.duty)have++;
@@ -3179,7 +3207,7 @@ function tradeTick(){
 // Fuori dalla modalità storia (test) tutto è disponibile e non arrivano né messi né nemici. S.msgs è la coda delle pergamene del messo (le legge l'interfaccia).
 const RANK_NAMES=['Accampamento','Casale','Villaggio','Borgo','Borgo fortificato','Terra murata','Città','Capitale del Regno'];
 // v52: albero della conoscenza. Ogni progetto sta in un ramo (br) e può avere prerequisiti (req): per comprarlo bisogna già possedere quei progetti oltre ad avere il titolo giusto.
-const BRANCHES=[{id:'vita',n:'Vita e comunità'},{id:'legno',n:'Legno, pietra e ferro'},{id:'campi',n:'Campi e cibo'},{id:'tessile',n:'Tessile e cuoio'},{id:'commercio',n:'Commercio e ospitalità'},{id:'difesa',n:'Difesa'},{id:'decoro',n:'Decoro e feste'},{id:'editti',n:'Editti del Re'}];
+const BRANCHES=[{id:'vita',n:'Vita e comunità'},{id:'legno',n:'Legno, pietra e ferro'},{id:'campi',n:'Campi e cibo'},{id:'tessile',n:'Tessile e cuoio'},{id:'commercio',n:'Commercio e ospitalità'},{id:'difesa',n:'Difesa'},{id:'decoro',n:'Decoro e feste'},{id:'clero',n:'Chiesa e monasteri'},{id:'editti',n:'Editti del Re'}];
 const PROJ=[
   {id:'well',br:'vita',rank:1,cost:{wood:10,stone:6}},{id:'dowse',br:'vita',rank:1,cost:{wood:6}},{id:'d3',br:'commercio',rank:1,cost:{wood:12}},{id:'store',br:'commercio',rank:1,cost:{wood:18,stone:8}},{id:'d4',br:'legno',rank:1,cost:{wood:8}},{id:'forester',br:'legno',rank:1,req:['d4'],cost:{wood:10}},
   {id:'church',br:'vita',rank:2,cost:{wood:20,stone:30}},{id:'d2',br:'campi',rank:2,cost:{wood:14}},{id:'granary',br:'campi',rank:2,req:['d2'],cost:{wood:16,stone:8}},{id:'nocut',br:'legno',rank:2,req:['d4'],cost:{wood:6}},{id:'carpenter',br:'legno',rank:2,req:['d4'],cost:{wood:16,stone:8}},{id:'mason',br:'legno',rank:2,cost:{wood:12,stone:16}},{id:'claypit',br:'legno',rank:2,req:['mason'],cost:{wood:10,stone:6}},{id:'fisher',br:'campi',rank:2,cost:{wood:12}},{id:'hunter',br:'campi',rank:2,cost:{wood:12}},
@@ -3195,12 +3223,17 @@ const PROJ=[
   {id:'sawmill',br:'legno',rank:5,req:['carpenter'],cost:{wood:20,stone:10,coins:30}},{id:'cooper',br:'legno',rank:6,req:['sawmill'],cost:{wood:16,stone:6,coins:30}},{id:'wheelwright',br:'legno',rank:6,req:['sawmill'],cost:{wood:16,stone:8,coins:40}},
   {id:'dyehouse',br:'tessile',rank:6,req:['retting','weaver'],cost:{wood:20,stone:10,coins:40}},
   {id:'flowers',br:'decoro',rank:6,req:['plaza'],cost:{wood:4,coins:10}},{id:'statue',br:'decoro',rank:6,req:['plaza'],cost:{stone:16,coins:50}},
+  // v93: albero sacerdotale (ramo «Chiesa e monasteri»): si compra con il Favore della Diocesi (e un po' di materiali)
+  {id:'c_alms',br:'clero',rank:2,cost:{wood:6,favor:2}},
+  {id:'monastery',br:'clero',rank:3,req:['c_alms'],cost:{wood:30,stone:24,favor:3}},
+  {id:'c_ale',br:'clero',rank:4,req:['c_alms'],cost:{wood:10,favor:4}},{id:'c_pilgrim',br:'clero',rank:4,req:['monastery'],cost:{wood:12,favor:3}},
+  {id:'c_scriptorium',br:'clero',rank:5,req:['monastery'],cost:{wood:14,stone:10,favor:4}},
   // v87: gli editti si sbloccano nell'albero (ramo «Editti del Re»). Restano sempre disponibili il divieto di avanzamento delle case (`noUpgrade`) e il blocco dell'immigrazione (`noImmig`).
   {id:'e_woodDuty',ed:'woodDuty',br:'editti',rank:2,cost:{wood:8}},
   {id:'e_birthBonus',ed:'birthBonus',br:'editti',rank:3,cost:{wood:10,stone:6}},{id:'e_schoolMandatory',ed:'schoolMandatory',br:'editti',rank:3,cost:{wood:12,stone:8}},
   {id:'e_quarantine',ed:'quarantine',br:'editti',rank:4,cost:{wood:14,stone:10}}
 ];
-const EXTRA_NAMES={dowse:'Rabdomante',nocut:'Bosco protetto',e_woodDuty:'Editto: obbligo di legna',e_birthBonus:'Editto: incentivo nascite',e_schoolMandatory:'Editto: istruzione obbligatoria',e_quarantine:'Editto: quarantena'};
+const EXTRA_NAMES={dowse:'Rabdomante',nocut:'Bosco protetto',e_woodDuty:'Editto: obbligo di legna',e_birthBonus:'Editto: incentivo nascite',e_schoolMandatory:'Editto: istruzione obbligatoria',e_quarantine:'Editto: quarantena',c_alms:'Elemosina della chiesa',c_ale:'Birra della chiesa alla festa',c_pilgrim:'Foresteria dei pellegrini',c_scriptorium:'Scriptorium e biblioteca'};
 const PROJ_BY=Object.fromEntries(PROJ.map(p=>[p.id,p]));
 const PROJ_NAMES=Object.fromEntries(PROJ.map(p=>[p.id,EXTRA_NAMES[p.id]||({d2:'Zona agricola',d3:'Zona di mercato',d4:'Zona forestale',d5:'Zona di pascolo',d6:'Zona ad alta densità'})[p.id]||(BT[p.id]?BT[p.id].name:p.id)]));
 // strumenti che si possiedono insieme a un altro progetto (togliere la protezione dal bosco si può se si può metterla)
@@ -3250,6 +3283,7 @@ function projectState(id){
   const owned=!!S.proj[id]||!S.story,locked=S.rank<p.rank,miss=[];
   for(const r of ['wood','stone','iron'])if(p.cost[r]&&uncommitted(r)<p.cost[r])miss.push(r);
   if(p.cost.coins&&S.coins<p.cost.coins)miss.push('coins');
+  if(p.cost.favor&&(S.dio?S.dio.favor:0)<p.cost.favor)miss.push('favor');
   const need=(p.req||[]).filter(q=>!(S.proj[q]||!S.story));
   return {known:true,owned,locked,need,afford:!miss.length,miss,rank:p.rank,br:p.br,ed:p.ed||null,req:p.req||[],cost:p.cost};
 }
@@ -3259,9 +3293,10 @@ function buyProject(id){
   if(ps.owned)return {ok:false,msg:'Questo progetto è già tuo.'};
   if(ps.locked)return {ok:false,msg:'Il Re concede questo progetto solo al titolo di '+RANK_NAMES[p.rank]+'.'};
   if(ps.need.length)return {ok:false,msg:'Prima serve il progetto precedente nell\'albero: '+ps.need.map(q=>PROJ_NAMES[q]||q).join(' e ')+'.',need:ps.need};
-  if(!ps.afford){const nm={wood:'legno',stone:'pietra',iron:'ferro',coins:'denari'};return {ok:false,msg:'Non basta: servono '+ps.miss.map(r=>p.cost[r]+' di '+nm[r]).join(' e ')+' (parte del materiale è già destinata ai cantieri).'};}
+  if(!ps.afford){const nm={wood:'legno',stone:'pietra',iron:'ferro',coins:'denari',favor:'Favore della Diocesi'};return {ok:false,msg:'Non basta: servono '+ps.miss.map(r=>p.cost[r]+' di '+nm[r]).join(' e ')+' (parte del materiale è già destinata ai cantieri).'};}
   for(const r of ['wood','stone','iron'])if(p.cost[r])S.stock[r]-=p.cost[r];
   if(p.cost.coins)S.coins-=p.cost.coins;
+  if(p.cost.favor){S.dio.favor=Math.round((S.dio.favor-p.cost.favor)*100)/100;S.dio.spent++;}
   S.proj[id]=true;
   return {ok:true,msg:p.ed?'Il Re ti concede questo editto: puoi emanarlo e ritirarlo quando vuoi dal pannello degli editti (📜).':'Progetto acquistato: ora puoi costruirlo.'};
 }
@@ -3644,6 +3679,11 @@ function finish(b){
   if(b.type==='mill'&&!countDone('granary'))tell('mill','Il mulino macina il grano del granaio: serve un granaio perché le fattorie portino il grano in eccedenza.');
   if(b.type==='surgeon')tell('cer0','La bottega del cerusico è pronta: serve una persona istruita (che ha frequentato la scuola). Cura i feriti entro '+HEAL_R+' celle molto più in fretta che a casa.');
   if(b.type==='infirmary')tell('inf0','L\'ospizio è pronto: serve un erborista. Cura i malati entro 45 celle: guariscono prima e rischiano meno.');
+  if(b.type==='church'){
+    if(villagers.some(v=>v.cleric&&!v.job))tell('ch0','La chiesa è pronta: il monaco che ha condotto la carovana prende servizio. Le chiese successive avranno un prete mandato dalla Diocesi (con un costo: potrai accettare o rifiutare).');
+    else tell('ch1','La chiesa è pronta ma è vuota: serve un prete. La Diocesi te ne proporrà uno (a pagamento: puoi accettare o rifiutare). Senza prete la chiesa non conta per le case.');
+  }
+  if(b.type==='monastery')tell('mon0','Il monastero è pronto: i monaci arrivano dalla Diocesi (a pagamento). Pregano, copiano libri e curano anche i malati e i viandanti entro '+HEAL_R+' celle; ogni giorno portano Favore.');
   if(b.type==='cemetery'&&S.unburied>0){S.buried+=S.unburied;S.unburied=0;tell('burial','Il cimitero accoglie i defunti rimasti nei campi: la zona torna più serena.');}
   hooks.done(b);
 }
@@ -3652,7 +3692,7 @@ function finish(b){
 const ATT_U=10,ATT_K=0.3;
 function attractTick(capD){
   let n=0,js=0,un=0;
-  for(const v of villagers){n++;js+=v.joy;if(!v.child&&!v.ill&&!v.job&&!v.duty&&!v.loan)un++;}
+  for(const v of villagers){n++;js+=v.joy;if(!v.child&&!v.ill&&!v.job&&!v.duty&&!v.loan&&!v.cleric)un++;} // v93: il clero senza chiesa non è disoccupazione
   const joy=n?js/n:50,a=(joy/100)/(1+un/ATT_U);
   S.att={joy,unemp:un,a,bonus:Math.floor(a*ATT_K*capD)};
 }
@@ -3670,8 +3710,8 @@ const WAGE_SEC=DAY*0.2,TAX_MARGIN=1.5,TAX_THRIFT=0.2;
 // dal titolo di Città (CITY_RANK) pagano gli stipendi le casse del paese; se non bastano il resto diventa un arretrato della famiglia (b.owed, al massimo WAGE_OWE_CAP).
 const WAGE_JOB={wood:1,quarry:1,mine:1,forester:1,farm:1,sheepfold:1,fisher:1,hunter:1,store:1,mill:1,charcoal:1,retting:1,claypit:1,limekiln:1,saltworks:1,
   carpenter:2,mason:2,butcher:2,shipyard:2,armory:2,bowyer:2,sawmill:2,cooper:2,wheelwright:2,tannery:2,cobbler:2,smokehouse:2,dairy:2,brewery:2,winery:2,brickworks:2,smithy:2,bakery:2,weaver:2,tailor:2,ropewalk:2,dyehouse:2,smelter:2,inn:2,tavern:2,hall:2,barracks:2,
-  school:3,infirmary:3,mercery:3,taxoffice:3};
-const EDU_JOBS=new Set(['school','infirmary','mercery','taxoffice']),WAGE_UNLETTERED=2,CITY_RANK=6,WAGE_OWE_CAP=21;
+  school:3,infirmary:3,mercery:3,taxoffice:3,church:3,monastery:3};
+const EDU_JOBS=new Set(['school','infirmary','mercery','taxoffice','church','monastery']),WAGE_UNLETTERED=2,CITY_RANK=6,WAGE_OWE_CAP=21;
 const wageJob=type=>WAGE_JOB[type]||WAGE;
 const wageOf=(v,jb)=>{const w=wageJob(jb.type);return EDU_JOBS.has(jb.type)&&!v.schooled?Math.min(w,WAGE_UNLETTERED):w;};
 const wagePayer=()=>S.story&&S.rank>=CITY_RANK?'town':'king';
@@ -3922,7 +3962,7 @@ function arriveFamily(p){
 // v74: assunzione da fuori. Per HIRE_COST argento arriva a piedi una persona che sa leggere e scrivere, già destinata a questo edificio
 // (utile per gli edifici solo per istruiti e per il +30% delle botteghe). Serve una casa con un posto libero. Se l'edificio è al completo,
 // l'istruito prende il posto di un addetto non istruito, che torna libero.
-const hireNeeded=b=>!!b&&b.state==='done'&&BT[b.type].slots>0&&b.type!=='store'&&!(b.owner&&(b.type==='farm'||b.type==='sheepfold'))&&!b.sur;
+const hireNeeded=b=>!!b&&b.state==='done'&&BT[b.type].slots>0&&b.type!=='store'&&!CLERIC_BLD[b.type]&&!(b.owner&&(b.type==='farm'||b.type==='sheepfold'))&&!b.sur;
 function hireEducated(bid){
   const b=buildings.get(bid);
   if(!hireNeeded(b))return {ok:false,msg:'In questo edificio non si assume.'};
@@ -3939,6 +3979,127 @@ function hireEducated(bid){
   logV(v,'Assunto da fuori come '+TRADENAME[b.type]+': sa leggere e scrivere.');
   tell('hire','Una persona istruita è stata chiamata da fuori: arriverà a piedi e prenderà subito servizio.');
   return {ok:true,v};
+}
+
+// ---- v93: Chiesa, Diocesi e Favore ----
+// Il primo posto in chiesa lo prende il monaco della carovana; i sacerdoti delle altre chiese (e i monaci del monastero) arrivano da fuori, mandati dalla Diocesi,
+// istruiti, a pagamento (PRIEST_COST): il giocatore accetta o rifiuta la proposta (`S.dio.off`). Se la chiesa viene demolita il religioso passa a un'altra chiesa con un posto libero;
+// se muore, il posto vuoto riceve una nuova proposta. Una chiesa senza prete non conta per le case (nearDone/nearestOf) né per le epidemie.
+// I messi della diocesi vicina (`S.dio.req`) chiedono aiuto con richieste coerenti con le dimensioni del paese (legno e pietra a un villaggio, più avanti assi, pane, ferro e armi):
+// chi li aiuta riceve Favore (valuta unica, `S.dio.favor`). Il Favore si spende o in materiali (`favorExchange`) o in progetti dell'albero sacerdotale (ramo «Chiesa e monasteri»).
+// Si guadagna anche con la decima (1 Favore a settimana per chiesa servita, al massimo 3) e con i monaci del monastero (MONK_FAVOR al giorno ciascuno, doppio con lo scriptorium).
+const PRIEST_COST=25,OFFER_LIFE=DAY*3,REQ_LIFE=DAY*5,TITHE_DAYS=7,MONK_FAVOR=0.25,SCRIPT_MULT=2,FEST_ALE=10,FAVOR_SHOP={wood:14,stone:10,planks:6};
+const dio0=()=>({favor:0,off:[],req:[],seq:0,pNext:0,rNext:0,cold:0,refused:0,helped:0,priests:0,tithe:0,ale:0,spent:0,dayN:-1,tDay:-1});
+const staffed=type=>{for(const b of buildings.values())if(b.type===type&&b.state==='done'&&b.workers.length)return true;return false;};
+const REQ_POOL=[
+  {k:'wood',r:0,q:[10,18],f:1,why:'rifare il tetto della sua chiesa'},{k:'stone',r:0,q:[8,14],f:1,why:'riparare il campanile'},
+  {k:'planks',r:3,q:[4,8],f:2,why:'le panche e le porte della pieve'},{k:'bread',r:3,q:[6,10],f:2,why:'sfamare i poveri dopo una carestia'},
+  {k:'cured',r:4,q:[6,10],f:2,why:'i pellegrini della sua abbazia'},{k:'bars',r:4,q:[3,6],f:3,why:'le campane e gli attrezzi del suo monastero'},
+  {k:'weapons',r:4,q:[2,4],f:3,why:'difendere i suoi pellegrini dai briganti'}];
+const reqHave=k=>(k==='wood'||k==='stone'||k==='planks')?uncommitted(k):(S.stock[k]||0);
+function dioNeed(){
+  let avail=villagers.filter(v=>v.cleric&&!v.job).length;const out=[];
+  const bs=[...buildings.values()].filter(b=>CLERIC_BLD[b.type]&&b.state==='done'&&!b.sur).sort((a,c)=>(a.type==='church'?0:1)-(c.type==='church'?0:1));
+  for(const b of bs){
+    let miss=b.want-b.workers.length-S.dio.off.filter(o=>o.ch===b.id).length;
+    while(miss>0&&avail>0){miss--;avail--;}
+    if(miss>0)out.push(b);
+  }
+  return out;
+}
+function newRequest(){
+  const D=S.dio,rk=S.story?S.rank:0,pool=REQ_POOL.filter(p=>p.r<=rk&&!D.req.some(q=>q.k===p.k));if(!pool.length)return null;
+  const p=pick(pool),sc=1+0.2*Math.max(0,rk-1),qty=Math.max(2,Math.round((p.q[0]+Math.random()*(p.q[1]-p.q[0]))*sc));
+  const fav=p.f+(rk>=6?1:0);
+  const q={id:++D.seq,k:p.k,qty,fav,why:p.why,from:pick(Object.values(TOWNS)).name,exp:S.t+REQ_LIFE};
+  D.req.push(q);return q;
+}
+const reqText=q=>'La diocesi di '+q.from+' chiede '+q.qty+' di '+(TGN[q.k]||q.k)+' per '+q.why+'.';
+function festAle(){
+  if(!owns('c_ale')||!staffed('church'))return;
+  S.coins+=FEST_ALE;S.dio.ale=(S.dio.ale|0)+1;
+  hooks.toast('La chiesa vende la sua birra alla festa: '+money(FEST_ALE)+' per le casse del paese.');
+}
+function dioTick(){
+  if(!S.dio||typeof S.dio!=='object')S.dio=dio0();
+  const D=S.dio;
+  // scadenze
+  for(const o of D.off.slice()){
+    const b=buildings.get(o.ch);
+    if(!b||b.state!=='done'||b.workers.length>=b.want){D.off=D.off.filter(x=>x!==o);continue;}
+    if(S.t>=o.exp){D.off=D.off.filter(x=>x!==o);D.pNext=Math.max(D.pNext,S.t+DAY);hooks.toast('La Diocesi ritira la proposta: il religioso non ha avuto risposta.');}
+  }
+  for(const q of D.req.slice())if(S.t>=q.exp){D.req=D.req.filter(x=>x!==q);D.cold=Math.min(3,D.cold+1);hooks.toast('Il messo di '+q.from+' è ripartito senza risposta.');}
+  // proposte di sacerdoti e monaci per i posti vuoti
+  if(!S.edicts.quarantine&&S.t>=D.pNext&&D.off.length<2){
+    const need=dioNeed();
+    if(need.length){
+      const b=need[0],kind=b.type==='church'?'priest':'monk';
+      const o={id:++D.seq,ch:b.id,kind,cost:PRIEST_COST,exp:S.t+OFFER_LIFE};D.off.push(o);
+      tell('dio1','La Diocesi propone di mandarti '+(kind==='priest'?'un prete istruito':'un monaco istruito')+' (riquadro in alto a sinistra): costa '+money(PRIEST_COST)+' e puoi accettare o rifiutare. Senza prete la chiesa non conta per le case.');
+      hooks.toast('La Diocesi propone '+(kind==='priest'?'un prete':'un monaco')+' per '+BT[b.type].name.toLowerCase()+' ('+money(PRIEST_COST)+').');
+    }
+  }
+  // messi della diocesi vicina: solo se in paese c'è una chiesa servita (la diocesi ha un referente)
+  if(staffed('church')){
+    if(!D.rNext)D.rNext=S.t+DAY*(2+Math.random()*2);
+    else if(S.t>=D.rNext&&D.req.length<2){
+      const q=newRequest();
+      D.rNext=S.t+DAY*(6+Math.random()*4)*(1+0.4*Math.min(3,D.cold));
+      if(q){tell('dio2','Un messo della diocesi vicina chiede aiuto per altri paesi (riquadro in alto a sinistra): chi aiuta guadagna Favore, che si spende in materiali o in progetti dell\'albero sacerdotale. Le richieste sono sempre proporzionate alle forze del tuo paese.');hooks.toast('Un messo di '+q.from+' bussa al paese: '+reqText(q));}
+    }
+  }
+  // Favore giornaliero: decima e monaci
+  if(D.dayN!==S.day){
+    if(D.dayN>=0){
+      let monks=0;for(const b of buildings.values())if(b.type==='monastery'&&b.state==='done')monks+=b.workers.length;
+      if(monks)D.favor+=monks*MONK_FAVOR*(owns('c_scriptorium')?SCRIPT_MULT:1);
+      if(D.tDay>=0&&S.day-D.tDay>=TITHE_DAYS){
+        D.tDay=S.day;
+        let ch=0;for(const b of buildings.values())if(b.type==='church'&&b.state==='done'&&b.workers.length)ch++;
+        if(ch&&villagers.length>=8){const n=Math.min(ch,3);D.favor+=n;D.tithe+=n;tell('tithe','Decima: ogni settimana le chiese servite mandano una parte delle offerte alla Diocesi, che la ricambia in Favore.');}
+      }
+    }
+    if(D.tDay<0)D.tDay=S.day;
+    D.dayN=S.day;D.favor=Math.round(D.favor*100)/100;
+  }
+}
+function acceptOffer(id){
+  const D=S.dio,o=D.off.find(x=>x.id===id);if(!o)return {ok:false,msg:'La proposta è scaduta.'};
+  const b=buildings.get(o.ch);if(!b||b.state!=='done'){D.off=D.off.filter(x=>x!==o);return {ok:false,msg:'L\'edificio non c\'è più.'};}
+  if(S.coins<o.cost)return {ok:false,msg:'Servono '+money(o.cost)+' per il viaggio e l\'offerta alla Diocesi (ne hai '+money(S.coins)+').'};
+  let pk=null,pd=1e9;
+  for(const h of buildings.values())if(h.type==='house'&&h.state==='done'&&roomFor(h)){const d=cellDist(h.cell,b.cell);if(d<pd){pd=d;pk=h;}}
+  if(!pk)return {ok:false,msg:'Nessuna casa ha un posto libero per ospitare il religioso: costruisci o amplia le case.'};
+  S.coins-=o.cost;S.fin.hired=(S.fin.hired|0)+o.cost;D.off=D.off.filter(x=>x!==o);D.priests++;
+  const v=arriveNewcomer(pk,true);
+  makeCleric(v,o.kind,'Mandato dalla Diocesi come '+(o.kind==='priest'?'prete':'monaco')+': sa leggere e scrivere.');
+  v.hired=true;
+  if(b.workers.length<b.want){setJob(v,b);b.workers.push(v.id);}
+  return {ok:true,v,msg:'La Diocesi manda '+v.name+': arriverà a piedi e prenderà servizio.'};
+}
+function refuseOffer(id){
+  const D=S.dio,o=D.off.find(x=>x.id===id);if(!o)return {ok:false,msg:'La proposta è scaduta.'};
+  D.off=D.off.filter(x=>x!==o);D.pNext=S.t+DAY*2;D.refused++;
+  return {ok:true,msg:'Hai rifiutato: la Diocesi riproverà tra un paio di giorni.'};
+}
+function acceptRequest(id){
+  const D=S.dio,q=D.req.find(x=>x.id===id);if(!q)return {ok:false,msg:'Il messo è già ripartito.'};
+  if(reqHave(q.k)<q.qty)return {ok:false,msg:'Non basta: servono '+q.qty+' di '+(TGN[q.k]||q.k)+' (parte del materiale è destinata ai cantieri).'};
+  S.stock[q.k]-=q.qty;D.req=D.req.filter(x=>x!==q);D.favor=Math.round((D.favor+q.fav)*100)/100;D.helped++;D.cold=0;
+  return {ok:true,msg:'Aiuti la diocesi di '+q.from+': guadagni '+q.fav+' Favore.'};
+}
+function refuseRequest(id){
+  const D=S.dio,q=D.req.find(x=>x.id===id);if(!q)return {ok:false,msg:'Il messo è già ripartito.'};
+  D.req=D.req.filter(x=>x!==q);D.cold=Math.min(3,D.cold+1);
+  return {ok:true,msg:'Il messo riparte a mani vuote: la Diocesi se ne ricorderà e verrà più di rado.'};
+}
+function favorExchange(k){
+  const D=S.dio,n=FAVOR_SHOP[k];if(!n)return {ok:false,msg:'Merce sconosciuta.'};
+  if(D.favor<1)return {ok:false,msg:'Serve almeno 1 Favore.'};
+  const room=stockRoom(k);if(room<1)return {ok:false,msg:'Non c\'è spazio in magazzino per '+TGN[k]+'.'};
+  const add=Math.min(n,room);S.stock[k]+=add;D.favor=Math.round((D.favor-1)*100)/100;D.spent++;
+  return {ok:true,msg:'La Diocesi ti dà '+add+' di '+TGN[k]+' in cambio di 1 Favore.'};
 }
 
 function tick1(){
@@ -3978,14 +4139,15 @@ function tick1(){
   }
   if(capD+capP<villagers.length+3&&pend<2){if(!(hash(S.t|0,41)<0.6&&trySpawnDense()))trySpawnHouse();if(S.rank>=4&&S.t>=(S.mergeT||0)){S.mergeT=S.t+DAY*0.5;mergeTick();}}
   marketTick();
-  if(countDone('inn')&&Math.random()<0.06)spawnGuest();
+  if(countDone('inn')&&Math.random()<0.06*(owns('c_pilgrim')&&staffed('monastery')?1.5:1))spawnGuest(); // v93: foresteria dei pellegrini
   tradeTick();
   regnoTick();healTick();
   acc.farm+=1;if(acc.farm>=5){acc.farm=0;farmTick();sheepTick();tentTick();}
   S.grow+=TK;
-  let openSlots=0;for(const b of buildings.values())if(b.state==='done'&&!b.sur)openSlots+=b.want-b.workers.length;
+  let openSlots=0;for(const b of buildings.values())if(b.state==='done'&&!b.sur&&!CLERIC_BLD[b.type])openSlots+=b.want-b.workers.length; // v93: i posti del clero li manda la Diocesi, non attirano immigrati
   attractTick(capD);
   petitionTick();
+  dioTick();
   if(!S.edicts.noImmig&&!S.edicts.quarantine&&villagers.length<capD+S.att.bonus&&hungry*2<=nh&&S.grow>=(openSlots>0?9:16)){
     let pk=null,ps=-1e9;
     // chi arriva preferisce le case vicine ai posti di lavoro liberi e ai servizi
@@ -4080,7 +4242,8 @@ function roleText(v){
   }
   if(v.child)return v.age<6?'Gioca in giardino':'Gioca';
   const b=v.job&&buildings.get(v.job);
-  if(b){const R={granary:'Granaiolo',school:'Maestro',inn:'Oste',sheepfold:'Pastore',wood:'Taglialegna',quarry:'Cavatore',mine:'Minatore',forester:'Guardaboschi',mill:'Mugnaio',farm:'Contadino',store:'Magazziniere',infirmary:'Erborista',carpenter:'Falegname',mason:'Muratore',smithy:'Fabbro',bakery:'Panettiere',weaver:'Tessitore',tailor:'Sarto',fisher:'Pescatore',hunter:'Cacciatore',tavern:'Taverniere',hall:'Musicante',mercery:'Merciaio',retting:'Maceratore',ropewalk:'Cordaio',dyehouse:'Tintore',charcoal:'Carbonaio',smelter:'Fonditore',claypit:'Argillaio',brickworks:'Fornaciaio',limekiln:'Calcinaio',saltworks:'Salinaro',tannery:'Conciatore',shipyard:'Calafato',armory:'Armaiolo',bowyer:'Arcaio',sawmill:'Segantino',cooper:'Bottaio',wheelwright:'Carradore',cobbler:'Calzolaio',butcher:'Macellaio',smokehouse:'Affumicatore',dairy:'Casaro',brewery:'Birraio',winery:'Vinaio',barracks:'Guerriero',surgeon:'Cerusico',taxoffice:'Esattore'};if(R[b.type])return R[b.type]+(v.loan?' (in prestito)':'');}
+  if(b){const R={granary:'Granaiolo',school:'Maestro',inn:'Oste',sheepfold:'Pastore',wood:'Taglialegna',quarry:'Cavatore',mine:'Minatore',forester:'Guardaboschi',mill:'Mugnaio',farm:'Contadino',store:'Magazziniere',infirmary:'Erborista',carpenter:'Falegname',mason:'Muratore',smithy:'Fabbro',bakery:'Panettiere',weaver:'Tessitore',tailor:'Sarto',fisher:'Pescatore',hunter:'Cacciatore',tavern:'Taverniere',hall:'Musicante',mercery:'Merciaio',retting:'Maceratore',ropewalk:'Cordaio',dyehouse:'Tintore',charcoal:'Carbonaio',smelter:'Fonditore',claypit:'Argillaio',brickworks:'Fornaciaio',limekiln:'Calcinaio',saltworks:'Salinaro',tannery:'Conciatore',shipyard:'Calafato',armory:'Armaiolo',bowyer:'Arcaio',sawmill:'Segantino',cooper:'Bottaio',wheelwright:'Carradore',cobbler:'Calzolaio',butcher:'Macellaio',smokehouse:'Affumicatore',dairy:'Casaro',brewery:'Birraio',winery:'Vinaio',barracks:'Guerriero',surgeon:'Cerusico',taxoffice:'Esattore',church:v.cleric==='monk'?'Monaco':'Prete',monastery:'Monaco'};if(R[b.type])return R[b.type]+(v.loan?' (in prestito)':'');}
+  if(v.cleric&&!b)return (v.cleric==='monk'?'Monaco':'Prete')+' in attesa di una chiesa';
   if(v.loan)return 'Senza posto: troppa merce ('+TRADENAME[v.loan]+')';
   const h=v.home&&buildings.get(v.home);
   if(h){if(h.tailor)return 'Sarto';if(h.weave)return 'Tessitore';if(h.bake)return 'Panettiere';if(h.craft)return 'Artigiano';return h.dens?'Fa la spesa e le faccende di casa':h.crop==='veg'?"Cura l'orto":h.crop==='eggs'?'Alleva galline':h.crop==='wood'?'Raccoglie legna da ardere':'Alleva maiali e pecore';}
@@ -4173,6 +4336,9 @@ function importState(d){
   S.extra=(S.extra&&typeof S.extra==='object')?S.extra:{};S.edicts=Object.assign(EDICT0(),S.edicts);S.stock=Object.assign({wood:0,stone:0,iron:0,grain:0,flour:0,planks:0,tools:0,cloth:0,clothes:0,bread:0,fish:0,meat:0,game:0,rope:0,charcoal:0,bars:0,weapons:0,clay:0,bricks:0,lime:0,salt:0,cured:0,cheese:0,beer:0,wine:0,hides:0,leather:0,shoes:0,barrels:0,carts:0,pitch:0,boats:0,barges:0},S.stock);
   for(const k of ['wh','xf','inflight'])S[k]=Object.assign({wood:0,stone:0,iron:0},S[k]);
   S.coins=Number.isFinite(S.coins)?S.coins:COINS0;S.fin=Object.assign(mkFin(),S.fin);if(!TAX_RATES[S.taxRate])S.taxRate='normal';if(!S.ledger||!Array.isArray(S.ledger.rows))S.ledger={snap:null,rows:[]};S.taxDay=Number.isFinite(S.taxDay)?S.taxDay:-1;{const rt=Array.isArray(S.routes)?S.routes:[];S.routes=mkRoutes().map(r=>Object.assign(r,rt.find(x=>x&&x.id===r.id)||{}));}S.tradeOpt=Object.assign({sell:true,buy:true},S.tradeOpt);S.tlog=Array.isArray(S.tlog)?S.tlog:[];S.trade=Object.assign({sold:0,bought:0,visits:0},S.trade);
+  {const d0=dio0();if(!S.dio||typeof S.dio!=='object')S.dio=d0;else for(const k in d0)if(S.dio[k]===undefined)S.dio[k]=d0[k];
+   S.dio.off=Array.isArray(S.dio.off)?S.dio.off.filter(o=>o&&Number.isFinite(o.id)&&Number.isFinite(o.exp)):[];S.dio.req=Array.isArray(S.dio.req)?S.dio.req.filter(q=>q&&Number.isFinite(q.id)&&Number.isFinite(q.exp)):[];
+   if(!Number.isFinite(S.dio.favor))S.dio.favor=0;}
   S.pet=Array.isArray(S.pet)?S.pet.filter(p=>p&&Number.isFinite(p.id)&&Number.isFinite(p.exp)):[];S.petNext=S.petNext||0;S.petSeq=S.petSeq|0;S.petOk=S.petOk|0;S.petNo=S.petNo|0;S.petLate=S.petLate|0;S.arrivedFam=S.arrivedFam|0;
   S.mode=S.mode==='river'?'river':'lake';S.diff=DIFFS[S.diff]?S.diff:'facile';S.repairs=S.repairs|0;S.ruined=S.ruined|0;
   windP=null;computeEnv(naturalTerrain());   // v64: fertilità e corrente si ricavano dall'acqua e dal seme, il vento dal seme: niente da salvare
@@ -4196,13 +4362,13 @@ function importState(d){
   for(const g of guests)hooks.villager(g);
   hooks.trees();hooks.rocks();hooks.saps();hooks.ground();
 }
-return {EXTRA_NAMES,OWN_VIA,paintNoCut,under,berriesRipe,capOf,PET_LIFE,petitionTick,acceptPetition,refusePetition,arriveFamily,famText,newPetition,MT,CT,CEN,dowse,soilOf,soilF,soilName,AQ_FIND_R,AQ_COST,TL,hpOf,surgeonOpen,HEAL_R,HEAL_CER,HEAL_HOME,FRATIO,raidPower,weaponsWanted,WEAPON_PER_POST,startHouseWork,mergeTick,trySpawnDense,owns,PROJ,BRANCHES,PROJ_NAMES,RANK_NAMES,projectState,buyProject,regnoInfo,msgCount,peekMsg,takeMsg,TOWER_R,TOWER_DPS,SIEGE_HOLD,lotOutline,claimLane,SAVE_FMT,exportState,importState,SHAPE_NAME,diagVal,setEdict,addCemetery,AGEY,YEARL,setZone,ZONED,SC,ROTD,dimsOf,entranceOf,inHouse,UPC,SEASONS,SEASON_DAYS,canDemolish,N,CS,W,BT,PATH,ROADT,S,GN,TYPES,TRADE,CAPS,LVNAME,MAXLV,QUAL5,WELL_R,CHURCH_R,SCHOOL_R,HEAL_R,DAY,STORE_CAP,BUFCAP,SAPLING_T,SCHOOL_CAP,EDUREQ,EDU_BLD,IMM_LIT,HIRE_COST,canWorkAt,eduBld,hireEducated,hireNeeded,hooks,init,step,canPlace,afford,place,demolishAt,removeBuilding,paintDistrict,paintRoad,setWant,stats,roleText,attrLabel,hash,cx2w,cy2w,
+return {acceptOffer,refuseOffer,acceptRequest,refuseRequest,favorExchange,reqText,staffed,dioNeed,CLERIC_BLD,PRIEST_COST,FAVOR_SHOP,REQ_POOL,TITHE_DAYS,MONK_FAVOR,FEST_ALE,EXTRA_NAMES,OWN_VIA,paintNoCut,under,berriesRipe,capOf,PET_LIFE,petitionTick,acceptPetition,refusePetition,arriveFamily,famText,newPetition,MT,CT,CEN,dowse,soilOf,soilF,soilName,AQ_FIND_R,AQ_COST,TL,hpOf,surgeonOpen,HEAL_R,HEAL_CER,HEAL_HOME,FRATIO,raidPower,weaponsWanted,WEAPON_PER_POST,startHouseWork,mergeTick,trySpawnDense,owns,PROJ,BRANCHES,PROJ_NAMES,RANK_NAMES,projectState,buyProject,regnoInfo,msgCount,peekMsg,takeMsg,TOWER_R,TOWER_DPS,SIEGE_HOLD,lotOutline,claimLane,SAVE_FMT,exportState,importState,SHAPE_NAME,diagVal,setEdict,addCemetery,AGEY,YEARL,setZone,ZONED,SC,ROTD,dimsOf,entranceOf,inHouse,UPC,SEASONS,SEASON_DAYS,canDemolish,N,CS,W,BT,PATH,ROADT,S,GN,TYPES,TRADE,CAPS,LVNAME,MAXLV,QUAL5,WELL_R,CHURCH_R,SCHOOL_R,HEAL_R,DAY,STORE_CAP,BUFCAP,SAPLING_T,SCHOOL_CAP,EDUREQ,EDU_BLD,IMM_LIT,HIRE_COST,canWorkAt,eduBld,hireEducated,hireNeeded,hooks,init,step,canPlace,afford,place,demolishAt,removeBuilding,paintDistrict,paintRoad,setWant,stats,roleText,attrLabel,hash,cx2w,cy2w,
   reg,DIS,TRADENAME,TRAITS,needsOf,commuteOf,COMMUTE_OK,NEEDS,NEED_LOW,skLevel,SKNAME,XPL,SKMAX,fuelNeed,dateStr,
   WS,PROD,FUN,OUTCAP,PLANK_CAP,SHELFCAP,MERC,costOf,siteReady,FEST,callFest,cancelFest,
   TOWNS,ROUTE_IDS,TGN,T_KEEP,T_TARGET,VISIT_CAP,CARAVAN_GAP,COINS0,BUY_SHARE,WAGE_JOB,EDU_JOBS,CITY_RANK,WAGE_OWE_CAP,wageJob,wageOf,wagePayer,TAX_TABLE,TAX_WEEK,TAX_POUCH,WAGE,WAGE_SEC,SILVER_GOLD,TAX_MARGIN,MSELL,MSELL_KEEP,MSELL_LIM,taxOf,joyOf,TAX_RATES,TAX_JOY,setTaxRate,taxForecast,ledgerTick,money,taxActive,taxStats,taxDue,taxRefuses,merceryTakes,merceryBuy,merceryBuyer,jobless,kingJob,cityMakes,unlockRoute,setTradeOpt,tradeStatus,surplusOf,demandOf,needAll,
   setFarmCrop,fibreCrop,sinkOf,CHAR_CAP,BAR_CAP,CLAY_CAP,BRICK_CAP,LIME_CAP,MATS,BAND,PITCH_CAP,BOAT_CAP,BARGE_CAP,BOAT_FISH,BOAT_TRIPS,BARGE_VISIT,BARGE_TRIPS,BARREL_CAP,CART_CAP,CART_AUX,CART_TRIPS,haulCap,HIDE_CAP,LEATHER_CAP,SHOE_CAP,shoeCover,SALT_CAP,CURED_CAP,CHEESE_CAP,BEER_CAP,WINE_CAP,MILK_CAP,MEAT_KEEP,FISH_KEEP,GRAIN_KEEP,retInfo,RET_CAP,DIFFS,diffOf,maintStats,condOf,condLabel,maintainable,REPAIR_BELOW,WORN_AT,
   STORE_KEYS,GRAN_KEYS,GRAN_TOTAL,CENTER_CAP,setPolicy,storeInfo,stockRoom,capRes,reconcileStock,extraTotal,festTakeFood,
-  _t:{boatBonus,visitCap,useCart,wt,BARROW_LOAD,HUTCAP,FOOD_P,MERC_PAY,GRAN_PRICE,FOOD_RES,foodSurplus,gPrice,granaryOpen,joyOf,eatOne,drinkTick,shoeTick,FISH_CYCLE,FAM_FISH_RATE,FAM_FISH_Q,famFishTime,jobNeed,jobSurplus,rebalanceJobs,dutyPass,vacancyOpen,VAC_DAYS,JOBRES,JOB_MARGIN,JOB_DWELL,tradeTick,doTrade,chooseTier,startPlague,fallIll,killV,tick1,addVillager,addBuilding,vmap,buildings:()=>buildings},
+  _t:{finish,dioTick,makeCleric,dio0,boatBonus,visitCap,useCart,wt,BARROW_LOAD,HUTCAP,FOOD_P,MERC_PAY,GRAN_PRICE,FOOD_RES,foodSurplus,gPrice,granaryOpen,joyOf,eatOne,drinkTick,shoeTick,FISH_CYCLE,FAM_FISH_RATE,FAM_FISH_Q,famFishTime,jobNeed,jobSurplus,rebalanceJobs,dutyPass,vacancyOpen,VAC_DAYS,JOBRES,JOB_MARGIN,JOB_DWELL,tradeTick,doTrade,chooseTier,startPlague,fallIll,killV,tick1,addVillager,addBuilding,vmap,buildings:()=>buildings},
   env:{fert,flowS,flowX,flowY,FERT_HIGH,flowSeason,riverInfo,windNow,windAt,flowLabel,windLabel,COMPASS8,WIND_NAME,FLOW_MS},
   grids:{prot,undP,aq,aqK,tree,rock,ore,water,sap,sapT,road,dist,occ,wear,plev,field,door,attr,cen},guests:()=>guests,buildings:()=>buildings,villagers:()=>villagers};
 })();

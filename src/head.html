@@ -352,6 +352,7 @@ body{--sb:env(safe-area-inset-bottom,0px);--sl:env(safe-area-inset-left,0px);--s
       <span class="chip" title="Legno nei magazzini"><i class="sw w"></i>Legno <b id="rWood">0</b></span>
       <span class="chip" title="Pietra nei magazzini"><i class="sw s"></i>Pietra <b id="rStone">0</b></span>
       <span class="chip" title="Ferro nei magazzini"><i class="sw" style="background:#55575c"></i>Ferro <b id="rIron">0</b></span>
+      <span class="chip" id="chipFavor" hidden title="Favore della Diocesi: lo guadagni aiutando i messi, con la decima e con i monaci. Si spende in materiali (dal pannello della chiesa) o nei progetti dell'albero sacerdotale."><i class="sw" style="background:#7b5ea7"></i>Favore <b id="rFavor">0</b></span>
       <span class="chip" title="Assi di legno prodotte dalla falegnameria: servono a molti cantieri"><i class="sw p"></i>Assi <b id="rPlanks">0</b></span>
       <span class="chip clk" id="chipCoins" role="button" tabindex="0" title="Cassa del paese in monete d'oro e d'argento (1 oro = 10 argento). Clicca per aprire il registro delle rotte commerciali."><i class="sw" style="background:#d6ad4e"></i>Cassa <b id="rCoins">0</b></span>
       <span class="chip" title="Grano nei granai · farina nei mulini"><i class="sw" style="background:#d6b24e"></i>Grano·Farina <b id="rGrain">0</b></span>
@@ -426,6 +427,7 @@ body{--sb:env(safe-area-inset-bottom,0px);--sl:env(safe-area-inset-left,0px);--s
     <div id="selStore" hidden></div>
     <div class="jobs" id="selJobs"><span>Lavoratori</span><button class="btn sm" id="wMinus" aria-label="Meno lavoratori">−</button><b id="wCount">0</b><button class="btn sm" id="wPlus" aria-label="Più lavoratori">+</button></div>
     <div class="jobs" id="selZone" hidden><span>Zona di lavoro</span><button class="btn sm" id="zSet">Scegli sulla mappa</button><button class="btn sm" id="zMinus" aria-label="Zona più piccola">−</button><b id="zR">0</b><button class="btn sm" id="zPlus" aria-label="Zona più grande">+</button><button class="btn sm" id="zReset" title="Torna alla zona attorno all'edificio">↺</button></div>
+    <div class="jobs" id="selFav" hidden><span>Favore <b id="favN">0</b></span><button class="btn sm" type="button" data-fav="wood" title="1 Favore: 14 legno">→ legno</button><button class="btn sm" type="button" data-fav="stone" title="1 Favore: 10 pietra">→ pietra</button><button class="btn sm" type="button" data-fav="planks" title="1 Favore: 6 assi">→ assi</button></div>
     <button class="btn" id="selCem" hidden>Costruisci il Cimitero (legno 6, pietra 10)</button>
     <button class="btn" id="selFest" hidden>Indici la festa di paese</button>
     <button class="btn" id="selHire" hidden>Assumi un istruito da fuori</button>
