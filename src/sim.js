@@ -4148,7 +4148,7 @@ function hireEducated(bid){
 // I messi della diocesi vicina (`S.dio.req`) chiedono aiuto con richieste coerenti con le dimensioni del paese (legno e pietra a un villaggio, più avanti assi, pane, ferro e armi):
 // chi li aiuta riceve Favore (valuta unica, `S.dio.favor`). I Favori si spendono o in materiali (`favorExchange`) o nel ramo «Chiesa e Curia» dell'albero.
 // I Favori arrivano anche dalla Curia (Fede, v94) e dai monaci dell'abbazia (MONK_FAVOR al giorno ciascuno, doppio con lo scriptorium).
-const PRIEST_COST=25,OFFER_LIFE=DAY*3,REQ_LIFE=DAY*5,MONK_FAVOR=0.25,SCRIPT_MULT=2,FEST_ALE=10,FAVOR_SHOP={wood:14,stone:10,planks:6};
+const PRIEST_COST=25,OFFER_LIFE=DAY*3,REQ_LIFE=DAY*5,MONK_FAVOR=0.25,SCRIPT_MULT=2,FEST_ALE=10,FAVOR_SHOP={wood:10,stone:8,planks:2}; // v100.1: mai più merce di quanta ne chieda un messo per lo stesso Favore, così non si guadagna a ciclare
 const dio0=()=>({off:[],req:[],seq:0,pNext:0,rNext:0,cold:0,refused:0,helped:0,priests:0,ale:0,spent:0});
 const staffed=type=>{for(const b of buildings.values())if(b.state==='done'&&b.workers.length&&(type==='church'?!!SAC[b.type]:b.type===type))return true;return false;}; // 'church' = un edificio sacro qualsiasi
 const REQ_POOL=[
@@ -4205,7 +4205,7 @@ function dioTick(){
     if(!D.rNext)D.rNext=S.t+DAY*(2+Math.random()*2);
     else if(S.t>=D.rNext&&D.req.length<2){
       const q=newRequest();
-      D.rNext=S.t+DAY*(6+Math.random()*4)*(1+0.4*Math.min(3,D.cold));
+      D.rNext=S.t+DAY*(5+Math.random()*3)*(1+0.4*Math.min(3,D.cold)); // v100.1: ogni 5-8 giorni, come le famiglie in cerca di casa
       if(q){tell('dio2','Un messo della diocesi vicina chiede aiuto per altri paesi (riquadro in alto a sinistra): chi aiuta guadagna Favore, che si spende in materiali o in progetti dell\'albero sacerdotale. Le richieste sono sempre proporzionate alle forze del tuo paese.');hooks.toast('Un messo di '+q.from+' bussa al paese: '+reqText(q));}
     }
   }

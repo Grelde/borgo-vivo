@@ -1,5 +1,12 @@
 # Changelog
 
+## v100.1 – 2026-11-28
+Ritocco di bilanciamento e test sul clero/Diocesi (nessuna funzione nuova).
+- **Messi più frequenti:** ogni 5-8 giorni (prima 6-10), come le famiglie in cerca di casa. Con ~1,8 Favori a messo sono circa 0,25 Favori al giorno, che si sommano alla Curia (fino a 0,25-0,5 al giorno con Fede alta) e ai monaci dell'abbazia. L'intero ramo «Chiesa e Curia» costa 37 Favori.
+- **Scambio Favori → materiali:** legno 10, pietra 8, assi 2 per Favore (prima 14/10/6). Così un messo non rende mai meno di quanto lo scambio restituisce: niente guadagno ciclando richieste e scambi (controllato da `tests/clero.js` per ogni merce e rango).
+- **Test resi robusti:** `lupi` (il guerriero uccide almeno un terzo del branco, gli altri fuggono) e `posti-vuoti` (i doveri non calano di oltre il 15%) dipendevano dalla sequenza casuale.
+- Non verificato in un browser WebGL.
+
 ## v100 – 2026-11-28
 Funzione nuova: clero, Diocesi e messi sopra la catena sacra della v94 (una sola valuta: i Favori).
 - **Clero:** all'inizio c'è un monaco istruito (guida della carovana) che serve la prima chiesa con posto fisso; se la chiesa è demolita passa a un'altra, se muore la Diocesi propone un sostituto. Gli edifici sacri (`SAC`) sono lavorabili solo dal clero (`v.cleric`, `canWorkAt`); chi non è staffato non conta per case, preghiera ed epidemie.

@@ -105,6 +105,11 @@ ok(S.dio.off.length===1&&S.dio.off[0].kind==='priest'&&S.dio.off[0].ch===ch2.id&
  ok(Sim.PROJ.filter(p=>p.br==='chiesa'&&/^c_/.test(p.id)).length>=4,'le attività della chiesa sono nel ramo «Chiesa e Curia»');
  S.story=false;S.rank=0;}
 
+// v100.1: nessun arbitraggio tra messi e scambio (la merce data per un Favore non supera mai quella chiesta dal messo)
+{for(const r of Sim.REQ_POOL){const sh=Sim.FAVOR_SHOP[r.k];if(!sh)continue;
+  for(const rk of [0,1,2,3,4,5,6]){if(r.r>rk)continue;const sc=1+0.2*Math.max(0,rk-1),minQ=Math.max(2,Math.round(r.q[0]*sc)),fav=r.f+(rk>=6?1:0);
+    ok(sh*fav<=minQ,'nessun guadagno ciclando '+r.k+' al rango '+rk+' (chiesti '+minQ+', scambio '+sh*fav+')');}}}
+
 // abbazia: monaci a pagamento e Favori al giorno
 {rich();S.stock.wood=400;S.stock.stone=400;S.stock.planks=200;S.stock.lime=200;S.dio.pNext=0;const ab=put('abbey',100,120);ok(!!ab,'abbazia piazzata');
  for(let i=0;i<4;i++)tick();

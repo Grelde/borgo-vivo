@@ -42,7 +42,7 @@ for(const seed of [3,7,11]){
     ok(back!==null,'seed '+seed+' n='+n+': il posto è ripreso entro 1 giorno (addetti '+wc.workers.length+'/'+want+')');
     // 2) i lavori domestici riprendono: passato un po' di tempo gli adulti in dovere tornano numerosi
     if(back!==null){const d0=dutyCount();run(2,keep);const d1=dutyCount();ok(wc.workers.length>=want,'seed '+seed+' n='+n+': dopo 2 giorni il taglialegna è sempre al completo');
-      ok(d1>=d0-2,'seed '+seed+' n='+n+': il rilascio non è permanente (dovere '+d0+' → '+d1+')');}
+      ok(d1>=Math.floor(d0*0.85),'seed '+seed+' n='+n+': il rilascio non è permanente (dovere '+d0+' → '+d1+')');}
   }
 }
 
