@@ -55,13 +55,15 @@ story(8);S.rank=6;
 r=Sim.buyProject('barracks');ok(!r.ok&&r.need[0]==='watchtower','la caserma vuole la torre di guardia');
 Sim.buyProject('watchtower');ok(Sim.buyProject('barracks').ok,'poi la caserma');
 r=Sim.buyProject('school');ok(!r.ok&&r.need[0]==='church','la scuola vuole la chiesa');
+r=Sim.buyProject('church');ok(!r.ok&&r.need[0]==='chapel','la chiesa vuole prima la cappella');
+Sim.buyProject('chapel');S.favors=0;r=Sim.buyProject('church');ok(!r.ok&&/Favori/.test(r.msg),'e due Favori: '+r.msg);S.favors=2;
 r=Sim.buyProject('infirmary');ok(!r.ok&&r.need[0]==='church','l\'ospizio vuole la chiesa');
 r=Sim.buyProject('cemetery');ok(!r.ok&&r.need[0]==='church','il cimitero vuole la chiesa');
-Sim.buyProject('church');ok(Sim.buyProject('school').ok&&Sim.buyProject('infirmary').ok&&Sim.buyProject('cemetery').ok,'con la chiesa si comprano tutti e tre');
+ok(Sim.buyProject('church').ok&&S.favors===0,'la chiesa costa 2 Favori');ok(Sim.buyProject('school').ok&&Sim.buyProject('infirmary').ok&&Sim.buyProject('cemetery').ok,'con la chiesa si comprano tutti e tre');
 
 console.log('5) la strada per ogni titolo resta percorribile');
 // ciò che il Re chiede per ogni titolo si può costruire comprando solo progetti di titoli già concessi e dei loro prerequisiti
-const NEED_BLDG={1:['wood','quarry'],2:['well'],3:['church','farm'],4:['watchtower'],5:['mercery','inn','barracks'],6:['hall','plaza']};
+const NEED_BLDG={1:['wood','quarry'],2:['well'],3:['chapel','farm'],4:['watchtower'],5:['mercery','inn','barracks'],6:['hall','plaza']};
 const toProj={farm:'d2',wood:null,quarry:null};
 let reachable=true;
 for(let rk=1;rk<=6;rk++){

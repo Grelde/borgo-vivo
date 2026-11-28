@@ -31,6 +31,7 @@ body{margin:0;background:var(--ink);color:var(--parch);font:16px/1.35 var(--seri
 .brand{font-family:var(--disp);font-weight:700;letter-spacing:.14em;text-transform:uppercase;color:var(--gold);padding:7px 14px;font-size:15px}
 .stats{display:flex;flex-wrap:wrap;gap:4px 12px;padding:7px 12px}
 .chip{display:inline-flex;align-items:center;gap:5px;color:var(--parch2);font-size:14px}
+.chip[hidden]{display:none}
 .chip b{color:var(--parch);font-variant-numeric:tabular-nums;font-weight:700;min-width:1.5ch}
 .chip.alert b{color:var(--blood)}
 .need{display:flex;justify-content:space-between;font-size:12px;opacity:.9;padding:1px 0}
@@ -351,7 +352,7 @@ body{--sb:env(safe-area-inset-bottom,0px);--sl:env(safe-area-inset-left,0px);--s
 <div id="app">
   <canvas id="cv" tabindex="0" aria-label="Mappa del borgo"></canvas>
   <div id="top">
-    <div class="panel brand">Borgo Vivo <small id="ver" title="Versione del gioco">v93</small></div>
+    <div class="panel brand">Borgo Vivo <small id="ver" title="Versione del gioco">v94</small></div>
     <div class="panel stats">
       <span class="chip" title="Legno nei magazzini"><i class="sw w"></i>Legno <b id="rWood">0</b></span>
       <span class="chip" title="Pietra nei magazzini"><i class="sw s"></i>Pietra <b id="rStone">0</b></span>
@@ -363,6 +364,7 @@ body{--sb:env(safe-area-inset-bottom,0px);--sl:env(safe-area-inset-left,0px);--s
       <span class="chip" title="Legna da ardere nelle case · fabbisogno di tutte le case"><i class="sw w"></i>Legna case <b id="rFire">0</b></span>
       <span class="chip clk" id="chipPop" role="button" tabindex="0" title="Abitanti / posti nelle case · clicca per i dettagli"><span>Abitanti</span> <b id="rPop">0</b></span>
       <span class="chip" id="chipSick" title="Abitanti malati (☣ = epidemia in corso)">Malati <b id="rSick">0</b></span>
+      <span class="chip clk" id="chipFaith" role="button" tabindex="0" hidden title="Fede degli abitanti e Favori della Curia. Più Fede e più edifici sacri: più Favori. Si spendono nel ramo «Chiesa e Curia» dell'albero. Clicca per aprirlo.">Fede <b id="rFaith">0</b></span>
       <span class="chip clk" id="chipJoy" role="button" tabindex="0" title="Felicità media degli abitanti: cibo, casa, acqua e chiesa (dal livello 2). Chi resta molto infelice se ne va. Clicca per i dettagli.">Felicità <b id="rWell">0</b></span>
       <span class="chip" title="Abitanti con un mestiere fuori casa / posti disponibili">Al lavoro <b id="rJobs">0</b></span>
       <span class="chip" title="Scambi conclusi al mercato">Baratti <b id="rBarter">0</b></span>
@@ -462,6 +464,10 @@ const GN={veg:'ortaggi',eggs:'uova',grain:'grano',fish:'pesce',meat:'carne',game
 const GOODS=TYPES.concat(['firewood','tools','iron','flour','wool','cloth','clothes']);
 const TRADE=TYPES.concat(['firewood','tools','cloth','clothes']);
 const CAPS=[3,4,5,6,7],MAXLV=5,QUAL5=3,WELL_R=30,CHURCH_R=54,SCHOOL_R=45,KEEP=2,LVNAME=['Capanna','Casa','Casa a due piani','Casa signorile','Palazzo'];
+// v88: catena sacra Cappella → Chiesa → Pieve → Abbazia → Cattedrale. r = raggio di servizio (celle), w = peso presso la Curia, tier = gradino.
+// «church» nelle ricerche (countDone, nearDone, nearestOf) è una categoria: vale per tutti gli edifici sacri, ciascuno col suo raggio.
+const SAC={chapel:{r:36,w:.5,tier:1},church:{r:CHURCH_R,w:1,tier:2},parish:{r:66,w:1.5,tier:3},abbey:{r:78,w:2.5,tier:4},cathedral:{r:96,w:4,tier:5}};
+const isT=(b,t)=>t==='church'?!!SAC[b.type]:b.type===t;
 const BT={
   wood:{name:'Taglialegna',w:6,h:6,cost:{wood:6,stone:0},time:8,slots:3,want:2,need:'tree'},
   quarry:{name:'Cava di pietra',w:6,h:6,cost:{wood:8,stone:0},time:10,slots:3,want:2,need:'rock'},
@@ -517,7 +523,11 @@ const BT={
   // v65: il cerusico (barbiere-chirurgo medievale) cura i feriti; l'addetto deve aver frequentato la scuola (sa leggere e scrivere)
   surgeon:{name:'Bottega del cerusico',w:6,h:6,cost:{wood:14,stone:8,planks:4},time:12,slots:1,want:1},
   cemetery:{name:'Cimitero',w:9,h:4,cost:{wood:6,stone:10},time:12,slots:0,want:0},
+  chapel:{name:'Cappella',w:5,h:5,cost:{wood:6,stone:8,planks:3,lime:3},time:12,slots:0,want:0},
   church:{name:'Chiesa',w:9,h:9,cost:{wood:10,stone:16,planks:8,lime:8},time:20,slots:0,want:0},
+  parish:{name:'Pieve',w:12,h:10,cost:{wood:16,stone:36,planks:12,lime:14},time:30,slots:0,want:0},
+  abbey:{name:'Abbazia',w:18,h:14,cost:{wood:30,stone:80,planks:24,lime:30},time:50,slots:0,want:0},
+  cathedral:{name:'Cattedrale',w:24,h:30,cost:{wood:60,stone:100,planks:50,lime:60},time:90,slots:0,want:0},
   // v55: tenda dei senza casa (la costruiscono da soli vicino al centro; si smonta, con metà dei materiali recuperati, quando la famiglia si trasferisce in una casa)
   tent:{name:'Tenda',w:2,h:2,cost:{wood:4,stone:0},time:6,slots:0,want:0,auto:true},
   well:{name:'Pozzo',w:2,h:2,cost:{wood:2,stone:6},time:6,slots:0,want:0},
@@ -532,7 +542,7 @@ const BT={
 };
 // attrattiva: [forza, raggio in celle]. Positivo = piacevole, negativo = rumore e disagio.
 const ATTR={apiary:[1,15],church:[4,36],sawmill:[-2.5,21],tannery:[-3.5,24],well:[2.5,24],stall:[1.2,18],wood:[-3,24],quarry:[-4.5,33],mine:[-5,36],farm:[-1.5,18],forester:[0.6,18],granary:[-0.8,15],mill:[-1.5,21],inn:[1,21],sheepfold:[-0.8,15],school:[1,18],infirmary:[0.5,15],cemetery:[-0.5,15],plaza:[3.2,30],flowers:[0.9,12],statue:[2,21],carpenter:[-1.2,18],mason:[-1.2,18],smithy:[-1.8,21],bakery:[0.4,15],weaver:[-0.3,12],tailor:[0.2,12],mercery:[0.8,18],fisher:[-0.3,12],hunter:[-0.4,12],tavern:[1.6,24],hall:[2.6,30],taxoffice:[-0.5,15]};
-ATTR.watchtower=[0.4,15];ATTR.barracks=[-0.6,15];ATTR.surgeon=[0.3,15];
+ATTR.watchtower=[0.4,15];ATTR.barracks=[-0.6,15];ATTR.surgeon=[0.3,15];ATTR.chapel=[2,24];ATTR.parish=[4.6,42];ATTR.abbey=[5.4,52];ATTR.cathedral=[7,66];
 const DECO={flowers:1,statue:1};
 const NOGATE={house:1,stall:1,flowers:1,statue:1,plaza:1,well:1,cemetery:1,tent:1};
 // Tempo (v20): 1 anno di vita = AGEY secondi; un'annata del calendario (4 stagioni) = YEARL secondi = 10 anni di vita.
@@ -633,7 +643,7 @@ function blob(arr,cx,cy,r,val){const M=N/SC;for(let y=0;y<M;y++)for(let x=0;x<M;
 function buildSAT(f){const T=new Int32Array((N+1)*(N+1));for(let y=0;y<N;y++){let row=0;for(let x=0;x<N;x++){row+=f(y*N+x);T[(y+1)*(N+1)+x+1]=T[y*(N+1)+x+1]+row;}}return T;}
 function rect(T,x,y,w,h){const x0=Math.max(0,x),y0=Math.max(0,y),x1=Math.min(N,x+w),y1=Math.min(N,y+h);if(x1<=x0||y1<=y0)return 0;return T[y1*(N+1)+x1]-T[y0*(N+1)+x1]-T[y1*(N+1)+x0]+T[y0*(N+1)+x0];}
 const capOf=b=>CAPS[b.level-1];
-const countDone=type=>{let n=0;for(const b of buildings.values())if(b.type===type&&b.state==='done')n++;return n;};
+const countDone=type=>{let n=0;for(const b of buildings.values())if(isT(b,type)&&b.state==='done')n++;return n;};
 const heldCenter=r=>Math.max(0,S.stock[r]-S.wh[r]-S.xf[r]);
 // ---- v36: Magazzino e Granaio con regole di accettazione e massimali configurabili ----
 // Ogni Magazzino (non il centro) tiene al massimo STORE_CAP unità in tutto, il Granaio GRAN_TOTAL: il totale è condiviso fra le merci accettate.
@@ -940,7 +950,7 @@ function init(sd,mode,diff,opt){
   buildings.clear();stCache=null;villagers=[];vmap.clear();reg.clear();resv.clear();plantResv.clear();nextId=1;guests.length=0;
   S.t=0;S.candleT=0;S.candleAcc=0;S.cartTrips=0;S.fishN=0;S.boatWear=0;S.bargeTrips=0;S.wtype={spear:0,sword:0,bow:0};S.festA=[];S.fests=0;festSeq=0;S.edicts=EDICT0();S.births=0;S.deaths=0;S.buried=0;S.unburied=0;S.extra={};S.wh={wood:0,stone:0,iron:0};S.xf={wood:0,stone:0,iron:0};S.stock={wood:30,stone:10,iron:0,grain:0,flour:0,planks:0,tools:0,cloth:0,clothes:0,bread:0,fish:0,meat:0,game:0,rope:0,charcoal:0,bars:0,weapons:0,clay:0,bricks:0,lime:0,salt:0,cured:0,cheese:0,beer:0,wine:0,hides:0,leather:0,shoes:0,barrels:0,carts:0,pitch:0,boats:0,barges:0,wax:0,candles:0,honey:0,mead:0};S.inflight={wood:0,stone:0,iron:0};S.grow=0;S.left=0;S.att={joy:0,unemp:0,a:0,bonus:0};S.pet=[];S.petNext=0;S.petSeq=0;S.petOk=0;S.petNo=0;S.petLate=0;S.arrivedFam=0;S.barters=0;S.helps=0;S.visits=0;S.settled=0;S.season=0;S.year=1;S.frozen=false;acc.a1=0;acc.a05=0;acc.farm=0;acc.attr=99;for(const k in told)delete told[k];
   S.deathsBy={age:0,cold:0,hunger:0,ill:0};S.plague={on:false,since:0,dead:0};S.inherits=0;S.cured=0;S.sickTot=0;S.moves=0;S.made={};S.delivered=0;S.coins=COINS0;S.fin=mkFin();S.taxDay=-1;S.taxRate='normal';S.ledger={snap:null,rows:[]};S.routes=mkRoutes();S.tradeOpt={sell:true,buy:true};S.tlog=[];S.trade={sold:0,bought:0,visits:0};
-  S.story=!!(opt&&opt.story);S.rank=0;S.proj={};S.edp=1;S.msgs=[];S.raid=raid0();S.wolf=wolf0();S.war=war0();S.rk=0;
+  S.story=!!(opt&&opt.story);S.rank=0;S.proj={};S.edp=1;S.chv=1;S.faith=0;S.favors=0;S.favM=0;S.msgs=[];S.raid=raid0();S.wolf=wolf0();S.war=war0();S.rk=0;
   let okT=false,att=0;const base=(sd||7)|0;
   for(;att<48&&!okT;att++){genTerrain(S.mode,base,att);okT=terrainOK(S.mode);}
   S.seed=base;S.mapTries=att;S.mapOK=okT;
@@ -999,7 +1009,7 @@ function addBuilding(type,x,y,done,o){
   if(type==='mercery')b.shelf={tools:0,bread:0,cloth:0,clothes:0,fish:0,meat:0,game:0};
   if(type==='taxoffice')Object.assign(b,{visits:0,collected:0});
   if(type==='surgeon')b.healed=0;
-  if(type==='church')b.cem=null;
+  if(SAC[type])b.cem=null;
   if(type==='cemetery')b.owner=o.owner;
   if(type==='wood'||type==='quarry'||type==='mine')b.buf=0;
   if(type==='sheepfold')b.milk=0;
@@ -1111,7 +1121,7 @@ function autoRot(type,x,y){
   return -1;
 }
 function addCemetery(cid){
-  const ch=buildings.get(cid);if(!ch||ch.type!=='church'||ch.state!=='done')return {ok:false,msg:'Serve una chiesa completata'};
+  const ch=buildings.get(cid);if(!ch||!SAC[ch.type]||ch.state!=='done')return {ok:false,msg:'Serve un edificio sacro completato'};
   if(ch.cem&&buildings.get(ch.cem))return {ok:false,msg:'La chiesa ha già un cimitero'};
   const c=BT.cemetery.cost;if(uncommitted('wood')<c.wood||uncommitted('stone')<c.stone)return {ok:false,msg:'Risorse insufficienti'};
   const f=ROTD[ch.rot|0],bx0=ch.x,by0=ch.y,W0=ch.w,H0=ch.h;
@@ -1194,7 +1204,7 @@ function removeBuilding(id,noRefund){
     if(b.type==='stall'&&(v.stall===id||(v.cargo&&v.cargo.stall===id&&v.state==='toMarket')))dropMarket(v);
   }
   buildings.delete(id);
-  if(b.type==='church'&&b.cem)removeBuilding(b.cem);
+  if(SAC[b.type]&&b.cem)removeBuilding(b.cem);
   if(b.type==='cemetery'){const ch=buildings.get(b.owner);if(ch)ch.cem=null;}
   if(b.center){for(let yy=b.y;yy<=b.y+b.h&&yy<N;yy++)for(let xx=b.x;xx<b.x+b.w;xx++)cen[yy*N+xx]=0;}
   if(b.cells){for(const i of b.cells)occ[i]=0;}
@@ -1358,7 +1368,7 @@ function moveV(v,dt){
 }
 function nearestOf(type,cell,maxd){
   let best=null,bd=maxd*maxd;const cx=cell%N,cy=(cell/N)|0;
-  for(const b of buildings.values()){if(b.type!==type||b.state!=='done')continue;const d=(b.cell%N-cx)**2+((b.cell/N|0)-cy)**2;if(d<bd){bd=d;best=b;}}
+  for(const b of buildings.values()){if(!isT(b,type)||b.state!=='done')continue;const d=(b.cell%N-cx)**2+((b.cell/N|0)-cy)**2;if(d<bd){bd=d;best=b;}}
   return best;
 }
 // v62: i materiali si consegnano al Magazzino più vicino; il centro cittadino solo se non c'è nessun Magazzino
@@ -2865,7 +2875,7 @@ function trySpawnHouse(){
 }
 function nearDone(type,cell,r){
   const cx=cell%N,cy=(cell/N)|0;
-  for(const b of buildings.values()){if(b.type!==type||b.state!=='done')continue;if(Math.hypot(b.cell%N-cx,(b.cell/N|0)-cy)<=r)return true;}
+  for(const b of buildings.values()){if(!isT(b,type)||b.state!=='done')continue;if(Math.hypot(b.cell%N-cx,(b.cell/N|0)-cy)<=(type==='church'?SAC[b.type].r:r))return true;}
   return false;
 }
 function chooseTier(b,shopOnly){
@@ -3643,11 +3653,11 @@ function tradeTick(){
 // Fuori dalla modalità storia (test) tutto è disponibile e non arrivano né messi né nemici. S.msgs è la coda delle pergamene del messo (le legge l'interfaccia).
 const RANK_NAMES=['Accampamento','Casale','Villaggio','Borgo','Borgo fortificato','Terra murata','Città','Capitale del Regno'];
 // v52: albero della conoscenza. Ogni progetto sta in un ramo (br) e può avere prerequisiti (req): per comprarlo bisogna già possedere quei progetti oltre ad avere il titolo giusto.
-const BRANCHES=[{id:'vita',n:'Vita e comunità'},{id:'legno',n:'Legno, pietra e ferro'},{id:'campi',n:'Campi e cibo'},{id:'tessile',n:'Tessile e cuoio'},{id:'commercio',n:'Commercio e ospitalità'},{id:'difesa',n:'Difesa'},{id:'decoro',n:'Decoro e feste'},{id:'editti',n:'Editti del Re'}];
+const BRANCHES=[{id:'vita',n:'Vita e comunità'},{id:'legno',n:'Legno, pietra e ferro'},{id:'campi',n:'Campi e cibo'},{id:'tessile',n:'Tessile e cuoio'},{id:'commercio',n:'Commercio e ospitalità'},{id:'difesa',n:'Difesa'},{id:'decoro',n:'Decoro e feste'},{id:'chiesa',n:'Chiesa e Curia'},{id:'editti',n:'Editti del Re'}];
 const PROJ=[
   {id:'well',br:'vita',rank:1,cost:{wood:10,stone:6}},{id:'dowse',br:'vita',rank:1,cost:{wood:6}},{id:'d3',br:'commercio',rank:1,cost:{wood:12}},{id:'store',br:'commercio',rank:1,cost:{wood:18,stone:8}},{id:'d4',br:'legno',rank:1,cost:{wood:8}},{id:'forester',br:'legno',rank:1,req:['d4'],cost:{wood:10}},
-  {id:'church',br:'vita',rank:2,cost:{wood:20,stone:30}},{id:'d2',br:'campi',rank:2,cost:{wood:14}},{id:'granary',br:'campi',rank:2,req:['d2'],cost:{wood:16,stone:8}},{id:'nocut',br:'legno',rank:2,req:['d4'],cost:{wood:6}},{id:'carpenter',br:'legno',rank:2,req:['d4'],cost:{wood:16,stone:8}},{id:'mason',br:'legno',rank:2,cost:{wood:12,stone:16}},{id:'claypit',br:'legno',rank:2,req:['mason'],cost:{wood:10,stone:6}},{id:'fisher',br:'campi',rank:2,cost:{wood:12}},{id:'hunter',br:'campi',rank:2,cost:{wood:12}},
-  {id:'watchtower',br:'difesa',rank:3,cost:{wood:22,stone:18}},{id:'brickworks',br:'legno',rank:3,req:['claypit'],cost:{wood:16,stone:12}},{id:'limekiln',br:'legno',rank:3,req:['mason'],cost:{wood:14,stone:14}},{id:'mine',br:'legno',rank:3,req:['mason'],cost:{wood:20,stone:14}},{id:'mill',br:'campi',rank:3,req:['granary'],cost:{wood:20,stone:20}},{id:'school',br:'vita',rank:3,req:['church'],cost:{wood:24,stone:16}},{id:'infirmary',br:'vita',rank:3,req:['church'],cost:{wood:22,stone:16}},{id:'surgeon',br:'vita',rank:3,req:['school'],cost:{wood:20,stone:12}},{id:'smithy',br:'legno',rank:3,req:['mine','brickworks'],cost:{wood:20,stone:20}},{id:'cemetery',br:'vita',rank:3,req:['church'],cost:{wood:12,stone:16}},
+  {id:'chapel',br:'chiesa',rank:2,cost:{wood:10,stone:8}},{id:'church',br:'chiesa',rank:3,req:['chapel'],cost:{wood:20,stone:30,favors:2}},{id:'d2',br:'campi',rank:2,cost:{wood:14}},{id:'granary',br:'campi',rank:2,req:['d2'],cost:{wood:16,stone:8}},{id:'nocut',br:'legno',rank:2,req:['d4'],cost:{wood:6}},{id:'carpenter',br:'legno',rank:2,req:['d4'],cost:{wood:16,stone:8}},{id:'mason',br:'legno',rank:2,cost:{wood:12,stone:16}},{id:'claypit',br:'legno',rank:2,req:['mason'],cost:{wood:10,stone:6}},{id:'fisher',br:'campi',rank:2,cost:{wood:12}},{id:'hunter',br:'campi',rank:2,cost:{wood:12}},
+  {id:'watchtower',br:'difesa',rank:3,cost:{wood:22,stone:18}},{id:'brickworks',br:'legno',rank:3,req:['claypit'],cost:{wood:16,stone:12}},{id:'limekiln',br:'legno',rank:3,req:['mason'],cost:{wood:14,stone:14}},{id:'mine',br:'legno',rank:3,req:['mason'],cost:{wood:20,stone:14}},{id:'mill',br:'campi',rank:3,req:['granary'],cost:{wood:20,stone:20}},{id:'school',br:'chiesa',rank:3,req:['church'],cost:{wood:24,stone:16}},{id:'infirmary',br:'chiesa',rank:3,req:['church'],cost:{wood:22,stone:16}},{id:'surgeon',br:'chiesa',rank:3,req:['school'],cost:{wood:20,stone:12}},{id:'smithy',br:'legno',rank:3,req:['mine','brickworks'],cost:{wood:20,stone:20}},{id:'cemetery',br:'chiesa',rank:3,req:['church'],cost:{wood:12,stone:16}},
   {id:'armory',br:'difesa',rank:5,req:['barracks'],cost:{wood:24,stone:20,coins:40}},{id:'bowyer',br:'difesa',rank:5,req:['watchtower'],cost:{wood:20,stone:8,coins:30}},
   {id:'shipyard',br:'legno',rank:6,req:['sawmill','charcoal'],cost:{wood:24,stone:12,coins:50}},
   {id:'saltworks',br:'campi',rank:3,req:['fisher'],cost:{wood:14,stone:10}},{id:'butcher',br:'campi',rank:4,req:['hunter','saltworks'],cost:{wood:16,stone:10}},{id:'smokehouse',br:'campi',rank:4,req:['fisher','saltworks'],cost:{wood:16,stone:12}},{id:'bakery',br:'campi',rank:4,req:['mill'],cost:{wood:20,stone:20}},{id:'d5',br:'campi',rank:4,cost:{wood:12}},{id:'d6',br:'vita',rank:4,cost:{wood:20,stone:12}},{id:'sheepfold',br:'campi',rank:4,req:['d5'],cost:{wood:16,stone:4}},{id:'apiary',br:'campi',rank:4,req:['sheepfold'],cost:{wood:16,stone:4,coins:30}},{id:'chandler',br:'campi',rank:5,req:['apiary'],cost:{wood:14,stone:6,coins:30}},{id:'inn',br:'commercio',rank:4,req:['store'],cost:{wood:26,stone:18}},{id:'tavern',br:'commercio',rank:4,req:['inn'],cost:{wood:24,stone:16}},{id:'mercery',br:'commercio',rank:4,req:['store','d3'],cost:{wood:22,stone:16}},{id:'taxoffice',br:'commercio',rank:5,req:['mercery'],cost:{wood:20,stone:14}},{id:'barracks',br:'difesa',rank:4,req:['watchtower'],cost:{wood:30,stone:28}},
@@ -3659,6 +3669,10 @@ const PROJ=[
   {id:'sawmill',br:'legno',rank:5,req:['carpenter'],cost:{wood:20,stone:10,coins:30}},{id:'cooper',br:'legno',rank:6,req:['sawmill'],cost:{wood:16,stone:6,coins:30}},{id:'wheelwright',br:'legno',rank:6,req:['sawmill'],cost:{wood:16,stone:8,coins:40}},
   {id:'dyehouse',br:'tessile',rank:6,req:['retting','weaver'],cost:{wood:20,stone:10,coins:40}},
   {id:'flowers',br:'decoro',rank:6,req:['plaza'],cost:{wood:4,coins:10}},{id:'statue',br:'decoro',rank:6,req:['plaza'],cost:{stone:16,coins:50}},
+  // v88: ramo «Chiesa e Curia». Dalla Chiesa in su i progetti costano Favori, che la Curia concede in proporzione alla Fede.
+  {id:'parish',br:'chiesa',rank:4,req:['church'],cost:{wood:30,stone:40,favors:4}},
+  {id:'abbey',br:'chiesa',rank:5,req:['parish'],cost:{wood:40,stone:60,coins:40,favors:8}},
+  {id:'cathedral',br:'chiesa',rank:6,req:['abbey'],cost:{wood:60,stone:100,coins:150,favors:16}},
   // v87: gli editti si sbloccano nell'albero (ramo «Editti del Re»). Restano sempre disponibili il divieto di avanzamento delle case (`noUpgrade`) e il blocco dell'immigrazione (`noImmig`).
   {id:'e_woodDuty',ed:'woodDuty',br:'editti',rank:2,cost:{wood:8}},
   {id:'e_birthBonus',ed:'birthBonus',br:'editti',rank:3,cost:{wood:10,stone:6}},{id:'e_schoolMandatory',ed:'schoolMandatory',br:'editti',rank:3,cost:{wood:12,stone:8}},
@@ -3689,14 +3703,38 @@ const openRoutes=()=>S.routes.filter(r=>r.open).length;
 const RANK_NEEDS=[null,
   st=>[nd('Abitanti',st.pop,8),nd('Taglialegna',st.built.wood||0,1),nd('Cava di pietra',st.built.quarry||0,1),nd('Case',st.houses,3)],
   st=>[nd('Abitanti',st.pop,16),nd('Pozzo',st.built.well||0,1),nd('Lotti di mercato',st.dc[3],4)],
-  st=>[nd('Abitanti',st.pop,28),nd('Chiesa',st.built.church||0,1),nd('Fattoria',st.farms,1)],
+  st=>[nd('Abitanti',st.pop,28),nd('Chiesa o cappella',st.built.sacred||0,1),nd('Fattoria',st.farms,1)],
   st=>[nd('Abitanti',st.pop,40),nd('Torre di guardia',st.built.watchtower||0,1),nd('Assalti respinti',S.raid.repelled,1)],
   st=>[nd('Abitanti',st.pop,60),nd('Merceria',st.built.mercery||0,1),nd('Locanda',st.built.inn||0,1),nd('Caserma',st.built.barracks||0,1)],
   st=>[nd('Abitanti',st.pop,85),nd('Sala delle feste',st.built.hall||0,1),nd('Piazza',st.built.plaza||0,1),nd('Rotte aperte',openRoutes(),2)]];
 const WAR_NEEDS=st=>[nd('Abitanti',st.pop,110),nd('Case signorili',st.levels[4]+st.levels[5],3),nd('Rotte aperte',openRoutes(),3)];
 const needsMet=a=>a.every(x=>x.cur>=x.n);
+// v88: Fede (0-100) = devozione media di chi vive in case di livello 2 o più (da lì si prega), contando 0 chi non ha un edificio sacro a portata.
+// La Curia concede un Favore ogni tanto: più spesso con la Fede alta (da 20 in su) e con più gradini sacri costruiti.
+const FAV_BASE=0.25,FAITH_MIN=20; // favori al giorno con Fede 100 e un solo gradino
+function faithTarget(){
+  let sum=0,n=0;
+  for(const v of villagers){const h=v.home&&buildings.get(v.home);if(!h||h.state!=='done'||h.level<2)continue;n++;if(h.flags.church)sum+=v.n.church;}
+  return n?sum/n:0;
+}
+function sacredTiers(){const t=new Set();for(const b of buildings.values())if(b.state==='done'&&SAC[b.type])t.add(b.type);return t.size;}
+function curiaRate(){ // favori per giorno
+  const tiers=sacredTiers();if(!tiers||S.faith<=FAITH_MIN)return 0;
+  return FAV_BASE*Math.pow((S.faith-FAITH_MIN)/(100-FAITH_MIN),1.5)*(1+0.2*(tiers-1));
+}
+function faithTick(){
+  S.faith+=(faithTarget()-S.faith)/(DAY*0.5);
+  S.faith=Math.max(0,Math.min(100,S.faith));
+  S.favM+=curiaRate()/DAY;
+  while(S.favM>=1){S.favM-=1;S.favors++;hooks.toast('⛪ La Curia vi concede un Favore: spendetelo nel ramo «Chiesa e Curia» dell\'albero (🏛️).');}
+}
+function faithInfo(){
+  const rate=curiaRate();
+  return {faith:S.faith,favors:S.favors|0,rate,daysToNext:rate>0?(1-S.favM)/rate:null,tiers:sacredTiers(),sacred:countDone('church'),active:sacredTiers()>0};
+}
 function regnoTick(){
   if(!S.story)return;
+  faithTick();
   S.rk=(S.rk|0)+1;
   if(S.rk%4===0){
     if(S.rank<6){
@@ -3714,6 +3752,7 @@ function projectState(id){
   const owned=!!S.proj[id]||!S.story,locked=S.rank<p.rank,miss=[];
   for(const r of ['wood','stone','iron'])if(p.cost[r]&&uncommitted(r)<p.cost[r])miss.push(r);
   if(p.cost.coins&&S.coins<p.cost.coins)miss.push('coins');
+  if(p.cost.favors&&(S.favors|0)<p.cost.favors)miss.push('favors');
   const need=(p.req||[]).filter(q=>!(S.proj[q]||!S.story));
   return {known:true,owned,locked,need,afford:!miss.length,miss,rank:p.rank,br:p.br,ed:p.ed||null,req:p.req||[],cost:p.cost};
 }
@@ -3723,9 +3762,10 @@ function buyProject(id){
   if(ps.owned)return {ok:false,msg:'Questo progetto è già tuo.'};
   if(ps.locked)return {ok:false,msg:'Il Re concede questo progetto solo al titolo di '+RANK_NAMES[p.rank]+'.'};
   if(ps.need.length)return {ok:false,msg:'Prima serve il progetto precedente nell\'albero: '+ps.need.map(q=>PROJ_NAMES[q]||q).join(' e ')+'.',need:ps.need};
-  if(!ps.afford){const nm={wood:'legno',stone:'pietra',iron:'ferro',coins:'denari'};return {ok:false,msg:'Non basta: servono '+ps.miss.map(r=>p.cost[r]+' di '+nm[r]).join(' e ')+' (parte del materiale è già destinata ai cantieri).'};}
+  if(!ps.afford){const nm={wood:'legno',stone:'pietra',iron:'ferro',coins:'denari',favors:'Favori'};return {ok:false,msg:'Non basta: servono '+ps.miss.map(r=>p.cost[r]+' di '+nm[r]).join(' e ')+' (parte del materiale è già destinata ai cantieri).'};}
   for(const r of ['wood','stone','iron'])if(p.cost[r])S.stock[r]-=p.cost[r];
   if(p.cost.coins)S.coins-=p.cost.coins;
+  if(p.cost.favors)S.favors-=p.cost.favors;
   S.proj[id]=true;
   return {ok:true,msg:p.ed?'Il Re ti concede questo editto: puoi emanarlo e ritirarlo quando vuoi dal pannello degli editti (📜).':'Progetto acquistato: ora puoi costruirlo.'};
 }
@@ -4077,6 +4117,9 @@ function regnoNormalize(){
   S.war=Object.assign(war0(),S.war||{});S.rk=S.rk|0;
   // salvataggi precedenti alla v87: gli editti erano tutti disponibili. Restano tuoi quelli in vigore e quelli dei titoli già raggiunti; gli altri vanno comprati nell'albero.
   // (e il Rabdomante e il bosco protetto, che prima erano sempre disponibili)
+  S.faith=Math.max(0,Math.min(100,+S.faith||0));S.favors=Math.max(0,S.favors|0);S.favM=Math.max(0,Math.min(0.999,+S.favM||0));
+  // salvataggi precedenti alla v88: la chiesa era un solo edificio; chi ne ha già una (progetto o edificio) tiene anche la cappella
+  if(!S.chv){S.chv=1;let sac=!!S.proj.church;for(const b of buildings.values())if(SAC[b.type]){S.proj[b.type]=true;sac=true;}if(sac)S.proj.chapel=true;}
   if(!S.edp){S.edp=1;S.proj.dowse=true;S.proj.nocut=true;for(const p of PROJ)if(p.ed&&(p.rank<=S.rank||(S.edicts&&S.edicts[p.ed])))S.proj[p.id]=true;}
   if(legacy){
     while(S.rank<6&&needsMet(RANK_NEEDS[S.rank+1](stats())))S.rank++;
@@ -4554,7 +4597,7 @@ function stats(){
   let houses=0,sites=0,slots=0,cap=0,food=0,farms=0,stalls=0,hungry=0,asum=0,amax=-99,herds=0,crafters=0,bakers=0,fishers=0,hunters=0,tools=0,weavers=0,tailors=0,clothes=0,wsum=0,fire=0,fireNeed=0;const built={},levels=[0,0,0,0,0,0];
   for(const b of buildings.values()){
     if(b.state==='done'){
-      built[b.type]=(built[b.type]||0)+1;
+      built[b.type]=(built[b.type]||0)+1;if(SAC[b.type])built.sacred=(built.sacred||0)+1;
       if(b.type==='house'){houses++;cap+=capOf(b);levels[b.level]++;if(b.hungry>=30)hungry++;asum+=b.attr;if(b.attr>amax)amax=b.attr;wsum+=b.well;fire+=b.goods.firewood;fireNeed+=fuelNeed();
         if(b.crop==='herd')herds++;if(b.craft)crafters++;if(b.bake)bakers++;if(b.side==='fish')fishers++;if(b.side==='hunt')hunters++;tools+=b.goods.tools;if(b.weave)weavers++;if(b.tailor)tailors++;clothes+=b.goods.clothes;}
       else if(b.type==='sheepfold'){slots+=1;}
@@ -4660,7 +4703,7 @@ function importState(d){
   for(const g of guests)hooks.villager(g);
   hooks.trees();hooks.rocks();hooks.saps();hooks.ground();
 }
-return {EXTRA_NAMES,OWN_VIA,paintNoCut,under,berriesRipe,capOf,PET_LIFE,petitionTick,acceptPetition,refusePetition,arriveFamily,famText,newPetition,MT,CT,CEN,dowse,soilOf,soilF,soilName,AQ_FIND_R,AQ_COST,TL,hpOf,surgeonOpen,HEAL_R,HEAL_CER,HEAL_HOME,FRATIO,raidPower,weaponsWanted,WEAPON_PER_POST,startHouseWork,mergeTick,trySpawnDense,owns,PROJ,BRANCHES,PROJ_NAMES,RANK_NAMES,projectState,buyProject,regnoInfo,msgCount,peekMsg,takeMsg,TOWER_R,TOWER_DPS,SIEGE_HOLD,lotOutline,claimLane,SAVE_FMT,exportState,importState,SHAPE_NAME,diagVal,setEdict,addCemetery,AGEY,YEARL,setZone,ZONED,SC,ROTD,dimsOf,entranceOf,inHouse,UPC,SEASONS,SEASON_DAYS,canDemolish,N,CS,W,BT,PATH,ROADT,S,GN,TYPES,TRADE,CAPS,LVNAME,MAXLV,QUAL5,WELL_R,CHURCH_R,SCHOOL_R,HEAL_R,DAY,STORE_CAP,BUFCAP,SAPLING_T,SCHOOL_CAP,EDUREQ,EDU_BLD,IMM_LIT,HIRE_COST,canWorkAt,eduBld,hireEducated,hireNeeded,hooks,init,step,canPlace,afford,place,demolishAt,removeBuilding,paintDistrict,paintRoad,setWant,stats,roleText,attrLabel,hash,cx2w,cy2w,
+return {SAC,faithInfo,curiaRate,faithTarget,FAV_BASE,FAITH_MIN,EXTRA_NAMES,OWN_VIA,paintNoCut,under,berriesRipe,capOf,PET_LIFE,petitionTick,acceptPetition,refusePetition,arriveFamily,famText,newPetition,MT,CT,CEN,dowse,soilOf,soilF,soilName,AQ_FIND_R,AQ_COST,TL,hpOf,surgeonOpen,HEAL_R,HEAL_CER,HEAL_HOME,FRATIO,raidPower,weaponsWanted,WEAPON_PER_POST,startHouseWork,mergeTick,trySpawnDense,owns,PROJ,BRANCHES,PROJ_NAMES,RANK_NAMES,projectState,buyProject,regnoInfo,msgCount,peekMsg,takeMsg,TOWER_R,TOWER_DPS,SIEGE_HOLD,lotOutline,claimLane,SAVE_FMT,exportState,importState,SHAPE_NAME,diagVal,setEdict,addCemetery,AGEY,YEARL,setZone,ZONED,SC,ROTD,dimsOf,entranceOf,inHouse,UPC,SEASONS,SEASON_DAYS,canDemolish,N,CS,W,BT,PATH,ROADT,S,GN,TYPES,TRADE,CAPS,LVNAME,MAXLV,QUAL5,WELL_R,CHURCH_R,SCHOOL_R,HEAL_R,DAY,STORE_CAP,BUFCAP,SAPLING_T,SCHOOL_CAP,EDUREQ,EDU_BLD,IMM_LIT,HIRE_COST,canWorkAt,eduBld,hireEducated,hireNeeded,hooks,init,step,canPlace,afford,place,demolishAt,removeBuilding,paintDistrict,paintRoad,setWant,stats,roleText,attrLabel,hash,cx2w,cy2w,
   reg,DIS,TRADENAME,TRAITS,needsOf,commuteOf,COMMUTE_OK,NEEDS,NEED_LOW,skLevel,SKNAME,XPL,SKMAX,fuelNeed,dateStr,
   WS,PROD,FUN,OUTCAP,PLANK_CAP,SHELFCAP,MERC,costOf,siteReady,FEST,callFest,cancelFest,
   TOWNS,ROUTE_IDS,TGN,T_KEEP,T_TARGET,VISIT_CAP,CARAVAN_GAP,COINS0,BUY_SHARE,WAGE_JOB,EDU_JOBS,CITY_RANK,WAGE_OWE_CAP,wageJob,wageOf,wagePayer,TAX_TABLE,TAX_WEEK,TAX_POUCH,WAGE,WAGE_SEC,SILVER_GOLD,TAX_MARGIN,MSELL,MSELL_KEEP,MSELL_LIM,taxOf,joyOf,TAX_RATES,TAX_JOY,setTaxRate,taxForecast,ledgerTick,money,taxActive,taxStats,taxDue,taxRefuses,merceryTakes,merceryBuy,merceryBuyer,jobless,kingJob,cityMakes,unlockRoute,setTradeOpt,tradeStatus,surplusOf,demandOf,needAll,
@@ -5352,6 +5395,70 @@ const BUILD={
       return g;}
     bx(g,3.4,1.7,2.9,MAT.logD,0,.85,0);for(const sx of[-1.6,0,1.6])bx(g,.12,1.7,3.0,MAT.timber,sx,.85,0);
     gable(g,3.6,2.9,1.3,MAT.tile,1.7);bx(g,.9,1.1,.06,MAT.door,0,.55,1.46);bx(g,.8,.5,.6,MAT.thatch,1.1,.25,1.8);bx(g,.5,.5,.5,MAT.log,-1.2,.25,1.8);return g;},
+  chapel(b){const g=new THREE.Group();
+    bx(g,2.2,1.7,2.8,MAT.stone,0,.85,.1);bx(g,2.4,.18,3.0,MAT.stoneD,0,.09,.1);
+    gab(g,2.4,2.8,1.1,MAT.tile,1.7,0,.1);
+    bx(g,.9,.9,.5,MAT.stone,0,2.9,-1.1);gab(g,1.0,.5,.35,MAT.tile,3.35,0,-1.1);
+    bx(g,.34,.36,.06,MAT.glass,0,2.95,-.84);bx(g,.06,.45,.06,MAT.gold,0,4.0,-1.1);bx(g,.3,.06,.06,MAT.gold,0,4.12,-1.1);
+    bx(g,.6,1.0,.06,MAT.door,0,.5,1.53);for(const sx of[-1,1])bx(g,.06,.6,.3,MAT.glass,sx*1.12,1.1,.2);
+    return g;},
+  parish(b){const g=new THREE.Group();
+    bx(g,3.2,2.6,5.6,MAT.stone,0,1.3,.4);bx(g,3.4,.2,5.8,MAT.stoneD,0,.1,.4);
+    gab(g,3.5,5.6,1.6,MAT.slate,2.6,0,.4);
+    cyl(g,1.1,1.2,2.4,8,MAT.stone,0,1.2,-3.1);cone(g,1.35,1.2,8,MAT.slate,0,3.0,-3.1);
+    bx(g,2.0,5.0,2.0,MAT.stone,-2.7,2.5,2.2);cone(g,1.6,3.0,4,MAT.slate,-2.7,6.5,2.2,Math.PI/4);
+    bx(g,.1,.9,.1,MAT.gold,-2.7,8.45,2.2);bx(g,.45,.1,.1,MAT.gold,-2.7,8.6,2.2);
+    bx(g,.5,.8,.06,MAT.glass,-2.7,4.2,3.22);
+    bx(g,1.0,1.6,.06,MAT.door,0,.8,3.23);
+    for(const sx of[-1,1])for(const z of[-.8,.6,2.0])bx(g,.06,1.0,.4,MAT.glass,sx*1.62,1.6,z);
+    for(const sx of[-1,1])for(const z of[-1.6,.2,2.0])bx(g,.3,1.5,.3,MAT.stoneD,sx*1.7,.75,z);
+    return g;},
+  abbey(b){const g=new THREE.Group();
+    // chiesa abbaziale (asse z), transetto, campanile alla crociera, chiostro a est
+    bx(g,3.6,3.2,8.4,MAT.stone,0,1.6,-.4);bx(g,3.8,.22,8.6,MAT.stoneD,0,.11,-.4);
+    gab(g,3.9,8.4,1.8,MAT.slate,3.2,0,-.4);
+    bx(g,8.6,3.0,3.0,MAT.stone,0,1.5,-1.6);gab(g,3.3,8.8,1.5,MAT.slate,3.0,0,-1.6).rotation.y=Math.PI/2;
+    bx(g,2.2,6.2,2.2,MAT.stone,0,3.1,-1.6);cone(g,1.8,3.4,4,MAT.slate,0,7.9,-1.6,Math.PI/4);
+    bx(g,.1,1.0,.1,MAT.gold,0,10.1,-1.6);bx(g,.5,.1,.1,MAT.gold,0,10.3,-1.6);
+    cyl(g,1.5,1.7,3.0,8,MAT.stone,0,1.5,-5.6);cone(g,1.8,1.4,8,MAT.slate,0,3.7,-5.6);
+    bx(g,1.2,2.0,.08,MAT.door,0,1.0,3.85);bx(g,.9,.9,.06,MAT.glass,0,2.7,3.82);
+    for(const sx of[-1,1])for(const z of[-2.8,-.5,1.8,3.0])bx(g,.06,1.2,.4,MAT.glass,sx*1.82,2.0,z);
+    // chiostro
+    const cx=4.0,cz=1.6;
+    bx(g,.2,1.6,4.2,MAT.plaster,cx+2.2,.8,cz);bx(g,4.6,1.6,.2,MAT.plaster,cx,.8,cz+2.1);bx(g,4.6,1.6,.2,MAT.plaster,cx,.8,cz-2.1);
+    bx(g,.2,1.6,4.2,MAT.plaster,cx-2.2,.8,cz);
+    bx(g,4.6,.12,4.4,MAT.tile,cx,1.7,cz);bx(g,3.8,.14,3.4,MAT.leaf,cx,.08,cz);
+    cyl(g,.35,.4,.5,8,MAT.stone,cx,.25,cz);cyl(g,.25,.25,.1,8,MAT.fount,cx,.5,cz);
+    // dormitorio a nord-est
+    bx(g,3.0,2.4,6.0,MAT.plaster,5.6,1.2,-3.6);gab(g,3.3,6.0,1.2,MAT.tile,2.4,5.6,-3.6);
+    for(const z of[-5.5,-4,-2.5])bx(g,.4,.5,.06,MAT.glass,4.1,1.5,z);
+    return g;},
+  cathedral(b){const g=new THREE.Group();
+    // navata (asse z, porta a +z), transetto, abside, due torri a ovest, guglia alla crociera
+    bx(g,4.6,4.6,12.6,MAT.stone,0,2.3,-.4);bx(g,4.8,.25,12.8,MAT.stoneD,0,.12,-.4);
+    for(const sx of[-1,1])bx(g,1.6,2.8,12.6,MAT.stone,sx*3.1,1.4,-.4);
+    for(const sx of[-1,1])gab(g,1.7,12.6,.7,MAT.slate,2.8,sx*3.1,-.4);
+    gab(g,5.0,12.6,2.4,MAT.slate,4.6,0,-.4);
+    bx(g,13.0,4.4,3.6,MAT.stone,0,2.2,-3.2);gab(g,3.9,13.2,2.2,MAT.slate,4.4,0,-3.2).rotation.y=Math.PI/2;
+    cyl(g,2.4,2.6,4.4,10,MAT.stone,0,2.2,-8.6);cone(g,2.7,2.4,10,MAT.slate,0,5.6,-8.6);
+    for(let i=0;i<5;i++){const a=i*Math.PI/4;cyl(g,.45,.5,2.8,6,MAT.stoneD,Math.cos(a)*2.9,1.4,-8.6-Math.sin(a)*2.9);}
+    // torri di facciata
+    for(const sx of[-1,1]){bx(g,2.8,9.0,2.8,MAT.stone,sx*3.0,4.5,7.4);bx(g,3.0,.25,3.0,MAT.stoneD,sx*3.0,9.0,7.4);
+      bx(g,1.8,2.6,1.8,MAT.stone,sx*3.0,10.3,7.4);cone(g,1.55,5.0,4,MAT.slate,sx*3.0,13.1,7.4,Math.PI/4);
+      bx(g,.12,1.0,.12,MAT.gold,sx*3.0,16.1,7.4);bx(g,.5,.12,.12,MAT.gold,sx*3.0,16.3,7.4);
+      bx(g,.5,1.5,.06,MAT.glass,sx*3.0,6.5,8.83);bx(g,.5,1.1,.06,MAT.glass,sx*3.0,10.3,8.33);}
+    // facciata: portali e rosone
+    bx(g,2.6,5.4,1.4,MAT.stone,0,2.7,7.6);bx(g,1.4,2.8,.1,MAT.door,0,1.4,8.35);
+    for(const sx of[-1,1])bx(g,.9,2.0,.1,MAT.door,sx*3.0,1.0,8.83);
+    cyl(g,.9,.9,.1,16,MAT.glass,0,5.0,8.35,Math.PI/2);cyl(g,.35,.35,.12,10,MAT.gold,0,5.0,8.36,Math.PI/2);
+    gab(g,2.9,1.6,1.5,MAT.slate,5.4,0,7.6);
+    // guglia centrale
+    bx(g,2.0,3.2,2.0,MAT.stone,0,6.2,-3.2);cone(g,1.55,7.0,4,MAT.slate,0,11.3,-3.2,Math.PI/4);
+    bx(g,.14,1.2,.14,MAT.gold,0,15.4,-3.2);bx(g,.6,.14,.14,MAT.gold,0,15.6,-3.2);
+    // contrafforti
+    for(const sx of[-1,1])for(const z of[-5,-2.5,0,2.5,5])bx(g,.4,2.4,.5,MAT.stoneD,sx*4.1,1.2,z);
+    for(const sx of[-1,1])for(const z of[-3.5,-1.2,1.0,3.2,5.4])bx(g,.06,1.6,.5,MAT.glass,sx*3.92,1.5,z);
+    return g;},
   church(b){const g=new THREE.Group();
     bx(g,3.4,2.6,5.0,MAT.stone,0,1.3,.5);gable(g,3.4,5.0,1.5,MAT.slate,2.6);g.children[g.children.length-1].position.z+=.5;g.children[g.children.length-2].position.z+=.5;
     bx(g,1.8,4.6,1.8,MAT.stone,0,2.3,-2.4);cone(g,1.4,2.6,4,MAT.slate,0,5.9,-2.4,Math.PI/4);
@@ -6055,7 +6162,11 @@ const TOOLS=[
   {id:'school',label:'Scuola',key:'k',hint:'I bambini dai 6 anni vengono qui al mattino (serve un maestro istruito). Ha 10 posti: chi non trova posto non studia, per gli altri serve un\'altra scuola. Chi sa leggere e scrivere fa migliorare la casa più in fretta e fa rendere di più la bottega. Serve alle case entro 45 celle per salire al livello 4.'},
   {id:'surgeon',label:'Cerusico',key:'',hint:'Bottega del cerusico (il barbiere-chirurgo del Medioevo): chi ne ha cura deve aver frequentato la scuola. Cura i feriti delle case entro 45 celle molto più in fretta che a casa: ferite di guerrieri, lupi e briganti.'},
   {id:'infirmary',label:'Ospizio',key:'o',hint:'Un erborista cura i malati delle case entro 45 celle: guariscono prima e rischiano meno. Frena le epidemie.'},
-  {id:'church',label:'Chiesa',key:'c',hint:'Serve alle case entro 54 celle per salire dal livello 2 in su. Molto attraente.'},
+  {id:'chapel',label:'Cappella',key:'',hint:'Piccola cappella: serve le case entro 36 celle per salire dal livello 2 in su. È l\'inizio del ramo «Chiesa e Curia»: con la Fede degli abitanti la Curia concede Favori.'},
+  {id:'church',label:'Chiesa',key:'c',hint:'Serve alle case entro 54 celle per salire dal livello 2 in su. Molto attraente. Fa crescere la Fede e i Favori della Curia.'},
+  {id:'parish',label:'Pieve',key:'',hint:'Grande chiesa di campagna con campanile e abside: serve le case entro 66 celle. Più Fede, più Favori.'},
+  {id:'abbey',label:'Abbazia',key:'',hint:'Chiesa con transetto, chiostro e dormitorio: serve le case entro 78 celle. Molta Fede, Favori più frequenti.'},
+  {id:'cathedral',label:'Cattedrale',key:'',hint:'L\'opera di una città intera: navata, transetto, due torri e guglia. Serve le case entro 96 celle e fa fiorire la Fede.'},
   {id:'watchtower',label:'Torre di guardia',key:'',hint:'Gli arcieri tirano ai predoni e ai soldati nemici entro 24 celle. Mettila vicino ai magazzini e al centro: i predoni cercano le scorte.'},
   {id:'barracks',label:'Caserma',key:'',hint:'Dà il mestiere di guerriero a 2 abitanti. Quando arrivano i nemici escono incontro a loro: a mani nude valgono quanto un brigante, con un\'arma (la forgia il fabbro o si importa) 5/3.'},
   {id:'armory',label:'Armeria',key:'',hint:"Dopo la caserma (Difesa, titolo 5). Quando la caserma ha bisogno di armi, l'armaiolo fa 2 lance da 1 asse + 1 barra (o 2 ferri) oppure 1 spada da 1 barra + 1 carbone + 1 cuoio: il doppio del fabbro per ciclo."},
@@ -6069,7 +6180,8 @@ const CATS=[
   {id:'zone',label:'Zone e strade',ids:['d1','d2','d3','d4','nocut','cutok','d5','d6','undistrict','road']},
   {id:'prod',label:'Produzione',ids:['wood','quarry','mine','forester','granary','mill']},
   {id:'shop',label:'Botteghe',ids:['carpenter','sawmill','shipyard','apiary','chandler','cooper','wheelwright','mason','claypit','brickworks','limekiln','saltworks','butcher','smokehouse','dairy','brewery','winery','tannery','cobbler','smithy','bakery','sheepfold','charcoal','smelter','retting','ropewalk','dyehouse','weaver','tailor','fisher','hunter','mercery']},
-  {id:'serv',label:'Servizi',ids:['store','well','dowse','school','infirmary','surgeon','church','inn','tavern','hall','taxoffice']},
+  {id:'serv',label:'Servizi',ids:['store','well','dowse','school','infirmary','surgeon','inn','tavern','hall','taxoffice']},
+  {id:'sacred',label:'Chiesa',ids:['chapel','church','parish','abbey','cathedral']},
   {id:'deco',label:'Decorazioni',ids:['plaza','flowers','statue']},
   {id:'def',label:'Difesa',ids:['watchtower','barracks','armory','bowyer']}];
 const CATOF={};CATS.forEach(c=>c.ids.forEach(i=>{CATOF[i]=c.id;}));
@@ -6215,7 +6327,7 @@ function refreshSel(){
   else if(b.type==='well')info=`Acqua per le case entro ${Sim.WELL_R} celle. Luogo piacevole.`;
   else if(b.type==='watchtower')info=`Arcieri: tirano al nemico più vicino entro ${Sim.TOWER_R} celle (${Sim.TOWER_DPS} colpi al secondo). Predoni uccisi finora: ${S.raid.killed}.`;
   else if(b.type==='barracks'){const w=Sim.villagers().filter(v=>v.job===b.id);info=`Guerrieri: ${w.length}/${b.want}. Escono quando arrivano i nemici: senza arma valgono quanto un brigante, con un'arma 5/3 (ne usano una ciascuno, torna in magazzino se sopravvivono). Armi nel magazzino: ${S.stock.weapons|0}. Se un guerriero non basta, i cittadini vicini combattono con 1/3 della forza di un brigante e rischiano di morire.`;}
-  else if(b.type==='church'){info=`Le case entro ${Sim.CHURCH_R} celle possono raggiungere il livello massimo. Luogo molto attraente.`+(b.cem?' Il cimitero sorge accanto alla chiesa.':'');}
+  else if(Sim.SAC[b.type]){const fi=Sim.faithInfo();info=`Le case entro ${Sim.SAC[b.type].r} celle possono salire oltre il livello 2. Luogo molto attraente.`+` Fede ${Math.round(fi.faith)}/100 · ${fi.favors} Favori.`+(b.cem?' Il cimitero sorge accanto.':'');}
   else if(b.type==='school'){const w=Sim.villagers().filter(v=>v.job===b.id);info=`Maestri: ${w.length}/${b.want} · iscritti: ${b.enr|0}/${Sim.SCHOOL_CAP} · a lezione ora: ${b.pupils|0} · persone istruite: ${stt.schooled}`;
     list=w.map(v=>`<div>Maestro: ${esc(Sim.roleText(v))}</div>`).join('')+'<div>I bambini dai 6 anni vengono al mattino (con l\'editto sull\'istruzione obbligatoria anche al pomeriggio). A 14 anni chi ha studiato abbastanza sa leggere e scrivere: la sua casa migliora più in fretta.</div>'+(w.length===0?'<div>Senza maestro la scuola resta chiusa.</div>':'')+((b.enr|0)>=Sim.SCHOOL_CAP?'<div>Aula piena: i bambini senza posto non studiano. Costruisci un\'altra scuola.</div>':'');}
   else if(b.type==='infirmary'){const w=Sim.villagers().filter(v=>v.job===b.id);const near=Sim.villagers().filter(v=>{if(!v.ill)return false;const hb=Sim.buildings().get(v.home);return hb&&Math.hypot(hb.cell%N-b.cell%N,(hb.cell/N|0)-(b.cell/N|0))<=Sim.HEAL_R;}).length;
@@ -6237,7 +6349,7 @@ function refreshSel(){
   updStoreCfg((b.type==='granary'||(b.type==='store'&&!b.center))&&b.state==='done'?b:null);
   $('selJobs').hidden=!(b.state==='done'&&t.slots>0&&!(b.type==='sheepfold'&&b.owner));
   $('selZone').hidden=!(Sim.ZONED[b.type]&&b.state==='done');if(!$('selZone').hidden){$('zR').textContent=b.zone?b.zone.r:(b.type==='forester'?72:39);$('zSet').textContent=zoneEdit===b.id?'Clicca sulla mappa…':(b.zone?'Sposta zona':'Scegli sulla mappa');}$('wCount').textContent=b.want;
-  $('selCem').hidden=!(b.type==='church'&&b.state==='done'&&!b.cem&&Sim.owns('cemetery'));
+  $('selCem').hidden=!(Sim.SAC[b.type]&&b.state==='done'&&!b.cem&&Sim.owns('cemetery'));
   $('selFest').hidden=!(b.type==='plaza'&&b.state==='done');
   // v74: assunzione da fuori di una persona istruita (solo se in edificio non c'è già un istruito)
   {const can=Sim.hireNeeded(b)&&!b.workers.some(id=>{const w=VM(id);return w&&w.schooled;});
@@ -6292,7 +6404,7 @@ $('selStore').addEventListener('change',ev=>{
   else if(m)Sim.setPolicy(sel,m,{max:t.value});
   refreshSel();
 });
-$('selCem').addEventListener('click',()=>{const b=selB();if(!b||b.type!=='church')return;const res=Sim.addCemetery(b.id);toast(res.ok?'Cantiere del cimitero avviato accanto alla chiesa.':(res.msg||'Non c\'è spazio per il cimitero'));refreshSel();});
+$('selCem').addEventListener('click',()=>{const b=selB();if(!b||!Sim.SAC[b.type])return;const res=Sim.addCemetery(b.id);toast(res.ok?'Cantiere del cimitero avviato accanto alla chiesa.':(res.msg||'Non c\'è spazio per il cimitero'));refreshSel();});
 $('selHire').addEventListener('click',()=>{const b=selB();if(!b)return;const r=Sim.hireEducated(b.id);toast(r.ok?'Una persona istruita arriva da fuori e prenderà servizio qui.':r.msg,!r.ok);refreshSel();});
 $('selFest').addEventListener('click',()=>{const b=selB();if(!b||b.type!=='plaza')return;const st=b.fest&&b.fest.st;
   if(st==='prep'||st==='ready'){Sim.cancelFest(b.id);toast('Festa annullata: il legno raccolto torna al magazzino.');}
@@ -6645,8 +6757,8 @@ const GUIDE=[
    [s=>(s.built.well||0)>=1,'Costruisci il pozzo: con l\'acqua vicina la gente sta meglio.'],
    [s=>s.dc[3]>=4,'Disegna una zona di mercato: qui le famiglie scambieranno i prodotti dei loro giardini.'],
    [s=>s.pop>=16,'Più case e più braccia: il borgo deve crescere ancora.']],
-  [[s=>owns('church')&&owns('d2'),'Nuovi progetti dal Re: compra la chiesa e la zona agricola (🏛️).'],
-   [s=>(s.built.church||0)>=1,'Costruisci la chiesa: le case di livello più alto ne hanno bisogno, e la gente vuole pregare.'],
+  [[s=>owns('chapel')&&owns('d2'),'Nuovi progetti dal Re: compra la cappella e la zona agricola (🏛️).'],
+   [s=>(s.built.sacred||0)>=1,'Costruisci la cappella: le case di livello più alto ne hanno bisogno, e la gente vuole pregare.'],
    [s=>s.farms>=1,'Disegna una zona agricola: le famiglie vi fonderanno le fattorie.'],
    [s=>s.pop>=28,'Servono ancora abitanti: cibo, acqua e una chiesa vicina li tengono contenti.']],
   [[s=>owns('watchtower'),'Con il titolo di Borgo arrivano i predoni. Compra il progetto della torre di guardia (🏛️).'],
@@ -6812,13 +6924,13 @@ function openProjects(v){
     prKey='';renderProjects(true);
   }
 }
-const prChip=(k,n,q)=>{const no=q.miss.includes(k)?' no':'';return k==='coins'?`<span class="${no.trim()}"><i class="sw" style="background:#d6ad4e"></i>${n} denari</span>`:`<span class="${no.trim()}"><i class="sw ${k==='wood'?'w':k==='stone'?'s':'p'}"></i>${n} ${k==='wood'?'legno':k==='stone'?'pietra':'ferro'}</span>`;};
+const prChip=(k,n,q)=>{const no=q.miss.includes(k)?' no':'';if(k==='favors')return `<span class="${no.trim()}"><i class="sw" style="background:#8a6ad0"></i>${n} ${n===1?'Favore':'Favori'}</span>`;return k==='coins'?`<span class="${no.trim()}"><i class="sw" style="background:#d6ad4e"></i>${n} denari</span>`:`<span class="${no.trim()}"><i class="sw ${k==='wood'?'w':k==='stone'?'s':'p'}"></i>${n} ${k==='wood'?'legno':k==='stone'?'pietra':'ferro'}</span>`;};
 const prNodeCls=q=>q.owned?'own':q.locked?'lk':q.need.length?'rq':q.afford?'ok':'av';
 const prNodeTxt=q=>q.owned?'✓ Tuo':q.locked?'🔒 Titolo del Re':q.need.length?'⛓ Prima: '+q.need.map(prName).join(', '):q.afford?'Acquistabile':'Mancano risorse';
 function renderProjects(force){
   const inf=Sim.regnoInfo(),sts={};
   for(const p of Sim.PROJ)sts[p.id]=Sim.projectState(p.id);
-  $('prSub').textContent=`Ogni blueprint si sblocca con il titolo del Re (colonne) e con i blueprint che lo precedono nel suo ramo (linee). Hai ${Math.floor(S.stock.wood)} di legno, ${Math.floor(S.stock.stone)} di pietra e ${Math.floor(S.coins)} denari. Un progetto acquistato resta tuo.`;
+  $('prSub').textContent=`Ogni blueprint si sblocca con il titolo del Re (colonne) e con i blueprint che lo precedono nel suo ramo (linee). Hai ${Math.floor(S.stock.wood)} di legno, ${Math.floor(S.stock.stone)} di pietra e ${Math.floor(S.coins)} denari. Un progetto acquistato resta tuo.`+(()=>{const fi=Sim.faithInfo();return fi.active?` Fede ${Math.round(fi.faith)}/100 · ${fi.favors} Favori della Curia (servono per il ramo «Chiesa e Curia»).`:' Per ottenere i Favori della Curia costruisci una chiesa: serve la Fede degli abitanti.';})();
   const key=inf.rank+'|'+prSel+'|'+Sim.PROJ.map(p=>{const q=sts[p.id];return(q.owned?'o':q.locked?'l':q.need.length?'r':q.afford?'a':'n')+q.miss.join('');}).join(',');
   if(!force&&key===prKey)return;prKey=key;
   const sc=$('prScroll'),sl=sc.scrollLeft,stp=sc.scrollTop;
@@ -7068,6 +7180,8 @@ for(const [id,tab] of [['chipPop','pop'],['chipJoy','joy'],['chipFood','food']])
   el.addEventListener('keydown',ev=>{if(ev.key==='Enter'||ev.key===' '){ev.preventDefault();ev.stopPropagation();openPop(tab);}});
 }
 
+{const cf=$('chipFaith');if(cf){const go=()=>{prSel='church';openProjects(true);};cf.addEventListener('click',go);cf.addEventListener('keydown',ev=>{if(ev.key==='Enter'||ev.key===' '){ev.preventDefault();ev.stopPropagation();go();}});}}
+
 // v79: famiglie che chiedono di fermarsi (accetta / rifiuta)
 let petSig='';
 function renderPets(){
@@ -7098,7 +7212,7 @@ function updateHUD(){
   $('rWood').textContent=`${S.stock.wood}/${capNow}`;$('rStone').textContent=`${S.stock.stone}/${capStoneNow}`;$('rFood').textContent=st.food;$('rIron').textContent=`${S.stock.iron}`;$('rPlanks').textContent=`${S.stock.planks}`;$('rCoins').textContent=Sim.money(st.coins);$('rGrain').textContent=`${S.stock.grain}·${S.stock.flour}`;
   $('rDay').textContent=`${Sim.SEASONS[st.season]} ${st.day%Sim.SEASON_DAYS+1}/${Sim.SEASON_DAYS} · annata ${st.year} · ${PHN[st.ph]}`;
   $('rPop').textContent=`${st.pop}/${st.cap}`+(st.children?` (👶${st.children})`:'');$('rJobs').textContent=`${st.jobs}/${st.slots}`;$('rBarter').textContent=st.barters;
-  $('rFire').textContent=`${st.fire}/${st.fireNeed}`;$('rSick').textContent=st.sick+(st.plague?' ☣':'');$('chipSick').classList.toggle('alert',st.sick>0);$('rWell').textContent=Math.round(st.avgJoy)+(st.unhappy?' · '+st.unhappy+' tristi':'');$('chipJoy').classList.toggle('alert',st.unhappy>0&&st.avgJoy<45);
+  $('rFire').textContent=`${st.fire}/${st.fireNeed}`;$('rSick').textContent=st.sick+(st.plague?' ☣':'');$('chipSick').classList.toggle('alert',st.sick>0);{const fi=Sim.faithInfo(),cf=$('chipFaith');if(cf){cf.hidden=!fi.active;if(fi.active)$('rFaith').textContent=Math.round(fi.faith)+' · '+fi.favors+(fi.favors===1?' Favore':' Favori');}}$('rWell').textContent=Math.round(st.avgJoy)+(st.unhappy?' · '+st.unhappy+' tristi':'');$('chipJoy').classList.toggle('alert',st.unhappy>0&&st.avgJoy<45);
   renderPets();refreshLayers();refreshGuide(st);pollEnvoy();refreshPalette();if(!$('projects').hidden)renderProjects();else $('projBtn').classList.toggle('on',newProjects());refreshSel();if(cardId)renderCard();renderPop(st);renderTrade();
   for(const t of TOOLS)if(BT[t.id])toolBtns[t.id].classList.toggle('poor',!Sim.afford(t.id));
 }

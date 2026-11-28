@@ -27,6 +27,7 @@ body{margin:0;background:var(--ink);color:var(--parch);font:16px/1.35 var(--seri
 .brand{font-family:var(--disp);font-weight:700;letter-spacing:.14em;text-transform:uppercase;color:var(--gold);padding:7px 14px;font-size:15px}
 .stats{display:flex;flex-wrap:wrap;gap:4px 12px;padding:7px 12px}
 .chip{display:inline-flex;align-items:center;gap:5px;color:var(--parch2);font-size:14px}
+.chip[hidden]{display:none}
 .chip b{color:var(--parch);font-variant-numeric:tabular-nums;font-weight:700;min-width:1.5ch}
 .chip.alert b{color:var(--blood)}
 .need{display:flex;justify-content:space-between;font-size:12px;opacity:.9;padding:1px 0}
@@ -359,6 +360,7 @@ body{--sb:env(safe-area-inset-bottom,0px);--sl:env(safe-area-inset-left,0px);--s
       <span class="chip" title="Legna da ardere nelle case · fabbisogno di tutte le case"><i class="sw w"></i>Legna case <b id="rFire">0</b></span>
       <span class="chip clk" id="chipPop" role="button" tabindex="0" title="Abitanti / posti nelle case · clicca per i dettagli"><span>Abitanti</span> <b id="rPop">0</b></span>
       <span class="chip" id="chipSick" title="Abitanti malati (☣ = epidemia in corso)">Malati <b id="rSick">0</b></span>
+      <span class="chip clk" id="chipFaith" role="button" tabindex="0" hidden title="Fede degli abitanti e Favori della Curia. Più Fede e più edifici sacri: più Favori. Si spendono nel ramo «Chiesa e Curia» dell'albero. Clicca per aprirlo.">Fede <b id="rFaith">0</b></span>
       <span class="chip clk" id="chipJoy" role="button" tabindex="0" title="Felicità media degli abitanti: cibo, casa, acqua e chiesa (dal livello 2). Chi resta molto infelice se ne va. Clicca per i dettagli.">Felicità <b id="rWell">0</b></span>
       <span class="chip" title="Abitanti con un mestiere fuori casa / posti disponibili">Al lavoro <b id="rJobs">0</b></span>
       <span class="chip" title="Scambi conclusi al mercato">Baratti <b id="rBarter">0</b></span>

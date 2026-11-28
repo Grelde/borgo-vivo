@@ -30,7 +30,7 @@ for(let r=0;r<=7;r++){
 }
 console.log('2) le frasi cambiano con il tempo (rotazione)');
 S.rank=2;S.war.phase='none';for(const p of Sim.PROJ)S.proj[p.id]=true;
-const seen=new Set();for(const d of [0,2,4,6,8,10]){S.day=d;S.season=0;const a=G.adviceLine({...st0(),pop:99,dc:[0,99,99,99,99,99],houses:9,farms:9,built:{wood:1,quarry:1,well:1,church:1,infirmary:1},hungry:0,fireNeed:0,fire:0,sick:0,unhappy:0,sites:0,att:{unemp:0},slots:0,jobs:0,plague:false,capRes:80,cap:999},Sim.regnoInfo(st0()));seen.add(a.t);}
+const seen=new Set();for(const d of [0,2,4,6,8,10]){S.day=d;S.season=0;const a=G.adviceLine({...st0(),pop:99,dc:[0,99,99,99,99,99],houses:9,farms:9,built:{wood:1,quarry:1,well:1,church:1,sacred:1,infirmary:1},hungry:0,fireNeed:0,fire:0,sick:0,unhappy:0,sites:0,att:{unemp:0},slots:0,jobs:0,plague:false,capRes:80,cap:999},Sim.regnoInfo(st0()));seen.add(a.t);}
 ok(seen.size>=3,'a titolo fermo le frasi ruotano: '+seen.size);
 console.log('3) consigli urgenti');
 const base={...st0(),pop:20,houses:8,built:{wood:1,quarry:1,well:1,church:1,infirmary:1,smithy:1},cap:99,att:{unemp:0},slots:0,jobs:0,sites:0,hungry:0,fire:0,fireNeed:0,sick:0,unhappy:0,plague:false,capRes:80};

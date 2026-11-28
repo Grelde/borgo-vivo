@@ -1,5 +1,16 @@
 # Changelog
 
+## v94 – 2026-11-28
+Nuovo ramo «Chiesa e Curia»: dalla Cappella alla Cattedrale, con Fede e Favori.
+- **Catena di edifici sacri** (edifici separati, `SAC` in `sim.js`): Cappella (5×5, raggio 36) → Chiesa (9×9, 54) → Pieve (12×10, 66) → Abbazia (18×14, 78) → Cattedrale (24×30, 96). Ognuno ha il suo modello 3D (campanile a vela, abside, transetto, chiostro, due torri con guglia e rosone). Le chiese già in partita restano.
+- **Albero:** nuovo ramo `chiesa` con cappella (titolo 2, solo risorse), chiesa (3), pieve (4), abbazia (5), cattedrale (6), ciascuno col precedente come prerequisito. Scuola, Ospizio, Cimitero e Cerusico passano nel ramo (dopo la chiesa). La chiesa ora è del titolo 3 (era 2): per il titolo Borgo basta una chiesa **o cappella** (`built.sacred`).
+- **Fede (0-100):** devozione media di chi vive in case di livello 2+ (conta 0 chi non ha un edificio sacro a portata). **Curia:** `curiaRate()` = 0,25 Favori/giorno × ((Fede−20)/80)^1,5 × (1+0,2×(gradini sacri−1)); zero con Fede ≤ 20. Costi in Favori: chiesa 2, pieve 4, abbazia 8, cattedrale 16, più legno/pietra/denari. I Favori fanno da cancello.
+- **Interfaccia:** chip «Fede N · M Favori» nella barra (si apre l'albero), categoria «Chiesa» negli strumenti, Favori nei costi dei progetti e nel sottotitolo dell'albero, pannello dell'edificio sacro con Fede e Favori, cimitero accanto a qualsiasi edificio sacro.
+- **Salvataggi:** `S.chv` migra le partite vecchie (ogni edificio sacro presente e la cappella diventano tuoi nell'albero); `faith`, `favors`, `favM` salvati e limitati.
+- **Test:** nuovo `tests/chiesa.js` (42 controlli); aggiornati `albero`, `regno`, `guida`. Passano anche `smoke-prebegin`, `smoke-render`, `specialization`, `save-render`, `population`, `legna`. `commercio-render` fallisce già alla v93 (voce «undefined» nel registro e stub `querySelectorAll` in `renderPets`): non toccato.
+- **Da fare:** attività della chiesa (processioni, feste sacre, pellegrini), che usano Fede e Favori.
+- Non verificato in un browser WebGL (modelli 3D e interfaccia mai visti a schermo).
+
 ## v92.2 – 2026-11-28
 Correzione: se muoiono i taglialegna (o altri addetti di un mestiere produttivo) qualcun altro prende il loro posto.
 - **Difetto:** `dutyPass` liberava un adulto dai lavori di casa solo se il mestiere restava con **zero** addetti. Morto uno dei due taglialegna, senza erede e senza adulti liberi il posto restava vuoto per sempre (prova: seme 7, 1/2 per 6 giorni con 0 liberi e 37 adulti in dovere), e la legna calava a metà produzione.

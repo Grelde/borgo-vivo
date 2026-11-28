@@ -679,6 +679,70 @@ const BUILD={
       return g;}
     bx(g,3.4,1.7,2.9,MAT.logD,0,.85,0);for(const sx of[-1.6,0,1.6])bx(g,.12,1.7,3.0,MAT.timber,sx,.85,0);
     gable(g,3.6,2.9,1.3,MAT.tile,1.7);bx(g,.9,1.1,.06,MAT.door,0,.55,1.46);bx(g,.8,.5,.6,MAT.thatch,1.1,.25,1.8);bx(g,.5,.5,.5,MAT.log,-1.2,.25,1.8);return g;},
+  chapel(b){const g=new THREE.Group();
+    bx(g,2.2,1.7,2.8,MAT.stone,0,.85,.1);bx(g,2.4,.18,3.0,MAT.stoneD,0,.09,.1);
+    gab(g,2.4,2.8,1.1,MAT.tile,1.7,0,.1);
+    bx(g,.9,.9,.5,MAT.stone,0,2.9,-1.1);gab(g,1.0,.5,.35,MAT.tile,3.35,0,-1.1);
+    bx(g,.34,.36,.06,MAT.glass,0,2.95,-.84);bx(g,.06,.45,.06,MAT.gold,0,4.0,-1.1);bx(g,.3,.06,.06,MAT.gold,0,4.12,-1.1);
+    bx(g,.6,1.0,.06,MAT.door,0,.5,1.53);for(const sx of[-1,1])bx(g,.06,.6,.3,MAT.glass,sx*1.12,1.1,.2);
+    return g;},
+  parish(b){const g=new THREE.Group();
+    bx(g,3.2,2.6,5.6,MAT.stone,0,1.3,.4);bx(g,3.4,.2,5.8,MAT.stoneD,0,.1,.4);
+    gab(g,3.5,5.6,1.6,MAT.slate,2.6,0,.4);
+    cyl(g,1.1,1.2,2.4,8,MAT.stone,0,1.2,-3.1);cone(g,1.35,1.2,8,MAT.slate,0,3.0,-3.1);
+    bx(g,2.0,5.0,2.0,MAT.stone,-2.7,2.5,2.2);cone(g,1.6,3.0,4,MAT.slate,-2.7,6.5,2.2,Math.PI/4);
+    bx(g,.1,.9,.1,MAT.gold,-2.7,8.45,2.2);bx(g,.45,.1,.1,MAT.gold,-2.7,8.6,2.2);
+    bx(g,.5,.8,.06,MAT.glass,-2.7,4.2,3.22);
+    bx(g,1.0,1.6,.06,MAT.door,0,.8,3.23);
+    for(const sx of[-1,1])for(const z of[-.8,.6,2.0])bx(g,.06,1.0,.4,MAT.glass,sx*1.62,1.6,z);
+    for(const sx of[-1,1])for(const z of[-1.6,.2,2.0])bx(g,.3,1.5,.3,MAT.stoneD,sx*1.7,.75,z);
+    return g;},
+  abbey(b){const g=new THREE.Group();
+    // chiesa abbaziale (asse z), transetto, campanile alla crociera, chiostro a est
+    bx(g,3.6,3.2,8.4,MAT.stone,0,1.6,-.4);bx(g,3.8,.22,8.6,MAT.stoneD,0,.11,-.4);
+    gab(g,3.9,8.4,1.8,MAT.slate,3.2,0,-.4);
+    bx(g,8.6,3.0,3.0,MAT.stone,0,1.5,-1.6);gab(g,3.3,8.8,1.5,MAT.slate,3.0,0,-1.6).rotation.y=Math.PI/2;
+    bx(g,2.2,6.2,2.2,MAT.stone,0,3.1,-1.6);cone(g,1.8,3.4,4,MAT.slate,0,7.9,-1.6,Math.PI/4);
+    bx(g,.1,1.0,.1,MAT.gold,0,10.1,-1.6);bx(g,.5,.1,.1,MAT.gold,0,10.3,-1.6);
+    cyl(g,1.5,1.7,3.0,8,MAT.stone,0,1.5,-5.6);cone(g,1.8,1.4,8,MAT.slate,0,3.7,-5.6);
+    bx(g,1.2,2.0,.08,MAT.door,0,1.0,3.85);bx(g,.9,.9,.06,MAT.glass,0,2.7,3.82);
+    for(const sx of[-1,1])for(const z of[-2.8,-.5,1.8,3.0])bx(g,.06,1.2,.4,MAT.glass,sx*1.82,2.0,z);
+    // chiostro
+    const cx=4.0,cz=1.6;
+    bx(g,.2,1.6,4.2,MAT.plaster,cx+2.2,.8,cz);bx(g,4.6,1.6,.2,MAT.plaster,cx,.8,cz+2.1);bx(g,4.6,1.6,.2,MAT.plaster,cx,.8,cz-2.1);
+    bx(g,.2,1.6,4.2,MAT.plaster,cx-2.2,.8,cz);
+    bx(g,4.6,.12,4.4,MAT.tile,cx,1.7,cz);bx(g,3.8,.14,3.4,MAT.leaf,cx,.08,cz);
+    cyl(g,.35,.4,.5,8,MAT.stone,cx,.25,cz);cyl(g,.25,.25,.1,8,MAT.fount,cx,.5,cz);
+    // dormitorio a nord-est
+    bx(g,3.0,2.4,6.0,MAT.plaster,5.6,1.2,-3.6);gab(g,3.3,6.0,1.2,MAT.tile,2.4,5.6,-3.6);
+    for(const z of[-5.5,-4,-2.5])bx(g,.4,.5,.06,MAT.glass,4.1,1.5,z);
+    return g;},
+  cathedral(b){const g=new THREE.Group();
+    // navata (asse z, porta a +z), transetto, abside, due torri a ovest, guglia alla crociera
+    bx(g,4.6,4.6,12.6,MAT.stone,0,2.3,-.4);bx(g,4.8,.25,12.8,MAT.stoneD,0,.12,-.4);
+    for(const sx of[-1,1])bx(g,1.6,2.8,12.6,MAT.stone,sx*3.1,1.4,-.4);
+    for(const sx of[-1,1])gab(g,1.7,12.6,.7,MAT.slate,2.8,sx*3.1,-.4);
+    gab(g,5.0,12.6,2.4,MAT.slate,4.6,0,-.4);
+    bx(g,13.0,4.4,3.6,MAT.stone,0,2.2,-3.2);gab(g,3.9,13.2,2.2,MAT.slate,4.4,0,-3.2).rotation.y=Math.PI/2;
+    cyl(g,2.4,2.6,4.4,10,MAT.stone,0,2.2,-8.6);cone(g,2.7,2.4,10,MAT.slate,0,5.6,-8.6);
+    for(let i=0;i<5;i++){const a=i*Math.PI/4;cyl(g,.45,.5,2.8,6,MAT.stoneD,Math.cos(a)*2.9,1.4,-8.6-Math.sin(a)*2.9);}
+    // torri di facciata
+    for(const sx of[-1,1]){bx(g,2.8,9.0,2.8,MAT.stone,sx*3.0,4.5,7.4);bx(g,3.0,.25,3.0,MAT.stoneD,sx*3.0,9.0,7.4);
+      bx(g,1.8,2.6,1.8,MAT.stone,sx*3.0,10.3,7.4);cone(g,1.55,5.0,4,MAT.slate,sx*3.0,13.1,7.4,Math.PI/4);
+      bx(g,.12,1.0,.12,MAT.gold,sx*3.0,16.1,7.4);bx(g,.5,.12,.12,MAT.gold,sx*3.0,16.3,7.4);
+      bx(g,.5,1.5,.06,MAT.glass,sx*3.0,6.5,8.83);bx(g,.5,1.1,.06,MAT.glass,sx*3.0,10.3,8.33);}
+    // facciata: portali e rosone
+    bx(g,2.6,5.4,1.4,MAT.stone,0,2.7,7.6);bx(g,1.4,2.8,.1,MAT.door,0,1.4,8.35);
+    for(const sx of[-1,1])bx(g,.9,2.0,.1,MAT.door,sx*3.0,1.0,8.83);
+    cyl(g,.9,.9,.1,16,MAT.glass,0,5.0,8.35,Math.PI/2);cyl(g,.35,.35,.12,10,MAT.gold,0,5.0,8.36,Math.PI/2);
+    gab(g,2.9,1.6,1.5,MAT.slate,5.4,0,7.6);
+    // guglia centrale
+    bx(g,2.0,3.2,2.0,MAT.stone,0,6.2,-3.2);cone(g,1.55,7.0,4,MAT.slate,0,11.3,-3.2,Math.PI/4);
+    bx(g,.14,1.2,.14,MAT.gold,0,15.4,-3.2);bx(g,.6,.14,.14,MAT.gold,0,15.6,-3.2);
+    // contrafforti
+    for(const sx of[-1,1])for(const z of[-5,-2.5,0,2.5,5])bx(g,.4,2.4,.5,MAT.stoneD,sx*4.1,1.2,z);
+    for(const sx of[-1,1])for(const z of[-3.5,-1.2,1.0,3.2,5.4])bx(g,.06,1.6,.5,MAT.glass,sx*3.92,1.5,z);
+    return g;},
   church(b){const g=new THREE.Group();
     bx(g,3.4,2.6,5.0,MAT.stone,0,1.3,.5);gable(g,3.4,5.0,1.5,MAT.slate,2.6);g.children[g.children.length-1].position.z+=.5;g.children[g.children.length-2].position.z+=.5;
     bx(g,1.8,4.6,1.8,MAT.stone,0,2.3,-2.4);cone(g,1.4,2.6,4,MAT.slate,0,5.9,-2.4,Math.PI/4);
@@ -1382,7 +1446,11 @@ const TOOLS=[
   {id:'school',label:'Scuola',key:'k',hint:'I bambini dai 6 anni vengono qui al mattino (serve un maestro istruito). Ha 10 posti: chi non trova posto non studia, per gli altri serve un\'altra scuola. Chi sa leggere e scrivere fa migliorare la casa più in fretta e fa rendere di più la bottega. Serve alle case entro 45 celle per salire al livello 4.'},
   {id:'surgeon',label:'Cerusico',key:'',hint:'Bottega del cerusico (il barbiere-chirurgo del Medioevo): chi ne ha cura deve aver frequentato la scuola. Cura i feriti delle case entro 45 celle molto più in fretta che a casa: ferite di guerrieri, lupi e briganti.'},
   {id:'infirmary',label:'Ospizio',key:'o',hint:'Un erborista cura i malati delle case entro 45 celle: guariscono prima e rischiano meno. Frena le epidemie.'},
-  {id:'church',label:'Chiesa',key:'c',hint:'Serve alle case entro 54 celle per salire dal livello 2 in su. Molto attraente.'},
+  {id:'chapel',label:'Cappella',key:'',hint:'Piccola cappella: serve le case entro 36 celle per salire dal livello 2 in su. È l\'inizio del ramo «Chiesa e Curia»: con la Fede degli abitanti la Curia concede Favori.'},
+  {id:'church',label:'Chiesa',key:'c',hint:'Serve alle case entro 54 celle per salire dal livello 2 in su. Molto attraente. Fa crescere la Fede e i Favori della Curia.'},
+  {id:'parish',label:'Pieve',key:'',hint:'Grande chiesa di campagna con campanile e abside: serve le case entro 66 celle. Più Fede, più Favori.'},
+  {id:'abbey',label:'Abbazia',key:'',hint:'Chiesa con transetto, chiostro e dormitorio: serve le case entro 78 celle. Molta Fede, Favori più frequenti.'},
+  {id:'cathedral',label:'Cattedrale',key:'',hint:'L\'opera di una città intera: navata, transetto, due torri e guglia. Serve le case entro 96 celle e fa fiorire la Fede.'},
   {id:'watchtower',label:'Torre di guardia',key:'',hint:'Gli arcieri tirano ai predoni e ai soldati nemici entro 24 celle. Mettila vicino ai magazzini e al centro: i predoni cercano le scorte.'},
   {id:'barracks',label:'Caserma',key:'',hint:'Dà il mestiere di guerriero a 2 abitanti. Quando arrivano i nemici escono incontro a loro: a mani nude valgono quanto un brigante, con un\'arma (la forgia il fabbro o si importa) 5/3.'},
   {id:'armory',label:'Armeria',key:'',hint:"Dopo la caserma (Difesa, titolo 5). Quando la caserma ha bisogno di armi, l'armaiolo fa 2 lance da 1 asse + 1 barra (o 2 ferri) oppure 1 spada da 1 barra + 1 carbone + 1 cuoio: il doppio del fabbro per ciclo."},
@@ -1396,7 +1464,8 @@ const CATS=[
   {id:'zone',label:'Zone e strade',ids:['d1','d2','d3','d4','nocut','cutok','d5','d6','undistrict','road']},
   {id:'prod',label:'Produzione',ids:['wood','quarry','mine','forester','granary','mill']},
   {id:'shop',label:'Botteghe',ids:['carpenter','sawmill','shipyard','apiary','chandler','cooper','wheelwright','mason','claypit','brickworks','limekiln','saltworks','butcher','smokehouse','dairy','brewery','winery','tannery','cobbler','smithy','bakery','sheepfold','charcoal','smelter','retting','ropewalk','dyehouse','weaver','tailor','fisher','hunter','mercery']},
-  {id:'serv',label:'Servizi',ids:['store','well','dowse','school','infirmary','surgeon','church','inn','tavern','hall','taxoffice']},
+  {id:'serv',label:'Servizi',ids:['store','well','dowse','school','infirmary','surgeon','inn','tavern','hall','taxoffice']},
+  {id:'sacred',label:'Chiesa',ids:['chapel','church','parish','abbey','cathedral']},
   {id:'deco',label:'Decorazioni',ids:['plaza','flowers','statue']},
   {id:'def',label:'Difesa',ids:['watchtower','barracks','armory','bowyer']}];
 const CATOF={};CATS.forEach(c=>c.ids.forEach(i=>{CATOF[i]=c.id;}));
@@ -1542,7 +1611,7 @@ function refreshSel(){
   else if(b.type==='well')info=`Acqua per le case entro ${Sim.WELL_R} celle. Luogo piacevole.`;
   else if(b.type==='watchtower')info=`Arcieri: tirano al nemico più vicino entro ${Sim.TOWER_R} celle (${Sim.TOWER_DPS} colpi al secondo). Predoni uccisi finora: ${S.raid.killed}.`;
   else if(b.type==='barracks'){const w=Sim.villagers().filter(v=>v.job===b.id);info=`Guerrieri: ${w.length}/${b.want}. Escono quando arrivano i nemici: senza arma valgono quanto un brigante, con un'arma 5/3 (ne usano una ciascuno, torna in magazzino se sopravvivono). Armi nel magazzino: ${S.stock.weapons|0}. Se un guerriero non basta, i cittadini vicini combattono con 1/3 della forza di un brigante e rischiano di morire.`;}
-  else if(b.type==='church'){info=`Le case entro ${Sim.CHURCH_R} celle possono raggiungere il livello massimo. Luogo molto attraente.`+(b.cem?' Il cimitero sorge accanto alla chiesa.':'');}
+  else if(Sim.SAC[b.type]){const fi=Sim.faithInfo();info=`Le case entro ${Sim.SAC[b.type].r} celle possono salire oltre il livello 2. Luogo molto attraente.`+` Fede ${Math.round(fi.faith)}/100 · ${fi.favors} Favori.`+(b.cem?' Il cimitero sorge accanto.':'');}
   else if(b.type==='school'){const w=Sim.villagers().filter(v=>v.job===b.id);info=`Maestri: ${w.length}/${b.want} · iscritti: ${b.enr|0}/${Sim.SCHOOL_CAP} · a lezione ora: ${b.pupils|0} · persone istruite: ${stt.schooled}`;
     list=w.map(v=>`<div>Maestro: ${esc(Sim.roleText(v))}</div>`).join('')+'<div>I bambini dai 6 anni vengono al mattino (con l\'editto sull\'istruzione obbligatoria anche al pomeriggio). A 14 anni chi ha studiato abbastanza sa leggere e scrivere: la sua casa migliora più in fretta.</div>'+(w.length===0?'<div>Senza maestro la scuola resta chiusa.</div>':'')+((b.enr|0)>=Sim.SCHOOL_CAP?'<div>Aula piena: i bambini senza posto non studiano. Costruisci un\'altra scuola.</div>':'');}
   else if(b.type==='infirmary'){const w=Sim.villagers().filter(v=>v.job===b.id);const near=Sim.villagers().filter(v=>{if(!v.ill)return false;const hb=Sim.buildings().get(v.home);return hb&&Math.hypot(hb.cell%N-b.cell%N,(hb.cell/N|0)-(b.cell/N|0))<=Sim.HEAL_R;}).length;
@@ -1564,7 +1633,7 @@ function refreshSel(){
   updStoreCfg((b.type==='granary'||(b.type==='store'&&!b.center))&&b.state==='done'?b:null);
   $('selJobs').hidden=!(b.state==='done'&&t.slots>0&&!(b.type==='sheepfold'&&b.owner));
   $('selZone').hidden=!(Sim.ZONED[b.type]&&b.state==='done');if(!$('selZone').hidden){$('zR').textContent=b.zone?b.zone.r:(b.type==='forester'?72:39);$('zSet').textContent=zoneEdit===b.id?'Clicca sulla mappa…':(b.zone?'Sposta zona':'Scegli sulla mappa');}$('wCount').textContent=b.want;
-  $('selCem').hidden=!(b.type==='church'&&b.state==='done'&&!b.cem&&Sim.owns('cemetery'));
+  $('selCem').hidden=!(Sim.SAC[b.type]&&b.state==='done'&&!b.cem&&Sim.owns('cemetery'));
   $('selFest').hidden=!(b.type==='plaza'&&b.state==='done');
   // v74: assunzione da fuori di una persona istruita (solo se in edificio non c'è già un istruito)
   {const can=Sim.hireNeeded(b)&&!b.workers.some(id=>{const w=VM(id);return w&&w.schooled;});
@@ -1619,7 +1688,7 @@ $('selStore').addEventListener('change',ev=>{
   else if(m)Sim.setPolicy(sel,m,{max:t.value});
   refreshSel();
 });
-$('selCem').addEventListener('click',()=>{const b=selB();if(!b||b.type!=='church')return;const res=Sim.addCemetery(b.id);toast(res.ok?'Cantiere del cimitero avviato accanto alla chiesa.':(res.msg||'Non c\'è spazio per il cimitero'));refreshSel();});
+$('selCem').addEventListener('click',()=>{const b=selB();if(!b||!Sim.SAC[b.type])return;const res=Sim.addCemetery(b.id);toast(res.ok?'Cantiere del cimitero avviato accanto alla chiesa.':(res.msg||'Non c\'è spazio per il cimitero'));refreshSel();});
 $('selHire').addEventListener('click',()=>{const b=selB();if(!b)return;const r=Sim.hireEducated(b.id);toast(r.ok?'Una persona istruita arriva da fuori e prenderà servizio qui.':r.msg,!r.ok);refreshSel();});
 $('selFest').addEventListener('click',()=>{const b=selB();if(!b||b.type!=='plaza')return;const st=b.fest&&b.fest.st;
   if(st==='prep'||st==='ready'){Sim.cancelFest(b.id);toast('Festa annullata: il legno raccolto torna al magazzino.');}
@@ -1972,8 +2041,8 @@ const GUIDE=[
    [s=>(s.built.well||0)>=1,'Costruisci il pozzo: con l\'acqua vicina la gente sta meglio.'],
    [s=>s.dc[3]>=4,'Disegna una zona di mercato: qui le famiglie scambieranno i prodotti dei loro giardini.'],
    [s=>s.pop>=16,'Più case e più braccia: il borgo deve crescere ancora.']],
-  [[s=>owns('church')&&owns('d2'),'Nuovi progetti dal Re: compra la chiesa e la zona agricola (🏛️).'],
-   [s=>(s.built.church||0)>=1,'Costruisci la chiesa: le case di livello più alto ne hanno bisogno, e la gente vuole pregare.'],
+  [[s=>owns('chapel')&&owns('d2'),'Nuovi progetti dal Re: compra la cappella e la zona agricola (🏛️).'],
+   [s=>(s.built.sacred||0)>=1,'Costruisci la cappella: le case di livello più alto ne hanno bisogno, e la gente vuole pregare.'],
    [s=>s.farms>=1,'Disegna una zona agricola: le famiglie vi fonderanno le fattorie.'],
    [s=>s.pop>=28,'Servono ancora abitanti: cibo, acqua e una chiesa vicina li tengono contenti.']],
   [[s=>owns('watchtower'),'Con il titolo di Borgo arrivano i predoni. Compra il progetto della torre di guardia (🏛️).'],
@@ -2139,13 +2208,13 @@ function openProjects(v){
     prKey='';renderProjects(true);
   }
 }
-const prChip=(k,n,q)=>{const no=q.miss.includes(k)?' no':'';return k==='coins'?`<span class="${no.trim()}"><i class="sw" style="background:#d6ad4e"></i>${n} denari</span>`:`<span class="${no.trim()}"><i class="sw ${k==='wood'?'w':k==='stone'?'s':'p'}"></i>${n} ${k==='wood'?'legno':k==='stone'?'pietra':'ferro'}</span>`;};
+const prChip=(k,n,q)=>{const no=q.miss.includes(k)?' no':'';if(k==='favors')return `<span class="${no.trim()}"><i class="sw" style="background:#8a6ad0"></i>${n} ${n===1?'Favore':'Favori'}</span>`;return k==='coins'?`<span class="${no.trim()}"><i class="sw" style="background:#d6ad4e"></i>${n} denari</span>`:`<span class="${no.trim()}"><i class="sw ${k==='wood'?'w':k==='stone'?'s':'p'}"></i>${n} ${k==='wood'?'legno':k==='stone'?'pietra':'ferro'}</span>`;};
 const prNodeCls=q=>q.owned?'own':q.locked?'lk':q.need.length?'rq':q.afford?'ok':'av';
 const prNodeTxt=q=>q.owned?'✓ Tuo':q.locked?'🔒 Titolo del Re':q.need.length?'⛓ Prima: '+q.need.map(prName).join(', '):q.afford?'Acquistabile':'Mancano risorse';
 function renderProjects(force){
   const inf=Sim.regnoInfo(),sts={};
   for(const p of Sim.PROJ)sts[p.id]=Sim.projectState(p.id);
-  $('prSub').textContent=`Ogni blueprint si sblocca con il titolo del Re (colonne) e con i blueprint che lo precedono nel suo ramo (linee). Hai ${Math.floor(S.stock.wood)} di legno, ${Math.floor(S.stock.stone)} di pietra e ${Math.floor(S.coins)} denari. Un progetto acquistato resta tuo.`;
+  $('prSub').textContent=`Ogni blueprint si sblocca con il titolo del Re (colonne) e con i blueprint che lo precedono nel suo ramo (linee). Hai ${Math.floor(S.stock.wood)} di legno, ${Math.floor(S.stock.stone)} di pietra e ${Math.floor(S.coins)} denari. Un progetto acquistato resta tuo.`+(()=>{const fi=Sim.faithInfo();return fi.active?` Fede ${Math.round(fi.faith)}/100 · ${fi.favors} Favori della Curia (servono per il ramo «Chiesa e Curia»).`:' Per ottenere i Favori della Curia costruisci una chiesa: serve la Fede degli abitanti.';})();
   const key=inf.rank+'|'+prSel+'|'+Sim.PROJ.map(p=>{const q=sts[p.id];return(q.owned?'o':q.locked?'l':q.need.length?'r':q.afford?'a':'n')+q.miss.join('');}).join(',');
   if(!force&&key===prKey)return;prKey=key;
   const sc=$('prScroll'),sl=sc.scrollLeft,stp=sc.scrollTop;
@@ -2395,6 +2464,8 @@ for(const [id,tab] of [['chipPop','pop'],['chipJoy','joy'],['chipFood','food']])
   el.addEventListener('keydown',ev=>{if(ev.key==='Enter'||ev.key===' '){ev.preventDefault();ev.stopPropagation();openPop(tab);}});
 }
 
+{const cf=$('chipFaith');if(cf){const go=()=>{prSel='church';openProjects(true);};cf.addEventListener('click',go);cf.addEventListener('keydown',ev=>{if(ev.key==='Enter'||ev.key===' '){ev.preventDefault();ev.stopPropagation();go();}});}}
+
 // v79: famiglie che chiedono di fermarsi (accetta / rifiuta)
 let petSig='';
 function renderPets(){
@@ -2425,7 +2496,7 @@ function updateHUD(){
   $('rWood').textContent=`${S.stock.wood}/${capNow}`;$('rStone').textContent=`${S.stock.stone}/${capStoneNow}`;$('rFood').textContent=st.food;$('rIron').textContent=`${S.stock.iron}`;$('rPlanks').textContent=`${S.stock.planks}`;$('rCoins').textContent=Sim.money(st.coins);$('rGrain').textContent=`${S.stock.grain}·${S.stock.flour}`;
   $('rDay').textContent=`${Sim.SEASONS[st.season]} ${st.day%Sim.SEASON_DAYS+1}/${Sim.SEASON_DAYS} · annata ${st.year} · ${PHN[st.ph]}`;
   $('rPop').textContent=`${st.pop}/${st.cap}`+(st.children?` (👶${st.children})`:'');$('rJobs').textContent=`${st.jobs}/${st.slots}`;$('rBarter').textContent=st.barters;
-  $('rFire').textContent=`${st.fire}/${st.fireNeed}`;$('rSick').textContent=st.sick+(st.plague?' ☣':'');$('chipSick').classList.toggle('alert',st.sick>0);$('rWell').textContent=Math.round(st.avgJoy)+(st.unhappy?' · '+st.unhappy+' tristi':'');$('chipJoy').classList.toggle('alert',st.unhappy>0&&st.avgJoy<45);
+  $('rFire').textContent=`${st.fire}/${st.fireNeed}`;$('rSick').textContent=st.sick+(st.plague?' ☣':'');$('chipSick').classList.toggle('alert',st.sick>0);{const fi=Sim.faithInfo(),cf=$('chipFaith');if(cf){cf.hidden=!fi.active;if(fi.active)$('rFaith').textContent=Math.round(fi.faith)+' · '+fi.favors+(fi.favors===1?' Favore':' Favori');}}$('rWell').textContent=Math.round(st.avgJoy)+(st.unhappy?' · '+st.unhappy+' tristi':'');$('chipJoy').classList.toggle('alert',st.unhappy>0&&st.avgJoy<45);
   renderPets();refreshLayers();refreshGuide(st);pollEnvoy();refreshPalette();if(!$('projects').hidden)renderProjects();else $('projBtn').classList.toggle('on',newProjects());refreshSel();if(cardId)renderCard();renderPop(st);renderTrade();
   for(const t of TOOLS)if(BT[t.id])toolBtns[t.id].classList.toggle('poor',!Sim.afford(t.id));
 }
