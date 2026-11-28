@@ -114,3 +114,6 @@ Le botteghe che trasformano materie prime hanno una dispensa (`b.sup`): l'addett
 - Visita del vescovo (`bishopTick`, ogni 12 giorni dal titolo storia) e scuola nel portico (`PORTICO_CAP`, progetto `c_portico`, `isSchoolB`) (v108).
 - Torre-rifugio (v109): progetto `c_refuge`, `refugeBuildings`/`refugeAt`, `REFUGE_R`; esclude i cittadini dalla chiamata alle armi (`deployTick`) e dimezza il bottino (`loot`, `S.raid.saved`).
 - Dettagli storici e scelte di gioco: `docs/chiesa-medievale.md`. Test: `tests/clero.js`, `tests/chiesa.js`.
+
+## Governo del villaggio (v110)
+- Editti `banalities` (canone di mulino e forno: `banalityFee`, `BANAL_FEE`, `BANAL_JOY`) e `court` (multe e gogna: `courtFines`, `COURT_FINE`, `COURT_UNEASE`), con `govDayTick` chiamato da `taxDayTick`; effetti sulla contentezza in `joyOf`. Test: `tests/governo.js`.

@@ -1830,6 +1830,8 @@ const EDICTS=[
   {k:'birthBonus',ic:'👶',t:'Incentivo alle nascite',d:'Le famiglie con una coppia in salute hanno figli più spesso: la comunità promette doni e aiuto ai genitori.',fx:'Più bambini = più bocche da sfamare e più legna da scaldare.'},
   {k:'schoolMandatory',ic:'📖',t:'Istruzione obbligatoria',d:'I bambini dai 6 anni frequentano la scuola anche il pomeriggio e imparano più in fretta.',fx:'Meno aiuto in giardino, ma più persone istruite. Serve una scuola con maestro.'},
   {k:'quarantine',ic:'🚷',t:'Quarantena',d:'Si chiudono porte e mercati: niente viandanti né nuovi arrivi, niente banchi e baratti. Il contagio rallenta molto.',fx:'Il commercio si ferma finché resta in vigore.'},
+  {k:'court',ic:'⚖️',t:'Corte del villaggio e gogna',d:'Il siniscalco giudica le liti in piazza: i litigiosi e i brontoloni pagano una multa di 1 argento al giorno e la gogna ne attenua gli effetti sul vicinato.',fx:'Meno attriti tra i vicini, ma tutti stanno un po\' più a disagio.'},
+  {k:'banalities',ic:'🥖',t:'Banalità del forno e del mulino',d:'Chi usa il mulino e il forno del borgo paga un canone alla cassa: 4 argenti al giorno per ogni mulino e 3 per ogni forno con addetti.',fx:'Entrate sicure, ma la gente ne è scontenta.'},
   {k:'woodDuty',ic:'🪵',t:'Obbligo di legna da ardere',d:'Ogni famiglia deve tenere in casa il doppio della scorta di legna e comprarla al mercato in ogni stagione; le case col giardino della legna ne tengono fino a 32.',fx:'Case più calde e sane, ma i giardini rendono un po\' meno.'}];
 function renderEdicts(){
   const E=S.edicts||{},inf=Sim.regnoInfo();

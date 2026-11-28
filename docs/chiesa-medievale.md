@@ -22,4 +22,5 @@ Le fonti descrivono soprattutto l'Inghilterra. Le visite periodiche del vescovo 
 - La decima e il monastero a parte della v93 sono stati assorbiti da Favori e abbazia.
 - **v108:** visita del vescovo due volte l'anno (verdetto su religiosi, sepolture, fede; Favori o raffreddamento della Diocesi) e **scuola nel portico** (progetto dell'albero: le chiese servite iscrivono 4-10 bambini).
 - **v109:** torre-rifugio (la torre della chiesa dava riparo e custodiva i beni): col progetto, i cittadini vicini alla chiesa servita non sono chiamati alle armi e metà del bottino è messo in salvo.
-- Non ancora: forno/mulino a canone, gogna, mercato sul sagrato e fiera del patrono.
+- Non ancora: mercato sul sagrato e fiera del patrono.
+- **v110:** banalità del forno e del mulino (canone al giorno, tutti scontenti) e corte del villaggio con gogna (multe ai litigiosi e ai brontoloni, vicinato più tranquillo) come editti.

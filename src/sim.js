@@ -176,7 +176,7 @@ const aq=new Uint8Array(N*N),aqK=new Uint8Array(N*N),aqV=new Uint8Array(N*N);
 // v76: la fertilità (griglia `fert` 0-100 dell'ambiente, v69) conta davvero: resa 0,6 (terra magra) … 1,4 (ottima), 1,0 a metà
 const soilF=v=>0.6+0.8*v/100,soilName=v=>v<25?'Arida':v<45?'Povera':v<70?'Buona':'Ottima',AQ_COST=2,AQ_FIND_R=27,AQ_REVEAL_R=54;
 const wear=new Float32Array(N*N),jit=new Float32Array(N*N),attr=new Float32Array(N*N),sapT=new Float32Array(N*N),plev=new Uint8Array(N*N),phit=new Uint8Array(N*N),pexp=new Float32Array(N*N);
-const EDICT0=()=>({noUpgrade:false,noImmig:false,birthBonus:false,schoolMandatory:false,quarantine:false,woodDuty:false});
+const EDICT0=()=>({noUpgrade:false,noImmig:false,birthBonus:false,schoolMandatory:false,quarantine:false,woodDuty:false,banalities:false,court:false});
 // ---- v44: commercio. Le 4 città vicine (una per lato della mappa) mandano carovane alla Merceria, ma solo sulle rotte che il giocatore ha sbloccato.
 // Prezzi in denari per pezzo: `sells` = ciò che la città vende al paese, `buys` = ciò che la città compra dal paese.
 const TAX_WEEK=7,TAX_POUCH=16,WAGE=1,SILVER_GOLD=10; // v64: 1 denaro = 1 moneta d'argento; 10 d'argento = 1 d'oro
@@ -2674,9 +2674,11 @@ function joyOf(v){
   if(h&&h.state==='done'){s+=h.fun||0;s+=festJoy(h);if(h.level>=3&&h.goods.clothes>=1)s+=3;s+=Math.round(SHOE_JOY*shoeCover())+Math.round(POT_JOY*potCover())+Math.round(CANDLE_JOY*candleCover());if(h.glazed)s+=GLASS_JOY;} // v32: taverna e sala delle feste vicine, abiti in casa
   if(taxAct)s+=TAX_JOY[S.taxRate]||0; // v80: editto delle tasse
   if(h&&(h.owed|0)>0&&wagePayer()==='town')s-=h.owed>=WAGE_OWE_CAP?15:h.owed>=11?10:4; // v80: stipendi arretrati
-  if(v.trait==='brontolone')s-=18;
-  else if(v.trait==='litigioso')s-=6;
-  if(h){let q=0;for(const id of h.members){if(id===v.id)continue;const o=vmap.get(id);if(o&&o.trait==='litigioso')q++;}s-=Math.min(3,q)*5;}
+  if(S.edicts.banalities)s-=BANAL_JOY; // v110: il canone pesa su tutti
+  if(S.edicts.court)s-=COURT_UNEASE;   // v110: la gogna mette a disagio
+  if(v.trait==='brontolone')s-=S.edicts.court?10:18; // v110: la gogna tempera i brontoloni
+  else if(v.trait==='litigioso')s-=S.edicts.court?3:6;
+  if(h){let q=0;for(const id of h.members){if(id===v.id)continue;const o=vmap.get(id);if(o&&o.trait==='litigioso')q++;}s-=Math.min(3,q)*(S.edicts.court?2:5);}
   return Math.max(0,Math.min(100,Math.round(s)));
 }
 // chi sa leggere e scrivere (scuola) lavora meglio (+25%) e a tavola consuma meno cibo (25% dei pasti non toglie nulla dalla scorta)
@@ -3412,9 +3414,12 @@ const PROJ=[
   // v87: gli editti si sbloccano nell'albero (ramo «Editti del Re»). Restano sempre disponibili il divieto di avanzamento delle case (`noUpgrade`) e il blocco dell'immigrazione (`noImmig`).
   {id:'e_woodDuty',ed:'woodDuty',br:'editti',rank:2,cost:{wood:8}},
   {id:'e_birthBonus',ed:'birthBonus',br:'editti',rank:3,cost:{wood:10,stone:6}},{id:'e_schoolMandatory',ed:'schoolMandatory',br:'editti',rank:3,cost:{wood:12,stone:8}},
-  {id:'e_quarantine',ed:'quarantine',br:'editti',rank:4,cost:{wood:14,stone:10}}
+  {id:'e_quarantine',ed:'quarantine',br:'editti',rank:4,cost:{wood:14,stone:10}},
+  // v110: governo del villaggio. Banalità: il signore fa pagare l'uso del mulino e del forno; corte e gogna: le liti si giudicano in piazza.
+  {id:'e_court',ed:'court',br:'editti',rank:3,cost:{wood:10,stone:6}},
+  {id:'e_banalities',ed:'banalities',br:'editti',rank:4,cost:{wood:12,stone:8}}
 ];
-const EXTRA_NAMES={dowse:'Rabdomante',road:'Strade selciate',nocut:'Bosco protetto',e_woodDuty:'Editto: obbligo di legna',e_birthBonus:'Editto: incentivo nascite',e_schoolMandatory:'Editto: istruzione obbligatoria',e_quarantine:'Editto: quarantena',c_alms:'Elemosina della chiesa',c_ale:'Birra della chiesa alla festa',c_portico:'Scuola nel portico',c_refuge:'Torre-rifugio',c_pilgrim:'Foresteria dei pellegrini',c_scriptorium:'Scriptorium e biblioteca'};
+const EXTRA_NAMES={dowse:'Rabdomante',road:'Strade selciate',nocut:'Bosco protetto',e_woodDuty:'Editto: obbligo di legna',e_birthBonus:'Editto: incentivo nascite',e_schoolMandatory:'Editto: istruzione obbligatoria',e_quarantine:'Editto: quarantena',e_court:'Editto: corte del villaggio e gogna',e_banalities:'Editto: banalità del forno e del mulino',c_alms:'Elemosina della chiesa',c_ale:'Birra della chiesa alla festa',c_portico:'Scuola nel portico',c_refuge:'Torre-rifugio',c_pilgrim:'Foresteria dei pellegrini',c_scriptorium:'Scriptorium e biblioteca'};
 const PROJ_BY=Object.fromEntries(PROJ.map(p=>[p.id,p]));
 const PROJ_NAMES=Object.fromEntries(PROJ.map(p=>[p.id,EXTRA_NAMES[p.id]||({d2:'Zona agricola',d3:'Zona di mercato',d4:'Zona forestale',d5:'Zona di pascolo',d6:'Zona ad alta densità'})[p.id]||(BT[p.id]?BT[p.id].name:p.id)]));
 // strumenti che si possiedono insieme a un altro progetto (togliere la protezione dal bosco si può se si può metterla)
@@ -3955,7 +3960,17 @@ const wageJob=type=>WAGE_JOB[type]||WAGE;
 const wageOf=(v,jb)=>{const w=wageJob(jb.type);return EDU_JOBS.has(jb.type)&&!v.schooled?Math.min(w,WAGE_UNLETTERED):w;};
 const wagePayer=()=>S.story&&S.rank>=CITY_RANK?'town':'king';
 const MSELL={tools:3,bread:1,cloth:2,clothes:5},MSELL_KEEP={tools:2,bread:3,cloth:2,clothes:1},MSELL_PROD={tools:'smithy',bread:'bakery',cloth:'weaver',clothes:'tailor'},MSELL_LIM=[12,30],MSELL_LOT=4;
-function mkFin(){return {wages:0,king:0,town:0,unpaid:0,bill:0,tax:0,due:0,short:0,visits:0,bought:0,refused:0,sold:0};}
+function mkFin(){return {fees:0,fines:0,wages:0,king:0,town:0,unpaid:0,bill:0,tax:0,due:0,short:0,visits:0,bought:0,refused:0,sold:0};}
+// v110: banalità e corte. Con l'editto delle banalità ogni giorno mulino e forno con addetti rendono un canone alla cassa (BANAL_FEE), ma tutti ne sono scontenti (BANAL_JOY).
+// Con la corte del villaggio i litigiosi e i brontoloni (adulti) pagano una multa al giorno (COURT_FINE) e la gogna ne attenua gli effetti sul vicinato; ma la vista della gogna mette a disagio tutti (COURT_UNEASE).
+const BANAL_FEE={mill:4,bakery:3},BANAL_JOY=4,COURT_FINE=1,COURT_UNEASE=1;
+const banalityFee=()=>{let f=0;for(const b of buildings.values())if(b.state==='done'&&BANAL_FEE[b.type]&&b.workers.length)f+=BANAL_FEE[b.type];return f;};
+const courtFines=()=>{let n=0;for(const v of villagers)if(!v.child&&(v.trait==='litigioso'||v.trait==='brontolone'))n++;return n*COURT_FINE;};
+function govDayTick(n){
+  if(!S.fin)S.fin=mkFin();
+  if(S.edicts.banalities){const f=banalityFee()*n;if(f>0){S.coins+=f;S.fin.fees=(S.fin.fees|0)+f;}}
+  if(S.edicts.court){const f=courtFines()*n;if(f>0){S.coins+=f;S.fin.fines=(S.fin.fines|0)+f;}}
+}
 // v77: tassa settimanale per livello della casa (d'argento): il raddoppio 1, 2, 4, 8, 16 più 25% (arrotondato), così con l'aliquota normale le tasse coprono circa 3/4 degli stipendi di una Città media
 const TAX_TABLE=[1,3,5,10,20];
 // v80: editto delle tasse. Aliquota bassa (la gente è più contenta), normale (copre circa 3/4 degli stipendi), alta (doppia, scontenta e fa rinunciare a migliorare la casa)
@@ -3996,6 +4011,7 @@ function taxDayTick(){
   const n=S.day-S.taxDay;if(n<=0)return;S.taxDay=S.day;
   if(!S.fin)S.fin=mkFin();
   ledgerTick();
+  govDayTick(n);
   const town=wagePayer()==='town';
   if(S.payer!==undefined&&S.payer!==wagePayer()&&town)tell('cityPays',"Siete diventati una Città: il Re non paga più gli stipendi, d'ora in poi li paga la cassa del paese con le tasse e il commercio. Se la cassa non basta, gli stipendi restano arretrati.");
   S.payer=wagePayer();
@@ -4622,13 +4638,13 @@ function importState(d){
   for(const g of guests)hooks.villager(g);
   hooks.trees();hooks.rocks();hooks.saps();hooks.ground();
 }
-return {refugeAt,REFUGE_R,REFUGE_LOOT,bishopVisit,bishopVerdict,PORTICO_CAP,isSchoolB,schoolCapOf,BISHOP_EVERY,BISHOP_FIRST,acceptOffer,refuseOffer,acceptRequest,refuseRequest,favorExchange,reqText,staffed,dioNeed,CLERIC_BLD,PRIEST_COST,FAVOR_SHOP,REQ_POOL,MONK_FAVOR,FEST_ALE,SAC,faithInfo,curiaRate,faithTarget,FAV_BASE,FAITH_MIN,EXTRA_NAMES,OWN_VIA,paintNoCut,under,berriesRipe,berryRipeAt,capOf,PET_LIFE,petitionTick,acceptPetition,refusePetition,arriveFamily,famText,newPetition,MT,CT,CEN,dowse,soilOf,soilF,soilName,AQ_FIND_R,AQ_COST,TL,hpOf,surgeonOpen,HEAL_R,HEAL_CER,HEAL_HOME,FRATIO,raidPower,weaponsWanted,WEAPON_PER_POST,startHouseWork,mergeTick,trySpawnDense,owns,PROJ,BRANCHES,PROJ_NAMES,RANK_NAMES,projectState,buyProject,regnoInfo,msgCount,peekMsg,takeMsg,TOWER_R,TOWER_DPS,SIEGE_HOLD,lotOutline,claimLane,SAVE_FMT,exportState,importState,SHAPE_NAME,diagVal,setEdict,addCemetery,AGEY,YEARL,setZone,ZONED,SC,ROTD,dimsOf,entranceOf,inHouse,UPC,SEASONS,SEASON_DAYS,canDemolish,N,CS,W,BT,PATH,ROADT,S,GN,TYPES,TRADE,CAPS,LVNAME,MAXLV,QUAL5,WELL_R,CHURCH_R,SCHOOL_R,HEAL_R,DAY,STORE_CAP,BUFCAP,SAPLING_T,SCHOOL_CAP,EDUREQ,EDU_BLD,IMM_LIT,HIRE_COST,canWorkAt,eduBld,hireEducated,hireNeeded,hooks,init,step,canPlace,afford,place,demolishAt,removeBuilding,paintDistrict,paintRoad,ROAD_STONE,setWant,stats,roleText,attrLabel,hash,cx2w,cy2w,
+return {banalityFee,courtFines,BANAL_FEE,BANAL_JOY,COURT_FINE,COURT_UNEASE,refugeAt,REFUGE_R,REFUGE_LOOT,bishopVisit,bishopVerdict,PORTICO_CAP,isSchoolB,schoolCapOf,BISHOP_EVERY,BISHOP_FIRST,acceptOffer,refuseOffer,acceptRequest,refuseRequest,favorExchange,reqText,staffed,dioNeed,CLERIC_BLD,PRIEST_COST,FAVOR_SHOP,REQ_POOL,MONK_FAVOR,FEST_ALE,SAC,faithInfo,curiaRate,faithTarget,FAV_BASE,FAITH_MIN,EXTRA_NAMES,OWN_VIA,paintNoCut,under,berriesRipe,berryRipeAt,capOf,PET_LIFE,petitionTick,acceptPetition,refusePetition,arriveFamily,famText,newPetition,MT,CT,CEN,dowse,soilOf,soilF,soilName,AQ_FIND_R,AQ_COST,TL,hpOf,surgeonOpen,HEAL_R,HEAL_CER,HEAL_HOME,FRATIO,raidPower,weaponsWanted,WEAPON_PER_POST,startHouseWork,mergeTick,trySpawnDense,owns,PROJ,BRANCHES,PROJ_NAMES,RANK_NAMES,projectState,buyProject,regnoInfo,msgCount,peekMsg,takeMsg,TOWER_R,TOWER_DPS,SIEGE_HOLD,lotOutline,claimLane,SAVE_FMT,exportState,importState,SHAPE_NAME,diagVal,setEdict,addCemetery,AGEY,YEARL,setZone,ZONED,SC,ROTD,dimsOf,entranceOf,inHouse,UPC,SEASONS,SEASON_DAYS,canDemolish,N,CS,W,BT,PATH,ROADT,S,GN,TYPES,TRADE,CAPS,LVNAME,MAXLV,QUAL5,WELL_R,CHURCH_R,SCHOOL_R,HEAL_R,DAY,STORE_CAP,BUFCAP,SAPLING_T,SCHOOL_CAP,EDUREQ,EDU_BLD,IMM_LIT,HIRE_COST,canWorkAt,eduBld,hireEducated,hireNeeded,hooks,init,step,canPlace,afford,place,demolishAt,removeBuilding,paintDistrict,paintRoad,ROAD_STONE,setWant,stats,roleText,attrLabel,hash,cx2w,cy2w,
   reg,DIS,TRADENAME,TRAITS,needsOf,commuteOf,COMMUTE_OK,NEEDS,NEED_LOW,skLevel,SKNAME,XPL,SKMAX,fuelNeed,dateStr,
   WS,PROD,FUN,OUTCAP,PLANK_CAP,SHELFCAP,MERC,costOf,siteReady,FEST,callFest,cancelFest,
   TOWNS,ROUTE_IDS,TGN,T_KEEP,T_TARGET,VISIT_CAP,CARAVAN_GAP,COINS0,BUY_SHARE,WAGE_JOB,EDU_JOBS,CITY_RANK,WAGE_OWE_CAP,wageJob,wageOf,wagePayer,TAX_TABLE,TAX_WEEK,TAX_POUCH,WAGE,WAGE_SEC,SILVER_GOLD,TAX_MARGIN,MSELL,MSELL_KEEP,MSELL_LIM,taxOf,joyOf,TAX_RATES,TAX_JOY,setTaxRate,taxForecast,ledgerTick,money,taxActive,taxStats,taxDue,taxRefuses,merceryTakes,merceryBuy,merceryBuyer,jobless,kingJob,cityMakes,unlockRoute,setTradeOpt,tradeStatus,surplusOf,demandOf,needAll,
   setFarmCrop,fibreCrop,sinkOf,CHAR_CAP,BAR_CAP,CLAY_CAP,BRICK_CAP,LIME_CAP,MATS,BAND,HORSE_CAP,HORSE_FEED,HORSE_DEF,GLASS_CAP,GLASS_PER_DAY,GLASS_JOY,POT_CAP,POT_PER,POT_COVER,POT_JOY,potCover,POTASH_CAP,TALLOW_CAP,SOAP_CAP,SOAP_PER,SOAP_COVER,SOAP_RED,soapCover,HONEY_CAP,WAX_CAP,CANDLE_CAP,MEAD_CAP,CANDLE_PER,CANDLE_JOY,CANDLE_COVER,candleCover,PITCH_CAP,BOAT_CAP,BARGE_CAP,BOAT_FISH,BOAT_TRIPS,BARGE_VISIT,BARGE_TRIPS,BARREL_CAP,CART_CAP,CART_AUX,CART_TRIPS,haulCap,HIDE_CAP,LEATHER_CAP,SHOE_CAP,shoeCover,SALT_CAP,CURED_CAP,CHEESE_CAP,BEER_CAP,WINE_CAP,MILK_CAP,MEAT_KEEP,FISH_KEEP,GRAIN_KEEP,retInfo,RET_CAP,DIFFS,diffOf,maintStats,condOf,condLabel,maintainable,REPAIR_BELOW,WORN_AT,
   STORE_KEYS,GRAN_KEYS,GRAN_TOTAL,CENTER_CAP,setPolicy,storeInfo,stockRoom,capRes,reconcileStock,extraTotal,festTakeFood,
-  _t:{loot,deployTick,newMil,horseTick,glassTick,potTick,funOf,finish,dioTick,makeCleric,dio0,WS,soapTick,candleTick,boatBonus,visitCap,useCart,wt,BARROW_LOAD,HUTCAP,FOOD_P,MERC_PAY,GRAN_PRICE,FOOD_RES,foodSurplus,gPrice,granaryOpen,joyOf,eatOne,drinkTick,shoeTick,FISH_CYCLE,FAM_FISH_RATE,FAM_FISH_Q,famFishTime,jobNeed,jobSurplus,rebalanceJobs,dutyPass,vacancyOpen,VAC_DAYS,JOBRES,JOB_MARGIN,JOB_DWELL,tradeTick,doTrade,chooseTier,startPlague,fallIll,killV,tick1,addVillager,addBuilding,vmap,buildings:()=>buildings},
+  _t:{govDayTick,loot,deployTick,newMil,horseTick,glassTick,potTick,funOf,finish,dioTick,makeCleric,dio0,WS,soapTick,candleTick,boatBonus,visitCap,useCart,wt,BARROW_LOAD,HUTCAP,FOOD_P,MERC_PAY,GRAN_PRICE,FOOD_RES,foodSurplus,gPrice,granaryOpen,joyOf,eatOne,drinkTick,shoeTick,FISH_CYCLE,FAM_FISH_RATE,FAM_FISH_Q,famFishTime,jobNeed,jobSurplus,rebalanceJobs,dutyPass,vacancyOpen,VAC_DAYS,JOBRES,JOB_MARGIN,JOB_DWELL,tradeTick,doTrade,chooseTier,startPlague,fallIll,killV,tick1,addVillager,addBuilding,vmap,buildings:()=>buildings},
   env:{fert,flowS,flowX,flowY,FERT_HIGH,flowSeason,riverInfo,windNow,windAt,flowLabel,windLabel,COMPASS8,WIND_NAME,FLOW_MS},
   grids:{prot,undP,aq,aqK,tree,rock,ore,water,sap,sapT,road,dist,occ,wear,plev,field,door,attr,cen},guests:()=>guests,buildings:()=>buildings,villagers:()=>villagers};
 })();

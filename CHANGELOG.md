@@ -1,5 +1,13 @@
 # Changelog
 
+## v110 – 2026-11-29
+Funzione nuova: governo del villaggio, due editti nel ramo «Editti del Re».
+- **Banalità del forno e del mulino** (titolo 4; 12 legno, 8 pietra): ogni giorno ogni mulino (4 argenti) e ogni forno (3) con addetti rende un canone alla cassa (`banalityFee`, registro `S.fin.fees`). Tutti gli abitanti ne sono scontenti (−4 di contentezza).
+- **Corte del villaggio e gogna** (titolo 3; 10 legno, 6 pietra): i litigiosi e i brontoloni adulti pagano 1 argento al giorno (`courtFines`, `S.fin.fines`); il brontolone pesa meno su se stesso (−10 invece di −18), il litigioso (−3 invece di −6) e il suo vicinato (−2 invece di −5 per coabitante). La vista della gogna mette a disagio tutti (−1).
+- Nuovi editti nel pannello Editti; salvataggio: `S.edicts.banalities/court`, `S.fin.fees/fines` (default per i vecchi salvataggi).
+- Test: `tests/governo.js` (24 controlli).
+- Non verificato in un browser WebGL (le due nuove voci del pannello Editti non sono state viste a schermo).
+
 ## v109 – 2026-11-28
 Funzione nuova: torre-rifugio (la chiesa fortificata).
 - **Progetto «Torre-rifugio»** (ramo Chiesa e Curia, titolo 4, richiede la chiesa; 20 legno, 30 pietra, 2 Favori). Con una chiesa, pieve, abbazia o cattedrale servita da un religioso (la cappella non basta), i cittadini entro `REFUGE_R`=48 celle ci si rifugiano: non sono chiamati alle armi dai briganti (`deployTick`) e quindi non cadono in combattimento. I guerrieri della caserma e le torri di guardia continuano a difendere.
