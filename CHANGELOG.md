@@ -1,5 +1,12 @@
 # Changelog
 
+## v105 – 2026-11-28
+Funzione nuova: Vasaio (ceramica).
+- **Bottega del vasaio** (ramo Legno, titolo 3, dopo la cava d'argilla): 2 argilla + 1 carbone (o 3 legni con legno ≥30) → 3 **stoviglie** (`POT_CAP` 30), con la dispensa di bottega della v99.
+- **Stoviglie:** si rompono (1 ogni `POT_PER` = 10 abitanti al giorno); con stoviglie per il `POT_COVER` = 50% degli abitanti il paese guadagna fino a `POT_JOY` = +2 di benessere.
+- **Commercio:** le stoviglie si vendono alle città (Valmora, Porto Fiorito, Campomaggio); `TGN` ora ha anche i nomi di botti e carri.
+- Grafica, hint, pannello, mestiere (vasaio) e salari. Test: `tests/vasaio.js`; `tests/storage.js` aggiornato. Non verificato in un browser WebGL.
+
 ## v104 – 2026-11-28
 Funzione nuova: Follone (finitura del tessuto).
 - **Follone** (ramo Tessile e cuoio, titolo 6, dopo il tessitore): sulla riva di lago o fiume (magli ad acqua), 2 posti, puzza (`ATTR` negativo). Il follatore trasforma 1 tessuto del telaio + 1 argilla (terra da follone, dalla dispensa/Magazzino) in 1 **panno follato** (`b.out.fulled`).
