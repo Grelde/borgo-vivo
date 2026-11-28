@@ -1,5 +1,12 @@
 # Changelog
 
+## v97 – 2026-11-28
+Le bacche sono un cibo a parte.
+- Le bacche non finiscono più negli ortaggi: ogni casa ha la dispensa «bacche» (`TYPES`, `GN.berries`), la famiglia le porta a casa (carico `berries`) e le mangia come pasto a sé, contando nella varietà (ora 6 cibi freschi).
+- Pannello casa («Scorte», «Merce») e elenco cibi del Centro mostrano «bacche»; salvataggi vecchi: `goods.berries=0`, `ate.berries=-999`.
+- Test: `tests/sottobosco.js` controlla che le bacche vadano nella dispensa «bacche».
+- Non verificato in un browser: pannelli e colore del carico.
+
 ## v96 – 2026-11-28
 Correzione: le bacche si vedono bene e si raccolgono (v85 le aveva solo disegnate).
 - **Macchie bianche:** i cespugli e le bacche (InstancedMesh) non avevano il colore iniziale per istanza e restavano bianchi; ora si inizializzano come le chiome degli alberi.

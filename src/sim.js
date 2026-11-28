@@ -8,8 +8,8 @@ const PATH=3,ROADT=20,WMAX=28,MAXP=4,NEEDP=[1,2,4,8],DUR=[0,20,40,80,240],PCOST=
 // v26: il giorno dura DAY secondi (era 100). TK riporta ai ritmi 'per giorno' di prima i fenomeni calcolati a ogni secondo (produzione, malattie, rischi, immigrazione).
 // v58: il giorno dura 300 s (era 150) ma la notte resta di 27 s (9 dopo la mezzanotte + 18 prima): in percentuale è il 9% del giorno invece del 18%. Le ore del giorno si ridistribuiscono sui 273 s restanti (tabella TL più sotto).
 const DAY=300,DK=DAY/100,TK=100/DAY,STORE_CAP=1000,CENTER_CAP=30,BUFCAP=8,GRAIN_CAP=1000,FLOUR_CAP=40,SAPLING_T=140;
-const TYPES=['veg','eggs','grain','fish','meat','game','bread'];
-const GN={veg:'ortaggi',eggs:'uova',grain:'grano',fish:'pesce',meat:'carne',game:'selvaggina',bread:'pane',firewood:'legna da ardere',tools:'attrezzi',iron:'ferro',flour:'farina',wool:'lana',cloth:'tessuto',clothes:'abiti'};
+const TYPES=['veg','eggs','grain','fish','meat','game','berries','bread'];   // v97: le bacche sono un cibo a sé (solo nelle case, raccolte dalle famiglie)
+const GN={veg:'ortaggi',eggs:'uova',grain:'grano',fish:'pesce',meat:'carne',game:'selvaggina',berries:'bacche',bread:'pane',firewood:'legna da ardere',tools:'attrezzi',iron:'ferro',flour:'farina',wool:'lana',cloth:'tessuto',clothes:'abiti'};
 const GOODS=TYPES.concat(['firewood','tools','iron','flour','wool','cloth','clothes']);
 const TRADE=TYPES.concat(['firewood','tools','cloth','clothes']);
 const CAPS=[3,4,5,6,7],MAXLV=5,QUAL5=3,WELL_R=30,CHURCH_R=54,SCHOOL_R=45,KEEP=2,LVNAME=['Capanna','Casa','Casa a due piani','Casa signorile','Palazzo'];
@@ -181,7 +181,7 @@ const acc={a1:0,a05:0,farm:0,attr:99};
 const told={};
 function tell(k,msg){if(told[k])return;told[k]=1;hooks.toast(msg);}
 const JOBSTATES=new Set(['toCenterT','toWhT','toTree','toRock','chop','mine','toWork','wait','toField','till','toHomeF','toGranary','toPlant','plant','toMill','mill','toShop','toShore','shop','toGraze','graze','toSupply','toInnSup','toTax','tax','toTaxDep']);
-const ERRKEY={berry:'veg',wool:'wool',cloth:'cloth',iron:'iron',flour:'flour',wood:'firewood',hunt:'game',fish:'fish'};
+const ERRKEY={berry:'berries',wool:'wool',cloth:'cloth',iron:'iron',flour:'flour',wood:'firewood',hunt:'game',fish:'fish'};
 // fabbisogno di legna da ardere per casa: scorta minima per stare tranquilli (più alta d'autunno e d'inverno)
 const fuelNeed=()=>S.season>=2?4:2;
 const fuelCap=()=>S.edicts.woodDuty?20:12;
@@ -1592,13 +1592,13 @@ function startErrand(v,h){
     if(!kind&&wantHunt){tgt=treeTarget(h.cell,48,true);if(tgt>=0)kind='hunt';}
   }
   // v96: in estate e in autunno le famiglie con un giardino vanno a raccogliere le bacche nel sottobosco: finiscono negli ortaggi di casa
-  if(!kind&&!h.dens&&berriesRipe()&&!S.frozen&&h.goods.veg<8&&S.t>=(h.berryTry||0)&&Math.random()<0.45){
+  if(!kind&&!h.dens&&berriesRipe()&&!S.frozen&&h.goods.berries<8&&S.t>=(h.berryTry||0)&&Math.random()<0.45){
     tgt=berrySpot(h.cell,36);if(tgt>=0)kind='berry';else h.berryTry=S.t+30;
   }
   if(!kind)return false;
   if(!route(v,tgt,tocc)){if(kind==='wood'){h.woodSpot=-1;h.woodTry=S.t+20;}if(kind==='berry')h.berryTry=S.t+20;return false;}
   v.err={kind,q:0,src,g:mg,cell:kind==='berry'?tgt:-1};v.state='toErr';
-  if(kind==='berry')tell('berry','Estate e autunno: le famiglie raccolgono le bacche del sottobosco (cespugli con frutti rossi e more sotto gli alberi). Finiscono negli ortaggi di casa e il cespuglio ricresce dopo due giorni.');
+  if(kind==='berry')tell('berry','Estate e autunno: le famiglie raccolgono le bacche del sottobosco (cespugli con frutti rossi e more sotto gli alberi). Sono un cibo a parte (bacche) nella dispensa di casa e il cespuglio ricresce dopo due giorni.');
   return true;
 }
 // ---- vita quotidiana ----
@@ -1921,7 +1921,7 @@ function updV(v,dt){
     case 'doErr':v.timer-=dt;if(v.timer<=0){
       const h=buildings.get(v.home),k=v.err&&v.err.kind;
       if(k==='berry'){const c=v.err.cell;if(!berryRipeAt(c)){v.carry=null;v.err=null;v.state='idle';break;}   // un altro ha già colto il cespuglio
-        bT[c]=S.t;S.berries=(S.berries|0)+3;hooks.trees();v.carry='veg';v.cq=3;
+        bT[c]=S.t;S.berries=(S.berries|0)+3;hooks.trees();v.carry='berries';v.cq=3;
         if(h&&route(v,h.cell,h.id))v.state='toHomeErr';else{v.carry=null;v.err=null;v.state='idle';}break;}
       v.carry=k==='fish'?'fish':k==='hunt'?'game':'wood';v.cq=k==='fish'?FAM_FISH_Q:k==='wood'?3:1;
       if(h&&route(v,h.cell,h.id))v.state='toHomeErr';else{v.carry=null;v.err=null;v.state='idle';}
@@ -4248,6 +4248,9 @@ function importState(d){
   for(const v of vl){if(!v||!Number.isInteger(v.id)||!Number.isFinite(v.x)||!Number.isFinite(v.z)||ids.has(v.id))bad('abitante non valido');ids.add(v.id);}
   // v74: la selvaggina è un cibo a sé. Nei salvataggi vecchi la caccia dava carne: la carne dei cacciatori diventa selvaggina, le case ricevono la voce nuova
   for(const b of bl){
+    // v97: le bacche sono un cibo a sé: le case dei salvataggi precedenti ricevono la voce nuova
+    if(b.goods&&typeof b.goods==='object'&&!Number.isFinite(b.goods.berries))b.goods.berries=0;
+    if(b.ate&&typeof b.ate==='object'&&!Number.isFinite(b.ate.berries))b.ate.berries=-999;
     if(b.goods&&typeof b.goods==='object'&&!Number.isFinite(b.goods.game)){b.goods.game=0;if(b.type==='house'&&b.side==='hunt'&&b.crop!=='herd'){b.goods.game=b.goods.meat|0;b.goods.meat=0;}}
     if(b.ate&&typeof b.ate==='object'&&!Number.isFinite(b.ate.game))b.ate.game=-999;
     if(b.out&&typeof b.out==='object'&&!Number.isFinite(b.out.game)){b.out.game=0;if(b.type==='hunter'){b.out.game=b.out.meat|0;b.out.meat=0;}}

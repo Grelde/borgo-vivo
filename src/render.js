@@ -1235,7 +1235,7 @@ Sim.hooks.toast=m=>toast(m);
 // ---------- abitanti ----------
 const TUN=[0x8c2f23,0x2f5d73,0x6a7a3b,0x7c5a2c,0x6b4a7a,0x5d5d5d,0xb0802e],tunMats={};
 const skin=L(0xe0b48c);
-const CARRY={wood:MAT.log,stone:MAT.stoneD,veg:MAT.veg,eggs:MAT.egg,grain:MAT.grain,water:MAT.water,iron:MAT.iron,flour:MAT.flour,fish:MAT.fishM,meat:MAT.meatM,game:MAT.meatM,firewood:MAT.fw,bread:MAT.hay,tools:MAT.iron,wool:MAT.wool,cloth:MAT.cloth,clothes:MAT.cloth,planks:MAT.hay};
+const CARRY={wood:MAT.log,stone:MAT.stoneD,veg:MAT.veg,eggs:MAT.egg,grain:MAT.grain,water:MAT.water,iron:MAT.iron,flour:MAT.flour,fish:MAT.fishM,meat:MAT.meatM,game:MAT.meatM,berries:MAT.veg,firewood:MAT.fw,bread:MAT.hay,tools:MAT.iron,wool:MAT.wool,cloth:MAT.cloth,clothes:MAT.cloth,planks:MAT.hay};
 const vms=new Map(),vpick=[];
 // v34: carichi visibili. Asse e tronco sulla spalla, sasso in braccio, carretto spinto davanti per pietre, tronchi e minerale.
 // Costruttori e magazzinieri usano gli stessi modelli: li sceglie loadKind() dal carico e da quello che l'abitante sta facendo.
@@ -1513,10 +1513,10 @@ function refreshSel(){
     const wk=b.work?`<div><b>Lavori in corso</b>: ${b.work.kind==='up'?'ampliamento della casa':b.work.kind==='garden'?'nuovo giardino':'ampliamento del giardino'} · materiali ${(b.got.wood||0)+(b.got.stone||0)}/${((b.cost||{}).wood||0)+((b.cost||{}).stone||0)} · avanzamento ${Math.round((b.prog||0)*100)}%</div>`:(b.gfull===false?'<div>Orto piccolo: dal livello 2 potrà farsi un giardino recintato (serve legna e un costruttore).</div>':'');
         list=wk+rows+`<div>${shopTxt}</div><div>Felicità <b>${b.well}</b>/100</div><div class="wbar"><i style="width:${b.well}%"></i></div>${needsHtml(b)}${taxHtml(b)}<div>Legna da ardere: ${gd.firewood}/${fn} ${gd.firewood>=fn?'(scorta sufficiente)':'(scorta scarsa)'}</div>`+(S.edicts&&S.edicts.noUpgrade?'<div>Editto in vigore: le case non migliorano.</div>':'')+`${b.ext&&b.ext.length?`<div>Giardino ampliato di ${b.ext.length} celle, verso la strada.</div>`:''}<div>Attività secondaria: ${b.side==='fish'?'pesca (casa vicino all\'acqua)':b.side==='hunt'?'caccia (casa vicino a un bosco tranquillo)':'nessuna'}. ${b.crop==='wood'?'Niente orto né galline: la famiglia va nel bosco a raccogliere la legna e quella in più la baratta al mercato con il cibo.':'Non produce legna: la compra al mercato.'}</div><div>Attrattiva della zona: ${Sim.attrLabel(b.attr)} (${b.attr.toFixed(1)})</div>`+
       `<div class="flags"><span class="${fl.foodUp?'ok':'no'}">Cibo ${b.level}+</span><span class="${fl.water?'ok':'no'}">Acqua</span><span class="${fl.church?'ok':'no'}">Chiesa</span>${b.level>=3?`<span class="${fl.school?'ok':'no'}">Scuola</span>`:''}${b.level>=4?`<span class="${fl.quality?'ok':'no'}">Zona</span>`:''}<span class="${fl.attr?'ok':'no'}">Quiete</span><span class="${fl.heat?'ok':'no'}">Caldo</span><span class="${fl.fuel?'ok':'warn'}">Legna</span><span class="${fl.mat?'ok':'no'}">Materiali</span></div>`+
-      `<div>Scorte: ortaggi ${gd.veg} · uova ${gd.eggs} · grano ${gd.grain} · pesce ${gd.fish} · carne ${gd.meat} · selvaggina ${gd.game|0} · pane ${gd.bread}</div><div>Legna ${gd.firewood} · ferro ${gd.iron} · farina ${gd.flour} · attrezzi ${gd.tools}</div><div>Lana ${gd.wool} · tessuto ${gd.cloth} · abiti ${gd.clothes}</div>`+(need?`<div>${need}</div>`:'<div>Livello massimo raggiunto.</div>');
+      `<div>Scorte: ortaggi ${gd.veg} · uova ${gd.eggs} · grano ${gd.grain} · pesce ${gd.fish} · carne ${gd.meat} · selvaggina ${gd.game|0} · bacche ${gd.berries|0} · pane ${gd.bread}</div><div>Legna ${gd.firewood} · ferro ${gd.iron} · farina ${gd.flour} · attrezzi ${gd.tools}</div><div>Lana ${gd.wool} · tessuto ${gd.cloth} · abiti ${gd.clothes}</div>`+(need?`<div>${need}</div>`:'<div>Livello massimo raggiunto.</div>');
   }
   else if(b.type==='stall'){const o=Sim.buildings().get(b.owner);info=b.open?'Banco aperto: si accettano baratti.':'Banco chiuso.';
-    if(o)list=`<div>Merce: ortaggi ${o.goods.veg} · uova ${o.goods.eggs} · pesce ${o.goods.fish} · carne ${o.goods.meat} · selvaggina ${o.goods.game|0} · pane ${o.goods.bread} · legna ${o.goods.firewood} · attrezzi ${o.goods.tools}</div>`;}
+    if(o)list=`<div>Merce: ortaggi ${o.goods.veg} · uova ${o.goods.eggs} · pesce ${o.goods.fish} · carne ${o.goods.meat} · selvaggina ${o.goods.game|0} · bacche ${o.goods.berries|0} · pane ${o.goods.bread} · legna ${o.goods.firewood} · attrezzi ${o.goods.tools}</div>`;}
   else if(b.type==='farm'){const w=Sim.villagers().filter(v=>v.job===b.id);const fc=b.crop||'grain',CN={grain:'grano',flax:'lino',hemp:'canapa',dye:'tintorie',vine:'vigna'},ri=Sim.retInfo(fc==='vine'?'winery':fc==='dye'?'dyehouse':'retting');const sf=b.fields.length?b.fields.reduce((a,i)=>a+Sim.soilF(fert[i]),0)/b.fields.length:1;info=`Campi: ${b.fields.length} · lavorano ${w.length} · coltura: ${CN[fc]} · suolo ${soilTxt(sf)}`;
     list='<div class="sh">Coltura dei campi</div><div>'+['grain','flax','hemp','dye','vine'].map(k=>`<button class="btn sm${k===fc?' on':''}" type="button" data-crop="${k}">${CN[k][0].toUpperCase()+CN[k].slice(1)}</button>`).join(' ')+'</div>'+
       w.map((v,i)=>`<div>Contadino ${i+1}: ${esc(Sim.roleText(v))}</div>`).join('')+(fc==='grain'?"<div>Il grano raccolto va alla famiglia che l'ha fondata.</div>":(fc==='vine'?"<div>L'uva va alla cantina: la famiglia non riceve grano da questa fattoria.</div>":fc==='dye'?'<div>Le piante tintorie vanno alla tintoria: la famiglia non riceve grano da questa fattoria.</div>':`<div>Gli steli di ${CN[fc]} vanno al maceratoio: la famiglia non riceve grano da questa fattoria.</div>`)+(ri.any?'':`<div>Senza ${fc==='vine'?'una cantina':fc==='dye'?'una tintoria':'un maceratoio'} i contadini raccolgono grano.</div>`));}
@@ -2419,7 +2419,7 @@ function popJoy(st){
   return h;
 }
 // v74: scheda del Cibo: che cibi ci sono nel borgo, nei Granai/Magazzini (scorte comuni) e nelle case (dispense delle famiglie)
-const FOOD_LIST=[['meat','Carne'],['fish','Pesce'],['veg','Ortaggi'],['game','Selvaggina'],['eggs','Uova'],['bread','Pane'],['grain','Grano'],['flour','Farina'],['cured','Conserve'],['cheese','Formaggio'],['beer','Birra'],['wine','Vino']];
+const FOOD_LIST=[['meat','Carne'],['fish','Pesce'],['veg','Ortaggi'],['game','Selvaggina'],['berries','Bacche'],['eggs','Uova'],['bread','Pane'],['grain','Grano'],['flour','Farina'],['cured','Conserve'],['cheese','Formaggio'],['beer','Birra'],['wine','Vino']];
 function foodCounts(){
   const S2=Sim.S,st={},ho={};let nh=0;
   for(const [k] of FOOD_LIST){st[k]=Math.max(0,Math.floor(S2.stock[k]||0));ho[k]=0;}
@@ -2432,8 +2432,8 @@ function popFood(st){
   h+=`<div class="kv"><div>Nei Granai e Magazzini<b>${tS}</b></div><div>Nelle case<b>${tH}</b></div><div>Tipi di cibo<b>${FOOD_LIST.filter(([k])=>c.st[k]+c.ho[k]>0).length}/${FOOD_LIST.length}</b></div></div>`;
   h+='<h4>Che cibi abbiamo</h4><div class="row"><span><i>Cibo</i></span><b><i>Granai · Case</i></b></div>';
   for(const [k,n] of FOOD_LIST){const tot=c.st[k]+c.ho[k];h+=popRow(`<span style="opacity:${tot?1:.45}">${n}</span>`,`<span style="opacity:${tot?1:.45}">${c.st[k]} · ${c.ho[k]}</span>`);}
-  const kinds=['meat','fish','veg','game','eggs'].filter(k=>c.st[k]+c.ho[k]>0).length;
-  h+=`<div class="popTip"><b>Varietà.</b> Gli abitanti stanno meglio se mangiano cibi diversi (carne, pesce, ortaggi, selvaggina, uova, pane…): ${kinds} dei 5 cibi freschi sono presenti. La selvaggina arriva dai cacciatori e dalle case che cacciano; la carne viene dagli allevamenti.</div>`;
+  const kinds=['meat','fish','veg','game','berries','eggs'].filter(k=>c.st[k]+c.ho[k]>0).length;
+  h+=`<div class="popTip"><b>Varietà.</b> Gli abitanti stanno meglio se mangiano cibi diversi (carne, pesce, ortaggi, selvaggina, bacche, uova, pane…): ${kinds} dei 6 cibi freschi sono presenti. La selvaggina arriva dai cacciatori e dalle case che cacciano; la carne viene dagli allevamenti; le bacche le raccolgono le famiglie nel sottobosco in estate e in autunno.</div>`;
   h+=`<p style="opacity:.75;font-size:12px">La farina diventa pane al forno. Le conserve (carne e pesce sotto sale) durano a lungo. Il cibo nelle case è la dispensa delle famiglie (${c.nh} case).</p>`;
   return h;
 }

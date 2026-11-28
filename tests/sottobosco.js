@@ -54,6 +54,7 @@ S.t=Sim.DAY*6+5;run(1);ok(S.season===1&&Sim.berriesRipe(),'è estate: le bacche 
 const b0=S.berries|0;let ripeBefore=count(i=>Sim.berryRipeAt(i));
 run(Sim.DAY*1.5);
 ok((S.berries|0)>b0,'le famiglie hanno raccolto bacche ('+(S.berries|0)+')');
+const hb=[...Sim.buildings().values()].filter(b=>b.type==='house'&&b.goods);ok(hb.reduce((a,b)=>a+(b.goods.berries||0),0)>0||hb.some(b=>b.ate&&b.ate.berries>-999),'le bacche finiscono nella dispensa "bacche", cibo a parte');
 const picked=count(i=>Sim.under(i)&&!Sim.berryRipeAt(i));ok(picked>0,'i cespugli colti restano senza frutti ('+picked+')');
 S.t=Sim.DAY*18+5;run(1);ok(S.season===3&&!Sim.berriesRipe()&&count(i=>Sim.berryRipeAt(i))===0,'d\'inverno non ci sono frutti');
 S.t=Sim.DAY*6*4+Sim.DAY*6+Sim.DAY*2.5;run(1);ok(Sim.berriesRipe()&&count(i=>Sim.berryRipeAt(i))>0,'l\'estate dopo i cespugli sono di nuovo pieni');
