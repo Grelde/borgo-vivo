@@ -1,5 +1,12 @@
 # Changelog
 
+## v96 – 2026-11-28
+Correzione: le bacche si vedono bene e si raccolgono (v85 le aveva solo disegnate).
+- **Macchie bianche:** i cespugli e le bacche (InstancedMesh) non avevano il colore iniziale per istanza e restavano bianchi; ora si inizializzano come le chiome degli alberi.
+- **Raccolta:** in estate e in autunno le famiglie con giardino (non l'alta densità) hanno una nuova uscita, «raccolgono le bacche» (`startErrand`, `berrySpot`, errand `berry`): vanno al cespuglio maturo più vicino (fino a 36 celle), colgono per 5 s e portano a casa 3 porzioni, che finiscono negli **ortaggi** della casa (`ERRKEY.berry='veg'`, massimo 8 in casa) e quindi sono cibo vero. Un cespuglio colto resta senza frutti (e senza bacche disegnate) per 2 giorni (`bT`, non si salva); d'inverno non si raccoglie. Il contatore `S.berries` conta le porzioni raccolte; la scheda dell'abitante dice «Va nel bosco a raccogliere le bacche / Raccoglie le bacche / Porta le bacche a casa» e un messaggio spiega l'uscita la prima volta.
+- Test: `tests/sottobosco.js` controlla anche la raccolta in estate, i cespugli svuotati, l'inverno e il ritorno dei frutti l'estate dopo.
+- Non verificato in un browser: colori dei cespugli e delle bacche. `tests/lavoro-stabile.js` fallisce a volte anche senza queste modifiche (semi diversi a ogni esecuzione).
+
 ## v95 – 2026-11-28
 I lupi escono dal bosco vicino al borgo invece di attraversare la mappa: arrivano durante la notte, non dopo l'alba.
 - **Difetto:** il branco partiva da un bordo della mappa (`edgeCell`); il viaggio durava più della notte (~27 s), quindi spesso i lupi arrivavano di giorno, quando non cacciano più (`preyFor` vale solo di sera e di notte).

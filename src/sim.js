@@ -140,6 +140,17 @@ const lastStep=new Float32Array(N*N); // v44: ultimo passaggio di un abitante su
 // Tagliare l'albero lo fa sparire; un albero nuovo (foresta rinfoltita o piantata dal guardaboschi) lo riporta. `prot` = celle dove il taglialegna non taglia.
 const prot=new Uint8Array(N*N),undP=new Uint8Array(N*N);
 const under=i=>tree[i]===1&&undP[i]===1,berriesRipe=()=>S.season===1||S.season===2;
+// v96: le bacche si raccolgono. Un cespuglio colto resta senza frutti per 2 giorni (bT = istante dell'ultima raccolta, non si salva: dopo il caricamento tutti i cespugli sono di nuovo pieni)
+const bT=new Float32Array(N*N).fill(-1e9);
+const berryRipeAt=i=>under(i)&&berriesRipe()&&S.t-bT[i]>DAY*2;
+function berrySpot(cell,maxd){
+  const cx=cell%N,cy=(cell/N)|0;let best=-1,bd=maxd*maxd;
+  for(let y=Math.max(0,cy-maxd);y<=Math.min(N-1,cy+maxd);y++)for(let x=Math.max(0,cx-maxd);x<=Math.min(N-1,cx+maxd);x++){
+    const i=y*N+x;if(!berryRipeAt(i))continue;
+    const d=(x-cx)**2+(y-cy)**2+hash(x,y)*45;if(d<bd){bd=d;best=i;}
+  }
+  return best;
+}
 function genUnder(){for(let i=0;i<N*N;i++){const x=i%N,y=(i/N)|0;undP[i]=(vnoise(x/SC*0.28+511,y/SC*0.28+73)>0.5&&hash(x,y+913)<0.8)?1:0;}}
 const aq=new Uint8Array(N*N),aqK=new Uint8Array(N*N),aqV=new Uint8Array(N*N);
 // v76: la fertilità (griglia `fert` 0-100 dell'ambiente, v69) conta davvero: resa 0,6 (terra magra) … 1,4 (ottima), 1,0 a metà
@@ -170,7 +181,7 @@ const acc={a1:0,a05:0,farm:0,attr:99};
 const told={};
 function tell(k,msg){if(told[k])return;told[k]=1;hooks.toast(msg);}
 const JOBSTATES=new Set(['toCenterT','toWhT','toTree','toRock','chop','mine','toWork','wait','toField','till','toHomeF','toGranary','toPlant','plant','toMill','mill','toShop','toShore','shop','toGraze','graze','toSupply','toInnSup','toTax','tax','toTaxDep']);
-const ERRKEY={wool:'wool',cloth:'cloth',iron:'iron',flour:'flour',wood:'firewood',hunt:'game',fish:'fish'};
+const ERRKEY={berry:'veg',wool:'wool',cloth:'cloth',iron:'iron',flour:'flour',wood:'firewood',hunt:'game',fish:'fish'};
 // fabbisogno di legna da ardere per casa: scorta minima per stare tranquilli (più alta d'autunno e d'inverno)
 const fuelNeed=()=>S.season>=2?4:2;
 const fuelCap=()=>S.edicts.woodDuty?20:12;
@@ -507,7 +518,7 @@ function init(sd,mode,diff,opt){
   S.aqRule=!!(opt&&opt.aquifers);S.dowsed=0;aqK.fill(0);
   for(let i=0;i<N*N;i++)if(aq[i]&&aqV[i]===1&&Math.hypot(i%N-CEN,((i/N)|0)-CEN)<=AQ_REVEAL_R)aqK[i]=1;
   for(let i=0;i<N*N;i++){const x=i%N,y=(i/N)|0;jit[i]=hash(x,y+500)*0.15;}
-  prot.fill(0);genUnder();
+  prot.fill(0);genUnder();bT.fill(-1e9);S.berries=0;
   windP=null;computeEnv();
   updClock();
   addBuilding('store',(CT-1)*SC,(CT-1)*SC,true,{center:true});
@@ -1580,9 +1591,15 @@ function startErrand(v,h){
     if(wantFish&&(!wantHunt||Math.random()<0.5)){tgt=shoreTarget(h.cell,66);if(tgt>=0)kind='fish';}
     if(!kind&&wantHunt){tgt=treeTarget(h.cell,48,true);if(tgt>=0)kind='hunt';}
   }
+  // v96: in estate e in autunno le famiglie con un giardino vanno a raccogliere le bacche nel sottobosco: finiscono negli ortaggi di casa
+  if(!kind&&!h.dens&&berriesRipe()&&!S.frozen&&h.goods.veg<8&&S.t>=(h.berryTry||0)&&Math.random()<0.45){
+    tgt=berrySpot(h.cell,36);if(tgt>=0)kind='berry';else h.berryTry=S.t+30;
+  }
   if(!kind)return false;
-  if(!route(v,tgt,tocc)){if(kind==='wood'){h.woodSpot=-1;h.woodTry=S.t+20;}return false;}
-  v.err={kind,q:0,src,g:mg};v.state='toErr';return true;
+  if(!route(v,tgt,tocc)){if(kind==='wood'){h.woodSpot=-1;h.woodTry=S.t+20;}if(kind==='berry')h.berryTry=S.t+20;return false;}
+  v.err={kind,q:0,src,g:mg,cell:kind==='berry'?tgt:-1};v.state='toErr';
+  if(kind==='berry')tell('berry','Estate e autunno: le famiglie raccolgono le bacche del sottobosco (cespugli con frutti rossi e more sotto gli alberi). Finiscono negli ortaggi di casa e il cespuglio ricresce dopo due giorni.');
+  return true;
 }
 // ---- vita quotidiana ----
 function eatOne(b,v){
@@ -1779,7 +1796,7 @@ function onArrive(v){
         if(q<=0){v.state='idle';break;}
         S.stock[k]-=q;v.carry=k;v.cq=q;
         if(route(v,h.cell,h.id))v.state='toHomeErr';else{S.stock[k]+=q;v.carry=null;v.state='idle';}
-      }else{v.state='doErr';v.timer=k==='wood'?4:k==='fish'?famFishTime():6;}
+      }else{v.state='doErr';v.timer=k==='wood'?4:k==='berry'?5:k==='fish'?famFishTime():6;}
       break;}
     case 'toHomeErr':{
       const h=buildings.get(v.home);
@@ -1903,6 +1920,9 @@ function updV(v,dt){
     case 'mill':v.timer-=dt*workRate(v);if(v.timer<=0){if(S.stock.grain>=2){S.stock.grain-=2;S.stock.flour=Math.min(capFlour(),S.stock.flour+2);}v.inside=false;v.state='idle';}break;
     case 'doErr':v.timer-=dt;if(v.timer<=0){
       const h=buildings.get(v.home),k=v.err&&v.err.kind;
+      if(k==='berry'){const c=v.err.cell;if(!berryRipeAt(c)){v.carry=null;v.err=null;v.state='idle';break;}   // un altro ha già colto il cespuglio
+        bT[c]=S.t;S.berries=(S.berries|0)+3;hooks.trees();v.carry='veg';v.cq=3;
+        if(h&&route(v,h.cell,h.id))v.state='toHomeErr';else{v.carry=null;v.err=null;v.state='idle';}break;}
       v.carry=k==='fish'?'fish':k==='hunt'?'game':'wood';v.cq=k==='fish'?FAM_FISH_Q:k==='wood'?3:1;
       if(h&&route(v,h.cell,h.id))v.state='toHomeErr';else{v.carry=null;v.err=null;v.state='idle';}
     }break;
@@ -4140,7 +4160,7 @@ function roleText(v){
     case 'toMarket':return 'Baratta al mercato';
     case 'toHomeT':return v.cargo?'Torna col baratto':'Torna dal mercato';
     case 'toErr':case 'doErr':case 'toHomeErr':{const k=v.err&&v.err.kind;
-      return k==='msell'?('Vende '+(GN[v.err.g]||'merce')+' alla merceria'):k==='merc'?('Compra '+(GN[v.err.g]||'merce')+' alla merceria'):k==='wool'?'Ritira la lana all\'ovile':k==='cloth'?'Compra tessuto dal tessitore':k==='fish'?'Pesca':k==='hunt'?'Va a caccia':k==='iron'?'Ritira il ferro al magazzino':k==='flour'?'Ritira la farina al mulino':v.state==='toErr'?'Va nel bosco a raccogliere la legna':v.state==='toHomeErr'?'Porta la legna a casa':'Raccoglie legna da ardere';}
+      return k==='msell'?('Vende '+(GN[v.err.g]||'merce')+' alla merceria'):k==='merc'?('Compra '+(GN[v.err.g]||'merce')+' alla merceria'):k==='wool'?'Ritira la lana all\'ovile':k==='cloth'?'Compra tessuto dal tessitore':k==='berry'?(v.state==='toErr'?'Va nel bosco a raccogliere le bacche':v.state==='toHomeErr'?'Porta le bacche a casa':'Raccoglie le bacche'):k==='fish'?'Pesca':k==='hunt'?'Va a caccia':k==='iron'?'Ritira il ferro al magazzino':k==='flour'?'Ritira la farina al mulino':v.state==='toErr'?'Va nel bosco a raccogliere la legna':v.state==='toHomeErr'?'Porta la legna a casa':'Raccoglie legna da ardere';}
     case 'toPlant':case 'plant':return 'Pianta alberi';
     case 'toTax':return 'Va a riscuotere le tasse';
     case 'tax':return 'Riscuote le tasse in una casa';
@@ -4247,7 +4267,7 @@ function importState(d){
   for(const v of villagers)hooks.gone(v);
   for(const g of guests)hooks.gone(g);
   for(const k in SAVE_GRIDS)SAVE_GRIDS[k].set(tmp[k]);
-  seed=d.seed;for(let i=0;i<N*N;i++){const x=i%N,y=(i/N)|0;jit[i]=hash(x,y+500)*0.15;}genUnder();
+  seed=d.seed;for(let i=0;i<N*N;i++){const x=i%N,y=(i/N)|0;jit[i]=hash(x,y+500)*0.15;}genUnder();bT.fill(-1e9);
   if(sg.prot)prot.set(sg.prot);else prot.fill(0);   // v85: i salvataggi precedenti non hanno il bosco protetto
   if(sg.aq&&sg.aqK){aq.set(sg.aq);aqK.set(sg.aqK);}
   else{const R2=mulberry((Math.imul(d.seed|0,2246822519)^0x9e3779b9)>>>0);genAquifers(R2);aqK.set(aq);} // salvataggio precedente alla v76: le falde si ricreano dal seme (la fertilità si ricava da sola, v69); le falde sono tutte note e i pozzi già costruiti restano dove sono
@@ -4279,7 +4299,7 @@ function importState(d){
   for(const g of guests)hooks.villager(g);
   hooks.trees();hooks.rocks();hooks.saps();hooks.ground();
 }
-return {SAC,faithInfo,curiaRate,faithTarget,FAV_BASE,FAITH_MIN,EXTRA_NAMES,OWN_VIA,paintNoCut,under,berriesRipe,capOf,PET_LIFE,petitionTick,acceptPetition,refusePetition,arriveFamily,famText,newPetition,MT,CT,CEN,dowse,soilOf,soilF,soilName,AQ_FIND_R,AQ_COST,TL,hpOf,surgeonOpen,HEAL_R,HEAL_CER,HEAL_HOME,FRATIO,raidPower,weaponsWanted,WEAPON_PER_POST,startHouseWork,mergeTick,trySpawnDense,owns,PROJ,BRANCHES,PROJ_NAMES,RANK_NAMES,projectState,buyProject,regnoInfo,msgCount,peekMsg,takeMsg,TOWER_R,TOWER_DPS,SIEGE_HOLD,lotOutline,claimLane,SAVE_FMT,exportState,importState,SHAPE_NAME,diagVal,setEdict,addCemetery,AGEY,YEARL,setZone,ZONED,SC,ROTD,dimsOf,entranceOf,inHouse,UPC,SEASONS,SEASON_DAYS,canDemolish,N,CS,W,BT,PATH,ROADT,S,GN,TYPES,TRADE,CAPS,LVNAME,MAXLV,QUAL5,WELL_R,CHURCH_R,SCHOOL_R,HEAL_R,DAY,STORE_CAP,BUFCAP,SAPLING_T,SCHOOL_CAP,EDUREQ,EDU_BLD,IMM_LIT,HIRE_COST,canWorkAt,eduBld,hireEducated,hireNeeded,hooks,init,step,canPlace,afford,place,demolishAt,removeBuilding,paintDistrict,paintRoad,setWant,stats,roleText,attrLabel,hash,cx2w,cy2w,
+return {SAC,faithInfo,curiaRate,faithTarget,FAV_BASE,FAITH_MIN,EXTRA_NAMES,OWN_VIA,paintNoCut,under,berriesRipe,berryRipeAt,capOf,PET_LIFE,petitionTick,acceptPetition,refusePetition,arriveFamily,famText,newPetition,MT,CT,CEN,dowse,soilOf,soilF,soilName,AQ_FIND_R,AQ_COST,TL,hpOf,surgeonOpen,HEAL_R,HEAL_CER,HEAL_HOME,FRATIO,raidPower,weaponsWanted,WEAPON_PER_POST,startHouseWork,mergeTick,trySpawnDense,owns,PROJ,BRANCHES,PROJ_NAMES,RANK_NAMES,projectState,buyProject,regnoInfo,msgCount,peekMsg,takeMsg,TOWER_R,TOWER_DPS,SIEGE_HOLD,lotOutline,claimLane,SAVE_FMT,exportState,importState,SHAPE_NAME,diagVal,setEdict,addCemetery,AGEY,YEARL,setZone,ZONED,SC,ROTD,dimsOf,entranceOf,inHouse,UPC,SEASONS,SEASON_DAYS,canDemolish,N,CS,W,BT,PATH,ROADT,S,GN,TYPES,TRADE,CAPS,LVNAME,MAXLV,QUAL5,WELL_R,CHURCH_R,SCHOOL_R,HEAL_R,DAY,STORE_CAP,BUFCAP,SAPLING_T,SCHOOL_CAP,EDUREQ,EDU_BLD,IMM_LIT,HIRE_COST,canWorkAt,eduBld,hireEducated,hireNeeded,hooks,init,step,canPlace,afford,place,demolishAt,removeBuilding,paintDistrict,paintRoad,setWant,stats,roleText,attrLabel,hash,cx2w,cy2w,
   reg,DIS,TRADENAME,TRAITS,needsOf,commuteOf,COMMUTE_OK,NEEDS,NEED_LOW,skLevel,SKNAME,XPL,SKMAX,fuelNeed,dateStr,
   WS,PROD,FUN,OUTCAP,PLANK_CAP,SHELFCAP,MERC,costOf,siteReady,FEST,callFest,cancelFest,
   TOWNS,ROUTE_IDS,TGN,T_KEEP,T_TARGET,VISIT_CAP,CARAVAN_GAP,COINS0,BUY_SHARE,WAGE_JOB,EDU_JOBS,CITY_RANK,WAGE_OWE_CAP,wageJob,wageOf,wagePayer,TAX_TABLE,TAX_WEEK,TAX_POUCH,WAGE,WAGE_SEC,SILVER_GOLD,TAX_MARGIN,MSELL,MSELL_KEEP,MSELL_LIM,taxOf,joyOf,TAX_RATES,TAX_JOY,setTaxRate,taxForecast,ledgerTick,money,taxActive,taxStats,taxDue,taxRefuses,merceryTakes,merceryBuy,merceryBuyer,jobless,kingJob,cityMakes,unlockRoute,setTradeOpt,tradeStatus,surplusOf,demandOf,needAll,

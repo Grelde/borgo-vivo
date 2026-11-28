@@ -44,4 +44,17 @@ const json=JSON.stringify(Sim.exportState());Sim.init(8,'lake');Sim.importState(
 ok(Array.from(G.prot).join()===pr0,'il bosco protetto torna dopo il caricamento');
 const old=JSON.parse(json);delete old.grids.prot;Sim.importState(old);ok(count(i=>G.prot[i])===0,'un salvataggio senza protezione si carica senza zone protette');
 Sim.init(5,'river');const u1=count(i=>Sim.under(i));Sim.importState(JSON.parse(json));ok(count(i=>Sim.under(i))===u1,'il sottobosco dopo il caricamento è quello della mappa');
+console.log('6) le famiglie raccolgono le bacche in estate e il cespuglio si svuota');
+Sim.init(3,'lake');S.stock.wood=400;S.stock.stone=200;
+Sim.paintDistrict(Sim.CEN-40,Sim.CEN-20,Sim.CEN+10,Sim.CEN+14,1);
+run(Sim.DAY*2);
+const houses=[...Sim.buildings().values()].filter(b=>b.type==='house'&&b.state==='done'&&!b.dens);
+ok(houses.length>=2,'ci sono case con giardino ('+houses.length+')');
+S.t=Sim.DAY*6+5;run(1);ok(S.season===1&&Sim.berriesRipe(),'è estate: le bacche sono mature');
+const b0=S.berries|0;let ripeBefore=count(i=>Sim.berryRipeAt(i));
+run(Sim.DAY*1.5);
+ok((S.berries|0)>b0,'le famiglie hanno raccolto bacche ('+(S.berries|0)+')');
+const picked=count(i=>Sim.under(i)&&!Sim.berryRipeAt(i));ok(picked>0,'i cespugli colti restano senza frutti ('+picked+')');
+S.t=Sim.DAY*18+5;run(1);ok(S.season===3&&!Sim.berriesRipe()&&count(i=>Sim.berryRipeAt(i))===0,'d\'inverno non ci sono frutti');
+S.t=Sim.DAY*6*4+Sim.DAY*6+Sim.DAY*2.5;run(1);ok(Sim.berriesRipe()&&count(i=>Sim.berryRipeAt(i))>0,'l\'estate dopo i cespugli sono di nuovo pieni');
 console.log(fail?'SOTTOBOSCO: '+fail+' FALLIMENTI su '+n:'SOTTOBOSCO OK ('+n+' controlli)');process.exit(fail?1:0);

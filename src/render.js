@@ -265,6 +265,7 @@ const bushM=new THREE.InstancedMesh(new THREE.IcosahedronGeometry(.42,0),new THR
 const berM=new THREE.InstancedMesh(new THREE.SphereGeometry(.11,5,4),new THREE.MeshLambertMaterial({color:0xffffff}),MAXBER);berM.count=0;scene.add(berM);berM.frustumCulled=false;
 const col=new THREE.Color();
 let sapsDirty=true;
+bushM.setColorAt(0,col.set(0x3f7a3a));berM.setColorAt(0,col.set(0xb02020));   // v96: senza il colore iniziale le istanze restano bianche
 crowns.setColorAt(0,col.set(0x4f8a3a));rocksM.setColorAt(0,col.set(0x9a9a92));oresM.setColorAt(0,col.set(0x6a4a3a));
 function rebuildSaps(){let n=0;
   for(let i=0;i<N*N;i++){if(!sap[i])continue;
@@ -272,7 +273,7 @@ function rebuildSaps(){let n=0;
   sapM.count=n;sapM.instanceMatrix.needsUpdate=true;sapsDirty=false;}
 let treesDirty=true,rocksDirty=true;
 function rebuildTrees(){
-  let n=0,nb=0,ne=0;const SNB=S.season,ripe=Sim.berriesRipe();
+  let n=0,nb=0,ne=0;const SNB=S.season;
   for(let i=0;i<N*N;i++){
     if(!tree[i])continue;
     if(Sim.under(i)&&nb<MAXB){ // v83: sottobosco ai piedi dell'albero
@@ -280,7 +281,7 @@ function rebuildTrees(){
       dummy.position.set(bx,.2*bs,bz);dummy.rotation.set(0,rn(i,15)*6.28,0);dummy.scale.set(bs*1.2,bs*.8,bs*1.2);dummy.updateMatrix();bushM.setMatrixAt(nb,dummy.matrix);
       if(SNB===3)col.setHSL(0.09,0.12,0.42+rn(i,16)*0.08);else if(SNB===2)col.setHSL(0.08+rn(i,16)*0.08,0.5,0.3);else col.setHSL(0.28+rn(i,16)*0.05,0.5,0.24+rn(i,17)*0.08);
       bushM.setColorAt(nb,col);nb++;
-      if(ripe)for(let k=0;k<2&&ne<MAXBER;k++){
+      if(Sim.berryRipeAt(i))for(let k=0;k<2&&ne<MAXBER;k++){
         dummy.position.set(bx+(rn(i,20+k)-.5)*.5,.28*bs+rn(i,22+k)*.12,bz+(rn(i,24+k)-.5)*.5);dummy.rotation.set(0,0,0);dummy.scale.set(1,1,1);dummy.updateMatrix();berM.setMatrixAt(ne,dummy.matrix);
         if(rn(i,26)<.6)col.setHSL(0.99,0.75,0.42);else col.setHSL(0.74,0.45,0.3);   // rosse o more (a macchie)
         berM.setColorAt(ne,col);ne++;}
