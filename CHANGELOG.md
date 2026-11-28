@@ -1,5 +1,12 @@
 # Changelog
 
+## v99.2 – 2026-11-28
+Ritocco all'albero: «Vita e comunità» torna un ramo unico e il panificio richiede il pozzo.
+- **Un solo ramo:** tolti i tre gruppi di righe (il supporto `groups`/`g` resta nel disegno dell'albero ma nessun ramo lo usa).
+- **Panificio:** richiede mulino **e pozzo** (serve acqua per l'impasto). È l'unico prerequisito che attraversa due rami; la linea va dal pozzo al panificio.
+- **Test:** `albero` aggiornato (eccezione al controllo «prerequisiti nello stesso ramo»; il forno senza pozzo non si compra).
+- Non verificato in un browser WebGL.
+
 ## v99.1 – 2026-11-28
 Ritocco all'albero (ramo Chiesa della v94): la Scuola e gli abbellimenti tornano in «Vita e comunità», a gruppi.
 - **Scuola e Cerusico** stanno in «Vita e comunità» (la scuola non richiede più la chiesa; il cerusico richiede la scuola). Ospizio e Cimitero restano nel ramo «Chiesa e Curia».

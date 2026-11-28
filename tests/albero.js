@@ -11,7 +11,8 @@ const brIds=new Set(Sim.BRANCHES.map(b=>b.id));
 ok(Sim.PROJ.every(p=>brIds.has(p.br)),'ogni progetto sta in un ramo conosciuto');
 ok(Sim.BRANCHES.every(b=>Sim.PROJ.some(p=>p.br===b.id)),'ogni ramo ha almeno un progetto');
 ok(Sim.PROJ.every(p=>(p.req||[]).every(q=>byId[q])),'ogni prerequisito è un progetto che esiste');
-ok(Sim.PROJ.every(p=>(p.req||[]).every(q=>byId[q].br===p.br)),'i prerequisiti restano dentro lo stesso ramo (linee chiare nell\'albero)');
+ok(Sim.PROJ.every(p=>(p.req||[]).every(q=>byId[q].br===p.br||(p.id==='bakery'&&q==='well'))),'i prerequisiti restano dentro lo stesso ramo (unica eccezione: il panificio vuole il pozzo)');
+ok(Sim.PROJ.find(x=>x.id==='bakery').req.includes('well'),'il panificio richiede il pozzo (serve acqua per l\'impasto)');
 ok(Sim.PROJ.every(p=>(p.req||[]).every(q=>byId[q].rank<=p.rank)),'un prerequisito non è mai di un titolo successivo');
 // niente cicli: ogni progetto si raggiunge partendo dai prerequisiti
 const depth=(id,seen=[])=>{if(seen.includes(id))throw new Error('ciclo su '+id);return 1+Math.max(0,...(byId[id].req||[]).map(q=>depth(q,[...seen,id])));};
@@ -31,7 +32,7 @@ r=Sim.buyProject('granary');ok(!r.ok&&/Zona agricola/.test(r.msg),'il granaio ch
 r=Sim.buyProject('d2');ok(r.ok,'la zona agricola non ha prerequisiti');
 r=Sim.buyProject('granary');ok(r.ok,'poi il granaio si compra');
 r=Sim.buyProject('mill');ok(r.ok,'poi il mulino');
-r=Sim.buyProject('bakery');ok(r.ok&&Sim.owns('bakery'),'poi il forno: catena granaio → mulino → forno completa');
+r=Sim.buyProject('bakery');ok(!r.ok&&r.need.includes('well'),'il forno senza pozzo non si compra');Sim.buyProject('well');r=Sim.buyProject('bakery');ok(r.ok&&Sim.owns('bakery'),'poi il forno: catena granaio → mulino → forno completa');
 ok(Sim.projectState('mill').need.length===0&&Sim.projectState('mill').owned,'a progetto acquistato non restano prerequisiti mancanti');
 
 console.log('3) prerequisiti con più progetti, e ordine dei controlli');
