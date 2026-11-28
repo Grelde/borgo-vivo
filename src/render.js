@@ -1030,6 +1030,12 @@ const BUILD={
     bx(g,1.8,.4,.8,MAT.log,1.8,.2,.9);for(const [x,y] of[[1.3,.5],[1.8,.5],[2.3,.5],[1.55,.72],[2.05,.72]])cyl(g,.26,.26,.2,10,MAT.hay,x,y,.9);
     for(const x of[.6,.95])cyl(g,.16,.2,.34,8,MAT.timber,x,.17,1.5);
     return g;},
+  glassworks(b){const g=new THREE.Group();
+    bx(g,2.6,1.3,2.0,MAT.stone,-.7,.65,-1.0);bx(g,2.7,.1,2.1,MAT.timber,-.7,1.3,-1.0);gab(g,2.9,1.9,.8,MAT.tile,1.1,-.7,-1.0);bx(g,.6,.9,.06,MAT.door,-1.1,.45,.02);
+    // fornace di mattoni con il camino alto, bocche di fuoco e lastre di vetro appoggiate
+    bx(g,1.2,1.1,1.2,MAT.brick,1.7,.55,.8);chim(g,.4,2.6,1.7,.8);bx(g,.5,.4,.06,MAT.iron,1.7,.5,1.42);
+    for(let i=0;i<4;i++)bx(g,.5,.9,.04,MAT.water||MAT.fw,.2+i*.3,.5,1.5+i*.08);
+    return g;},
   potter(b){const g=new THREE.Group();
     bx(g,2.2,1.1,1.8,MAT.plaster,-.6,.55,-.9);bx(g,2.3,.1,1.9,MAT.timber,-.6,1.1,-.9);gab(g,2.5,1.7,.7,MAT.tile,1.1,-.6,-.9);bx(g,.5,.8,.06,MAT.door,-1.0,.4,.02);
     // forno di mattoni con il camino, tornio e vasi di terracotta
@@ -1478,6 +1484,7 @@ const TOOLS=[
   {id:'soapery',label:'Bottega del saponaio',key:'',hint:"Dopo l'ospizio (Chiesa e Curia, titolo 4). Il saponaio fa 3 saponi da 1 potassa (la cenere della carbonaia, 1 ogni 3 cicli) + 1 sego (macellaio). Il sapone si consuma (1 ogni 12 abitanti al giorno): con sapone per il 25% degli abitanti il rischio di ammalarsi scende fino al 40%."},
   {id:'fullery',label:'Follone',key:'',hint:"Sulla riva di un lago o di un fiume (Tessile e cuoio, titolo 6, dopo il tessitore). Il follatore batte il tessuto con i magli ad acqua e la terra da follone (1 argilla): 1 tessuto + 1 argilla → 1 panno follato. Il sarto ne ricava 3 abiti invece di 2. Puzza (urina e lisciva): abbassa l'attrattiva attorno."},
   {id:'potter',label:'Bottega del vasaio',key:'',hint:"Dopo la cava d'argilla (Legno, titolo 3). Il vasaio cuoce 3 stoviglie con 2 argilla + 1 carbone (o 3 legni con legno in abbondanza). Le stoviglie si rompono (1 ogni 10 abitanti al giorno): con stoviglie per metà degli abitanti il paese guadagna fino a +2 di benessere. Si vendono alle città."},
+  {id:'glassworks',label:'Vetreria',key:'',hint:"Dopo il vasaio e la carbonaia (Legno, titolo 5). Il vetraio fonde 2 pietra + 1 potassa + 1 carbone (o 3 legni) in 2 vetri. Ogni giorno fino a 2 vetri diventano vetrate delle case abitate di livello 2 o più: +2 di benessere e meno febbre d'inverno."},
   {id:'chandler',label:'Bottega del ceraiolo',key:'',hint:"Dopo l'apiario (Campi, titolo 5). Fa 3 candele da 1 cera. Le candele si consumano (1 ogni 8 abitanti al giorno): con candele per almeno il 30% degli abitanti il paese guadagna fino a +2 di benessere."},
   {id:'tannery',label:'Conceria',key:'',hint:"Sulla riva di un lago o di un fiume (la concia puzza: abbassa l'attrattiva attorno). 2 pelli di cacciatore e macellaio + 1 calce + 1 legno → 2 cuoio. Vasche di mattoni e calce."},
   {id:'cobbler',label:'Bottega del calzolaio',key:'',hint:"Dal cuoio della conceria fa 2 scarpe per cuoio. Le scarpe si consumano (1 ogni 10 abitanti al giorno); con scarpe per almeno il 40% degli abitanti tutto il paese è più contento (fino a +3)."},
@@ -1528,7 +1535,7 @@ const CATS=[
   {id:'tools',label:'Strumenti',ids:['select','pan','demolish']},
   {id:'zone',label:'Zone e strade',ids:['d1','d2','d3','d4','nocut','cutok','d5','d6','undistrict','road']},
   {id:'prod',label:'Produzione',ids:['wood','quarry','mine','forester','granary','mill']},
-  {id:'shop',label:'Botteghe',ids:['potter','carpenter','sawmill','shipyard','apiary','chandler','soapery','fullery','cooper','wheelwright','mason','claypit','brickworks','limekiln','saltworks','butcher','smokehouse','dairy','brewery','winery','tannery','cobbler','smithy','bakery','sheepfold','charcoal','smelter','retting','ropewalk','dyehouse','weaver','tailor','fisher','hunter','mercery']},
+  {id:'shop',label:'Botteghe',ids:['potter','glassworks','carpenter','sawmill','shipyard','apiary','chandler','soapery','fullery','cooper','wheelwright','mason','claypit','brickworks','limekiln','saltworks','butcher','smokehouse','dairy','brewery','winery','tannery','cobbler','smithy','bakery','sheepfold','charcoal','smelter','retting','ropewalk','dyehouse','weaver','tailor','fisher','hunter','mercery']},
   {id:'serv',label:'Servizi',ids:['store','well','dowse','school','infirmary','surgeon','inn','tavern','hall','taxoffice']},
   {id:'sacred',label:'Chiesa',ids:['chapel','church','parish','abbey','cathedral']},
   {id:'deco',label:'Decorazioni',ids:['plaza','flowers','statue']},
@@ -1620,6 +1627,7 @@ function refreshSel(){
       butcher:`Un macellaio fa 4 conserve con 2 carni e 1 sale ogni ${spec.t} s, ma solo con almeno ${Sim.MEAT_KEEP+2} tra carni e selvaggina nei Granai (la riserva fresca resta alle case). Carne ${S.stock.meat|0} · selvaggina ${S.stock.game|0} · sale ${S.stock.salt|0} · conserve ${S.stock.cured|0}/${Sim.CURED_CAP}.`,
       smokehouse:`Un affumicatore fa 4 conserve con 2 pesci, 1 sale e 1 legno ogni ${spec.t} s, con almeno ${Sim.FISH_KEEP+2} pesci nei Granai e 20 legni. Pesce ${S.stock.fish|0} · sale ${S.stock.salt|0} · conserve ${S.stock.cured|0}/${Sim.CURED_CAP}.`,
       dairy:`Un casaro fa 2 formaggi con 2 latte e 1 sale ogni ${spec.t} s. Il latte lo danno gli ovili vicini (entro ${Sim.BAND} celle). Sale ${S.stock.salt|0} · formaggi ${S.stock.cheese|0}/${Sim.CHEESE_CAP}.`,
+      glassworks:`Un vetraio fonde 2 pietra + 1 potassa + 1 carbone (o 3 legni) in 2 vetri ogni ${spec.t} s. Vetri ${S.stock.glass|0}/${Sim.GLASS_CAP} · potassa ${S.stock.potash|0}. Case con vetrate: ${[...Sim.buildings().values()].filter(x=>x.glazed).length}.`,
       potter:`Un vasaio cuoce 3 stoviglie con 2 argilla e 1 carbone (o 3 legni) ogni ${spec.t} s. Argilla ${S.stock.clay|0} · stoviglie ${S.stock.pots|0}/${Sim.POT_CAP}. Copertura del paese: ${Math.round(Sim.potCover()*100)}% (benessere fino a +${Sim.POT_JOY}).`,
       fullery:`Un follatore trasforma 1 tessuto + 1 argilla in 1 panno follato ogni ${spec.t} s (il sarto ne ricava 3 abiti invece di 2). Panni pronti ${b.out&&b.out.fulled|0} · argilla ${S.stock.clay|0}.`,
       soapery:`Un saponaio fa 3 saponi con 1 potassa e 1 sego ogni ${spec.t} s. Potassa ${S.stock.potash|0} · sego ${S.stock.tallow|0} · sapone ${S.stock.soap|0}/${Sim.SOAP_CAP}. Copertura del paese: ${Math.round(Sim.soapCover()*100)}% (rischio di malattia fino a −${Math.round(Sim.SOAP_RED*100)}%).`,
@@ -1722,7 +1730,7 @@ function refreshSel(){
 }
 function selB(){return sel&&Sim.buildings().get(sel);}
 // v36: pannello di accettazione e massimali di Magazzino e Granaio (le righe si creano una volta per edificio, poi si aggiornano solo i numeri)
-const STKNAME={weapons:'Armi',wood:'Legno',stone:'Pietra',iron:'Ferro',planks:'Assi',tools:'Attrezzi',cloth:'Tessuto',clothes:'Abiti',rope:'Corde',charcoal:'Carbone',bars:'Barre di ferro',clay:'Argilla',bricks:'Mattoni',lime:'Calce',salt:'Sale',hides:'Pelli',leather:'Cuoio',shoes:'Scarpe',barrels:'Botti',pitch:'Pece',wax:'Cera',potash:'Potassa',pots:'Stoviglie',tallow:'Sego',soap:'Sapone',candles:'Candele',honey:'Miele',mead:'Idromele',boats:'Barche',barges:'Chiatte',carts:'Carri',cured:'Conserve',cheese:'Formaggio',beer:'Birra',wine:'Vino',grain:'Grano',flour:'Farina',bread:'Pane',fish:'Pesce',meat:'Carne'};
+const STKNAME={weapons:'Armi',wood:'Legno',stone:'Pietra',iron:'Ferro',planks:'Assi',tools:'Attrezzi',cloth:'Tessuto',clothes:'Abiti',rope:'Corde',charcoal:'Carbone',bars:'Barre di ferro',clay:'Argilla',bricks:'Mattoni',lime:'Calce',salt:'Sale',hides:'Pelli',leather:'Cuoio',shoes:'Scarpe',barrels:'Botti',pitch:'Pece',wax:'Cera',potash:'Potassa',pots:'Stoviglie',glass:'Vetro',tallow:'Sego',soap:'Sapone',candles:'Candele',honey:'Miele',mead:'Idromele',boats:'Barche',barges:'Chiatte',carts:'Carri',cured:'Conserve',cheese:'Formaggio',beer:'Birra',wine:'Vino',grain:'Grano',flour:'Farina',bread:'Pane',fish:'Pesce',meat:'Carne'};
 // v85: l'elenco delle merci di Magazzino e Granaio è diviso in gruppi che si comprimono ed espandono (lo stato si ricorda tra una selezione e l'altra)
 const STK_GROUPS=[['Materiali da costruzione',['wood','stone','planks','clay','bricks','lime','salt']],['Metalli e armi',['iron','bars','tools','weapons']],['Tessuti, pelli e corde',['cloth','clothes','rope','hides','leather','shoes']],['Cibo',['grain','flour','bread','fish','meat','game','cured','cheese','beer','wine']]];
 const stkClosed={};

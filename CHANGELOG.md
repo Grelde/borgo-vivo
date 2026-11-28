@@ -1,5 +1,11 @@
 # Changelog
 
+## v106 – 2026-11-28
+Funzione nuova: Vetreria (vetrate).
+- **Vetreria** (ramo Legno, titolo 5, dopo vasaio e carbonaia): 2 pietra + 1 potassa + 1 carbone (o 3 legni con legno ≥30) → 2 **vetri** (`GLASS_CAP` 30), con la dispensa di bottega.
+- **Vetrate:** ogni giorno fino a `GLASS_PER_DAY` = 2 vetri diventano vetrate (`h.glazed`) di case abitate di livello 2 o più. Una casa a vetri dà `GLASS_JOY` = +2 di benessere e rischia meno la febbre d'inverno (×0,6). Il flag si salva con la casa.
+- Grafica, hint, pannello (case a vetri), mestiere (vetraio) e salari. Test: `tests/vetreria.js`; `tests/storage.js` aggiornato. Non commerciabile. Non verificato in un browser WebGL.
+
 ## v105 – 2026-11-28
 Funzione nuova: Vasaio (ceramica).
 - **Bottega del vasaio** (ramo Legno, titolo 3, dopo la cava d'argilla): 2 argilla + 1 carbone (o 3 legni con legno ≥30) → 3 **stoviglie** (`POT_CAP` 30), con la dispensa di bottega della v99.
