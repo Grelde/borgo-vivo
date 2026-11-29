@@ -1,5 +1,12 @@
 # Changelog
 
+## v132 – 2026-11-29
+Filiera nuova: Fonderia di campane.
+- **Fonderia di campane** (Legno e pietra, titolo 6, dopo l'altoforno): il campanaro fonde **1 campana** da 4 barre di ferro + 2 carbone (lavora piano). Al massimo **3 campane** in tutto il paese, per sempre.
+- **Effetti:** ogni campana dà **+5% di difesa** contro i briganti (a suon di campana il popolo si raduna) e **+10% di Favori** dalla Curia (3 campane: +30%).
+- Modello 3D con fossa di fusione e campana su cavalletto, scheda e icona. Test: `tests/campane.js`. Le campane non si vedono ancora sui campanili.
+- Non verificato in un browser WebGL (modello 3D e scheda).
+
 ## v131 – 2026-11-29
 Filiera nuova: Zecca (monete d'argento).
 - **Zecca** (Commercio, titolo 5, dopo l'ufficio delle tasse): il monetiere batte **3 monete** da 1 barra di ferro + 1 carbone, ma **al giorno non più di 12 monete**: affianca tasse e commercio senza far gonfiare la moneta. Le monete vanno nelle casse del Centro Cittadino (`S.minted` ne tiene il conto).
