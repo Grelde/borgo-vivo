@@ -33,7 +33,8 @@ body{margin:0;background:var(--ink);color:var(--parch);font:16px/1.35 var(--seri
 .need{display:flex;justify-content:space-between;font-size:12px;opacity:.9;padding:1px 0}
 .sw{display:inline-block;width:11px;height:11px;border-radius:2px;border:1px solid rgba(0,0,0,.45)}
 .sw.w{background:#9a6a37}.sw.s{background:#9c9c94}.sw.f{background:#7fae4e}.sw.p{background:#d2b45a}.sw.b{background:#b5543a}.sw.l{background:#ece6d6}
-.speed{display:flex;gap:4px;padding:5px}
+.speed{display:flex;gap:4px;padding:5px;align-items:center}
+#musName{font-size:11px;color:#d6ad4e;max-width:118px;white-space:nowrap;overflow:hidden;text-overflow:ellipsis;padding:0 2px}
 #lvl{position:absolute;top:104px;left:16px;width:292px;max-width:calc(100% - 80px);padding:10px 12px}
 #lvl h2{margin:0;font:700 13px/1.2 var(--disp);letter-spacing:.1em;text-transform:uppercase;color:var(--gold);cursor:pointer;display:flex;justify-content:space-between;gap:8px}
 #lvl h2::after{content:'–';color:var(--muted)}
@@ -267,7 +268,7 @@ body{--sb:env(safe-area-inset-bottom,0px);--sl:env(safe-area-inset-left,0px);--s
   .chip{white-space:nowrap;font-size:13px;flex:none}
   .speed{padding:4px;gap:4px}
   .speed .btn.sm{min-height:40px;min-width:44px;font-size:15px}
-  #musVol{display:none}
+  #musVol,#musName{display:none}
   #lvl{top:calc(104px + var(--st));left:calc(8px + var(--sl));bottom:auto;width:auto;max-width:calc(100% - 76px - var(--sl) - var(--sr));padding:4px 12px}
   #lvl h2{padding:8px 0;font-size:12px}
   #lvl.collapsed h2{padding:6px 0}
@@ -377,7 +378,10 @@ body{--sb:env(safe-area-inset-bottom,0px);--sl:env(safe-area-inset-left,0px);--s
       <button class="btn sm" data-s="0">Pausa</button>
       <button class="btn sm on" data-s="1">×1</button>
       <button class="btn sm" data-s="3">×3</button>
+      <button class="btn sm" id="musPrev" title="Brano precedente" aria-label="Brano precedente">⏮</button>
       <button class="btn sm on" id="musBtn" title="Musica">♪</button>
+      <button class="btn sm" id="musNext" title="Brano successivo" aria-label="Brano successivo">⏭</button>
+      <span id="musName" aria-live="polite"></span>
       <input type="range" id="musVol" min="0" max="1" step="0.05" value="0.5" aria-label="Volume musica" style="width:70px;accent-color:#d6ad4e">
     </div>
   </div>

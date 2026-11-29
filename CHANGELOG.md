@@ -1,5 +1,14 @@
 # Changelog
 
+## v113 – 2026-11-29
+Funzione nuova: colonna sonora a sei brani, con avanti e indietro.
+- **Sei brani generati al volo** (WebAudio, nessun file): «Sera al borgo» (quello di prima, invariato), «Giorno di mercato» (mixolidio, vivace, con tamburello), «Vespro all'abbazia» (eolio, lento, accordi lunghi e campana), «Danza di primavera» (ionio, allegro, tamburello e campanella), «Notte sulla valle» (frigio, rado e scuro), «Cantico dei campi» (lidio, disteso). Ognuno ha scala, nota base, tempo, giri melodici, bordone e strumenti suoi (`TR` in `render.js`; per un brano nuovo basta aggiungere una riga).
+- **Controlli:** ⏮ e ⏭ accanto al pulsante ♪ passano al brano precedente/successivo in tondo; il titolo del brano è accanto ai pulsanti (nel suggerimento: «Brano 3 di 6»). Sul telefono il titolo è nascosto (come già il volume), restano i due pulsanti. Dopo 150 secondi (`AUTO_NEXT`) si passa da soli al brano seguente; con la musica spenta non cambia nulla.
+- Come prima, la musica rallenta e si dirada di sera e di notte (tempo in proporzione a quello del brano). Nuove voci: tamburello (`thump`) e accordo lungo (`pad`). Cambiando brano il bordone vecchio si spegne dolcemente.
+- Il brano scelto non è salvato: a ogni avvio si riparte da «Sera al borgo».
+- Test: nuovo `tests/musica.js` (29 controlli con un AudioContext finto: sei nomi diversi, giro avanti/indietro, note valide e udibili per ogni brano, brani non tutti uguali, notte più rada, bordone fermato al cambio, passaggio automatico a 150 s, nessun suono a musica spenta).
+- **Non verificato:** l'effetto all'ascolto (se i brani suonino piacevoli non è stato sentito: nel test non c'è audio) e l'aspetto dei due pulsanti e del titolo nella barra in un browser WebGL.
+
 ## v112.1 – 2026-11-29
 Ritocco grafico: nei giardini si vedono finalmente pescatori, cacciatori e raccoglitori di bacche.
 - Prima gli attrezzi comparivano solo per la specializzazione assegnata alla nascita della casa (`side`): le bacche non erano mai assegnate e la pesca/caccia solo a poche case. Ora vale l'attività **svolta**: ogni casa che ha pescato, cacciato o raccolto bacche (pesce, selvaggina o bacche nella dispensa) la mostra da quel momento (`b.act`, la casa si ridisegna al cambio). Pesca: rete appesa, pesce ad essiccare e cesto. Caccia: pelli tese, selvaggina appesa, arco. Bacche: cespugli carichi e cesto colmo.
