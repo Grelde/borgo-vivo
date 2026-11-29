@@ -1,12 +1,13 @@
 # Changelog
 
-## v114.1 – 2026-11-29
+## v114.2 – 2026-11-29
 Correzione: i posti di lavoro non si riempivano dopo la demolizione di un edificio.
 - **Posti oltre il terzo:** l'assegnazione dei lavori faceva al massimo 3 passaggi, quindi nessun edificio superava i 3 addetti. Un Magazzino da 6 posti restava a 3/6 anche con abitanti liberi e i posti «vuoti» (15 occupati su 18) non si riempivano mai. Ora i passaggi arrivano fino al numero di posti voluti più alto.
 - **Chi perde il lavoro per una demolizione:** veniva subito riassegnato ai compiti di casa (`duty`, banco, giardino), quindi spariva dai lavoratori liberi. Ora i lavoratori dell'edificio demolito restano liberi per mezza giornata (`noDutyT`) e possono riempire i posti vuoti.
 - Test: nuovo `tests/posti-liberi.js` (Magazzini al completo; dopo aver demolito un taglialegna nessuno dei suoi addetti va di turno nei primi 12 secondi e gli occupati scendono solo dei suoi posti).
 - Non cambia: la regola del posto perso (v87.1), il prestito per eccedenza (v62), le case con 1-2 adulti di turno.
 
+## v114.1 – 2026-11-29
 Ritocco alle animazioni degli edifici (v114): si animano solo quando gli abitanti ci stanno lavorando davvero.
 - **Prima:** bastava avere un addetto assegnato e l'orario di lavoro; così il fabbro batteva anche mentre l'addetto era altrove. **Ora** si guarda cosa fa davvero l'abitante (`actTick`, una volta per fotogramma): botteghe e campi si animano mentre l'addetto è in uno stato di lavoro (`shop`, `mill`, `tax`, `chop`, `mine`, `plant`, `till`, `graze`); magazzino, granaio, locanda, ufficio tasse, scuola, ospizio e chiese quando l'addetto è fermo o in attesa vicino al suo posto (entro metà impronta + 2 celle dal centro); il banco del mercato solo col mercante al banco (`keep`); la scuola anche con alunni in classe (`learn`); il pozzo solo mentre qualcuno attinge (`draw`).
 - A riposo le figurine spariscono, ruote, sega, magli, secchio e carrelli stanno fermi e le fiamme restano basse; il fumo già emesso finisce di salire. Insegne, stendardi, uccelli, api e gocce della fontana restano sempre in vita.
