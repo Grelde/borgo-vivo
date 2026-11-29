@@ -87,9 +87,26 @@ body{margin:0;background:var(--ink);color:var(--parch);font:16px/1.35 var(--seri
 #goals li.done::before{background:var(--moss);border-color:var(--moss)}
 #goals em{font-style:normal;color:var(--muted);margin-left:auto;font-variant-numeric:tabular-nums;white-space:nowrap}
 
-#edicts,#trade,#projects,#envoy{position:absolute;inset:0;z-index:40;display:flex;align-items:center;justify-content:center;background:rgba(12,8,3,.62);padding:12px}
+#edicts,#trade,#projects,#envoy,#libro{position:absolute;inset:0;z-index:40;display:flex;align-items:center;justify-content:center;background:rgba(12,8,3,.62);padding:12px}
 #envoy{z-index:45;background:rgba(12,8,3,.74)}
-#edicts[hidden],#trade[hidden],#projects[hidden],#envoy[hidden]{display:none}
+#edicts[hidden],#trade[hidden],#projects[hidden],#envoy[hidden],#libro[hidden]{display:none}
+/* Libro del Borgo (v171): guida con ricerca */
+#libro .edBox{width:min(680px,100%)}
+#libroQ{display:block;width:100%;box-sizing:border-box;margin:0 0 10px;padding:9px 12px;font-size:16px;font-family:inherit;color:#3a2812;background:rgba(255,246,214,.85);border:2px solid #6b4a2b;border-radius:5px}
+#libroQ:focus{outline:none;border-color:#8c2f23;box-shadow:0 0 0 2px rgba(140,47,35,.25)}
+#libroN{margin:0 0 6px;font-size:12px;opacity:.7;text-align:center}
+.lbC{margin:7px 0;border:1px solid rgba(90,60,25,.45);border-radius:5px;background:rgba(255,246,214,.55)}
+.lbC.tema{background:rgba(255,230,170,.7);border-color:#8c2f23}
+.lbC summary{cursor:pointer;padding:9px 12px;font-family:Georgia,serif;font-size:16px;font-weight:bold;color:#3a1f0c;list-style:none;display:flex;gap:8px;align-items:baseline}
+.lbC summary::-webkit-details-marker{display:none}
+.lbC summary::before{content:'▸';font-size:12px;color:#8c2f23}
+.lbC[open] summary::before{content:'▾'}
+.lbC summary small{margin-left:auto;font-family:system-ui,sans-serif;font-size:11px;font-weight:normal;opacity:.65;white-space:nowrap}
+.lbB{padding:0 14px 10px;font-size:14px;line-height:1.45}
+.lbB p{margin:6px 0}
+.lbB ul{margin:6px 0 6px 18px;padding:0}
+.lbB li{margin:3px 0}
+.lbB .lbF{margin:6px 0 0;font-size:12.5px;color:#7a2a1c}
 .edBox{position:relative;width:min(600px,100%);max-height:92vh;overflow:auto;background:linear-gradient(#ecdcae,#d8c48c);color:#3a2812;border:3px solid #6b4a2b;border-radius:6px;box-shadow:0 10px 40px rgba(0,0,0,.6),inset 0 0 40px rgba(120,80,30,.35);padding:18px 20px 16px}
 .edBox h2{margin:0 0 2px;font-family:Georgia,'Times New Roman',serif;font-size:24px;text-align:center;letter-spacing:.04em;color:#4a2f12}
 .edBox .sub{margin:0 0 12px;text-align:center;font-size:13px;opacity:.8;font-style:italic}
@@ -433,6 +450,9 @@ body{--sb:env(safe-area-inset-bottom,0px);--sl:env(safe-area-inset-left,0px);--s
   <div id="projects" hidden role="dialog" aria-label="Progetti del Re">
     <div class="edBox"><h2>Progetti del Re</h2><p class="sub" id="prSub"></p><div id="prScroll"><div id="prIn"></div></div><div id="prDet" class="prC"></div><button class="btn x" id="prClose" type="button">Chiudi</button></div>
   </div>
+  <div id="libro" hidden role="dialog" aria-label="Libro del Borgo">
+    <div class="edBox"><h2>Libro del Borgo</h2><p class="sub">Cerca come si fa una cosa: un cibo, un mestiere, un edificio.</p><input id="libroQ" type="search" placeholder="Cerca… (es. conserve, sale, formaggio, mulino)" autocomplete="off" autocapitalize="off" spellcheck="false" aria-label="Cerca nel Libro del Borgo"><div id="libroN"></div><div id="libroList"></div><button class="btn x" id="libroClose" type="button">Chiudi</button></div>
+  </div>
   <div id="envoy" hidden role="dialog" aria-label="Messaggio del messo">
     <div class="edBox"><div class="evSeal">📜</div><h2 id="evTitle"></h2><div class="evFrom" id="evFrom"></div><div class="evText" id="evText"></div><div class="evNew" id="evNew"></div><div class="evBtns" id="evBtns"></div></div>
   </div>
@@ -461,6 +481,7 @@ body{--sb:env(safe-area-inset-bottom,0px);--sl:env(safe-area-inset-left,0px);--s
     <button class="btn" id="edictBtn" title="Emana Editto: decreti del borgo">📜</button>
     <button class="btn" id="tradeBtn" title="Rotte commerciali e denari">💰</button>
     <button class="btn" id="projBtn" title="Albero dei progetti del Re: scegli e compra i blueprint dei nuovi edifici">🏛️</button>
+    <button class="btn" id="libroBtn" title="Libro del Borgo: cerca come si fa una cosa (conserve, sale, edifici…)" aria-label="Libro del Borgo">📖</button>
     <button class="btn" id="saveBtn" title="Salvataggi (Ctrl+S salva nel posto 1)">💾</button>
     <button class="btn on" id="zoneBtn" title="Zone di caccia e pesca (J): icona arco e freccia = caccia, icona pesce = pesca">🏹</button>
     <button class="btn" id="attrBtn" title="Mappa dell'attrattiva (V): verde piacevole, rosso rumoroso">☺</button>

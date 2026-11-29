@@ -2853,6 +2853,101 @@ $('trade').addEventListener('click',ev=>{
   if(op){const k=op.getAttribute('data-topt');Sim.setTradeOpt(k,!S.tradeOpt[k]);renderTrade(true);}
 });
 addEventListener('keydown',ev=>{if(ev.key==='Escape'&&!$('trade').hidden)openTrade(false);});
+
+// ---------- v171: Libro del Borgo, guida con ricerca ----------
+// Voci scritte a mano per i temi che attraversano più edifici (i numeri sono quelli di sim.js: se cambiano le regole vanno aggiornati qui)
+// e, in automatico, una voce per ogni edificio o zona, ricavata dai testi del gioco (TOOLS), con costo e progetto da sbloccare.
+const LIBRO_TEMI=[
+  {t:'Conserve: come si fanno',k:'conserve conserva conservare conservazione salumi salume sotto sale affumicato affumicatura carne selvaggina pesce marmellata marmellate frutta candita inverno scorte dispensa macellaio affumicatoio conservificio botte botti',
+   h:`<p>Le conserve sono cibo di scorta: sfamano le case quando manca il cibo fresco, soprattutto d'inverno, e i mercanti le pagano bene. Si fanno <b>solo con l'eccedenza</b>: ai Granai resta una riserva fresca (6 tra carne e selvaggina, 6 pesci) e le conserve nascono da quello che avanza.</p>
+<ul>
+<li><b>Carne e selvaggina → Bottega del macellaio.</b> 2 tra selvaggina e carne (prima si usa la selvaggina) + 1 sale danno 4 conserve, più qualche pelle e un po' di sego. Lavora quando nei Granai ci sono almeno 8 tra carne e selvaggina.</li>
+<li><b>Pesce → Affumicatoio.</b> 2 pesci + 1 sale + 1 legno danno 4 conserve. Servono almeno 8 pesci nei Granai e 20 legni di scorta. Il fumo richiede un comignolo, per questo si costruisce con i mattoni.</li>
+<li><b>Frutta e miele → Conservificio.</b> 2 frutta + 1 miele danno 3 conserve di frutta (marmellate e frutta candita). Non servono né sale né legna. Si sblocca dopo Frutteto e Apiario (Campi e cibo, titolo 6).</li>
+<li><b>Latte → formaggio e burro:</b> sono cibi di scorta come le conserve (voce «Formaggio, burro e stagionati»).</li>
+</ul>
+<p><b>Cosa serve a monte.</b> Il sale della Salina (voce «Sale») per carne e pesce. Carne e selvaggina dai cacciatori, pesce dai pescatori, frutta dal Frutteto, miele dall'Apiario. Una botte del Bottaio fa rendere di più macellaio e affumicatoio: ne usano una per ciclo, se c'è.</p>
+<p><b>Quanto durano.</b> Le conserve di frutta non marciscono; la frutta fresca sì (4% al giorno, di più d'estate). Le conserve di carne e pesce durano a lungo. In ogni caso il magazzino ne tiene al massimo 40: quando è pieno i laboratori aspettano.</p>
+<p class="lbF">Se un laboratorio non parte, selezionalo con Osserva: il pannello dice cosa manca (materia prima, sale, posto nei Granai o addetti). Le scorte si vedono nelle schede Cibo e Risorse, in alto.</p>`},
+  {t:'Formaggio, burro e stagionati',k:'formaggio formaggi latte caseificio burro burrificio grotta stagionatura stagionato stagionati ovile pecore pastori sale',
+   h:`<p>Sono cibi di scorta come le conserve: tutti vogliono sale e il latte degli ovili.</p>
+<ul>
+<li><b>Caseificio.</b> Serve un ovile con i pastori vicino. 2 latte + 1 sale danno 2 formaggi (massimo 30 nei Granai).</li>
+<li><b>Grotta di stagionatura</b> (Campi e cibo, titolo 6, dopo il caseificio). 3 formaggi + 1 sale diventano 3 formaggi stagionati, che saziano di più. Lavora quando nei Granai ci sono almeno 7 formaggi (4 restano di riserva); il ciclo è più lungo.</li>
+<li><b>Burrificio</b> (Campi e cibo, titolo 6, dopo il caseificio). 2 latte + 1 sale danno 2 burro salato (massimo 30).</li>
+</ul>`},
+  {t:'Sale',k:'sale salina saline salare salatura vasche evaporazione',
+   h:`<p>Il sale serve a macellaio, affumicatoio, caseificio, grotta di stagionatura e burrificio: senza sale non nascono le conserve di carne e pesce, né formaggio e burro.</p>
+<ul>
+<li><b>Salina.</b> Si costruisce sulla riva di un lago o di un fiume. Ogni addetto porta 3 sale ogni 8 secondi circa.</li>
+<li>Il magazzino del sale tiene al massimo 40: quando è pieno la salina aspetta.</li>
+</ul>`},
+  {t:'Cibo: cosa mangiano le famiglie',k:'cibo mangiare mangiano fame affamati affamato scorte dispensa varieta carestia inverno granai',
+   h:`<p>Ogni famiglia mangia prima il cibo fresco della sua dispensa. Gli abitanti stanno meglio se mangiano cibi diversi (carne, pesce, ortaggi, selvaggina, bacche, uova, pane…).</p>
+<p>Quando in casa non c'è più cibo fresco, la famiglia prende dai Granai un pezzo alla volta, in quest'ordine: dolci, frutta, conserve di frutta, burro, conserve di carne e pesce, formaggio, miele, formaggio stagionato.</p>
+<p>Per non patire la fame d'inverno, quando la frutta non matura e i campi riposano, servono scorte che durano: conserve, formaggio, burro.</p>
+<p class="lbF">La scheda Cibo (in alto) mostra cosa c'è nei Granai e cosa nelle case.</p>`}
+];
+const libNorm=s=>String(s==null?'':s).toLowerCase().normalize('NFD').replace(/[̀-ͯ]/g,'');
+const libStem=w=>w.length>4?w.replace(/[aeio]$/,''):w; // conserva/conserve, pesce/pesci/pescatore
+const LIB_STOP=new Set('come si fa fanno fare faccio il lo la le gli un una uno di del della delle dei degli per con che cosa cos ed al alla in da dove quando quanto quale quali mi ti ci non sono'.split(' '));
+let libroCache=null;
+function libroEntries(){
+  if(libroCache)return libroCache;
+  const out=LIBRO_TEMI.map(e=>({...e,tema:true,tag:'Guida',txt:e.h.replace(/<[^>]+>/g,' ')}));
+  for(const t of TOOLS){
+    if(!t.hint||t.id==='select')continue;
+    const b=BT[t.id];
+    out.push({id:t.id,t:t.label,k:'',tag:b?'Edificio':(t.dt!==undefined||t.nc!==undefined)?'Zona':'Strumento',txt:t.hint,cost:b&&b.cost||null,proj:Sim.PROJ.find(q=>q.id===t.id)||null});
+  }
+  for(const e of out){e.tn=libNorm(e.t);e.kn=libNorm(e.k);e.hay=e.tn+' '+e.kn+' '+libNorm(e.txt);}
+  libroCache=out;return out;
+}
+function libroSearch(q){
+  const all=libroEntries();
+  const ws=libNorm(q).split(/[^a-z0-9]+/).filter(w=>w.length>=2&&!LIB_STOP.has(w)).map(libStem);
+  if(!ws.length)return all.filter(e=>e.tema).concat(all.filter(e=>!e.tema).sort((a,b)=>a.t.localeCompare(b.t,'it')));
+  const score=(e,need)=>{let n=0,s=e.tema?3:0;for(const w of ws){if(e.hay.includes(w)){n++;if(e.tn.includes(w))s+=10;if(e.kn.includes(w))s+=4;}}return n>=need?s+n*20:-1;};
+  let res=all.map(e=>[score(e,ws.length),e]).filter(r=>r[0]>=0);
+  if(!res.length&&ws.length>1)res=all.map(e=>[score(e,1),e]).filter(r=>r[0]>=0); // frase lunga: basta una parola
+  res.sort((a,b)=>b[0]-a[0]||a[1].t.localeCompare(b[1].t,'it'));
+  return res.map(r=>r[1]);
+}
+function libroBody(e){
+  if(e.h)return e.h;
+  let h=`<p>${esc(e.txt)}</p>`;
+  const nm=k=>k==='coins'?'denari':k==='favors'?'Favori':(STKNAME[k]||k).toLowerCase();
+  const list=o=>Object.entries(o).map(([k,v])=>`${nm(k)} ${v}`).join(', ');
+  if(e.cost&&Object.keys(e.cost).length)h+=`<p><b>Costo di costruzione:</b> ${esc(list(e.cost))}.</p>`;
+  if(e.proj){
+    const br=Sim.BRANCHES.find(x=>x.id===e.proj.br),own=Sim.owns(e.id);
+    const req=(e.proj.req||[]).map(id=>{const t=TOOLS.find(x=>x.id===id);return '«'+(t?t.label:id)+'»';});
+    h+=`<p><b>Progetto del Re:</b> ${own?'già tuo':'da comprare tra i Progetti del Re (🏛️)'} · ${br?esc(br.n)+', ':''}titolo ${e.proj.rank}${req.length?', dopo '+esc(req.join(' e ')):''}${e.proj.cost&&!own?` · prezzo: ${esc(list(e.proj.cost))}`:''}.</p>`;
+  }
+  return h;
+}
+function renderLibro(){
+  const q=($('libroQ').value||'').trim(),r=libroSearch(q),shown=r.slice(0,40);
+  $('libroN').textContent=q?(r.length?`${r.length} ${r.length===1?'voce':'voci'}${r.length>shown.length?' (le prime '+shown.length+')':''}`:''):`${r.length} voci · scrivi per cercare`;
+  $('libroList').innerHTML=shown.length?shown.map((e,i)=>`<details class="lbC${e.tema?' tema':''}"${q&&(shown.length<=3||(i===0&&e.tema))?' open':''}><summary>${esc(e.t)}<small>${e.tag}</small></summary><div class="lbB">${libroBody(e)}</div></details>`).join(''):`<p style="text-align:center;opacity:.75">Nessuna voce trovata. Prova con una sola parola: un cibo, un mestiere o il nome di un edificio.</p>`;
+}
+function openLibro(v,q){
+  $('libro').hidden=!v;$('libroBtn').classList.toggle('on',!!v);
+  if(!v)return;
+  if(q!==undefined)$('libroQ').value=q;
+  renderLibro();
+  if(!document.body.classList.contains('touch')){try{$('libroQ').focus();}catch(e){}} // su touch la tastiera coprirebbe l'elenco
+}
+$('libroBtn').addEventListener('click',()=>openLibro($('libro').hidden));
+$('libroClose').addEventListener('click',()=>openLibro(false));
+$('libroQ').addEventListener('input',renderLibro);
+$('libro').addEventListener('click',ev=>{if(ev.target===$('libro'))openLibro(false);});
+addEventListener('keydown',ev=>{if(ev.key==='Escape'&&!$('libro').hidden)openLibro(false);});
+// i pulsanti «📖 …» dentro le schede (data-libro="cosa cercare") aprono il Libro già filtrato
+document.addEventListener&&document.addEventListener('click',ev=>{
+  const lb=ev.target&&ev.target.closest&&ev.target.closest('[data-libro]');if(!lb)return;
+  if(popOpen)closePop();openLibro(true,lb.getAttribute('data-libro'));
+});
 $('zSet').addEventListener('click',()=>{const b=selB();if(!b)return;zoneEdit=zoneEdit===b.id?null:b.id;if(zoneEdit)toast(document.body.classList.contains('touch')?'Tocca la mappa dove vuoi il centro della zona di lavoro. Ritocca il pulsante per annullare.':'Clicca sulla mappa il centro della zona di lavoro. Tasto destro per annullare.');refreshSel();});
 $('zMinus').addEventListener('click',()=>{const b=selB();if(!b)return;const r=(b.zone?b.zone.r:(b.type==='forester'?72:39))-6;Sim.setZone(b.id,b.zone?b.zone.c:b.cell,r);refreshSel();});
 $('zPlus').addEventListener('click',()=>{const b=selB();if(!b)return;const r=(b.zone?b.zone.r:(b.type==='forester'?72:39))+6;Sim.setZone(b.id,b.zone?b.zone.c:b.cell,r);refreshSel();});
@@ -2965,6 +3060,8 @@ const TK={};TOOLS.forEach(t=>{if(t.key)TK[t.key]=t.id;});
 addEventListener('keydown',e=>{
   const k=e.key.toLowerCase();
   if((e.ctrlKey||e.metaKey)&&k==='s'){e.preventDefault();quickSave();return;}
+  // v171: quando si scrive in un campo di testo (ricerca del Libro, email dei salvataggi) le lettere non sono scorciatoie di gioco
+  {const tg=e.target&&e.target.tagName;if(tg==='INPUT'||tg==='TEXTAREA'||tg==='SELECT')return;}
   keys[k]=true;
   if(TK[k])setTool(TK[k]);
   if(k==='r'&&BT[tool]&&!NOGATE[tool]){rotate();}
@@ -3491,6 +3588,7 @@ function popFood(st){
   const kinds=['meat','fish','veg','game','berries','eggs'].filter(k=>c.st[k]+c.ho[k]>0).length;
   h+=`<div class="popTip"><b>Varietà.</b> Gli abitanti stanno meglio se mangiano cibi diversi (carne, pesce, ortaggi, selvaggina, bacche, uova, pane…): ${kinds} dei 6 cibi freschi sono presenti. La selvaggina arriva dai cacciatori e dalle case che cacciano; la carne viene dagli allevamenti; le bacche le raccolgono le famiglie nel sottobosco in estate e in autunno.</div>`;
   h+=`<p style="opacity:.75;font-size:12px">La farina diventa pane al forno. Le conserve (carne e pesce sotto sale) durano a lungo. Il cibo nelle case è la dispensa delle famiglie (${c.nh} case).</p>`;
+  h+=`<p><button class="btn sm" type="button" data-libro="conserve">📖 Come si fanno le conserve?</button></p>`;
   return h;
 }
 // v113: scheda Risorse: tutte le scorte dei Magazzini e Granai a categorie (le stesse dell'elenco di Magazzino e Granaio); le merci nuove di STKNAME compaiono da sole

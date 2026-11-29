@@ -1,5 +1,15 @@
 # Changelog
 
+## v171 – 2026-11-29
+Libro del Borgo: guida in gioco con ricerca («come si fanno le conserve?»).
+- Nuovo bottone **📖** nella barra: apre il **Libro del Borgo**, con un campo di ricerca che accetta anche frasi intere, singolare e plurale, maiuscole e accenti indifferenti.
+- Voci scritte a mano: **Conserve: come si fanno** (macellaio, affumicatoio, conservificio, sale, botti, quanto durano), **Formaggio, burro e stagionati**, **Sale**, **Cibo: cosa mangiano le famiglie**.
+- Una voce **per ogni edificio e zona**, ricavata dai testi del gioco, con costo di costruzione e progetto del Re (ramo, titolo, requisiti, prezzo, «già tuo»): le strutture nuove compaiono da sole.
+- Nella scheda **Cibo** il bottone «📖 Come si fanno le conserve?» apre il Libro già filtrato.
+- Corretto: le scorciatoie da tastiera (lettere, spazio = pausa) non scattano più mentre si scrive in un campo di testo (ricerca del Libro, email dei salvataggi).
+- Test: `tests/libro.js` (confronta i numeri della guida con le regole di `sim.js`).
+- Non verificato in un browser (aspetto della finestra e uso su telefono).
+
 ## v170 – 2026-11-29
 Filiera della Chiesa e della pietra: Lapicida (altari e lapidi).
 - **Lapicida** (Chiesa, titolo 6, dopo la cappella): scolpisce **1 altare da 3 pietre + 1 attrezzo** (massimo 6, nel Magazzino, durano).

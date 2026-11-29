@@ -87,9 +87,26 @@ body{margin:0;background:var(--ink);color:var(--parch);font:16px/1.35 var(--seri
 #goals li.done::before{background:var(--moss);border-color:var(--moss)}
 #goals em{font-style:normal;color:var(--muted);margin-left:auto;font-variant-numeric:tabular-nums;white-space:nowrap}
 
-#edicts,#trade,#projects,#envoy{position:absolute;inset:0;z-index:40;display:flex;align-items:center;justify-content:center;background:rgba(12,8,3,.62);padding:12px}
+#edicts,#trade,#projects,#envoy,#libro{position:absolute;inset:0;z-index:40;display:flex;align-items:center;justify-content:center;background:rgba(12,8,3,.62);padding:12px}
 #envoy{z-index:45;background:rgba(12,8,3,.74)}
-#edicts[hidden],#trade[hidden],#projects[hidden],#envoy[hidden]{display:none}
+#edicts[hidden],#trade[hidden],#projects[hidden],#envoy[hidden],#libro[hidden]{display:none}
+/* Libro del Borgo (v171): guida con ricerca */
+#libro .edBox{width:min(680px,100%)}
+#libroQ{display:block;width:100%;box-sizing:border-box;margin:0 0 10px;padding:9px 12px;font-size:16px;font-family:inherit;color:#3a2812;background:rgba(255,246,214,.85);border:2px solid #6b4a2b;border-radius:5px}
+#libroQ:focus{outline:none;border-color:#8c2f23;box-shadow:0 0 0 2px rgba(140,47,35,.25)}
+#libroN{margin:0 0 6px;font-size:12px;opacity:.7;text-align:center}
+.lbC{margin:7px 0;border:1px solid rgba(90,60,25,.45);border-radius:5px;background:rgba(255,246,214,.55)}
+.lbC.tema{background:rgba(255,230,170,.7);border-color:#8c2f23}
+.lbC summary{cursor:pointer;padding:9px 12px;font-family:Georgia,serif;font-size:16px;font-weight:bold;color:#3a1f0c;list-style:none;display:flex;gap:8px;align-items:baseline}
+.lbC summary::-webkit-details-marker{display:none}
+.lbC summary::before{content:'▸';font-size:12px;color:#8c2f23}
+.lbC[open] summary::before{content:'▾'}
+.lbC summary small{margin-left:auto;font-family:system-ui,sans-serif;font-size:11px;font-weight:normal;opacity:.65;white-space:nowrap}
+.lbB{padding:0 14px 10px;font-size:14px;line-height:1.45}
+.lbB p{margin:6px 0}
+.lbB ul{margin:6px 0 6px 18px;padding:0}
+.lbB li{margin:3px 0}
+.lbB .lbF{margin:6px 0 0;font-size:12.5px;color:#7a2a1c}
 .edBox{position:relative;width:min(600px,100%);max-height:92vh;overflow:auto;background:linear-gradient(#ecdcae,#d8c48c);color:#3a2812;border:3px solid #6b4a2b;border-radius:6px;box-shadow:0 10px 40px rgba(0,0,0,.6),inset 0 0 40px rgba(120,80,30,.35);padding:18px 20px 16px}
 .edBox h2{margin:0 0 2px;font-family:Georgia,'Times New Roman',serif;font-size:24px;text-align:center;letter-spacing:.04em;color:#4a2f12}
 .edBox .sub{margin:0 0 12px;text-align:center;font-size:13px;opacity:.8;font-style:italic}
@@ -401,7 +418,7 @@ body{--sb:env(safe-area-inset-bottom,0px);--sl:env(safe-area-inset-left,0px);--s
 <div id="app">
   <canvas id="cv" tabindex="0" aria-label="Mappa del borgo"></canvas>
   <div id="top">
-    <div class="panel brand">Borgo Vivo <small id="ver" title="Versione del gioco">v170</small></div>
+    <div class="panel brand">Borgo Vivo <small id="ver" title="Versione del gioco">v171</small></div>
             <div class="panel stats" id="statsBar">
       <div class="rg"><span class="rgh clk" role="button" tabindex="0" aria-expanded="false" title="Clicca per vedere anche il resto di questo gruppo">Risorse ▾</span><span class="chip" title="Legno nei magazzini">Legno <b id="rWood">0</b></span><span class="chip" title="Pietra nei magazzini">Pietra <b id="rStone">0</b></span><span class="rgx"><span class="chip" title="Ferro nei magazzini">Ferro <b id="rIron">0</b></span><span class="chip" title="Assi di legno prodotte dalla falegnameria: servono a molti cantieri">Assi <b id="rPlanks">0</b></span><span class="chip clk" id="chipRes" data-nopin="1" role="button" tabindex="0" title="La scheda con tutte le scorte: materiali, metalli, tessuti, cibo">Tutte le scorte ›</span><div class="rgd" data-d="res"></div></span></div>
       <div class="rg"><span class="rgh clk" role="button" tabindex="0" aria-expanded="false" title="Clicca per vedere anche il resto di questo gruppo">Dispensa ▾</span><span class="chip clk" id="chipFood" role="button" tabindex="0" title="Pane, pesce, carne e selvaggina nei Granai (il cibo nelle case non si conta) · clicca per vedere che cibi abbiamo">Cibo <b id="rFood">0</b></span><span class="rgx"><span class="chip" title="Grano nei granai · farina nei mulini">Grano·Farina <b id="rGrain">0</b></span><span class="chip" title="Legna da ardere nelle case · fabbisogno di tutte le case">Legna case <b id="rFire">0</b></span><div class="rgd" data-d="food"></div></span></div>
@@ -433,6 +450,9 @@ body{--sb:env(safe-area-inset-bottom,0px);--sl:env(safe-area-inset-left,0px);--s
   <div id="projects" hidden role="dialog" aria-label="Progetti del Re">
     <div class="edBox"><h2>Progetti del Re</h2><p class="sub" id="prSub"></p><div id="prScroll"><div id="prIn"></div></div><div id="prDet" class="prC"></div><button class="btn x" id="prClose" type="button">Chiudi</button></div>
   </div>
+  <div id="libro" hidden role="dialog" aria-label="Libro del Borgo">
+    <div class="edBox"><h2>Libro del Borgo</h2><p class="sub">Cerca come si fa una cosa: un cibo, un mestiere, un edificio.</p><input id="libroQ" type="search" placeholder="Cerca… (es. conserve, sale, formaggio, mulino)" autocomplete="off" autocapitalize="off" spellcheck="false" aria-label="Cerca nel Libro del Borgo"><div id="libroN"></div><div id="libroList"></div><button class="btn x" id="libroClose" type="button">Chiudi</button></div>
+  </div>
   <div id="envoy" hidden role="dialog" aria-label="Messaggio del messo">
     <div class="edBox"><div class="evSeal">📜</div><h2 id="evTitle"></h2><div class="evFrom" id="evFrom"></div><div class="evText" id="evText"></div><div class="evNew" id="evNew"></div><div class="evBtns" id="evBtns"></div></div>
   </div>
@@ -461,6 +481,7 @@ body{--sb:env(safe-area-inset-bottom,0px);--sl:env(safe-area-inset-left,0px);--s
     <button class="btn" id="edictBtn" title="Emana Editto: decreti del borgo">📜</button>
     <button class="btn" id="tradeBtn" title="Rotte commerciali e denari">💰</button>
     <button class="btn" id="projBtn" title="Albero dei progetti del Re: scegli e compra i blueprint dei nuovi edifici">🏛️</button>
+    <button class="btn" id="libroBtn" title="Libro del Borgo: cerca come si fa una cosa (conserve, sale, edifici…)" aria-label="Libro del Borgo">📖</button>
     <button class="btn" id="saveBtn" title="Salvataggi (Ctrl+S salva nel posto 1)">💾</button>
     <button class="btn on" id="zoneBtn" title="Zone di caccia e pesca (J): icona arco e freccia = caccia, icona pesce = pesca">🏹</button>
     <button class="btn" id="attrBtn" title="Mappa dell'attrattiva (V): verde piacevole, rosso rumoroso">☺</button>
@@ -8550,6 +8571,101 @@ $('trade').addEventListener('click',ev=>{
   if(op){const k=op.getAttribute('data-topt');Sim.setTradeOpt(k,!S.tradeOpt[k]);renderTrade(true);}
 });
 addEventListener('keydown',ev=>{if(ev.key==='Escape'&&!$('trade').hidden)openTrade(false);});
+
+// ---------- v171: Libro del Borgo, guida con ricerca ----------
+// Voci scritte a mano per i temi che attraversano più edifici (i numeri sono quelli di sim.js: se cambiano le regole vanno aggiornati qui)
+// e, in automatico, una voce per ogni edificio o zona, ricavata dai testi del gioco (TOOLS), con costo e progetto da sbloccare.
+const LIBRO_TEMI=[
+  {t:'Conserve: come si fanno',k:'conserve conserva conservare conservazione salumi salume sotto sale affumicato affumicatura carne selvaggina pesce marmellata marmellate frutta candita inverno scorte dispensa macellaio affumicatoio conservificio botte botti',
+   h:`<p>Le conserve sono cibo di scorta: sfamano le case quando manca il cibo fresco, soprattutto d'inverno, e i mercanti le pagano bene. Si fanno <b>solo con l'eccedenza</b>: ai Granai resta una riserva fresca (6 tra carne e selvaggina, 6 pesci) e le conserve nascono da quello che avanza.</p>
+<ul>
+<li><b>Carne e selvaggina → Bottega del macellaio.</b> 2 tra selvaggina e carne (prima si usa la selvaggina) + 1 sale danno 4 conserve, più qualche pelle e un po' di sego. Lavora quando nei Granai ci sono almeno 8 tra carne e selvaggina.</li>
+<li><b>Pesce → Affumicatoio.</b> 2 pesci + 1 sale + 1 legno danno 4 conserve. Servono almeno 8 pesci nei Granai e 20 legni di scorta. Il fumo richiede un comignolo, per questo si costruisce con i mattoni.</li>
+<li><b>Frutta e miele → Conservificio.</b> 2 frutta + 1 miele danno 3 conserve di frutta (marmellate e frutta candita). Non servono né sale né legna. Si sblocca dopo Frutteto e Apiario (Campi e cibo, titolo 6).</li>
+<li><b>Latte → formaggio e burro:</b> sono cibi di scorta come le conserve (voce «Formaggio, burro e stagionati»).</li>
+</ul>
+<p><b>Cosa serve a monte.</b> Il sale della Salina (voce «Sale») per carne e pesce. Carne e selvaggina dai cacciatori, pesce dai pescatori, frutta dal Frutteto, miele dall'Apiario. Una botte del Bottaio fa rendere di più macellaio e affumicatoio: ne usano una per ciclo, se c'è.</p>
+<p><b>Quanto durano.</b> Le conserve di frutta non marciscono; la frutta fresca sì (4% al giorno, di più d'estate). Le conserve di carne e pesce durano a lungo. In ogni caso il magazzino ne tiene al massimo 40: quando è pieno i laboratori aspettano.</p>
+<p class="lbF">Se un laboratorio non parte, selezionalo con Osserva: il pannello dice cosa manca (materia prima, sale, posto nei Granai o addetti). Le scorte si vedono nelle schede Cibo e Risorse, in alto.</p>`},
+  {t:'Formaggio, burro e stagionati',k:'formaggio formaggi latte caseificio burro burrificio grotta stagionatura stagionato stagionati ovile pecore pastori sale',
+   h:`<p>Sono cibi di scorta come le conserve: tutti vogliono sale e il latte degli ovili.</p>
+<ul>
+<li><b>Caseificio.</b> Serve un ovile con i pastori vicino. 2 latte + 1 sale danno 2 formaggi (massimo 30 nei Granai).</li>
+<li><b>Grotta di stagionatura</b> (Campi e cibo, titolo 6, dopo il caseificio). 3 formaggi + 1 sale diventano 3 formaggi stagionati, che saziano di più. Lavora quando nei Granai ci sono almeno 7 formaggi (4 restano di riserva); il ciclo è più lungo.</li>
+<li><b>Burrificio</b> (Campi e cibo, titolo 6, dopo il caseificio). 2 latte + 1 sale danno 2 burro salato (massimo 30).</li>
+</ul>`},
+  {t:'Sale',k:'sale salina saline salare salatura vasche evaporazione',
+   h:`<p>Il sale serve a macellaio, affumicatoio, caseificio, grotta di stagionatura e burrificio: senza sale non nascono le conserve di carne e pesce, né formaggio e burro.</p>
+<ul>
+<li><b>Salina.</b> Si costruisce sulla riva di un lago o di un fiume. Ogni addetto porta 3 sale ogni 8 secondi circa.</li>
+<li>Il magazzino del sale tiene al massimo 40: quando è pieno la salina aspetta.</li>
+</ul>`},
+  {t:'Cibo: cosa mangiano le famiglie',k:'cibo mangiare mangiano fame affamati affamato scorte dispensa varieta carestia inverno granai',
+   h:`<p>Ogni famiglia mangia prima il cibo fresco della sua dispensa. Gli abitanti stanno meglio se mangiano cibi diversi (carne, pesce, ortaggi, selvaggina, bacche, uova, pane…).</p>
+<p>Quando in casa non c'è più cibo fresco, la famiglia prende dai Granai un pezzo alla volta, in quest'ordine: dolci, frutta, conserve di frutta, burro, conserve di carne e pesce, formaggio, miele, formaggio stagionato.</p>
+<p>Per non patire la fame d'inverno, quando la frutta non matura e i campi riposano, servono scorte che durano: conserve, formaggio, burro.</p>
+<p class="lbF">La scheda Cibo (in alto) mostra cosa c'è nei Granai e cosa nelle case.</p>`}
+];
+const libNorm=s=>String(s==null?'':s).toLowerCase().normalize('NFD').replace(/[̀-ͯ]/g,'');
+const libStem=w=>w.length>4?w.replace(/[aeio]$/,''):w; // conserva/conserve, pesce/pesci/pescatore
+const LIB_STOP=new Set('come si fa fanno fare faccio il lo la le gli un una uno di del della delle dei degli per con che cosa cos ed al alla in da dove quando quanto quale quali mi ti ci non sono'.split(' '));
+let libroCache=null;
+function libroEntries(){
+  if(libroCache)return libroCache;
+  const out=LIBRO_TEMI.map(e=>({...e,tema:true,tag:'Guida',txt:e.h.replace(/<[^>]+>/g,' ')}));
+  for(const t of TOOLS){
+    if(!t.hint||t.id==='select')continue;
+    const b=BT[t.id];
+    out.push({id:t.id,t:t.label,k:'',tag:b?'Edificio':(t.dt!==undefined||t.nc!==undefined)?'Zona':'Strumento',txt:t.hint,cost:b&&b.cost||null,proj:Sim.PROJ.find(q=>q.id===t.id)||null});
+  }
+  for(const e of out){e.tn=libNorm(e.t);e.kn=libNorm(e.k);e.hay=e.tn+' '+e.kn+' '+libNorm(e.txt);}
+  libroCache=out;return out;
+}
+function libroSearch(q){
+  const all=libroEntries();
+  const ws=libNorm(q).split(/[^a-z0-9]+/).filter(w=>w.length>=2&&!LIB_STOP.has(w)).map(libStem);
+  if(!ws.length)return all.filter(e=>e.tema).concat(all.filter(e=>!e.tema).sort((a,b)=>a.t.localeCompare(b.t,'it')));
+  const score=(e,need)=>{let n=0,s=e.tema?3:0;for(const w of ws){if(e.hay.includes(w)){n++;if(e.tn.includes(w))s+=10;if(e.kn.includes(w))s+=4;}}return n>=need?s+n*20:-1;};
+  let res=all.map(e=>[score(e,ws.length),e]).filter(r=>r[0]>=0);
+  if(!res.length&&ws.length>1)res=all.map(e=>[score(e,1),e]).filter(r=>r[0]>=0); // frase lunga: basta una parola
+  res.sort((a,b)=>b[0]-a[0]||a[1].t.localeCompare(b[1].t,'it'));
+  return res.map(r=>r[1]);
+}
+function libroBody(e){
+  if(e.h)return e.h;
+  let h=`<p>${esc(e.txt)}</p>`;
+  const nm=k=>k==='coins'?'denari':k==='favors'?'Favori':(STKNAME[k]||k).toLowerCase();
+  const list=o=>Object.entries(o).map(([k,v])=>`${nm(k)} ${v}`).join(', ');
+  if(e.cost&&Object.keys(e.cost).length)h+=`<p><b>Costo di costruzione:</b> ${esc(list(e.cost))}.</p>`;
+  if(e.proj){
+    const br=Sim.BRANCHES.find(x=>x.id===e.proj.br),own=Sim.owns(e.id);
+    const req=(e.proj.req||[]).map(id=>{const t=TOOLS.find(x=>x.id===id);return '«'+(t?t.label:id)+'»';});
+    h+=`<p><b>Progetto del Re:</b> ${own?'già tuo':'da comprare tra i Progetti del Re (🏛️)'} · ${br?esc(br.n)+', ':''}titolo ${e.proj.rank}${req.length?', dopo '+esc(req.join(' e ')):''}${e.proj.cost&&!own?` · prezzo: ${esc(list(e.proj.cost))}`:''}.</p>`;
+  }
+  return h;
+}
+function renderLibro(){
+  const q=($('libroQ').value||'').trim(),r=libroSearch(q),shown=r.slice(0,40);
+  $('libroN').textContent=q?(r.length?`${r.length} ${r.length===1?'voce':'voci'}${r.length>shown.length?' (le prime '+shown.length+')':''}`:''):`${r.length} voci · scrivi per cercare`;
+  $('libroList').innerHTML=shown.length?shown.map((e,i)=>`<details class="lbC${e.tema?' tema':''}"${q&&(shown.length<=3||(i===0&&e.tema))?' open':''}><summary>${esc(e.t)}<small>${e.tag}</small></summary><div class="lbB">${libroBody(e)}</div></details>`).join(''):`<p style="text-align:center;opacity:.75">Nessuna voce trovata. Prova con una sola parola: un cibo, un mestiere o il nome di un edificio.</p>`;
+}
+function openLibro(v,q){
+  $('libro').hidden=!v;$('libroBtn').classList.toggle('on',!!v);
+  if(!v)return;
+  if(q!==undefined)$('libroQ').value=q;
+  renderLibro();
+  if(!document.body.classList.contains('touch')){try{$('libroQ').focus();}catch(e){}} // su touch la tastiera coprirebbe l'elenco
+}
+$('libroBtn').addEventListener('click',()=>openLibro($('libro').hidden));
+$('libroClose').addEventListener('click',()=>openLibro(false));
+$('libroQ').addEventListener('input',renderLibro);
+$('libro').addEventListener('click',ev=>{if(ev.target===$('libro'))openLibro(false);});
+addEventListener('keydown',ev=>{if(ev.key==='Escape'&&!$('libro').hidden)openLibro(false);});
+// i pulsanti «📖 …» dentro le schede (data-libro="cosa cercare") aprono il Libro già filtrato
+document.addEventListener&&document.addEventListener('click',ev=>{
+  const lb=ev.target&&ev.target.closest&&ev.target.closest('[data-libro]');if(!lb)return;
+  if(popOpen)closePop();openLibro(true,lb.getAttribute('data-libro'));
+});
 $('zSet').addEventListener('click',()=>{const b=selB();if(!b)return;zoneEdit=zoneEdit===b.id?null:b.id;if(zoneEdit)toast(document.body.classList.contains('touch')?'Tocca la mappa dove vuoi il centro della zona di lavoro. Ritocca il pulsante per annullare.':'Clicca sulla mappa il centro della zona di lavoro. Tasto destro per annullare.');refreshSel();});
 $('zMinus').addEventListener('click',()=>{const b=selB();if(!b)return;const r=(b.zone?b.zone.r:(b.type==='forester'?72:39))-6;Sim.setZone(b.id,b.zone?b.zone.c:b.cell,r);refreshSel();});
 $('zPlus').addEventListener('click',()=>{const b=selB();if(!b)return;const r=(b.zone?b.zone.r:(b.type==='forester'?72:39))+6;Sim.setZone(b.id,b.zone?b.zone.c:b.cell,r);refreshSel();});
@@ -8662,6 +8778,8 @@ const TK={};TOOLS.forEach(t=>{if(t.key)TK[t.key]=t.id;});
 addEventListener('keydown',e=>{
   const k=e.key.toLowerCase();
   if((e.ctrlKey||e.metaKey)&&k==='s'){e.preventDefault();quickSave();return;}
+  // v171: quando si scrive in un campo di testo (ricerca del Libro, email dei salvataggi) le lettere non sono scorciatoie di gioco
+  {const tg=e.target&&e.target.tagName;if(tg==='INPUT'||tg==='TEXTAREA'||tg==='SELECT')return;}
   keys[k]=true;
   if(TK[k])setTool(TK[k]);
   if(k==='r'&&BT[tool]&&!NOGATE[tool]){rotate();}
@@ -9188,6 +9306,7 @@ function popFood(st){
   const kinds=['meat','fish','veg','game','berries','eggs'].filter(k=>c.st[k]+c.ho[k]>0).length;
   h+=`<div class="popTip"><b>Varietà.</b> Gli abitanti stanno meglio se mangiano cibi diversi (carne, pesce, ortaggi, selvaggina, bacche, uova, pane…): ${kinds} dei 6 cibi freschi sono presenti. La selvaggina arriva dai cacciatori e dalle case che cacciano; la carne viene dagli allevamenti; le bacche le raccolgono le famiglie nel sottobosco in estate e in autunno.</div>`;
   h+=`<p style="opacity:.75;font-size:12px">La farina diventa pane al forno. Le conserve (carne e pesce sotto sale) durano a lungo. Il cibo nelle case è la dispensa delle famiglie (${c.nh} case).</p>`;
+  h+=`<p><button class="btn sm" type="button" data-libro="conserve">📖 Come si fanno le conserve?</button></p>`;
   return h;
 }
 // v113: scheda Risorse: tutte le scorte dei Magazzini e Granai a categorie (le stesse dell'elenco di Magazzino e Granaio); le merci nuove di STKNAME compaiono da sole
