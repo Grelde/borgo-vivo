@@ -170,3 +170,4 @@ Noria (v162): `noria` (WS vuoto come `hammer`, serve l'addetto, sull'acqua); `no
 Chiusa e gora (v163): `weir` (WS vuoto, serve l'addetto, sull'acqua); `weirMul(b)` accorcia i cicli di mill/sawmill/fullery/papermill entro WEIR_R (non col gelo): 3 punti `v.timer=sp.t*weirMul(...)`. Albero: Legno 6 dopo `sawmill`.
 Acquedotto (v164): `aqueduct` (4 pietre + 2 assi + 1 barra → 1 `pipes`, PIPE_CAP 12, durevoli); `pipeCover()`; `wellReach()` = WELL_R×(1+AQ_REACH×copertura) usato per `flags.water`. Albero: Vita 5 dopo `well`.
 v165: torri presidiate: `towerManned(b)` (lato del centro della torre = lato di una Caserma con `post` e guerrieri) → `TOWER_POST` ×1,3 sul danno in `milTick`. Test `tests/torre-presidiata.js`.
+Lastricatore (v166): `paver` (4 pietre → 3 `slabs`, SLAB_CAP 30, durevoli); `slabCover()` (lastre/SLAB_FULL); `moveV` su strada ×(1+SLAB_SPEED×copertura); usura strade ×(1−SLAB_WEAR×copertura). Albero: Legno 4 dopo `mason`.

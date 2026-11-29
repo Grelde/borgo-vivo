@@ -1,5 +1,12 @@
 # Changelog
 
+## v166 – 2026-11-29
+Filiera della pietra: Lastricatore (lastre).
+- **Lastricatore** (Legno, titolo 4, dopo il muratore): taglia **3 lastre da 4 pietre** (massimo 30, nel Magazzino, durano).
+- Con **20 lastre** le strade selciate sono **12% più veloci** e si consumano **la metà**.
+- Modello 3D con pile di lastre e mazzuolo, scheda e icona. Test: `tests/lastricatore.js`.
+- Non verificato in un browser WebGL (modello 3D e scheda).
+
 ## v165 – 2026-11-29
 Ritocco di difesa: torri rinforzate dal presidio.
 - Una **torre di guardia** sul lato che una Caserma presidia (scheda della Caserma, «Presidio») tira il **30% più forte** (`TOWER_POST` ×1,3): i guerrieri di guardia rinforzano gli arcieri. Sugli altri lati, o con la Caserma sul centro, la torre resta com'era.
