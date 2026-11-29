@@ -1,5 +1,11 @@
 # Changelog
 
+## v116 – 2026-11-29
+Funzione nuova: Filatoio (filatura della lana).
+- **Filatoio** (ramo Tessile e cuoio, titolo 5, dopo il tessitore): 2 posti; il filatore trasforma 1 lana degli ovili vicini in 1 **filo** (`b.out.yarn`) ogni 7 s.
+- **Telaio:** preferisce la fibra di lino (3 pezze), poi il filo del filatoio (**3 pezze**), poi la lana grezza (2 pezze): la lana filata rende come il lino.
+- Grafica, hint, pannello, mestiere (filatore) e salari. Test: `tests/filatoio.js`. Non commerciabile. Non verificato in un browser WebGL.
+
 ## v115 – 2026-11-29
 Cambio di regole: la capienza delle case cresce solo fino al livello 3.
 - Capienza per livello: 3, 4, 5 (livelli 1-3), poi resta 5 ai livelli 4 e 5 (prima 6 e 7). Dal livello 3 in poi i posti aumentano **solo con la fusione**: ogni casa unita aggiunge 2 posti (`MERGE_CAP`).
