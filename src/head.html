@@ -216,8 +216,14 @@ body{margin:0;background:var(--ink);color:var(--parch);font:16px/1.35 var(--seri
 #toast.bad{border-color:var(--blood);color:#ffd7cb}
 #cats{position:absolute;left:16px;bottom:84px;display:flex;gap:4px;padding:4px;max-width:calc(100% - 32px);overflow-x:auto}
 #tools{position:absolute;left:16px;right:16px;bottom:10px;display:flex;gap:6px;overflow-x:auto;padding:6px;scrollbar-width:thin}
-#tools .btn{flex:none;min-width:86px;padding:6px 9px;text-align:left;display:flex;flex-direction:column;gap:2px;border-radius:5px}
-#tools .nm{font:700 12px/1.2 var(--disp);letter-spacing:.05em;text-transform:uppercase;display:flex;justify-content:space-between;gap:8px}
+#tools .btn{flex:none;min-width:132px;padding:5px 9px 5px 6px;text-align:left;display:flex;flex-direction:row;align-items:center;gap:8px;border-radius:5px}
+#tools .btn .tx{display:flex;flex-direction:column;gap:2px;min-width:0}
+.ic{width:36px;height:36px;flex:none;border-radius:6px;background:rgba(0,0,0,.3);border:1px solid var(--line);padding:2px;box-sizing:border-box}
+.ic .s{fill:none;stroke:#f0e2b0;stroke-width:1.7;stroke-linecap:round;stroke-linejoin:round}
+.ic .a{fill:var(--ic,#d6ad4e);fill-opacity:.85;stroke:#f0e2b0;stroke-width:1.2;stroke-linejoin:round}
+#tools .btn.on .ic{border-color:var(--gold);background:rgba(214,173,78,.18)}
+#subs{display:flex;gap:4px;align-items:center;margin-left:6px;padding-left:8px;border-left:1px solid var(--line);flex:none}#subs[hidden]{display:none}
+#tools .nm{font:700 11px/1.15 var(--disp);letter-spacing:.04em;text-transform:uppercase;display:flex;justify-content:space-between;gap:6px;max-width:112px}
 #tools .nm kbd{font:inherit;font-weight:500;color:var(--muted)}
 #tools .cs{display:flex;gap:8px;font-size:14px;color:var(--parch2);min-height:17px;font-variant-numeric:tabular-nums}
 #tools .cs span{display:inline-flex;align-items:center;gap:4px}
@@ -440,7 +446,7 @@ body{--sb:env(safe-area-inset-bottom,0px);--sl:env(safe-area-inset-left,0px);--s
   <div id="pbar" class="panel" hidden><span id="pName"></span><button class="btn" id="pOk" type="button">✓ Costruisci</button><button class="btn" id="pRot" type="button" title="Ruota l'edificio">⟳</button><button class="btn danger" id="pNo" type="button" title="Annulla">✕</button></div>
   <div id="toast" class="panel"></div>
   <div id="petBox" hidden></div>
-  <div id="cats" class="panel"></div>
+  <div id="cats" class="panel"><span id="catBtns" style="display:contents"></span><span id="subs" hidden></span></div>
   <div id="tools" class="panel"></div>
   <div id="story"><div class="panel box"><h2 id="sTitle"></h2><p id="sText"></p><div id="sBtns" style="display:flex;flex-wrap:wrap;gap:10px;justify-content:center"></div></div></div>
   <div id="modal" hidden><div class="panel box"><h2 id="mTitle"></h2><p id="mText"></p><button class="btn" id="mBtn">Continua</button></div></div>

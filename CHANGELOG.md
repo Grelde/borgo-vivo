@@ -1,5 +1,12 @@
 # Changelog
 
+## v112 – 2026-11-29
+Funzione nuova: menu di costruzione con disegni e sottocategorie.
+- **Disegni:** ogni voce del menu (edifici, zone, strada, strumenti: 82 in tutto) ha accanto al nome un piccolo disegno SVG (casa, spiga, incudine, pane, torre…) col colore della categoria; le zone usano il loro colore. I disegni stanno in `ICG`/`ICMAP` in `render.js`: per una voce nuova basta aggiungere `id → disegno` in `ICMAP` (se manca, compare la casetta).
+- **Sottocategorie:** le Botteghe (35 voci) si dividono in Cibo, Legno e pietra, Metalli, Tessuti e cuoio, Vetro e vasi (più «Tutte»). Le sottocategorie sono una riga accanto ai bottoni delle categorie (`CATS[].subs`); altre categorie possono averne.
+- Pulsanti più compatti in altezza (disegno a sinistra, nome e costo a destra) per non spostare gli altri pannelli.
+- Test: nuovo `tests/menu-costruzione.js` (ogni voce ha disegno e categoria, sottocategorie complete, SVG validi in un DOM vero; con `--shot file.png` salva l'immagine della barra). Non verificato nel gioco completo in un browser WebGL (la barra è stata vista solo a parte).
+
 ## v111 – 2026-11-29
 Funzione nuova: fiera del patrono e mercato sul sagrato.
 - **Progetto «Fiera del patrono e mercato sul sagrato»** (ramo Chiesa e Curia, titolo 4, richiede la birra della chiesa; 12 legno, 2 Favori). Con una chiesa servita, ogni festa di paese diventa anche una fiera (`festFair`, chiamata all'inizio della festa insieme alla birra della chiesa): i banchi sul sagrato rendono alla cassa 6 argenti + 2 per titolo, le offerte del giorno del patrono valgono 1 Favore e fino a 3 forestieri arrivano alla locanda (se ha scorte). Niente fiera in quarantena né con la chiesa senza religioso.

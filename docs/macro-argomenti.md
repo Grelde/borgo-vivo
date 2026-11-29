@@ -118,3 +118,5 @@ Le botteghe che trasformano materie prime hanno una dispensa (`b.sup`): l'addett
 
 ## Governo del villaggio (v110)
 - Editti `banalities` (canone di mulino e forno: `banalityFee`, `BANAL_FEE`, `BANAL_JOY`) e `court` (multe e gogna: `courtFines`, `COURT_FINE`, `COURT_UNEASE`), con `govDayTick` chiamato da `taxDayTick`; effetti sulla contentezza in `joyOf`. Test: `tests/governo.js`.
+
+Menu di costruzione (v112): `TOOLS` (voci), `CATS` (categorie, con `subs` per le sottocategorie, es. Botteghe), `CATOF/SUBOF`, disegni `ICG`/`ICMAP`/`toolIcon` in `render.js`; CSS `.ic` e `#subs` in `head.html`. Voce nuova = `TOOLS` + categoria in `CATS` + disegno in `ICMAP`.

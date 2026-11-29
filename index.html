@@ -220,8 +220,14 @@ body{margin:0;background:var(--ink);color:var(--parch);font:16px/1.35 var(--seri
 #toast.bad{border-color:var(--blood);color:#ffd7cb}
 #cats{position:absolute;left:16px;bottom:84px;display:flex;gap:4px;padding:4px;max-width:calc(100% - 32px);overflow-x:auto}
 #tools{position:absolute;left:16px;right:16px;bottom:10px;display:flex;gap:6px;overflow-x:auto;padding:6px;scrollbar-width:thin}
-#tools .btn{flex:none;min-width:86px;padding:6px 9px;text-align:left;display:flex;flex-direction:column;gap:2px;border-radius:5px}
-#tools .nm{font:700 12px/1.2 var(--disp);letter-spacing:.05em;text-transform:uppercase;display:flex;justify-content:space-between;gap:8px}
+#tools .btn{flex:none;min-width:132px;padding:5px 9px 5px 6px;text-align:left;display:flex;flex-direction:row;align-items:center;gap:8px;border-radius:5px}
+#tools .btn .tx{display:flex;flex-direction:column;gap:2px;min-width:0}
+.ic{width:36px;height:36px;flex:none;border-radius:6px;background:rgba(0,0,0,.3);border:1px solid var(--line);padding:2px;box-sizing:border-box}
+.ic .s{fill:none;stroke:#f0e2b0;stroke-width:1.7;stroke-linecap:round;stroke-linejoin:round}
+.ic .a{fill:var(--ic,#d6ad4e);fill-opacity:.85;stroke:#f0e2b0;stroke-width:1.2;stroke-linejoin:round}
+#tools .btn.on .ic{border-color:var(--gold);background:rgba(214,173,78,.18)}
+#subs{display:flex;gap:4px;align-items:center;margin-left:6px;padding-left:8px;border-left:1px solid var(--line);flex:none}#subs[hidden]{display:none}
+#tools .nm{font:700 11px/1.15 var(--disp);letter-spacing:.04em;text-transform:uppercase;display:flex;justify-content:space-between;gap:6px;max-width:112px}
 #tools .nm kbd{font:inherit;font-weight:500;color:var(--muted)}
 #tools .cs{display:flex;gap:8px;font-size:14px;color:var(--parch2);min-height:17px;font-variant-numeric:tabular-nums}
 #tools .cs span{display:inline-flex;align-items:center;gap:4px}
@@ -353,7 +359,7 @@ body{--sb:env(safe-area-inset-bottom,0px);--sl:env(safe-area-inset-left,0px);--s
 <div id="app">
   <canvas id="cv" tabindex="0" aria-label="Mappa del borgo"></canvas>
   <div id="top">
-    <div class="panel brand">Borgo Vivo <small id="ver" title="Versione del gioco">v111</small></div>
+    <div class="panel brand">Borgo Vivo <small id="ver" title="Versione del gioco">v112</small></div>
     <div class="panel stats">
       <span class="chip" title="Legno nei magazzini"><i class="sw w"></i>Legno <b id="rWood">0</b></span>
       <span class="chip" title="Pietra nei magazzini"><i class="sw s"></i>Pietra <b id="rStone">0</b></span>
@@ -444,7 +450,7 @@ body{--sb:env(safe-area-inset-bottom,0px);--sl:env(safe-area-inset-left,0px);--s
   <div id="pbar" class="panel" hidden><span id="pName"></span><button class="btn" id="pOk" type="button">✓ Costruisci</button><button class="btn" id="pRot" type="button" title="Ruota l'edificio">⟳</button><button class="btn danger" id="pNo" type="button" title="Annulla">✕</button></div>
   <div id="toast" class="panel"></div>
   <div id="petBox" hidden></div>
-  <div id="cats" class="panel"></div>
+  <div id="cats" class="panel"><span id="catBtns" style="display:contents"></span><span id="subs" hidden></span></div>
   <div id="tools" class="panel"></div>
   <div id="story"><div class="panel box"><h2 id="sTitle"></h2><p id="sText"></p><div id="sBtns" style="display:flex;flex-wrap:wrap;gap:10px;justify-content:center"></div></div></div>
   <div id="modal" hidden><div class="panel box"><h2 id="mTitle"></h2><p id="mText"></p><button class="btn" id="mBtn">Continua</button></div></div>
@@ -6659,22 +6665,103 @@ const CATS=[
   {id:'tools',label:'Strumenti',ids:['select','pan','demolish']},
   {id:'zone',label:'Zone e strade',ids:['d1','d2','d3','d4','nocut','cutok','d5','d6','undistrict','road']},
   {id:'prod',label:'Produzione',ids:['wood','quarry','mine','forester','granary','mill']},
-  {id:'shop',label:'Botteghe',ids:['potter','glassworks','carpenter','sawmill','shipyard','apiary','chandler','soapery','fullery','cooper','wheelwright','mason','claypit','brickworks','limekiln','saltworks','butcher','smokehouse','dairy','brewery','winery','tannery','cobbler','smithy','bakery','sheepfold','charcoal','smelter','retting','ropewalk','dyehouse','weaver','tailor','fisher','hunter','mercery']},
+  {id:'shop',label:'Botteghe',subs:[['Cibo',['butcher','smokehouse','dairy','brewery','winery','bakery','fisher','hunter','apiary','sheepfold']],['Legno e pietra',['carpenter','sawmill','shipyard','cooper','wheelwright','mason','claypit','brickworks','limekiln','saltworks','charcoal']],['Metalli',['smithy','smelter']],['Tessuti e cuoio',['weaver','tailor','retting','ropewalk','dyehouse','fullery','tannery','cobbler','mercery']],['Vetro e vasi',['potter','glassworks','chandler','soapery']]],ids:['potter','glassworks','carpenter','sawmill','shipyard','apiary','chandler','soapery','fullery','cooper','wheelwright','mason','claypit','brickworks','limekiln','saltworks','butcher','smokehouse','dairy','brewery','winery','tannery','cobbler','smithy','bakery','sheepfold','charcoal','smelter','retting','ropewalk','dyehouse','weaver','tailor','fisher','hunter','mercery']},
   {id:'serv',label:'Servizi',ids:['store','well','dowse','school','infirmary','surgeon','inn','tavern','hall','taxoffice']},
   {id:'sacred',label:'Chiesa',ids:['chapel','church','parish','abbey','cathedral']},
   {id:'deco',label:'Decorazioni',ids:['plaza','flowers','statue']},
   {id:'fun',label:'Svago',ids:['swing','washhouse','games','carousel']},
   {id:'def',label:'Difesa',ids:['watchtower','barracks','armory','bowyer','stable']}];
+const SUBOF={};CATS.forEach(c=>(c.subs||[]).forEach(sb=>sb[1].forEach(i=>{SUBOF[i]=sb[0];})));
 const CATOF={};CATS.forEach(c=>c.ids.forEach(i=>{CATOF[i]=c.id;}));
+// v112: disegni accanto al nome di ogni edificio e zona del menu di costruzione (SVG piccoli, 32x32: contorno chiaro + riempimento del colore della categoria)
+const ICG={
+house:'<path class="a" d="M6 15 16 7 26 15V26H6Z"/><path class="s" d="M13 26V19H19V26"/>',
+houses:'<path class="a" d="M3 27V13L9 9 15 13V27Z"/><path class="a" d="M15 27V9L21 5 28 9V27Z"/><path class="s" d="M6 18h3M18 14h4M18 20h4"/>',
+wheat:'<path class="s" d="M16 28V9M16 24 11 20M16 24 21 20M16 18 11 14M16 18 21 14M16 12 12 8M16 12 20 8"/><ellipse class="a" cx="16" cy="6" rx="2" ry="3"/>',
+stall:'<path class="a" d="M4 12 7 6H25L28 12Z"/><path class="s" d="M4 12v2h24v-2M7 14v12M25 14v12M5 26h22"/><rect class="a" x="9" y="19" width="14" height="4"/>',
+tree:'<path class="s" d="M16 28V19"/><circle class="a" cx="16" cy="12" r="8"/>',
+treeno:'<path class="s" d="M16 28V19"/><circle class="a" cx="16" cy="12" r="7"/><circle class="s" cx="16" cy="16" r="13"/><path class="s" d="M7 25 25 7"/>',
+sheep:'<ellipse class="a" cx="16" cy="16" rx="9" ry="6.5"/><circle class="a" cx="26" cy="15" r="3"/><path class="s" d="M10 22v5M14 22v5M20 22v5M23 22v5"/>',
+x:'<path class="s" d="M8 8 24 24M24 8 8 24"/>',
+road:'<path class="a" d="M12 4h8l6 24H6Z"/><path class="s" d="M16 7v3M16 14v4M16 22v4"/>',
+axe:'<path class="s" d="M10 28 21 8"/><path class="a" d="M17 7C21 4 27 6 27 6 28 11 25 15 21 14Z"/>',
+pick:'<path class="s" d="M8 28 20 10"/><path class="a" d="M6 12C10 6 20 5 27 9 21 8 14 9 11 15Z"/>',
+rocks:'<path class="a" d="M3 26 10 11l6 6 5-9 8 18Z"/><path class="s" d="M10 11l2 8M21 8l-2 10"/>',
+anvil:'<path class="a" d="M4 10h20c0 4-3 5-6 5v3h4v4H10v-4h4v-3C10 15 8 14 4 10Z"/>',
+loaf:'<path class="a" d="M5 20C4 12 10 8 16 8s12 4 11 12c0 3-3 4-5 4H10c-3 0-5-1-5-4Z"/><path class="s" d="M11 12l2 5M16 11l2 5M21 12l2 5"/>',
+cheese:'<path class="a" d="M4 22 28 22 28 14 4 22Z"/><path class="a" d="M4 22v4h24v-4"/><circle class="s" cx="21" cy="21" r="1.2"/>',
+barrel:'<path class="a" d="M8 6c-3 6-3 14 0 20h16c3-6 3-14 0-20Z"/><path class="s" d="M8.5 11h15M8 16h16M8.5 21h15"/>',
+mug:'<path class="a" d="M7 8h14v16a3 3 0 0 1-3 3h-8a3 3 0 0 1-3-3Z"/><path class="s" d="M21 11h3c3 0 3 8 0 8h-3"/>',
+fish:'<path class="a" d="M3 16c5-7 13-8 19-1l6-5v12l-6-5c-6 7-14 6-19-1Z"/><circle class="s" cx="9" cy="14" r=".8"/>',
+bow:'<path class="s" d="M10 5c12 4 12 18 0 22M10 5v22M10 16h18M24 13l4 3-4 3"/>',
+meat:'<path class="a" d="M6 20c0-8 8-12 15-10 5 2 6 7 2 9l5 5-3 3-5-4c-5 3-14 2-14-3Z"/>',
+hammer:'<path class="s" d="M8 28 18 14"/><path class="a" d="M12 6h14v6H12Z" transform="rotate(30 19 9)"/>',
+saw:'<path class="a" d="M4 12h24v6H4Z"/><path class="s" d="M5 18l2 3 2-3 2 3 2-3 2 3 2-3 2 3 2-3 2 3 2-3M26 12v-4h3v4"/>',
+ship:'<path class="a" d="M4 20h24l-4 6H8Z"/><path class="s" d="M16 20V5M16 6l9 11H16M16 8 9 17h7"/>',
+wheel:'<circle class="a" cx="16" cy="16" r="11"/><circle class="s" cx="16" cy="16" r="3"/><path class="s" d="M16 5v8M16 19v8M5 16h8M19 16h8M8 8l5 5M19 19l5 5M24 8l-5 5M13 19l-5 5"/>',
+bricks:'<rect class="a" x="4" y="6" width="11" height="6"/><rect class="a" x="17" y="6" width="11" height="6"/><rect class="a" x="9" y="14" width="14" height="6"/><rect class="a" x="4" y="22" width="11" height="6"/><rect class="a" x="17" y="22" width="11" height="6"/>',
+flame:'<path class="a" d="M16 4c3 6 9 9 9 16a9 9 0 0 1-18 0c0-4 3-6 4-10 2 2 3 3 5-6Z"/>',
+salt:'<path class="a" d="M4 26 12 12l5 8 4-5 7 11Z"/>',
+pot:'<path class="a" d="M10 8h12v3c5 3 5 14-2 17h-8c-7-3-7-14-2-17Z"/>',
+glass:'<path class="a" d="M10 5h12l-2 10c0 3-2 4-4 4s-4-1-4-4Z"/><path class="s" d="M16 19v8M11 27h10"/>',
+candle:'<rect class="a" x="12" y="13" width="8" height="15"/><path class="a" d="M16 4c3 3 3 6 0 8-3-2-3-5 0-8Z"/>',
+soap:'<rect class="a" x="5" y="12" width="22" height="12" rx="3"/><circle class="s" cx="10" cy="7" r="2.5"/><circle class="s" cx="17" cy="5" r="2"/>',
+cloth:'<path class="a" d="M6 6h20v20H6Z"/><path class="s" d="M6 12h20M6 18h20M6 24h20M12 6v20M18 6v20"/>',
+needle:'<path class="s" d="M6 26 26 6"/><circle class="s" cx="24" cy="8" r="2"/><path class="s" d="M5 27c4-2 1-6 6-6"/>',
+rope:'<path class="s" d="M6 10c6-6 8 6 14 0s6 6 6 6M6 18c6-6 8 6 14 0s6 6 6 6"/>',
+shoe:'<path class="a" d="M5 12h8l3 4h9c3 0 3 8 0 8H5Z"/>',
+hide:'<path class="a" d="M4 10l6-4 4 3h4l4-3 6 4-3 6 1 10H8l1-10Z"/>',
+drop:'<path class="a" d="M16 4C22 12 25 16 25 20a9 9 0 0 1-18 0c0-4 3-8 9-16Z"/>',
+smoke:'<path class="a" d="M7 28V14h18v14Z"/><path class="s" d="M12 11c-2-3 2-4 0-8M18 11c-2-3 2-4 0-8"/>',
+hive:'<path class="a" d="M16 4 26 10v12L16 28 6 22V10Z"/><path class="s" d="M6 16h20"/>',
+coins:'<ellipse class="a" cx="16" cy="22" rx="10" ry="4"/><ellipse class="a" cx="16" cy="16" rx="10" ry="4"/><ellipse class="a" cx="16" cy="10" rx="10" ry="4"/>',
+hall:'<path class="a" d="M3 14 16 6l13 8v12H3Z"/><path class="s" d="M8 26V18h5v8M19 26V18h5v8M3 14h26"/>',
+bed:'<path class="a" d="M4 14h24v8H4Z"/><path class="s" d="M4 8v20M28 14v14M4 22h24"/>',
+fountain:'<ellipse class="a" cx="16" cy="24" rx="12" ry="4"/><path class="s" d="M16 24V10M16 10c-5-2-8 1-8 5M16 10c5-2 8 1 8 5"/>',
+flowers:'<path class="s" d="M16 28V16M16 22l-5-4M16 22l5-4"/><circle class="a" cx="16" cy="11" r="4"/><circle class="a" cx="9" cy="16" r="3"/><circle class="a" cx="23" cy="16" r="3"/>',
+statue:'<rect class="a" x="9" y="23" width="14" height="5"/><circle class="a" cx="16" cy="8" r="4"/><path class="a" d="M11 23l1-10h8l1 10Z"/>',
+swing:'<path class="s" d="M5 28 10 5h12l5 23M13 5v15M19 5v15"/><rect class="a" x="11" y="20" width="10" height="3"/>',
+tub:'<path class="a" d="M4 14h24l-3 12H7Z"/><path class="s" d="M8 10c3-4 5 0 8-4s5 2 8-2"/>',
+dice:'<rect class="a" x="5" y="5" width="22" height="22" rx="4"/><circle cx="11" cy="11" r="1.8" fill="#f0e2b0"/><circle cx="16" cy="16" r="1.8" fill="#f0e2b0"/><circle cx="21" cy="21" r="1.8" fill="#f0e2b0"/>',
+carousel:'<path class="a" d="M4 12 16 4l12 8Z"/><path class="s" d="M8 12v14M16 12v14M24 12v14M4 27h24"/>',
+chest:'<path class="a" d="M4 13c0-5 24-5 24 0v13H4Z"/><path class="s" d="M4 16h24M14 16v4h4v-4"/>',
+well:'<path class="a" d="M7 18h18v10H7Z"/><path class="s" d="M9 18V8h14v10M6 8h20M16 8v7"/>',
+dowse:'<path class="s" d="M16 28V16M16 16 8 6M16 16 24 6"/><circle class="a" cx="16" cy="28" r="1.5"/>',
+book:'<path class="a" d="M4 7c5-2 9-1 12 2 3-3 7-4 12-2v18c-5-2-9-1-12 2-3-3-7-4-12-2Z"/><path class="s" d="M16 9v18"/>',
+cross:'<path class="a" d="M12 4h8v8h8v8h-8v8h-8v-8H4v-8h8Z"/>',
+chapel:'<path class="a" d="M7 28V14l9-6 9 6v14Z"/><path class="s" d="M16 2v6M13 4.5h6M13 28v-7h6v7"/>',
+church:'<path class="a" d="M4 28V16h12v12ZM16 28V8l5-4 5 4v20Z"/><path class="s" d="M21 0v4M19 2h4"/>',
+abbey:'<path class="a" d="M3 28V14l8-5 8 5v14ZM19 28V18h10v10Z"/><path class="s" d="M11 2v4M9 4h4"/>',
+cathedral:'<path class="a" d="M3 28V16l5-4 5 4v12ZM13 28V8l3-5 3 5v20ZM19 28V16l5-4 5 4v12Z"/><path class="s" d="M16 0v3"/>',
+tower:'<path class="a" d="M9 28V10h14v18Z"/><path class="s" d="M7 10V5h3v3h4V5h4v3h4V5h3v5M14 28v-6h4v6"/>',
+swords:'<path class="s" d="M6 26 22 6M26 26 10 6M5 22l5 5M27 22l-5 5"/>',
+shield:'<path class="a" d="M6 6h20v10c0 6-5 10-10 12C11 26 6 22 6 16Z"/><path class="s" d="M16 6v22M6 14h20"/>',
+horseshoe:'<path class="s" d="M9 27c-8-10-3-22 7-22s15 12 7 22M9 27h4M19 27h4"/>',
+windmill:'<path class="a" d="M12 28 14 14h4l2 14Z"/><path class="s" d="M16 14 6 8M16 14 26 20M16 14 22 4M16 14 10 24"/>',
+silo:'<path class="a" d="M8 28V12c0-5 16-5 16 0v16Z"/><path class="s" d="M8 17h16M8 22h16"/>',
+cursor:'<path class="a" d="M8 4 8 24 13 19 17 28 20 27 16 18 23 18Z"/>',
+hand:'<path class="a" d="M10 16V8h3v7V5h3v9V6h3v9V9h3v13l-4 5h-7l-5-8Z"/>'};
+const ICMAP={select:'cursor',pan:'hand',demolish:'hammer',d1:'house',d2:'wheat',d3:'stall',d4:'tree',d5:'sheep',d6:'houses',nocut:'treeno',cutok:'axe',undistrict:'x',road:'road',
+wood:'axe',quarry:'rocks',forester:'tree',mine:'pick',granary:'silo',mill:'windmill',
+potter:'pot',claypit:'pot',glassworks:'glass',carpenter:'hammer',sawmill:'saw',shipyard:'ship',apiary:'hive',chandler:'candle',soapery:'soap',fullery:'tub',cooper:'barrel',wheelwright:'wheel',mason:'bricks',brickworks:'bricks',limekiln:'flame',saltworks:'salt',butcher:'meat',smokehouse:'smoke',dairy:'cheese',brewery:'mug',winery:'barrel',tannery:'hide',cobbler:'shoe',smithy:'anvil',bakery:'loaf',sheepfold:'sheep',charcoal:'flame',smelter:'flame',retting:'wheat',ropewalk:'rope',dyehouse:'drop',weaver:'cloth',tailor:'needle',fisher:'fish',hunter:'bow',mercery:'cloth',
+store:'chest',well:'well',dowse:'dowse',school:'book',infirmary:'cross',surgeon:'cross',inn:'bed',tavern:'mug',hall:'hall',taxoffice:'coins',
+chapel:'chapel',church:'church',parish:'church',abbey:'abbey',cathedral:'cathedral',plaza:'fountain',flowers:'flowers',statue:'statue',swing:'swing',washhouse:'tub',games:'dice',carousel:'carousel',
+watchtower:'tower',barracks:'swords',armory:'shield',bowyer:'bow',stable:'horseshoe'};
+const ICTINT={tools:'#b9c4cf',zone:'#d6ad4e',prod:'#8fbf6a',shop:'#d9a05b',serv:'#6fb0d6',sacred:'#d8cdf0',deco:'#e49ac0',fun:'#f0c05a',def:'#c9694f'};
+function toolIcon(t,cat){const g=ICG[ICMAP[t.id]]||ICG.house;const col=t.col!==undefined?'#'+t.col.toString(16).padStart(6,'0'):ICTINT[cat]||ICTINT.shop;
+  return `<svg class="ic" viewBox="0 0 32 32" aria-hidden="true" style="--ic:${col}">${g}</svg>`;}
 const catBtns={};
 let curCat='tools';
-function setCat(c){curCat=c;for(const k in toolBtns)toolBtns[k].style.display=CATOF[k]===c&&Sim.owns(k)?'':'none';for(const k in catBtns)catBtns[k].classList.toggle('on',k===c);}
-for(const c of CATS){const b=document.createElement('button');b.className='btn sm';b.type='button';b.textContent=c.label;b.addEventListener('click',()=>setCat(c.id));$('cats').appendChild(b);catBtns[c.id]=b;}
+let curSub='';   // v112: sottocategoria scelta dentro la categoria corrente ('' = tutte)
+function setCat(c){if(c!==curCat)curSub='';curCat=c;for(const k in toolBtns)toolBtns[k].style.display=CATOF[k]===c&&Sim.owns(k)&&(!curSub||SUBOF[k]===curSub)?'':'none';for(const k in catBtns)catBtns[k].classList.toggle('on',k===c);renderSubs();}
+function renderSubs(){const box=$('subs'),cat=CATS.find(x=>x.id===curCat);box.innerHTML='';if(!cat||!cat.subs){box.hidden=true;return;}box.hidden=false;
+  for(const n of ['',...cat.subs.map(x=>x[0])]){const b=document.createElement('button');b.type='button';b.className='btn sm'+(n===curSub?' on':'');b.textContent=n||'Tutte';b.addEventListener('click',()=>{curSub=n;setCat(curCat);});box.appendChild(b);}}
+for(const c of CATS){const b=document.createElement('button');b.className='btn sm';b.type='button';b.textContent=c.label;b.addEventListener('click',()=>setCat(c.id));$('catBtns').appendChild(b);catBtns[c.id]=b;}
 let tool='select';const toolBtns={};let drag=null,hover=null,pend=false;
 const costHTML=c=>(c.wood?`<span><i class="sw w"></i>${c.wood}</span>`:'')+(c.stone?`<span><i class="sw s"></i>${c.stone}</span>`:'')+(c.planks?`<span><i class="sw p"></i>${c.planks}</span>`:'')+(c.bricks?`<span><i class="sw b"></i>${c.bricks}</span>`:'')+(c.lime?`<span><i class="sw l"></i>${c.lime}</span>`:'');
 for(const t of TOOLS){
   const b=document.createElement('button');b.className='btn';b.type='button';
-  b.innerHTML=`<span class="nm">${t.label}${t.key?`<kbd>${t.key.toUpperCase()}</kbd>`:''}</span><span class="cs">${BT[t.id]?costHTML(BT[t.id].cost):t.id==='road'?costHTML({stone:Sim.ROAD_STONE})+'<span>/cella</span>':''}</span>`;
+  b.title=t.label;b.innerHTML=toolIcon(t,CATOF[t.id])+`<span class="tx"><span class="nm">${t.label}${t.key?`<kbd>${t.key.toUpperCase()}</kbd>`:''}</span><span class="cs">${BT[t.id]?costHTML(BT[t.id].cost):t.id==='road'?costHTML({stone:Sim.ROAD_STONE})+'<span>/cella</span>':''}</span></span>`;
   b.addEventListener('click',()=>setTool(t.id));$('tools').appendChild(b);toolBtns[t.id]=b;
 }
 function setTool(id){if(!Sim.owns(id)){toast('Questo progetto non è ancora tuo: compralo tra i Progetti del Re (🏛️).',true);return;}pend=false;hover=null;$('pbar').hidden=true;if(CATOF[id]&&CATOF[id]!==curCat)setCat(CATOF[id]);tool=id;ghost.visible=false;arrow.visible=false;$('rotBtn').style.display=(BT[id]&&!NOGATE[id])?'':'none';for(const k in toolBtns)toolBtns[k].classList.toggle('on',k===id);$('hint').textContent=(TOOL[id].hint||'')+((BT[id]&&!NOGATE[id])?' R = ruota: la freccia gialla è l\'ingresso.':'');if(id!=='select')select(null);ovLegend();groundDirty=true;if(document.body.classList.contains('touch')&&id!=='select')toast(TOOL[id].hint+(BT[id]?' Tocca o trascina sulla mappa, poi conferma con ✓.':''));}
