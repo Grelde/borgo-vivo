@@ -1,5 +1,12 @@
 # Changelog
 
+## v169 – 2026-11-29
+Filiera del legno e della difesa: Palificatore (pali).
+- **Palificatore** (Legno, titolo 5, dopo il guardaboschi): appuntisce **2 pali da 3 legni** (massimo 30, nel Magazzino, durano).
+- Ogni **6 pali** fanno un tratto di palizzata: **+5% di difesa** contro i predoni (fino a +25%).
+- Modello 3D con fascio di pali e palizzata, scheda e icona. Test: `tests/palificatore.js`.
+- Non verificato in un browser WebGL (modello 3D e scheda).
+
 ## v168 – 2026-11-29
 Filiera del legno: Bottega delle travi (travi maestre).
 - **Bottega delle travi** (Legno, titolo 6, dopo il carradore): il travatore squadra **1 trave maestra da 6 assi + 2 chiodi** (massimo 10, nel Magazzino, durano finché non si usano).
