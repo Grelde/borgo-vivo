@@ -4124,6 +4124,7 @@ function deployTick(){
 // restano via 2-3 giorni e tornano con la ricompensa (denari oppure fama nel Regno), feriti, o non tornano. Il successo dipende da grado, armi e armature. Intanto il borgo è meno difeso: gli assenti non scendono in campo.
 // La fama (`S.fame`, massimo FAME_MAX) richiama più famiglie (+1% per punto, al più +30%). I bisogni degli assenti sono a carico del paese che aiutano.
 const AID_RANK=4,AID_LIFE=DAY*2,AID_GAP=[5,9],AID_BASE=1.6,AID_DIFF=[0.8,1,1.3],AID_DIFF_N=['facile','media','dura'],FAME_MAX=100;
+const AID_WOLF_P=0.33,AID_WOLF_DIFF=1.25;
 const aid0=()=>({seq:0,next:0,calls:[],away:[],done:0,won:0,lost:0,fell:0,coins:0});
 const fameBonus=()=>Math.min(0.3,Math.max(0,S.fame|0)*0.01);
 const aidHas=id=>!!(S.aid&&S.aid.away.some(m=>m.recs.some(r=>r.vid===id)));
@@ -4151,9 +4152,12 @@ function aidCall(){
   const town=towns[(Math.random()*towns.length)|0],need=Math.min(w.length,1+(S.rank>=5?1:0)+(S.rank>=6?1:0)),di=(Math.random()*3)|0,days=2+((Math.random()*2)|0);
   const fameRew=Math.random()<0.5;
   const c={id:++A.seq,town,need,days,dif:di,diff:+(need*AID_BASE*AID_DIFF[di]).toFixed(2),coins:fameRew?0:Math.round((20+10*need*days)*AID_DIFF[di]),fame:fameRew?2+di+need:0,exp:S.t+AID_LIFE};
+  // v155: una chiamata su tre è una battuta contro i lupi: più dura, ma si torna con le pelli degli animali (invece di monete o fama) e un po' di fama
+  if(Math.random()<AID_WOLF_P){c.kind='wolves';c.diff=+(c.diff*AID_WOLF_DIFF).toFixed(2);c.coins=0;c.hides=Math.round((2+2*need)*(days-1)*AID_DIFF[di]);c.fame=1;}
   A.calls.push(c);return c;
 }
 function aidText(c){
+  if(c.kind==='wolves')return TOWNS[c.town].name+' è assediata dai lupi e chiede '+(c.need===1?'1 guerriero':c.need+' guerrieri')+' per una battuta di '+c.days+' giorni (impresa '+AID_DIFF_N[c.dif]+'). Ricompensa: '+c.hides+' pelli e '+c.fame+' di fama nel Regno.';
   return TOWNS[c.town].name+' chiede '+(c.need===1?'1 guerriero':c.need+' guerrieri')+' per '+c.days+' giorni (impresa '+AID_DIFF_N[c.dif]+'). Ricompensa: '+(c.coins?c.coins+' monete':c.fame+' di fama nel Regno')+'.';
 }
 function aidStatus(){
@@ -4193,7 +4197,7 @@ function acceptAid(id){
   w.sort((a,b)=>aidStr(b.v)-aidStr(a.v)); // partono i più forti, con armi e armature
   A.calls=A.calls.filter(x=>x!==c);
   const recs=w.slice(0,c.need).map(x=>aidDepart(x.v,x.b,c.town));
-  A.away.push({id:c.id,town:c.town,ret:S.t+c.days*DAY,diff:c.diff,coins:c.coins,fame:c.fame,recs});
+  A.away.push({id:c.id,town:c.town,ret:S.t+c.days*DAY,diff:c.diff,coins:c.coins,fame:c.fame,hides:c.hides|0,kind:c.kind,recs});
   return {ok:true,msg:(c.need===1?'Un guerriero parte':c.need+' guerrieri partono')+' per '+TOWNS[c.town].name+': tornano fra '+c.days+' giorni.'};
 }
 const aidStr=v=>(milRank(v)+1)*10+((S.stock.weapons||0)>=1?1:0)+Math.max(0,hpOf(v))/1000;
@@ -4219,7 +4223,8 @@ function aidReturn(m){
   A.done++;
   if(win){
     A.won++;A.coins+=m.coins;S.coins+=m.coins;S.fame=Math.min(FAME_MAX,(S.fame|0)+m.fame);
-    hooks.toast('Missione riuscita a '+T.name+': '+(m.coins?m.coins+' monete in cassa':'la fama del borgo cresce di '+m.fame)+(fell?' ('+fell+(fell===1?' caduto)':' caduti)'):'.'));
+    if(m.hides){S.stock.hides=(S.stock.hides|0)+m.hides;A.hides=(A.hides|0)+m.hides;}
+    hooks.toast('Missione riuscita a '+T.name+': '+(m.hides?m.hides+' pelli di lupo in magazzino e un po\' di fama':m.coins?m.coins+' monete in cassa':'la fama del borgo cresce di '+m.fame)+(fell?' ('+fell+(fell===1?' caduto)':' caduti)'):'.'));
   }else{
     A.lost++;S.fame=Math.max(0,(S.fame|0)-1);
     hooks.toast('Missione fallita a '+T.name+': nessuna ricompensa'+(fell?' e '+fell+(fell===1?' caduto.':' caduti.'):'.'));

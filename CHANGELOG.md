@@ -1,5 +1,13 @@
 # Changelog
 
+## v155 – 2026-11-29
+Funzione nuova: battute contro i lupi (secondo tipo di richiesta d'aiuto dei paesi vicini).
+- **Chiamata dei lupi:** circa una richiesta su tre è di un paese assediato dai lupi. L'impresa è **più dura (×1,25)** delle altre; se riesce si torna con **pelli** (in magazzino, utili a pellicciaio e pergamenaio) e **1 di fama nel Regno**, ma niente monete.
+- Se fallisce, nessuna pelle e perdite come per le altre missioni. Regole di invio, ritorno, gradi, armi e armature invariate.
+- Salvataggi: i vecchi salvataggi hanno solo richieste di tipo normale.
+- Test: nuovo `tests/soccorso-lupi.js` (12 controlli). Bilanciamento: due prove di 40 giorni (v148) mostrano circa una chiamata ogni 7-10 giorni; le pelli (2+2×guerrieri)×(giorni−1) non sono ancora tarate su più prove.
+- Non verificato in un browser WebGL (testo della richiesta nel riquadro). Da fare: richiesta legata alla guerra del Re; altri effetti della fama.
+
 ## v154 – 2026-11-29
 Filiera del cibo: Pasticceria (dolci).
 - **Pasticceria** (Campi, titolo 5, dopo il forno): il pasticcere cuoce **3 dolci da 2 farine + 1 miele** (massimo 30, nei Granai).
