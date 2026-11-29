@@ -1,5 +1,12 @@
 # Changelog
 
+## v136 – 2026-11-29
+Filiera del cibo: Frutteto.
+- **Frutteto** (Campi, titolo 4, dopo il granaio): il frutticoltore raccoglie **frutta fresca**: 1 per ciclo in primavera, **3 in estate e autunno**, niente d'inverno. La frutta va nei Granai (massimo 40) e le famiglie senza cibo in casa la mangiano **prima delle conserve**.
+- La frutta marcisce piano: 4% al giorno (6% d'estate). Con le conserve (frutta + miele, prossimo passo) durerà tutto l'anno.
+- Modello 3D con filari e capanno, scheda e icona. Test: `tests/frutteto.js`. L'orto delle famiglie c'era già (giardino della casa), quindi non c'è un edificio «orto».
+- Non verificato in un browser WebGL (modello 3D e scheda).
+
 ## v135 – 2026-11-29
 Funzione nuova: l'esercito prende forma (primo passo): gradi dei guerrieri, armature e difesa dal titolo 4.
 - **Gradi:** ogni giorno in caserma è un giorno di addestramento (`v.svc`); ogni battaglia superata vale 3 giorni (`v.bt`, contano le prime 6). Recluta → **fante** (8 giorni, forza ×1,2) → **veterano** (24 giorni, ×1,45). Il grado si vede nel mestiere («Guerriero (veterano)») e nel testo della Caserma; chi cade perde l'esperienza con la vita.
