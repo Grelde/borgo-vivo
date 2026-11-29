@@ -1,5 +1,12 @@
 # Changelog
 
+## v164 – 2026-11-29
+Filiera dell'acqua: Acquedotto (condotte).
+- **Acquedotto** (Vita, titolo 5, dopo il pozzo): il fontaniere posa **1 tratto di condotta da 4 pietre + 2 assi + 1 barra** (massimo 12, nel Magazzino, durano).
+- Con **8 condotte** i pozzi portano l'acqua **il 50% più lontano** (da 30 a 45 celle): più case hanno l'acqua senza un pozzo ogni dieci case.
+- Modello 3D con tubi di terracotta, archi e vasca, scheda e icona. Test: `tests/acquedotto.js`.
+- Non verificato in un browser WebGL (modello 3D e scheda).
+
 ## v163 – 2026-11-29
 Filiera dell'acqua: Chiusa e gora.
 - **Chiusa e gora** (Legno, titolo 6, dopo la segheria; sull'acqua): una diga con paratoie e un canale, con un guardachiuse. **Mulino, segheria, follone e cartiera entro 40 celle lavorano il 25% più in fretta**. Col gelo si ferma.

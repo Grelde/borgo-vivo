@@ -168,3 +168,4 @@ Reteiaio (v159): `netmaker` (2 corde → 2 `nets`, NET_CAP 30); `netCover()` (re
 Ghiacciaia (v161): `icehouse` (solo con S.frozen: +3 `ice`, ICE_CAP 20); `iceCover()`; `iceTick` scioglie d'estate; `fruitTick` ×(1−ICE_ROT×copertura); `joyOf` estate +ICE_JOY. Albero: Campi 5 dopo `smokehouse`.
 Noria (v162): `noria` (WS vuoto come `hammer`, serve l'addetto, sull'acqua); `noriaNear(cell)` (raggio NORIA_R, non col gelo); i raccolti di `farm` +`noriaBonus()` (frazioni NORIA_YIELD). Albero: Campi 5 dopo `mill`.
 Chiusa e gora (v163): `weir` (WS vuoto, serve l'addetto, sull'acqua); `weirMul(b)` accorcia i cicli di mill/sawmill/fullery/papermill entro WEIR_R (non col gelo): 3 punti `v.timer=sp.t*weirMul(...)`. Albero: Legno 6 dopo `sawmill`.
+Acquedotto (v164): `aqueduct` (4 pietre + 2 assi + 1 barra → 1 `pipes`, PIPE_CAP 12, durevoli); `pipeCover()`; `wellReach()` = WELL_R×(1+AQ_REACH×copertura) usato per `flags.water`. Albero: Vita 5 dopo `well`.
