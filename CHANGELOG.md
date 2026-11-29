@@ -1,5 +1,12 @@
 # Changelog
 
+## v140 – 2026-11-29
+Filiera del cibo: Grotta di stagionatura (formaggio stagionato).
+- **Grotta di stagionatura** (Campi, titolo 6, dopo il caseificio): lo stagionatore fa maturare **3 formaggi + 1 sale in 3 formaggi stagionati** (massimo 30; lavora piano e lascia sempre 4 formaggi freschi).
+- Il formaggio stagionato **sazia di più** (25 invece di 15) e vale molto ai mercanti (Rocca Alta 13, Porto Fiorito 12, Campomaggio 12 contro i 7 del fresco); se ne tengono sempre 6. Si mangia dopo il resto del cibo di scorta.
+- Modello 3D con ingresso in collina e assi di formaggi, scheda e icona. Test: `tests/stagionato.js`.
+- Non verificato in un browser WebGL (modello 3D e scheda).
+
 ## v139 – 2026-11-29
 Funzione nuova: soccorso ai paesi vicini (i battaglioni escono dal borgo).
 - **Richieste di aiuto:** dal titolo 4, con una Caserma che ha guerrieri in forze e almeno una rotta aperta, un paese vicino chiede aiuto contro i briganti (riquadro delle petizioni, in alto a sinistra: **Invia** / **Rifiuta**). La richiesta indica quanti guerrieri, per quanti giorni (2-3), la difficoltà (facile, media, dura) e la ricompensa: denari **oppure** fama nel Regno. Una alla volta, ogni 5-9 giorni; scade dopo 2 giorni.
