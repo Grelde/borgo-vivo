@@ -2216,7 +2216,7 @@ const TOOLS=[
   {id:'parish',label:'Pieve',key:'',hint:'Grande chiesa di campagna con campanile e abside: serve le case entro 66 celle. Più Fede, più Favori.'},
   {id:'abbey',label:'Abbazia',key:'',hint:'Chiesa con transetto, chiostro e dormitorio: serve le case entro 78 celle. Molta Fede, Favori più frequenti.'},
   {id:'cathedral',label:'Cattedrale',key:'',hint:'L\'opera di una città intera: navata, transetto, due torri e guglia. Serve le case entro 96 celle e fa fiorire la Fede.'},
-  {id:'watchtower',label:'Torre di guardia',key:'',hint:'Gli arcieri tirano ai predoni e ai soldati nemici entro 24 celle. Mettila vicino ai magazzini e al centro: i predoni cercano le scorte.'},
+  {id:'watchtower',label:'Torre di guardia',key:'',hint:'Gli arcieri tirano ai predoni e ai soldati nemici entro 24 celle. Mettila vicino ai magazzini e al centro: i predoni cercano le scorte. Se una Caserma presidia il lato dove sorge, tira il 30% più forte.'},
   {id:'barracks',label:'Caserma',key:'',hint:'Dà il mestiere di guerriero a 2 abitanti. Quando arrivano i nemici escono incontro a loro: a mani nude valgono quanto un brigante, con un\'arma (la forgia il fabbro o si importa) 5/3.'},
   {id:'armory',label:'Armeria',key:'',hint:"Dopo la caserma (Difesa, titolo 4). Quando la caserma ha bisogno di armi, l'armaiolo fa 2 lance da 1 asse + 1 barra (o 2 ferri) oppure 1 spada da 1 barra + 1 carbone + 1 cuoio: il doppio del fabbro per ciclo."},
   {id:'bowyer',label:"Bottega dell'arcaio",key:'',hint:"Dopo la torre di guardia (Difesa, titolo 4). Quando la caserma ha bisogno di armi, l'arcaio fa 2 archi con frecce da 1 asse + 1 corda."},

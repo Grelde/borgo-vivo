@@ -1,5 +1,11 @@
 # Changelog
 
+## v165 – 2026-11-29
+Ritocco di difesa: torri rinforzate dal presidio.
+- Una **torre di guardia** sul lato che una Caserma presidia (scheda della Caserma, «Presidio») tira il **30% più forte** (`TOWER_POST` ×1,3): i guerrieri di guardia rinforzano gli arcieri. Sugli altri lati, o con la Caserma sul centro, la torre resta com'era.
+- Il lato di una torre è quello del bordo più vicino al suo centro. Le mura non hanno ancora effetto.
+- Test: nuovo `tests/torre-presidiata.js` (6 controlli). Non verificato in un browser WebGL (testo dell'aiuto della torre). Da fare: mura; guardie visibili al posto di guardia; richiesta legata alla guerra del Re.
+
 ## v164 – 2026-11-29
 Filiera dell'acqua: Acquedotto (condotte).
 - **Acquedotto** (Vita, titolo 5, dopo il pozzo): il fontaniere posa **1 tratto di condotta da 4 pietre + 2 assi + 1 barra** (massimo 12, nel Magazzino, durano).

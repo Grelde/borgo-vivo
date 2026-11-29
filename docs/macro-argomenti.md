@@ -169,3 +169,4 @@ Ghiacciaia (v161): `icehouse` (solo con S.frozen: +3 `ice`, ICE_CAP 20); `iceCov
 Noria (v162): `noria` (WS vuoto come `hammer`, serve l'addetto, sull'acqua); `noriaNear(cell)` (raggio NORIA_R, non col gelo); i raccolti di `farm` +`noriaBonus()` (frazioni NORIA_YIELD). Albero: Campi 5 dopo `mill`.
 Chiusa e gora (v163): `weir` (WS vuoto, serve l'addetto, sull'acqua); `weirMul(b)` accorcia i cicli di mill/sawmill/fullery/papermill entro WEIR_R (non col gelo): 3 punti `v.timer=sp.t*weirMul(...)`. Albero: Legno 6 dopo `sawmill`.
 Acquedotto (v164): `aqueduct` (4 pietre + 2 assi + 1 barra → 1 `pipes`, PIPE_CAP 12, durevoli); `pipeCover()`; `wellReach()` = WELL_R×(1+AQ_REACH×copertura) usato per `flags.water`. Albero: Vita 5 dopo `well`.
+v165: torri presidiate: `towerManned(b)` (lato del centro della torre = lato di una Caserma con `post` e guerrieri) → `TOWER_POST` ×1,3 sul danno in `milTick`. Test `tests/torre-presidiata.js`.
