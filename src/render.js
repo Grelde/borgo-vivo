@@ -1117,6 +1117,21 @@ const BUILD={
     for(const x of[.2,.9])bx(g,.5,.35,.5,MAT.timber,x,.2,1.0);for(const x of[.2,.9])bx(g,.12,.7,.12,MAT.log,x,.65,1.0);
     for(const x of[1.9,2.4,2.9]){bx(g,.06,1.0,.06,MAT.timber,x,.5,1.7);bx(g,.4,.7,.04,MAT.plaster,x,.65,1.7);}
     return g;},
+  windmill(b){const g=new THREE.Group();
+    // torre di pietra alta, cappello di paglia e quattro grandi pale che girano al vento
+    cyl(g,.9,1.3,3.4,10,MAT.stone,0,1.7,0);cone(g,1.1,1.0,10,MAT.thatch,0,3.9,0,0);
+    bx(g,.5,.8,.06,MAT.door,0,.4,1.28);
+    const sails=new THREE.Group();sails.position.set(0,3.2,1.2);
+    for(let k=0;k<4;k++){const arm=new THREE.Group();arm.rotation.z=k*Math.PI/2;bx(arm,.12,3.6,.08,MAT.timber,0,1.8,0);bx(arm,.8,2.2,.04,MAT.cream,.45,2.3,0);sails.add(arm);}
+    g.add(sails);g.userData.sails=sails;
+    bx(g,.5,.4,.5,MAT.flour,1.6,.2,.9);bx(g,.5,.4,.5,MAT.flour,1.8,.2,1.4);return g;},
+  oilpress(b){const g=new THREE.Group();
+    bx(g,2.4,1.2,1.9,MAT.plaster,-.7,.6,-.9);bx(g,2.5,.1,2.0,MAT.timber,-.7,1.2,-.9);gab(g,2.7,1.7,.75,MAT.tile,1.1,-.7,-.9);bx(g,.55,.9,.06,MAT.door,-1.1,.45,.02);chim(g,.35,1.9,-1.0,.7);
+    // torchio a vite con la grande trave, anfore e orci d'olio
+    bx(g,.12,1.4,.12,MAT.log,1.2,.7,1.0);bx(g,.12,1.4,.12,MAT.log,1.9,.7,1.0);bx(g,.9,.14,.14,MAT.log,1.55,1.4,1.0);bx(g,2.0,.12,.14,MAT.log,1.1,1.0,1.0);
+    cyl(g,.35,.4,.3,10,MAT.timber,1.55,.15,1.0);
+    cyl(g,.22,.28,.55,10,MAT.stone,2.7,.28,.6);cyl(g,.22,.28,.55,10,MAT.stone,2.7,.28,1.2);cyl(g,.2,.26,.5,10,MAT.stone,.4,.25,1.3);
+    return g;},
   papermill(b){const g=new THREE.Group();
     bx(g,2.6,1.2,2.0,MAT.plaster,-.8,.6,-1.0);bx(g,2.7,.1,2.1,MAT.timber,-.8,1.2,-1.0);gab(g,2.9,1.8,.8,MAT.tile,1.1,-.8,-1.0);bx(g,.6,.9,.06,MAT.door,-1.2,.45,.02);
     // ruota ad acqua, pila degli stracci e fogli di carta stesi ad asciugare
@@ -1930,6 +1945,8 @@ const TOOLS=[
   {id:'dairy',label:'Caseificio',key:'',hint:"Serve un ovile con i pastori vicino: il latte e il sale diventano formaggio. Il formaggio sfama le case come le conserve."},
   {id:'brewery',label:'Birrificio',key:'',hint:"Con il grano in eccedenza (oltre la riserva del mulino) e legna fa 3 birre da 2 grani. La taverna serve un boccale al giorno e rende più contento il vicinato."},
   {id:'apiary',label:'Apiario',key:'',hint:"Dopo l'ovile (Campi, titolo 4). Le arnie danno 2 miele e 1 cera per ciclo (non con il gelo). Il miele è cibo di riserva e il birrificio ne fa idromele."},
+  {id:'windmill',label:'Mulino a vento',key:'',hint:"Campi, titolo 4 (dopo il mulino). Macina senza acqua: 3 grano → 2 farina (il mulino ad acqua non spreca nulla, ma va sul fiume). Aumenta anche la scorta di farina."},
+  {id:'oilpress',label:'Frantoio',key:'',hint:"Campi, titolo 5 (dopo il mulino a vento). Il frantoiano spreme 3 grano in eccedenza (semi di lino e colza dai campi) e ne ricava 2 olio. L'olio alimenta le lampade come le candele: conta per la luce del paese (si consuma 1 ogni 8 abitanti al giorno, dopo le candele)."},
   {id:'papermill',label:'Cartiera',key:'',hint:"Sulla riva di un lago o di un fiume (Tessile e cuoio, titolo 6, dopo il tessitore). Il cartaio pesta gli stracci (1 tessuto) con la ruota ad acqua e ne ricava 3 fogli di carta. I fogli (carta e pergamena) si consumano (1 ogni 15 abitanti al giorno): con fogli per il 20% degli abitanti la scuola insegna fino al 40% più in fretta e lo scriptorium dà il 50% di Favori in più."},
   {id:'parchmenter',label:'Pergamenaio',key:'',hint:"Dopo la conceria (Tessile e cuoio, titolo 6). Il pergamenaio fa 3 fogli di pergamena da 2 pelli + 1 calce del calcinaio. La pergamena vale come la carta per la scuola e lo scriptorium (si consuma prima la carta)."},
   {id:'soapery',label:'Bottega del saponaio',key:'',hint:"Dopo l'ospizio (Chiesa e Curia, titolo 4). Il saponaio fa 3 saponi da 1 potassa (la cenere della carbonaia, 1 ogni 3 cicli) + 1 sego (macellaio). Il sapone si consuma (1 ogni 12 abitanti al giorno): con sapone per il 25% degli abitanti il rischio di ammalarsi scende fino al 40%."},
@@ -1987,7 +2004,7 @@ const CATS=[
   {id:'tools',label:'Strumenti',ids:['select','pan','demolish']},
   {id:'zone',label:'Zone e strade',ids:['d1','d2','d3','d4','nocut','cutok','d5','d6','undistrict','road']},
   {id:'prod',label:'Produzione',ids:['wood','quarry','mine','forester','granary','mill']},
-  {id:'shop',label:'Botteghe',subs:[['Cibo',['butcher','smokehouse','dairy','brewery','winery','bakery','fisher','hunter','apiary','sheepfold']],['Legno e pietra',['carpenter','sawmill','shipyard','cooper','wheelwright','mason','claypit','brickworks','limekiln','saltworks','charcoal']],['Metalli',['smithy','hammer','smelter','blastfurnace']],['Tessuti e cuoio',['spinnery','weaver','tailor','retting','ropewalk','dyehouse','fullery','papermill','parchmenter','tannery','cobbler','mercery']],['Vetro e vasi',['potter','glassworks','chandler','soapery']]],ids:['papermill','parchmenter','hammer','blastfurnace','spinnery','potter','glassworks','carpenter','sawmill','shipyard','apiary','chandler','soapery','fullery','cooper','wheelwright','mason','claypit','brickworks','limekiln','saltworks','butcher','smokehouse','dairy','brewery','winery','tannery','cobbler','smithy','bakery','sheepfold','charcoal','smelter','retting','ropewalk','dyehouse','weaver','tailor','fisher','hunter','mercery']},
+  {id:'shop',label:'Botteghe',subs:[['Cibo',['butcher','smokehouse','dairy','brewery','winery','bakery','fisher','hunter','apiary','sheepfold','windmill','oilpress']],['Legno e pietra',['carpenter','sawmill','shipyard','cooper','wheelwright','mason','claypit','brickworks','limekiln','saltworks','charcoal']],['Metalli',['smithy','hammer','smelter','blastfurnace']],['Tessuti e cuoio',['spinnery','weaver','tailor','retting','ropewalk','dyehouse','fullery','papermill','parchmenter','tannery','cobbler','mercery']],['Vetro e vasi',['potter','glassworks','chandler','soapery']]],ids:['windmill','oilpress','papermill','parchmenter','hammer','blastfurnace','spinnery','potter','glassworks','carpenter','sawmill','shipyard','apiary','chandler','soapery','fullery','cooper','wheelwright','mason','claypit','brickworks','limekiln','saltworks','butcher','smokehouse','dairy','brewery','winery','tannery','cobbler','smithy','bakery','sheepfold','charcoal','smelter','retting','ropewalk','dyehouse','weaver','tailor','fisher','hunter','mercery']},
   {id:'serv',label:'Servizi',ids:['store','well','dowse','school','infirmary','surgeon','inn','tavern','hall','taxoffice']},
   {id:'sacred',label:'Chiesa',ids:['chapel','church','parish','abbey','cathedral']},
   {id:'deco',label:'Decorazioni',ids:['plaza','flowers','statue']},
@@ -2027,6 +2044,7 @@ salt:'<path class="a" d="M4 26 12 12l5 8 4-5 7 11Z"/>',
 pot:'<path class="a" d="M10 8h12v3c5 3 5 14-2 17h-8c-7-3-7-14-2-17Z"/>',
 glass:'<path class="a" d="M10 5h12l-2 10c0 3-2 4-4 4s-4-1-4-4Z"/><path class="s" d="M16 19v8M11 27h10"/>',
 candle:'<rect class="a" x="12" y="13" width="8" height="15"/><path class="a" d="M16 4c3 3 3 6 0 8-3-2-3-5 0-8Z"/>',
+drop:'<path class="a" d="M16 4c6 8 9 12 9 17a9 9 0 0 1-18 0c0-5 3-9 9-17Z"/>',
 scroll:'<path class="a" d="M8 6h14a3 3 0 0 1 3 3v15H11a3 3 0 0 1-3-3Z"/><path class="s" d="M12 12h9M12 17h9M25 24a3 3 0 0 1-3 3H8"/>',
 soap:'<rect class="a" x="5" y="12" width="22" height="12" rx="3"/><circle class="s" cx="10" cy="7" r="2.5"/><circle class="s" cx="17" cy="5" r="2"/>',
 cloth:'<path class="a" d="M6 6h20v20H6Z"/><path class="s" d="M6 12h20M6 18h20M6 24h20M12 6v20M18 6v20"/>',
@@ -2074,7 +2092,7 @@ ICG.skull='<path class="a" d="M6 14c0-6 4-10 10-10s10 4 10 10c0 3-2 5-4 6v6H10v-
 ICG.swap='<path class="s" d="M5 11h20M20 6l5 5-5 5M27 21H7M12 16l-5 5 5 5"/>';
 const ICMAP={spinnery:'rope',hammer:'hammer',blastfurnace:'flame',select:'cursor',pan:'hand',demolish:'hammer',d1:'house',d2:'wheat',d3:'stall',d4:'tree',d5:'sheep',d6:'houses',nocut:'treeno',cutok:'axe',undistrict:'x',road:'road',
 wood:'axe',quarry:'rocks',forester:'tree',mine:'pick',granary:'silo',mill:'windmill',
-potter:'pot',claypit:'pot',glassworks:'glass',carpenter:'hammer',sawmill:'saw',shipyard:'ship',apiary:'hive',chandler:'candle',soapery:'soap',papermill:'scroll',parchmenter:'scroll',fullery:'tub',cooper:'barrel',wheelwright:'wheel',mason:'bricks',brickworks:'bricks',limekiln:'flame',saltworks:'salt',butcher:'meat',smokehouse:'smoke',dairy:'cheese',brewery:'mug',winery:'barrel',tannery:'hide',cobbler:'shoe',smithy:'anvil',bakery:'loaf',sheepfold:'sheep',charcoal:'flame',smelter:'flame',retting:'wheat',ropewalk:'rope',dyehouse:'drop',weaver:'cloth',tailor:'needle',fisher:'fish',hunter:'bow',mercery:'cloth',
+potter:'pot',claypit:'pot',glassworks:'glass',carpenter:'hammer',sawmill:'saw',shipyard:'ship',apiary:'hive',chandler:'candle',soapery:'soap',windmill:'wheat',oilpress:'drop',papermill:'scroll',parchmenter:'scroll',fullery:'tub',cooper:'barrel',wheelwright:'wheel',mason:'bricks',brickworks:'bricks',limekiln:'flame',saltworks:'salt',butcher:'meat',smokehouse:'smoke',dairy:'cheese',brewery:'mug',winery:'barrel',tannery:'hide',cobbler:'shoe',smithy:'anvil',bakery:'loaf',sheepfold:'sheep',charcoal:'flame',smelter:'flame',retting:'wheat',ropewalk:'rope',dyehouse:'drop',weaver:'cloth',tailor:'needle',fisher:'fish',hunter:'bow',mercery:'cloth',
 store:'chest',well:'well',dowse:'dowse',school:'book',infirmary:'cross',surgeon:'cross',inn:'bed',tavern:'mug',hall:'hall',taxoffice:'coins',
 chapel:'chapel',church:'church',parish:'church',abbey:'abbey',cathedral:'cathedral',plaza:'fountain',flowers:'flowers',statue:'statue',swing:'swing',washhouse:'tub',games:'dice',carousel:'carousel',
 watchtower:'tower',barracks:'swords',armory:'shield',bowyer:'bow',stable:'horseshoe'};
@@ -2185,6 +2203,8 @@ function refreshSel(){
       glassworks:`Un vetraio fonde 2 pietra + 1 potassa + 1 carbone (o 3 legni) in 2 vetri ogni ${spec.t} s. Vetri ${S.stock.glass|0}/${Sim.GLASS_CAP} · potassa ${S.stock.potash|0}. Case con vetrate: ${[...Sim.buildings().values()].filter(x=>x.glazed).length}.`,
       potter:`Un vasaio cuoce 3 stoviglie con 2 argilla e 1 carbone (o 3 legni) ogni ${spec.t} s. Argilla ${S.stock.clay|0} · stoviglie ${S.stock.pots|0}/${Sim.POT_CAP}. Copertura del paese: ${Math.round(Sim.potCover()*100)}% (benessere fino a +${Sim.POT_JOY}).`,
       fullery:`Un follatore trasforma 1 tessuto + 1 argilla in 1 panno follato ogni ${spec.t} s (il sarto ne ricava 3 abiti invece di 2). Panni pronti ${b.out&&b.out.fulled|0} · argilla ${S.stock.clay|0}.`,
+      windmill:`Il mulino a vento macina 3 grano in 2 farina ogni ${spec.t} s, senza bisogno d'acqua. Grano ${S.stock.grain|0} · farina ${S.stock.flour|0}.`,
+      oilpress:`Un frantoiano spreme 3 grano in eccedenza in 2 olio ogni ${spec.t} s. Grano ${S.stock.grain|0} · olio ${S.stock.oil|0}/${Sim.OIL_CAP}. Luce del paese (candele e olio): ${Math.round(Sim.candleCover()*100)}%.`,
       papermill:`Un cartaio fa 3 fogli di carta da 1 tessuto ogni ${spec.t} s. Carta ${S.stock.paper|0}/${Sim.PAPER_CAP} · pergamena ${S.stock.parchment|0}. Copertura del paese: ${Math.round(Sim.writeCover()*100)}% (scuola più rapida, più Favori dallo scriptorium).`,
       parchmenter:`Un pergamenaio fa 3 fogli di pergamena da 2 pelli e 1 calce ogni ${spec.t} s. Pelli ${S.stock.hides|0} · calce ${S.stock.lime|0} · pergamena ${S.stock.parchment|0}/${Sim.PARCH_CAP}. Copertura del paese: ${Math.round(Sim.writeCover()*100)}%.`,
       soapery:`Un saponaio fa 3 saponi con 1 potassa e 1 sego ogni ${spec.t} s. Potassa ${S.stock.potash|0} · sego ${S.stock.tallow|0} · sapone ${S.stock.soap|0}/${Sim.SOAP_CAP}. Copertura del paese: ${Math.round(Sim.soapCover()*100)}% (rischio di malattia fino a −${Math.round(Sim.SOAP_RED*100)}%).`,
@@ -2291,7 +2311,7 @@ function refreshSel(){
 }
 function selB(){return sel&&Sim.buildings().get(sel);}
 // v36: pannello di accettazione e massimali di Magazzino e Granaio (le righe si creano una volta per edificio, poi si aggiornano solo i numeri)
-const STKNAME={weapons:'Armi',wood:'Legno',stone:'Pietra',iron:'Ferro',planks:'Assi',tools:'Attrezzi',cloth:'Tessuto',clothes:'Abiti',rope:'Corde',charcoal:'Carbone',bars:'Barre di ferro',clay:'Argilla',bricks:'Mattoni',lime:'Calce',salt:'Sale',hides:'Pelli',leather:'Cuoio',shoes:'Scarpe',barrels:'Botti',pitch:'Pece',wax:'Cera',potash:'Potassa',pots:'Stoviglie',glass:'Vetro',horses:'Cavalli',tallow:'Sego',soap:'Sapone',paper:'Carta',parchment:'Pergamena',candles:'Candele',honey:'Miele',mead:'Idromele',boats:'Barche',barges:'Chiatte',carts:'Carri',cured:'Conserve',cheese:'Formaggio',beer:'Birra',wine:'Vino',grain:'Grano',flour:'Farina',bread:'Pane',fish:'Pesce',meat:'Carne'};
+const STKNAME={weapons:'Armi',wood:'Legno',stone:'Pietra',iron:'Ferro',planks:'Assi',tools:'Attrezzi',cloth:'Tessuto',clothes:'Abiti',rope:'Corde',charcoal:'Carbone',bars:'Barre di ferro',clay:'Argilla',bricks:'Mattoni',lime:'Calce',salt:'Sale',hides:'Pelli',leather:'Cuoio',shoes:'Scarpe',barrels:'Botti',pitch:'Pece',wax:'Cera',potash:'Potassa',pots:'Stoviglie',glass:'Vetro',horses:'Cavalli',tallow:'Sego',soap:'Sapone',oil:'Olio',paper:'Carta',parchment:'Pergamena',candles:'Candele',honey:'Miele',mead:'Idromele',boats:'Barche',barges:'Chiatte',carts:'Carri',cured:'Conserve',cheese:'Formaggio',beer:'Birra',wine:'Vino',grain:'Grano',flour:'Farina',bread:'Pane',fish:'Pesce',meat:'Carne'};
 // v85: l'elenco delle merci di Magazzino e Granaio è diviso in gruppi che si comprimono ed espandono (lo stato si ricorda tra una selezione e l'altra)
 const STK_GROUPS=[['Materiali da costruzione',['wood','stone','planks','clay','bricks','lime','salt']],['Metalli e armi',['iron','bars','tools','weapons']],['Tessuti, pelli e corde',['cloth','clothes','rope','hides','leather','shoes']],['Cibo',['grain','flour','bread','fish','meat','game','cured','cheese','beer','wine']]];
 const stkClosed={};

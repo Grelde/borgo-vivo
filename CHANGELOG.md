@@ -1,5 +1,12 @@
 # Changelog
 
+## v124 – 2026-11-29
+Filiera nuova: Mulino a vento e Frantoio.
+- **Mulino a vento** (Campi, titolo 4, dopo il mulino): macina senza acqua, ma rende meno: 3 grano → 2 farina. Aumenta anche la capienza della farina.
+- **Frantoio** (Campi, titolo 5, dopo il mulino a vento): 3 grano in eccedenza (semi di lino e colza) → 2 **olio**. L'olio fa luce come le candele (conta nella copertura; si consumano prima le candele, poi l'olio).
+- Olio nel Magazzino; modelli 3D (il mulino a vento ha le pale che girano), schede e icone. Test: `tests/mulinovento.js`.
+- Non verificato in un browser WebGL (modelli 3D e schede).
+
 ## v123 – 2026-11-29
 Filiera nuova: carta e pergamena (Cartiera e Pergamenaio).
 - **Cartiera** (sull'acqua; Tessile e cuoio, titolo 6, dopo il tessitore): 1 tessuto (stracci) → 3 fogli di **carta**. **Pergamenaio** (Tessile e cuoio, titolo 6, dopo la conceria): 2 pelli + 1 calce → 3 fogli di **pergamena**.
