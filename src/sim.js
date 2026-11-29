@@ -51,6 +51,8 @@ const BT={
   apiary:{name:'Apiario',w:5,h:5,cost:{wood:10,stone:0,planks:2},time:9,slots:1,want:1},
   chandler:{name:'Bottega del ceraiolo',w:5,h:5,cost:{wood:10,stone:2,planks:2},time:10,slots:2,want:1},
   soapery:{name:'Bottega del saponaio',w:5,h:5,cost:{wood:10,stone:4,planks:2},time:10,slots:1,want:1},
+  papermill:{name:'Cartiera',w:6,h:6,cost:{wood:14,stone:6,planks:3},time:11,slots:2,want:1,need:'water'},
+  parchmenter:{name:'Pergamenaio',w:5,h:5,cost:{wood:10,stone:4,planks:2},time:9,slots:1,want:1},
   fullery:{name:'Follone',w:6,h:6,cost:{wood:14,stone:8,planks:2},time:11,slots:2,want:1,need:'water'},
   potter:{name:'Bottega del vasaio',w:6,h:6,cost:{wood:12,stone:4,bricks:2},time:10,slots:2,want:1},
   glassworks:{name:'Vetreria',w:6,h:6,cost:{wood:14,stone:10,bricks:4},time:13,slots:2,want:1},
@@ -137,7 +139,7 @@ const DIS={
   flux:{n:'Dissenteria',dur:[30,60],mort:0.0007},
   plague:{n:'Peste',dur:[70,120],mort:0.0035}
 };
-const TRADENAME={granary:'granaiolo',wood:'taglialegna',quarry:'cavatore',mine:'minatore',forester:'guardaboschi',farm:'contadino',store:'magazziniere',mill:'mugnaio',school:'maestro',inn:'oste',sheepfold:'pastore',infirmary:'erborista',carpenter:'falegname',mason:'muratore',smithy:'fabbro',bakery:'panettiere',weaver:'tessitore',tailor:'sarto',fisher:'pescatore',hunter:'cacciatore',tavern:'taverniere',hall:'musicante',mercery:'merciaio',claypit:'argillaio',brickworks:'fornaciaio',limekiln:'calcinaio',saltworks:'salinaro',tannery:'conciatore',hammer:'magliatore',blastfurnace:'fonditore',spinnery:'filatore',stable:'maniscalco',glassworks:'vetraio',potter:'vasaio',fullery:'follatore',soapery:'saponaio',apiary:'apicoltore',chandler:'ceraiolo',shipyard:'calafato',armory:'armaiolo',bowyer:'arcaio',sawmill:'segantino',cooper:'bottaio',wheelwright:'carradore',cobbler:'calzolaio',butcher:'macellaio',smokehouse:'affumicatore',dairy:'casaro',brewery:'birraio',winery:'vinaio',retting:'maceratore',ropewalk:'cordaio',dyehouse:'tintore',charcoal:'carbonaio',smelter:'fonditore',barracks:'guerriero',surgeon:'cerusico',taxoffice:'esattore',chapel:'cappellano',church:'prete',parish:'parroco',abbey:'monaco',cathedral:'canonico'};
+const TRADENAME={granary:'granaiolo',wood:'taglialegna',quarry:'cavatore',mine:'minatore',forester:'guardaboschi',farm:'contadino',store:'magazziniere',mill:'mugnaio',school:'maestro',inn:'oste',sheepfold:'pastore',infirmary:'erborista',carpenter:'falegname',mason:'muratore',smithy:'fabbro',bakery:'panettiere',weaver:'tessitore',tailor:'sarto',fisher:'pescatore',hunter:'cacciatore',tavern:'taverniere',hall:'musicante',mercery:'merciaio',claypit:'argillaio',brickworks:'fornaciaio',limekiln:'calcinaio',saltworks:'salinaro',tannery:'conciatore',hammer:'magliatore',blastfurnace:'fonditore',spinnery:'filatore',stable:'maniscalco',glassworks:'vetraio',potter:'vasaio',fullery:'follatore',soapery:'saponaio',papermill:'cartaio',parchmenter:'pergamenaio',apiary:'apicoltore',chandler:'ceraiolo',shipyard:'calafato',armory:'armaiolo',bowyer:'arcaio',sawmill:'segantino',cooper:'bottaio',wheelwright:'carradore',cobbler:'calzolaio',butcher:'macellaio',smokehouse:'affumicatore',dairy:'casaro',brewery:'birraio',winery:'vinaio',retting:'maceratore',ropewalk:'cordaio',dyehouse:'tintore',charcoal:'carbonaio',smelter:'fonditore',barracks:'guerriero',surgeon:'cerusico',taxoffice:'esattore',chapel:'cappellano',church:'prete',parish:'parroco',abbey:'monaco',cathedral:'canonico'};
 // tratti di carattere (negativi): ogni abitante ne ha al massimo uno; i figli lo ereditano da un genitore con probabilità 35%
 const TRAITS={pigro:{n:'Pigro',d:'Lavora più lentamente e controvoglia.'},cagionevole:{n:'Cagionevole',d:'Si ammala più facilmente.'},brontolone:{n:'Brontolone',d:'Si lamenta di tutto: è sempre meno felice degli altri.'},litigioso:{n:'Litigioso',d:'Litiga con chi vive in casa e ne abbassa la felicità.'}};
 const TRAITK=Object.keys(TRAITS);
@@ -234,7 +236,7 @@ const heldCenter=r=>Math.max(0,S.stock[r]-S.wh[r]-S.xf[r]);
 // Magazzino: materiali da costruzione + prodotti degli artigiani (fabbro, tessitore, sarto). Granaio: cibo che non viene dai giardini (fattorie, mulino, forno, pesca, caccia).
 // Il centro cittadino resta com'era: 80 per ogni materiale, non configurabile. Le scorte restano un contatore per merce (S.stock); la loro suddivisione fra edifici è calcolata da layout().
 const GRAN_TOTAL=1000,ITEM_CAP=100;
-const STORE_KEYS=['wood','stone','iron','planks','tools','cloth','clothes','rope','charcoal','bars','weapons','clay','bricks','lime','salt','hides','leather','shoes','barrels','carts','pitch','boats','barges','wax','candles','potash','tallow','soap','pots','glass','horses'];
+const STORE_KEYS=['wood','stone','iron','planks','tools','cloth','clothes','rope','charcoal','bars','weapons','clay','bricks','lime','salt','hides','leather','shoes','barrels','carts','pitch','boats','barges','wax','candles','potash','tallow','soap','pots','glass','horses','paper','parchment'];
 const GRAN_KEYS=['grain','flour','bread','fish','meat','game','cured','cheese','beer','wine','honey','mead'];
 const CENTER_KEYS=['wood','stone','iron','clay']; // v89: solo materie prime
 const ALLKEYS=STORE_KEYS.concat(GRAN_KEYS);
@@ -531,7 +533,7 @@ function init(sd,mode,diff,opt){
   gate.fill(0);gatedSet.clear();
   occ.fill(0);field.fill(0);lastStep.fill(0);wear.fill(0);plev.fill(0);phit.fill(0);pexp.fill(0);attr.fill(0);sapT.fill(0);
   buildings.clear();stCache=null;villagers=[];vmap.clear();reg.clear();resv.clear();plantResv.clear();nextId=1;guests.length=0;
-  S.t=0;S.horseT=0;S.horseHungry=0;S.glassT=0;S.potT=0;S.potAcc=0;S.soapT=0;S.soapAcc=0;S.candleT=0;S.candleAcc=0;S.cartTrips=0;S.fishN=0;S.boatWear=0;S.bargeTrips=0;S.wtype={spear:0,sword:0,bow:0};S.festA=[];S.fests=0;festSeq=0;S.edicts=EDICT0();S.births=0;S.deaths=0;S.buried=0;S.unburied=0;S.extra={};S.wh={wood:0,stone:0,iron:0};S.xf={wood:0,stone:0,iron:0};S.stock={wood:30,stone:10,iron:0,grain:0,flour:0,planks:0,tools:0,cloth:0,clothes:0,bread:0,fish:0,meat:0,game:0,rope:0,charcoal:0,bars:0,weapons:0,clay:0,bricks:0,lime:0,salt:0,cured:0,cheese:0,beer:0,wine:0,hides:0,leather:0,shoes:0,barrels:0,carts:0,pitch:0,boats:0,barges:0,wax:0,candles:0,honey:0,mead:0,potash:0,tallow:0,soap:0,pots:0,glass:0,horses:0};S.inflight={wood:0,stone:0,iron:0};S.grow=0;S.left=0;S.att={joy:0,unemp:0,a:0,bonus:0};S.pet=[];S.petNext=0;S.petSeq=0;S.petOk=0;S.petNo=0;S.petLate=0;S.arrivedFam=0;S.barters=0;S.helps=0;S.visits=0;S.settled=0;S.season=0;S.year=1;S.frozen=false;acc.a1=0;acc.a05=0;acc.farm=0;acc.attr=99;for(const k in told)delete told[k];
+  S.t=0;S.horseT=0;S.horseHungry=0;S.glassT=0;S.potT=0;S.potAcc=0;S.soapT=0;S.soapAcc=0;S.writeT=0;S.writeAcc=0;S.candleT=0;S.candleAcc=0;S.cartTrips=0;S.fishN=0;S.boatWear=0;S.bargeTrips=0;S.wtype={spear:0,sword:0,bow:0};S.festA=[];S.fests=0;festSeq=0;S.edicts=EDICT0();S.births=0;S.deaths=0;S.buried=0;S.unburied=0;S.extra={};S.wh={wood:0,stone:0,iron:0};S.xf={wood:0,stone:0,iron:0};S.stock={wood:30,stone:10,iron:0,grain:0,flour:0,planks:0,tools:0,cloth:0,clothes:0,bread:0,fish:0,meat:0,game:0,rope:0,charcoal:0,bars:0,weapons:0,clay:0,bricks:0,lime:0,salt:0,cured:0,cheese:0,beer:0,wine:0,hides:0,leather:0,shoes:0,barrels:0,carts:0,pitch:0,boats:0,barges:0,wax:0,candles:0,honey:0,mead:0,potash:0,tallow:0,soap:0,pots:0,glass:0,horses:0,paper:0,parchment:0};S.inflight={wood:0,stone:0,iron:0};S.grow=0;S.left=0;S.att={joy:0,unemp:0,a:0,bonus:0};S.pet=[];S.petNext=0;S.petSeq=0;S.petOk=0;S.petNo=0;S.petLate=0;S.arrivedFam=0;S.barters=0;S.helps=0;S.visits=0;S.settled=0;S.season=0;S.year=1;S.frozen=false;acc.a1=0;acc.a05=0;acc.farm=0;acc.attr=99;for(const k in told)delete told[k];
   S.deathsBy={age:0,cold:0,hunger:0,ill:0};S.plague={on:false,since:0,dead:0};S.inherits=0;S.cured=0;S.sickTot=0;S.moves=0;S.made={};S.delivered=0;S.coins=COINS0;S.fin=mkFin();S.taxDay=-1;S.taxRate='normal';S.ledger={snap:null,rows:[]};S.routes=mkRoutes();S.tradeOpt={sell:true,buy:true};S.tlog=[];S.trade={sold:0,bought:0,visits:0};
   S.story=!!(opt&&opt.story);S.rank=0;S.proj={};S.edp=1;S.chv=1;S.faith=0;S.favors=0;S.favM=0;S.msgs=[];S.raid=raid0();S.wolf=wolf0();S.war=war0();S.rk=0;S.dio=dio0();
   let okT=false,att=0;const base=(sd||7)|0;
@@ -1256,6 +1258,15 @@ function soapTick(){
   S.soapAcc=Math.min(50,(S.soapAcc||0)+villagers.length/SOAP_PER);
   while(S.soapAcc>=1){S.soapAcc--;if(S.stock.soap>=1)S.stock.soap--;}
 }
+// v122: carta e pergamena. La cartiera (sull'acqua) fa 3 fogli di carta da 1 tessuto (stracci), il pergamenaio 3 di pergamena da 2 pelli + 1 calce. I fogli si consumano
+// (1 ogni WRITE_PER abitanti al giorno, prima la carta): con fogli per il WRITE_COVER degli abitanti la scuola insegna fino a +WRITE_EDU più in fretta e lo scriptorium dà più Favori.
+const PAPER_CAP=30,PARCH_CAP=30,WRITE_PER=15,WRITE_COVER=0.2,WRITE_EDU=0.4,WRITE_MONK=0.5;
+const writeCover=()=>{const pop=villagers.length;return pop?Math.min(1,((S.stock.paper||0)+(S.stock.parchment||0))/Math.max(1,pop*WRITE_COVER)):0;};
+function writeTick(){
+  if(S.t<(S.writeT||0))return;S.writeT=S.t+DAY;
+  S.writeAcc=Math.min(50,(S.writeAcc||0)+villagers.length/WRITE_PER);
+  while(S.writeAcc>=1){S.writeAcc--;if(S.stock.paper>=1)S.stock.paper--;else if(S.stock.parchment>=1)S.stock.parchment--;}
+}
 const tallowRoom=()=>S.stock.tallow<TALLOW_CAP&&stockRoom('tallow')>=1;
 const HONEY_CAP=30,WAX_CAP=30,CANDLE_CAP=30,MEAD_CAP=30,CANDLE_PER=8,CANDLE_JOY=2,CANDLE_COVER=0.3;
 const candleCover=()=>{const pop=villagers.length;return pop?Math.min(1,(S.stock.candles||0)/Math.max(1,pop*CANDLE_COVER)):0;};
@@ -1309,6 +1320,8 @@ const WS={
   stable:{t:14,why:'Servono grano in eccedenza nei Granai (oltre la riserva), una barra di ferro e cuoio, o la scuderia è piena',can:b=>S.stock.grain>=GRAIN_KEEP+3&&S.stock.bars>=1&&S.stock.leather>=1&&S.stock.horses<HORSE_CAP&&stockRoom('horses')>=1,run:b=>{S.stock.grain-=3;S.stock.bars--;S.stock.leather--;S.stock.horses=Math.min(HORSE_CAP,S.stock.horses+1);}},
   glassworks:{t:12,why:'Servono pietra, potassa (carbonaia) e combustibile (carbone, o legno in abbondanza) nel magazzino, o il magazzino del vetro è pieno',can:b=>S.stock.stone>=2&&S.stock.potash>=1&&(S.stock.charcoal>=1||S.stock.wood>=30)&&S.stock.glass<GLASS_CAP&&stockRoom('glass')>=2,run:b=>{S.stock.stone-=2;S.stock.potash--;if(S.stock.charcoal>=1)S.stock.charcoal--;else S.stock.wood-=3;S.stock.glass=Math.min(GLASS_CAP,S.stock.glass+2);}},
   potter:{t:10,why:'Servono argilla (cava) e combustibile (carbone, o legno in abbondanza) nel magazzino, o il magazzino delle stoviglie è pieno',can:b=>S.stock.clay>=2&&(S.stock.charcoal>=1||S.stock.wood>=30)&&S.stock.pots<POT_CAP&&stockRoom('pots')>=3,run:b=>{S.stock.clay-=2;if(S.stock.charcoal>=1)S.stock.charcoal--;else S.stock.wood-=3;S.stock.pots=Math.min(POT_CAP,S.stock.pots+3);}},
+  papermill:{t:10,why:'Servono tessuto (stracci dal telaio) nelle vicinanze, o il magazzino della carta è pieno',can:b=>S.stock.paper<PAPER_CAP&&stockRoom('paper')>=3&&!!clothSrc(b),run:b=>{const o=clothSrc(b);if(o){if(o.type==='mercery')o.shelf.cloth--;else o.out.cloth--;S.stock.paper=Math.min(PAPER_CAP,S.stock.paper+3);}}},
+  parchmenter:{t:9,why:'Servono pelli (cacciatore e macellaio) e calce del calcinaio, o il magazzino della pergamena è pieno',can:b=>S.stock.hides>=2&&uncommitted('lime')>=1&&S.stock.parchment<PARCH_CAP&&stockRoom('parchment')>=3,run:b=>{S.stock.hides-=2;S.stock.lime--;S.stock.parchment=Math.min(PARCH_CAP,S.stock.parchment+3);}},
   soapery:{t:10,why:'Servono potassa (carbonaia) e sego (macellaio), o il magazzino del sapone è pieno',can:b=>S.stock.potash>=1&&S.stock.tallow>=1&&S.stock.soap<SOAP_CAP&&stockRoom('soap')>=3,run:b=>{S.stock.potash--;S.stock.tallow--;S.stock.soap=Math.min(SOAP_CAP,S.stock.soap+3);}},
   apiary:{t:12,why:'Con il gelo le api riposano (o i magazzini del miele e della cera sono pieni)',can:b=>!S.frozen&&((S.stock.honey<HONEY_CAP&&stockRoom('honey')>=2)||(S.stock.wax<WAX_CAP&&stockRoom('wax')>=1)),run:b=>{if(S.stock.honey<HONEY_CAP&&stockRoom('honey')>=2)S.stock.honey=Math.min(HONEY_CAP,S.stock.honey+2);if(S.stock.wax<WAX_CAP&&stockRoom('wax')>=1)S.stock.wax++;}},
   chandler:{t:9,why:'Serve cera (apiario) o il magazzino delle candele è pieno',can:b=>S.stock.wax>=1&&S.stock.candles<CANDLE_CAP&&stockRoom('candles')>=3,run:b=>{S.stock.wax--;S.stock.candles=Math.min(CANDLE_CAP,S.stock.candles+3);}},
@@ -2095,7 +2108,7 @@ function updV(v,dt){
     }break;
     case 'tend':
       v.moving=false;v.timer-=dt;if(v.timer<=0)v.state='idle';break;
-    case 'learn':{v.moving=false;const sc=v.sch&&buildings.get(v.sch);{const tc=sc&&sc.workers.length?vmap.get(sc.workers[0]):null;v.edu+=dt*(S.edicts.schoolMandatory?1.6:1)*(1+SK_WORK*(tc?skLevel(tc,'school'):0));}if(!inClass()||!sc||sc.state!=='done'||!sc.workers.length){v.inside=false;v.sd=!(S.edicts.schoolMandatory&&S.ph==='meal');v.sch=null;v.state='idle';}break;}
+    case 'learn':{v.moving=false;const sc=v.sch&&buildings.get(v.sch);{const tc=sc&&sc.workers.length?vmap.get(sc.workers[0]):null;v.edu+=dt*(S.edicts.schoolMandatory?1.6:1)*(1+SK_WORK*(tc?skLevel(tc,'school'):0))*(1+WRITE_EDU*writeCover());}if(!inClass()||!sc||sc.state!=='done'||!sc.workers.length){v.inside=false;v.sd=!(S.edicts.schoolMandatory&&S.ph==='meal');v.sch=null;v.state='idle';}break;}
     case 'draw':v.timer-=dt;if(v.timer<=0){v.n.water=100;v.carry='water';goHomeAfter(v);}break;
     case 'chat':v.moving=false;v.timer-=dt;if(v.timer<=0){v.n.social=100;v.state='idle';}break;
     case 'pray':v.timer-=dt;if(v.timer<=0){v.n.church=100;v.prayT=S.t;goHomeAfter(v);}break;
@@ -3432,7 +3445,7 @@ const PROJ=[
   {id:'dairy',br:'campi',rank:5,req:['sheepfold'],cost:{wood:18,stone:8,coins:30}},{id:'brewery',br:'campi',rank:5,req:['mill'],cost:{wood:20,stone:10,coins:30}},{id:'winery',br:'campi',rank:6,req:['brewery'],cost:{wood:22,stone:12,coins:40}},
   {id:'tannery',br:'tessile',rank:5,cost:{wood:16,stone:8,coins:30}},{id:'cobbler',br:'tessile',rank:6,req:['tannery'],cost:{wood:14,stone:6,coins:40}},
   {id:'sawmill',br:'legno',rank:5,req:['carpenter'],cost:{wood:20,stone:10,coins:30}},{id:'cooper',br:'legno',rank:6,req:['sawmill'],cost:{wood:16,stone:6,coins:30}},{id:'wheelwright',br:'legno',rank:6,req:['sawmill'],cost:{wood:16,stone:8,coins:40}},
-  {id:'dyehouse',br:'tessile',rank:6,req:['retting','weaver'],cost:{wood:20,stone:10,coins:40}},{id:'fullery',br:'tessile',rank:6,req:['weaver'],cost:{wood:20,stone:10,coins:40}},
+  {id:'dyehouse',br:'tessile',rank:6,req:['retting','weaver'],cost:{wood:20,stone:10,coins:40}},{id:'papermill',br:'tessile',rank:6,req:['weaver'],cost:{wood:18,stone:8,coins:30}},{id:'parchmenter',br:'tessile',rank:6,req:['tannery'],cost:{wood:14,stone:6,coins:25}},{id:'fullery',br:'tessile',rank:6,req:['weaver'],cost:{wood:20,stone:10,coins:40}},
   {id:'swing',br:'vita',rank:2,cost:{wood:8}},{id:'washhouse',br:'vita',rank:2,req:['well'],cost:{wood:8,stone:6}},
   {id:'games',br:'vita',rank:3,req:['swing'],cost:{wood:16,stone:8}},{id:'carousel',br:'vita',rank:5,req:['games'],cost:{wood:30,stone:12,coins:50}},
   {id:'flowers',br:'vita',rank:6,req:['plaza'],cost:{wood:4,coins:10}},{id:'statue',br:'vita',rank:6,req:['plaza'],cost:{stone:16,coins:50}},
@@ -4030,7 +4043,7 @@ const WAGE_SEC=DAY*0.2,TAX_MARGIN=1.5,TAX_THRIFT=0.2;
 // chi non sa leggere e scrivere (non ha fatto la scuola) in un lavoro da istruiti prende lo stipendio da artigiano. Finché il paese non è una Città paga il Re;
 // dal titolo di Città (CITY_RANK) pagano gli stipendi le casse del paese; se non bastano il resto diventa un arretrato della famiglia (b.owed, al massimo WAGE_OWE_CAP).
 const WAGE_JOB={wood:1,quarry:1,mine:1,forester:1,farm:1,sheepfold:1,fisher:1,hunter:1,store:1,mill:1,charcoal:1,retting:1,claypit:1,limekiln:1,saltworks:1,
-  carpenter:2,mason:2,butcher:2,hammer:2,blastfurnace:2,spinnery:2,stable:2,glassworks:2,potter:2,fullery:2,soapery:2,apiary:2,chandler:2,shipyard:2,armory:2,bowyer:2,sawmill:2,cooper:2,wheelwright:2,tannery:2,cobbler:2,smokehouse:2,dairy:2,brewery:2,winery:2,brickworks:2,smithy:2,bakery:2,weaver:2,tailor:2,ropewalk:2,dyehouse:2,smelter:2,inn:2,tavern:2,hall:2,barracks:2,
+  carpenter:2,mason:2,butcher:2,hammer:2,blastfurnace:2,spinnery:2,stable:2,glassworks:2,potter:2,fullery:2,soapery:2,papermill:2,parchmenter:2,apiary:2,chandler:2,shipyard:2,armory:2,bowyer:2,sawmill:2,cooper:2,wheelwright:2,tannery:2,cobbler:2,smokehouse:2,dairy:2,brewery:2,winery:2,brickworks:2,smithy:2,bakery:2,weaver:2,tailor:2,ropewalk:2,dyehouse:2,smelter:2,inn:2,tavern:2,hall:2,barracks:2,
   school:3,infirmary:3,mercery:3,taxoffice:3,chapel:3,church:3,parish:3,abbey:3,cathedral:3};
 const EDU_JOBS=new Set(['school','infirmary','mercery','taxoffice','chapel','church','parish','abbey','cathedral']),WAGE_UNLETTERED=2,CITY_RANK=6,WAGE_OWE_CAP=21;
 const wageJob=type=>WAGE_JOB[type]||WAGE;
@@ -4396,7 +4409,7 @@ function dioTick(){
   }
   // Favori dei monaci dell'abbazia: si sommano alla frazione della Curia (`S.favM`, v94)
   {let monks=0;for(const b of buildings.values())if(b.type==='abbey'&&b.state==='done')monks+=b.workers.length;
-   if(monks){S.favM+=monks*MONK_FAVOR*(owns('c_scriptorium')?SCRIPT_MULT:1)/DAY;while(S.favM>=1){S.favM-=1;S.favors++;}}}
+   if(monks){S.favM+=monks*MONK_FAVOR*(owns('c_scriptorium')?SCRIPT_MULT*(1+WRITE_MONK*writeCover()):1)/DAY;while(S.favM>=1){S.favM-=1;S.favors++;}}}
 }
 // v108: ogni 12 giorni (due volte l'anno) il vescovo visita il paese se c'è un edificio sacro servito. Giudica tre cose: ogni edificio sacro ha il suo religioso,
 // i morti sono sepolti (S.unburied===0) e la Fede è almeno 30. Ogni voto positivo vale 1 Favore (+1 con tutti e tre al titolo 5 o più); con un solo voto la Diocesi si raffredda.
@@ -4532,7 +4545,7 @@ function decay(){
     if(L>0&&now>=pexp[i]){const nl=L-1;plev[i]=nl;phit[i]=0;pexp[i]=nl>0?now+DUR[nl]:0;any=true;}
   }
   if(any)hooks.ground();
-  maintTick();drinkTick();shoeTick();candleTick();soapTick();potTick();glassTick();horseTick();
+  maintTick();drinkTick();shoeTick();candleTick();soapTick();writeTick();potTick();glassTick();horseTick();
 }
 function step(dt){
   S.t+=dt;countBuilders();
@@ -4605,7 +4618,7 @@ function roleText(v){
   }
   if(v.child)return v.age<6?'Gioca in giardino':'Gioca';
   const b=v.job&&buildings.get(v.job);
-  if(b){const R={granary:'Granaiolo',school:'Maestro',inn:'Oste',sheepfold:'Pastore',wood:'Taglialegna',quarry:'Cavatore',mine:'Minatore',forester:'Guardaboschi',mill:'Mugnaio',farm:'Contadino',store:'Magazziniere',infirmary:'Erborista',carpenter:'Falegname',mason:'Muratore',smithy:'Fabbro',bakery:'Panettiere',weaver:'Tessitore',tailor:'Sarto',fisher:'Pescatore',hunter:'Cacciatore',tavern:'Taverniere',hall:'Musicante',mercery:'Merciaio',retting:'Maceratore',ropewalk:'Cordaio',dyehouse:'Tintore',charcoal:'Carbonaio',smelter:'Fonditore',claypit:'Argillaio',brickworks:'Fornaciaio',limekiln:'Calcinaio',saltworks:'Salinaro',tannery:'Conciatore',hammer:'Magliatore',blastfurnace:'Fonditore',spinnery:'Filatore',stable:'Maniscalco',glassworks:'Vetraio',potter:'Vasaio',fullery:'Follatore',soapery:'Saponaio',apiary:'Apicoltore',chandler:'Ceraiolo',shipyard:'Calafato',armory:'Armaiolo',bowyer:'Arcaio',sawmill:'Segantino',cooper:'Bottaio',wheelwright:'Carradore',cobbler:'Calzolaio',butcher:'Macellaio',smokehouse:'Affumicatore',dairy:'Casaro',brewery:'Birraio',winery:'Vinaio',barracks:'Guerriero',surgeon:'Cerusico',taxoffice:'Esattore',chapel:'Prete',church:'Prete',parish:'Prete',abbey:'Monaco',cathedral:'Prete'};if(R[b.type])return R[b.type]+(v.loan?' (in prestito)':'');}
+  if(b){const R={granary:'Granaiolo',school:'Maestro',inn:'Oste',sheepfold:'Pastore',wood:'Taglialegna',quarry:'Cavatore',mine:'Minatore',forester:'Guardaboschi',mill:'Mugnaio',farm:'Contadino',store:'Magazziniere',infirmary:'Erborista',carpenter:'Falegname',mason:'Muratore',smithy:'Fabbro',bakery:'Panettiere',weaver:'Tessitore',tailor:'Sarto',fisher:'Pescatore',hunter:'Cacciatore',tavern:'Taverniere',hall:'Musicante',mercery:'Merciaio',retting:'Maceratore',ropewalk:'Cordaio',dyehouse:'Tintore',charcoal:'Carbonaio',smelter:'Fonditore',claypit:'Argillaio',brickworks:'Fornaciaio',limekiln:'Calcinaio',saltworks:'Salinaro',tannery:'Conciatore',hammer:'Magliatore',blastfurnace:'Fonditore',spinnery:'Filatore',stable:'Maniscalco',glassworks:'Vetraio',potter:'Vasaio',fullery:'Follatore',soapery:'Saponaio',papermill:'Cartaio',parchmenter:'Pergamenaio',apiary:'Apicoltore',chandler:'Ceraiolo',shipyard:'Calafato',armory:'Armaiolo',bowyer:'Arcaio',sawmill:'Segantino',cooper:'Bottaio',wheelwright:'Carradore',cobbler:'Calzolaio',butcher:'Macellaio',smokehouse:'Affumicatore',dairy:'Casaro',brewery:'Birraio',winery:'Vinaio',barracks:'Guerriero',surgeon:'Cerusico',taxoffice:'Esattore',chapel:'Prete',church:'Prete',parish:'Prete',abbey:'Monaco',cathedral:'Prete'};if(R[b.type])return R[b.type]+(v.loan?' (in prestito)':'');}
   if(v.cleric&&!b)return (v.cleric==='monk'?'Monaco':'Prete')+' in attesa di un edificio sacro';
   if(v.loan)return 'Senza posto: troppa merce ('+TRADENAME[v.loan]+')';
   const h=v.home&&buildings.get(v.home);
@@ -4699,7 +4712,7 @@ function importState(d){
   else{const R2=mulberry((Math.imul(d.seed|0,2246822519)^0x9e3779b9)>>>0);genAquifers(R2);aqK.set(aq);} // salvataggio precedente alla v76: le falde si ricreano dal seme (la fertilità si ricava da sola, v69); le falde sono tutte note e i pozzi già costruiti restano dove sono
   for(const k of Object.keys(S))delete S[k];
   Object.assign(S,Sx);lastStep.fill(S.t||0);
-  S.extra=(S.extra&&typeof S.extra==='object')?S.extra:{};S.edicts=Object.assign(EDICT0(),S.edicts);S.stock=Object.assign({wood:0,stone:0,iron:0,grain:0,flour:0,planks:0,tools:0,cloth:0,clothes:0,bread:0,fish:0,meat:0,game:0,rope:0,charcoal:0,bars:0,weapons:0,clay:0,bricks:0,lime:0,salt:0,cured:0,cheese:0,beer:0,wine:0,hides:0,leather:0,shoes:0,barrels:0,carts:0,pitch:0,boats:0,barges:0,wax:0,candles:0,honey:0,mead:0,potash:0,tallow:0,soap:0,pots:0,glass:0,horses:0},S.stock);
+  S.extra=(S.extra&&typeof S.extra==='object')?S.extra:{};S.edicts=Object.assign(EDICT0(),S.edicts);S.stock=Object.assign({wood:0,stone:0,iron:0,grain:0,flour:0,planks:0,tools:0,cloth:0,clothes:0,bread:0,fish:0,meat:0,game:0,rope:0,charcoal:0,bars:0,weapons:0,clay:0,bricks:0,lime:0,salt:0,cured:0,cheese:0,beer:0,wine:0,hides:0,leather:0,shoes:0,barrels:0,carts:0,pitch:0,boats:0,barges:0,wax:0,candles:0,honey:0,mead:0,potash:0,tallow:0,soap:0,pots:0,glass:0,horses:0,paper:0,parchment:0},S.stock);
   for(const k of ['wh','xf','inflight'])S[k]=Object.assign({wood:0,stone:0,iron:0},S[k]);
   S.coins=Number.isFinite(S.coins)?S.coins:COINS0;S.fin=Object.assign(mkFin(),S.fin);if(!TAX_RATES[S.taxRate])S.taxRate='normal';if(!S.ledger||!Array.isArray(S.ledger.rows))S.ledger={snap:null,rows:[]};S.taxDay=Number.isFinite(S.taxDay)?S.taxDay:-1;{const rt=Array.isArray(S.routes)?S.routes:[];S.routes=mkRoutes().map(r=>Object.assign(r,rt.find(x=>x&&x.id===r.id)||{}));}S.tradeOpt=Object.assign({sell:true,buy:true},S.tradeOpt);S.tlog=Array.isArray(S.tlog)?S.tlog:[];S.trade=Object.assign({sold:0,bought:0,visits:0},S.trade);
   {const d0=dio0();if(!S.dio||typeof S.dio!=='object')S.dio=d0;else for(const k in d0)if(S.dio[k]===undefined)S.dio[k]=d0[k];
@@ -4732,9 +4745,9 @@ return {MERGE_COST,capOf,MERGE_CAP,LV_JOY,FAIR_GUESTS,FAIR_FAVOR,FAIR_COIN_BASE,
   reg,DIS,TRADENAME,TRAITS,needsOf,commuteOf,COMMUTE_OK,NEEDS,NEED_LOW,skLevel,SKNAME,XPL,SKMAX,fuelNeed,dateStr,
   WS,PROD,FUN,OUTCAP,PLANK_CAP,SHELFCAP,MERC,costOf,siteReady,FEST,callFest,cancelFest,
   TOWNS,ROUTE_IDS,TGN,T_KEEP,T_TARGET,VISIT_CAP,CARAVAN_GAP,COINS0,BUY_SHARE,WAGE_JOB,EDU_JOBS,CITY_RANK,WAGE_OWE_CAP,wageJob,wageOf,wagePayer,TAX_TABLE,TAX_WEEK,TAX_POUCH,WAGE,WAGE_SEC,SILVER_GOLD,TAX_MARGIN,MSELL,MSELL_KEEP,MSELL_LIM,taxOf,joyOf,TAX_RATES,TAX_JOY,setTaxRate,taxForecast,ledgerTick,money,taxActive,taxStats,taxDue,taxRefuses,merceryTakes,merceryBuy,merceryBuyer,jobless,kingJob,cityMakes,unlockRoute,setTradeOpt,tradeStatus,surplusOf,demandOf,needAll,
-  setFarmCrop,fibreCrop,sinkOf,CHAR_CAP,BAR_CAP,CLAY_CAP,BRICK_CAP,LIME_CAP,MATS,BAND,HORSE_CAP,HORSE_FEED,HORSE_DEF,GLASS_CAP,GLASS_PER_DAY,GLASS_JOY,POT_CAP,POT_PER,POT_COVER,POT_JOY,potCover,POTASH_CAP,TALLOW_CAP,SOAP_CAP,SOAP_PER,SOAP_COVER,SOAP_RED,soapCover,HONEY_CAP,WAX_CAP,CANDLE_CAP,MEAD_CAP,CANDLE_PER,CANDLE_JOY,CANDLE_COVER,candleCover,PITCH_CAP,BOAT_CAP,BARGE_CAP,BOAT_FISH,BOAT_TRIPS,BARGE_VISIT,BARGE_TRIPS,BARREL_CAP,CART_CAP,CART_AUX,CART_TRIPS,haulCap,HIDE_CAP,LEATHER_CAP,SHOE_CAP,shoeCover,SALT_CAP,CURED_CAP,CHEESE_CAP,BEER_CAP,WINE_CAP,MILK_CAP,MEAT_KEEP,FISH_KEEP,GRAIN_KEEP,retInfo,RET_CAP,DIFFS,diffOf,maintStats,condOf,condLabel,maintainable,REPAIR_BELOW,WORN_AT,
+  setFarmCrop,fibreCrop,sinkOf,CHAR_CAP,BAR_CAP,CLAY_CAP,BRICK_CAP,LIME_CAP,MATS,BAND,HORSE_CAP,HORSE_FEED,HORSE_DEF,GLASS_CAP,GLASS_PER_DAY,GLASS_JOY,POT_CAP,POT_PER,POT_COVER,POT_JOY,potCover,POTASH_CAP,TALLOW_CAP,SOAP_CAP,SOAP_PER,SOAP_COVER,SOAP_RED,soapCover,PAPER_CAP,PARCH_CAP,WRITE_PER,WRITE_COVER,WRITE_EDU,WRITE_MONK,writeCover,HONEY_CAP,WAX_CAP,CANDLE_CAP,MEAD_CAP,CANDLE_PER,CANDLE_JOY,CANDLE_COVER,candleCover,PITCH_CAP,BOAT_CAP,BARGE_CAP,BOAT_FISH,BOAT_TRIPS,BARGE_VISIT,BARGE_TRIPS,BARREL_CAP,CART_CAP,CART_AUX,CART_TRIPS,haulCap,HIDE_CAP,LEATHER_CAP,SHOE_CAP,shoeCover,SALT_CAP,CURED_CAP,CHEESE_CAP,BEER_CAP,WINE_CAP,MILK_CAP,MEAT_KEEP,FISH_KEEP,GRAIN_KEEP,retInfo,RET_CAP,DIFFS,diffOf,maintStats,condOf,condLabel,maintainable,REPAIR_BELOW,WORN_AT,
   STORE_KEYS,GRAN_KEYS,GRAN_TOTAL,CENTER_CAP,setPolicy,storeInfo,stockRoom,capRes,reconcileStock,extraTotal,festTakeFood,
-  _t:{festFair,govDayTick,loot,dropLoot,spoilsTick,deployTick,newMil,horseTick,glassTick,potTick,funOf,finish,dioTick,makeCleric,dio0,WS,soapTick,candleTick,boatBonus,visitCap,useCart,wt,BARROW_LOAD,HUTCAP,FOOD_P,MERC_PAY,GRAN_PRICE,FOOD_RES,foodSurplus,gPrice,granaryOpen,joyOf,eatOne,drinkTick,shoeTick,FISH_CYCLE,FAM_FISH_RATE,FAM_FISH_Q,famFishTime,jobNeed,jobSurplus,rebalanceJobs,dutyPass,vacancyOpen,VAC_DAYS,JOBRES,JOB_MARGIN,JOB_DWELL,tradeTick,doTrade,chooseTier,startPlague,fallIll,killV,tick1,addVillager,addBuilding,vmap,buildings:()=>buildings},
+  _t:{festFair,govDayTick,loot,dropLoot,spoilsTick,deployTick,newMil,horseTick,glassTick,potTick,funOf,finish,dioTick,makeCleric,dio0,WS,soapTick,writeTick,candleTick,boatBonus,visitCap,useCart,wt,BARROW_LOAD,HUTCAP,FOOD_P,MERC_PAY,GRAN_PRICE,FOOD_RES,foodSurplus,gPrice,granaryOpen,joyOf,eatOne,drinkTick,shoeTick,FISH_CYCLE,FAM_FISH_RATE,FAM_FISH_Q,famFishTime,jobNeed,jobSurplus,rebalanceJobs,dutyPass,vacancyOpen,VAC_DAYS,JOBRES,JOB_MARGIN,JOB_DWELL,tradeTick,doTrade,chooseTier,startPlague,fallIll,killV,tick1,addVillager,addBuilding,vmap,buildings:()=>buildings},
   env:{fert,flowS,flowX,flowY,FERT_HIGH,flowSeason,riverInfo,windNow,windAt,flowLabel,windLabel,COMPASS8,WIND_NAME,FLOW_MS},
   grids:{prot,undP,aq,aqK,tree,rock,ore,water,sap,sapT,road,dist,occ,wear,plev,field,door,attr,cen},guests:()=>guests,buildings:()=>buildings,villagers:()=>villagers};
 })();

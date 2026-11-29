@@ -1,5 +1,12 @@
 # Changelog
 
+## v123 – 2026-11-29
+Filiera nuova: carta e pergamena (Cartiera e Pergamenaio).
+- **Cartiera** (sull'acqua; Tessile e cuoio, titolo 6, dopo il tessitore): 1 tessuto (stracci) → 3 fogli di **carta**. **Pergamenaio** (Tessile e cuoio, titolo 6, dopo la conceria): 2 pelli + 1 calce → 3 fogli di **pergamena**.
+- I fogli si consumano (1 ogni 15 abitanti al giorno, prima la carta). Con fogli per il 20% degli abitanti la **scuola insegna fino al 40% più in fretta** e lo **scriptorium dà fino al 50% di Favori in più**.
+- Carta e pergamena stanno nel Magazzino; disegni, schede e icona nel menu Botteghe (Tessuti e cuoio). Test: `tests/cartiera.js`.
+- Non verificato in un browser WebGL (modelli 3D e schede).
+
 ## v122 – 2026-11-29
 Ritocco dell'interfaccia: barra delle risorse più raccolta.
 - La barra in alto andava su due righe e copriva il pannello sotto: ora i quattro gruppi mostrano solo le voci principali (Risorse: Legno, Pietra · Dispensa: Cibo · Popolo: Abitanti, Malati, Felicità · Paese: Cassa, Giorno) e stanno su una sola riga.
