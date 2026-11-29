@@ -1,5 +1,12 @@
 # Changelog
 
+## v134 – 2026-11-29
+Filiera nuova: Maniscalco (ferri da cavallo).
+- **Maniscalco** (Difesa, titolo 6, dopo la scuderia): forgia **4 ferri da cavallo** da 1 barra di ferro + 1 carbone (massimo 40). Ogni cavallo porta 4 ferri, che si consumano in 8 giorni.
+- **Effetti con tutti i cavalli ferrati:** il carro con cavallo tira **un viaggio in più** (4 invece di 3) e il contributo dei cavalli alla difesa vale il **50% di più**. Con ferri per metà dei cavalli l'effetto sulla difesa è proporzionale; il viaggio in più serve la copertura piena.
+- Modello 3D con fucina aperta e ferri appesi, scheda e icona. Test: `tests/maniscalco.js`. Le «armature leggere» proposte non ci sono.
+- Non verificato in un browser WebGL (modello 3D e scheda).
+
 ## v133 – 2026-11-29
 Funzione nuova: account e salvataggi nel cloud (la stessa partita da qualunque dispositivo o browser).
 - **Account con link via email** (senza password) su Supabase, server in Irlanda (UE), piano gratuito. Nel pannello 💾 Salvataggi, sezione «Account e cloud»: scrivi l'email, ricevi il link, entri. Il gioco resta giocabile senza account e senza rete: il salvataggio sul dispositivo è sempre la copia di sicurezza.
