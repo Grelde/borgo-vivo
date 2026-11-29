@@ -2848,8 +2848,9 @@ function trySpawnHouse(){
     }
     for(const cd of top){
       const hcs=[];for(let yy=0;yy<hh0;yy++)for(let xx=0;xx<hw0;xx++)hcs.push((cd.y+yy)*N+cd.x+xx);
-      const fullG0=S.rank>=4; // v61: dal Borgo fortificato le case nascono già col giardino completo
-      const gcs=growGarden(hcs,cd.dr,cd.x,cd.y,hw0,hh0,fullG0?9+Math.floor(hash(cd.x,cd.y+7)*10):4,(S.t|0)+cd.x*3,pp,null,fullG0?9:4); // v57: all'inizio solo un piccolo orto di 4 celle; v58: l'area del giardino futuro NON viene riservata
+      let fullG0=S.rank>=4; // v61: dal Borgo fortificato le case nascono già col giardino completo...
+      let gcs=growGarden(hcs,cd.dr,cd.x,cd.y,hw0,hh0,fullG0?9+Math.floor(hash(cd.x,cd.y+7)*10):4,(S.t|0)+cd.x*3,pp,null,fullG0?9:4); // v57: all'inizio solo un piccolo orto di 4 celle; v58: l'area del giardino futuro NON viene riservata
+      if(!gcs&&fullG0){fullG0=false;gcs=growGarden(hcs,cd.dr,cd.x,cd.y,hw0,hh0,4,(S.t|0)+cd.x*3,pp,null,4);} // v173: ...se c'è spazio; altrimenti nasce una casa piccola con un orto di 4 celle
       if(!gcs)continue;
       const marks=hcs.concat(gcs),mxs=marks.map(i=>i%N),mys=marks.map(i=>(i/N)|0);
       const bx0=Math.min(...mxs),by0=Math.min(...mys),bx1=Math.max(...mxs),by1=Math.max(...mys);

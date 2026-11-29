@@ -12,6 +12,7 @@ Magazzino e Granaio ripensati: non più 45 righe di casella e numero.
 - Non verificato in un browser con WebGL (solo Chromium headless sul pannello).
 - Ritocco scheda casa: il giardino di una casa specializzata in pesca/caccia/bacche è descritto come tale (non più «legna da ardere») e non diventa bottega.
 - Correzione: una casa con giardino della legna non ha più anche pesca/caccia/bacche (le due specializzazioni sono esclusive); per i vecchi salvataggi vince la legna anche nella grafica.
+- Bilanciamento: dal Borgo fortificato le nuove case hanno il giardino grande solo se c'è spazio; altrimenti nascono piccole, con un orto di 4 celle (che potrà crescere coi lavori).
 
 ## v171 – 2026-11-29
 Libro del Borgo: guida in gioco con ricerca («come si fanno le conserve?»).
