@@ -1,5 +1,12 @@
 # Changelog
 
+## v146 – 2026-11-29
+Filiera del legno e dei metalli: Orologiaio (orologio della torre).
+- **Orologiaio** (Legno, titolo 6, dopo la fonderia di campane): costruisce **l'orologio della torre da 8 barre + 2 carboni**; serve una campana già fusa (non si consuma). Ne basta uno.
+- Finché l'orologio c'è, **tutti lavorano il 5% più in fretta**.
+- Modello 3D con torrino e quadrante, scheda e icona. Test: `tests/orologiaio.js`.
+- Non verificato in un browser WebGL (modello 3D e scheda).
+
 ## v145 – 2026-11-29
 Filiera della Chiesa: Miniatore (codici miniati).
 - **Miniatore** (Chiesa, titolo 6, dopo lo scriptorium): orna **1 codice da 2 pergamene + 1 cera + 1 allume** (massimo 6, durano; lavora piano).
