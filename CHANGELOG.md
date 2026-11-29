@@ -1,5 +1,12 @@
 # Changelog
 
+## v152 – 2026-11-29
+Filiera della Chiesa e del vetro: Vetrario (vetrate istoriate).
+- **Vetrario** (Chiesa, titolo 6, dopo l'abbazia): assembla **1 vetrata istoriata da 3 vetri + 1 carbone** (massimo 6, durano; lavora piano).
+- Ogni vetrata dà **+6% ai Favori** della Curia; con tutte e 6 chi va in chiesa ha **+3 di Contentezza**.
+- Modello 3D con vetrata a colori, scheda e icona. Test: `tests/vetrario.js`.
+- Non verificato in un browser WebGL (modello 3D e scheda).
+
 ## v151 – 2026-11-29
 Filiera dei tessuti: Arazziere (arazzi).
 - **Arazziere** (Tessuti, titolo 6, dopo la tintoria): tesse **1 arazzo da 4 tessuti + 1 corda** (massimo 8, durano; lavora piano).
