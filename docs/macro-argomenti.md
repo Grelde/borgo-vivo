@@ -147,3 +147,4 @@ Barra delle risorse (v118): gruppi `.rg` in `head.html` (id dei contatori invari
 Solo la cassa del Centro Cittadino conta come monete del borgo; casse delle famiglie e borse non si mostrano.
 Cestaio (v141): `basketmaker` (2 legni → 3 `baskets`, BASKET_CAP 30); `basketCover()` (ceste / abitanti×BASKET_COVER); `basketTick` consuma 1 ceste ogni BASKET_PER abitanti; `haulCap` +1 a mano con copertura ≥ 0.5; `fruitTick` marcio × BASKET_ROT. Albero: Legno 3 dopo `forester`.
 Sellaio (v142): `saddlery` (2 cuoio + 1 asse → 1 `saddles`, SADDLE_CAP 6, durevoli); `raidPower` dv + min(selle, cavalli)×SADDLE_DEF. Albero: Difesa 6 dopo `stable`.
+Pellicciaio (v143): `furrier` (2 pelli + 1 sale → 1 `furs`, FUR_CAP 30); `furCover()` (pellicce / abitanti×FUR_COVER); `furTick` consuma solo d'inverno; `p1` malattie invernali ×(1−FUR_COLD×furCover). Albero: Tessuti 6 dopo `tannery`.

@@ -1,5 +1,12 @@
 # Changelog
 
+## v143 – 2026-11-29
+Filiera dei tessuti: Pellicciaio (pellicce).
+- **Pellicciaio** (Tessuti, titolo 6, dopo la conceria): concia **1 pelliccia da 2 pelli + 1 sale** (massimo 30, nel Magazzino).
+- D'inverno le pellicce si consumano (1 ogni 12 abitanti al giorno); con pellicce per un quarto degli abitanti **le malattie da freddo calano fino al 30%**.
+- Modello 3D con telai di pelli e mantelli appesi, scheda e icona. Test: `tests/pellicciaio.js`.
+- Non verificato in un browser WebGL (modello 3D e scheda).
+
 ## v142 – 2026-11-29
 Filiera della difesa: Sellaio (selle).
 - **Sellaio** (Difesa, titolo 6, dopo la scuderia): cuce **1 sella da 2 cuoio + 1 asse** (massimo 6, durano).
