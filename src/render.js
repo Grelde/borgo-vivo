@@ -272,6 +272,22 @@ function rebuildSaps(){let n=0;
   for(let i=0;i<N*N;i++){if(!sap[i])continue;
     dummy.position.set(Sim.cx2w(i%N)+(rn(i,2)-.5)*.6,.4,Sim.cy2w((i/N)|0)+(rn(i,3)-.5)*.6);dummy.rotation.set(0,rn(i,4)*6,0);const sc=.7+rn(i,5)*.4;dummy.scale.set(sc,sc,sc);dummy.updateMatrix();sapM.setMatrixAt(n++,dummy.matrix);}
   sapM.count=n;sapM.instanceMatrix.needsUpdate=true;sapsDirty=false;}
+// v96: il bottino dei briganti caduti sulla via del ritorno resta a terra (sacco, legna, sassi, monete) finché il popolo non lo riporta al magazzino
+const spoilsG=new THREE.Group();scene.add(spoilsG);let spoilsKey='';
+const SP_MAT={sack:new THREE.MeshLambertMaterial({color:0x8a6a3c}),gold:new THREE.MeshLambertMaterial({color:0xd8b030})};
+function syncSpoils(){
+  const L=Sim.S.raid.spoils||[],key=L.map(p=>p.id+':'+p.res.wood+','+p.res.stone+','+p.res.coins).join('|');
+  if(key===spoilsKey)return;spoilsKey=key;
+  while(spoilsG.children.length)spoilsG.remove(spoilsG.children[0]);
+  for(const p of L){
+    const g=new THREE.Group();g.position.set(Sim.cx2w(p.cell%N),0.05,Sim.cy2w((p.cell/N)|0));
+    const sk=new THREE.Mesh(new THREE.SphereGeometry(.32,7,6),SP_MAT.sack);sk.scale.set(1,.8,1);sk.position.set(0,.26,0);g.add(sk);
+    if(p.res.wood>0)for(let i=0;i<2;i++){const l=new THREE.Mesh(new THREE.CylinderGeometry(.08,.08,.8,6),MAT.log);l.rotation.z=Math.PI/2;l.position.set(.1,.1+i*.14,.45);g.add(l);}
+    if(p.res.stone>0){const r=new THREE.Mesh(new THREE.DodecahedronGeometry(.2,0),MAT.stoneD);r.position.set(-.5,.18,.15);g.add(r);}
+    if(p.res.coins>0){const c=new THREE.Mesh(new THREE.CylinderGeometry(.16,.16,.1,10),SP_MAT.gold);c.position.set(.4,.06,-.35);g.add(c);}
+    spoilsG.add(g);
+  }
+}
 let treesDirty=true,rocksDirty=true;
 function rebuildTrees(){
   let n=0,nb=0,ne=0;const SNB=S.season;
@@ -3383,6 +3399,7 @@ function frame2(now){
   if(started&&now-lastAuto>60000){lastAuto=now;writeSlot('auto',true);}
   updateCam(dt);
   if(treesDirty)rebuildTrees();if(rocksDirty)rebuildRocks();if(sapsDirty)rebuildSaps();
+  syncSpoils();
   if(groundDirty&&now-lastGround>350){drawGround();groundDirty=false;lastGround=now;}
   envFrame(now);
   actTick();

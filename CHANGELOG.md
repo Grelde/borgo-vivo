@@ -1,5 +1,15 @@
 # Changelog
 
+## v120 – 2026-11-29
+Funzione nuova: il popolo recupera il bottino dei briganti caduti sulla via del ritorno.
+- **Il bottino cade a terra:** un predone che muore con la refurtiva addosso (cioè dopo aver raggiunto il magazzino o il centro, in fuga) la lascia dove cade (`dropLoot`; `S.raid.spoils`: legno, pietre, monete; più cadaveri nello stesso punto si sommano). Chi muore prima di arrivare non lascia nulla. Avviso: «la refurtiva è a terra e il popolo andrà a recuperarla».
+- **Il popolo lo va a prendere:** quando è giorno e non c'è più nessun brigante o lupo in campo, gli adulti liberi entro `LOOT_R` = 70 celle escono (`goLoot`, in `decide` prima del lavoro: chi ha un mestiere lo riprende dopo) e prendono un carico di al massimo `LOOT_CHUNK` = 8 pezzi (stati `toLoot` e `toLootBack`). Non vanno più persone del necessario. Legno e pietre tornano al magazzino più vicino; le monete nella cassa del Centro Cittadino. Chi si interrompe (bisogno critico) consegna comunque il carico.
+- **Perduto:** se nessuno lo recupera entro `LOOT_LIFE` = 3 giorni il bottino è perduto (`S.raid.lostLoot`). `S.raid.recovered` conta i pezzi recuperati.
+- **Grafica:** sacco, legna, sassi e monete a terra dove il bottino è caduto (`syncSpoils` in `render.js`); chi lo riporta lo porta in spalla.
+- **Salvataggi:** `S.raid.spoils` si salva con la partita; i vecchi salvataggi ripartono senza bottini.
+- **Test:** nuovo `tests/bottino.js` (18 controlli: bottino a terra, recupero completo, niente uscite con briganti in campo o di notte, niente da recuperare senza refurtiva, perdita dopo 3 giorni, salvataggio a metà).
+- Non verificato in un browser WebGL (grafica del bottino mai vista a schermo; solo la logica di simulazione).
+
 ## v119 – 2026-11-29
 Cambio di regole: le monete si conservano solo nel Centro Cittadino.
 - Vale solo la cassa del Centro (`S.coins`): la scheda della casa non mostra più la «Cassa della famiglia» e la scheda degli esattori non mostra più la «borsa». Gli stipendi continuano a passare dalle famiglie (pagano cibo e tasse), ma quelle somme non sono monete del borgo.

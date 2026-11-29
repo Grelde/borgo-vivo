@@ -1811,6 +1811,7 @@ function decide(v){
     }
     return;
   }
+  if(goLoot(v))return;
   if(v.job){startWork(v);return;}
   if(v.cool<=0){
     v.cool=1+Math.random()*1.2;
@@ -1961,6 +1962,16 @@ function onArrive(v){
       else{const p=buildings.get(c.from);if(p)p.buf+=c.q;S.inflight[c.res]-=c.q;v.carry=null;v.cargo=null;v.state='idle';}
       break;}
     case 'toStoreC':{const c=v.cargo;if(c){S.stock[c.res]+=Math.min(c.q,stockRoom(c.res));S.inflight[c.res]-=c.q;}v.carry=null;v.cargo=null;v.state='idle';break;}
+    case 'toLoot':{
+      const q=S.raid.spoils.find(x=>x.id===v.loot);v.loot=0;
+      let k=null,m=0;if(q)for(const r of ['wood','stone','coins'])if(q.res[r]>m){m=q.res[r];k=r;}
+      if(!q||!k){v.state='idle';break;}
+      const n=Math.min(m,LOOT_CHUNK),st=k==='coins'?(pickCenter()||nearestStore(v.cell)):nearestStore(v.cell); // le monete tornano nella cassa del Centro Cittadino (v119), il resto al magazzino
+      q.res[k]-=n;v.carry=k;v.cq=n;v.cargo={res:k,q:n};
+      if(st&&route(v,st.cell,st.id))v.state='toLootBack';
+      else{q.res[k]+=n;v.carry=null;v.cq=0;v.cargo=null;v.state='idle';v.cool=3;}
+      break;}
+    case 'toLootBack':{lootDeliver(v,v.cargo);v.carry=null;v.cq=0;v.cargo=null;v.state='idle';break;}
     case 'toStall':{const st=buildings.get(v.stall);if(!st){v.state='idle';v.stall=null;break;}st.open=true;v.state='keep';v.timer=150;tell('stall','Una famiglia ha aperto un banco al mercato.');break;}
     case 'toMarket':{
       const c=v.cargo,o=buildings.get(c.owner),h=buildings.get(v.home);
@@ -2021,6 +2032,8 @@ function abortTask(v){
     case 'toHomeT':{const c=v.cargo;if(c&&h){h.goods[c.t]=Math.min(12,h.goods[c.t]+c.q);S.barters++;}break;}
     case 'toCollect':{const c=v.cargo;if(c){const p=buildings.get(c.from);if(p)p.buf+=c.q;S.inflight[c.res]-=c.q;}break;}
     case 'toStoreC':{const c=v.cargo;if(c){S.stock[c.res]+=Math.min(c.q,stockRoom(c.res));S.inflight[c.res]-=c.q;}break;}
+    case 'toLoot':v.loot=0;break;
+    case 'toLootBack':lootDeliver(v,v.cargo);break;
     case 'toStore':{const t=v.task;if(t){const n=t.n||1,st=buildings.get(t.site);S.stock[t.res]+=n;if(st)st.fly[t.res]=Math.max(0,st.fly[t.res]-n);}break;}
     case 'toSite':{const t=v.task,n=(t&&t.n)||1,st=t&&buildings.get(t.site);if(st&&isSite(st)){st.got[t.res]+=n;st.fly[t.res]=Math.max(0,st.fly[t.res]-n);}else if(t)S.stock[t.res]+=n;break;}
     case 'toHomeErr':{if(h&&v.err){const key=(v.err.kind==='merc'||v.err.kind==='fbuy')?v.err.g:ERRKEY[v.err.kind],cp=key==='firewood'?fwCap(h):12;h.goods[key]=Math.min(cp,h.goods[key]+(v.cq||1));}break;}
@@ -2052,7 +2065,7 @@ function updV(v,dt){
   switch(v.state){
     case 'idle':v.moving=false;decide(v);break;
     case 'toSchool':case 'toCenterT':case 'toWhT':case 'toStore':case 'toSite':case 'toTree':case 'toRock':case 'toWork':case 'toField':case 'toHomeF':case 'toGarden':case 'toStall':case 'toMarket':case 'toHomeT':
-    case 'toHomeLife':case 'toWell':case 'toChurch':case 'toPlaza':case 'toHelp':case 'toCollect':case 'toStoreC':case 'toErr':case 'toHomeErr':case 'toPlant':case 'toMill':case 'toShop':case 'toShore':case 'toDeliver':case 'toSupS':case 'toSupW':case 'toStockG':case 'toHut':case 'toMSell':case 'toGranary':case 'toGraze':case 'toBuild':case 'toStoreSleep':case 'toSupply':case 'toInnSup':case 'toFest':case 'toRepair':case 'toRetting':case 'toTax':case 'toTaxDep':
+    case 'toHomeLife':case 'toWell':case 'toChurch':case 'toPlaza':case 'toHelp':case 'toCollect':case 'toStoreC':case 'toErr':case 'toHomeErr':case 'toPlant':case 'toMill':case 'toShop':case 'toShore':case 'toDeliver':case 'toSupS':case 'toSupW':case 'toStockG':case 'toHut':case 'toMSell':case 'toGranary':case 'toGraze':case 'toBuild':case 'toStoreSleep':case 'toSupply':case 'toInnSup':case 'toFest':case 'toRepair':case 'toRetting':case 'toTax':case 'toTaxDep':case 'toLoot':case 'toLootBack':
       if(moveV(v,dt))onArrive(v);break;
     case 'tax':v.moving=false;v.timer-=dt;if(v.timer<=0)taxCollectAt(v);break;
     case 'war':{v.moving=false;if(!guests.some(x=>x.id===v.fid&&x.hp>0)){v.inside=false;v.state='idle';v.fid=0;}break;}
@@ -3450,7 +3463,7 @@ const ENEMY={raider:{hp:24,dps:4,spd:0.9},royal:{hp:90,dps:6,spd:0.9},soldier:{h
 const WOUND_WAR=35,WOUND_CIT=60,HEAL_HOME=0.05,HEAL_CER=0.35,PREY_R=14; // v65: sotto WOUND_WAR/WOUND_CIT di salute guerrieri e cittadini non scendono in campo; guarigione al secondo a casa e vicino a un cerusico; raggio di caccia dei lupi (celle)
 const DRAFT_R=28,DRAFT_MAX=8,DRAFT_SHARE=0.2; // v62: tetto ai cittadini chiamati alle armi per ogni banda (non solo in campo insieme): così un assalto non svuota il paese
 const wolf0=()=>({next:0,seq:0,arm:0,killed:0,lost:0,eaten:0,bitten:0,dead:0,bands:{}});
-const raid0=()=>({next:0,repelled:0,killed:0,lost:0,stolen:0,bands:{},seq:0,pow:1,fallen:0,drafted:0,arm:0,last:null,saved:0});
+const raid0=()=>({next:0,repelled:0,killed:0,lost:0,stolen:0,bands:{},seq:0,pow:1,fallen:0,drafted:0,arm:0,last:null,saved:0,spoils:[],sid:0,recovered:0,lostLoot:0});
 // v109: torre-rifugio. Col progetto «Torre-rifugio» (ramo Chiesa e Curia) un edificio sacro servito, dalla chiesa in su, ha un campanile fortificato: i cittadini entro REFUGE_R celle
 // ci si rifugiano (non sono chiamati alle armi, quindi non cadono in combattimento) e metà del bottino dei briganti viene messo al sicuro tra le sue mura (`S.raid.saved`).
 const REFUGE_R=48,REFUGE_LOOT=0.5;
@@ -3503,7 +3516,7 @@ function regnoTick(){
       S.war.phase='warn';S.war.at=S.t+3*DAY;S.msgs.push({k:'war'});
     }
   }
-  raidTick();wolfTick();warTick();deployTick();
+  raidTick();wolfTick();spoilsTick();warTick();deployTick();
   if(S.aqRule&&S.t>25)tell('aq0','Acqua: sotto il Centro Cittadino passa una falda già nota (zone azzurre sulla mappa del suolo, tasto L). Per scavare altri pozzi cerca le falde con il Rabdomante'+dwHint()+'.');
 }
 // progetti del Re
@@ -3720,9 +3733,48 @@ function healTick(){
     v.hp=nh>=100?100:nh;
   }
 }
+// v96: un predone che cade con il bottino addosso lo lascia a terra: il popolo lo va a recuperare e lo riporta al magazzino
+const LOOT_CHUNK=8,LOOT_R=70,LOOT_LIFE=3;
+function dropLoot(g){
+  const R=S.raid,r=g.lootR;if(!r||!(g.loot>0))return;
+  const q=R.spoils.find(x=>cellDist(x.cell,g.cell)<=2);
+  if(q){for(const k in r)q.res[k]+=r[k];q.t=S.t;}
+  else R.spoils.push({id:++R.sid,cell:g.cell,res:{wood:r.wood,stone:r.stone,coins:r.coins},go:0,t:S.t});
+  g.lootR=null;
+  hooks.toast('Un predone è caduto con il bottino: la refurtiva è a terra e il popolo andrà a recuperarla, quando i briganti se ne sono andati.');
+}
+function spoilsTick(){
+  const R=S.raid;if(!R.spoils.length)return;
+  for(const q of R.spoils)q.go=0;
+  for(const v of villagers)if(v.state==='toLoot'){const q=R.spoils.find(x=>x.id===v.loot);if(q)q.go++;}
+  for(let i=R.spoils.length-1;i>=0;i--){
+    const q=R.spoils[i],left=q.res.wood+q.res.stone+q.res.coins;
+    if(left<=0&&q.go===0){R.spoils.splice(i,1);hooks.toast('Il bottino dei briganti è stato recuperato e riportato al magazzino.');}
+    else if(S.t-q.t>LOOT_LIFE*DAY&&q.go===0){R.lostLoot+=left;R.spoils.splice(i,1);hooks.toast('Nessuno ha recuperato il bottino dei briganti: è andato perduto.');}
+  }
+}
+function goLoot(v){
+  const R=S.raid;
+  if(!R.spoils.length||v.child||v.ill||v.cool>0||S.ph==='night')return false;
+  if(enemiesOf('raid').length||enemiesOf('wolf').length)return false;
+  let best=null,bd=LOOT_R;
+  for(const q of R.spoils){
+    const left=q.res.wood+q.res.stone+q.res.coins;if(left<=0||q.go>=Math.ceil(left/LOOT_CHUNK))continue;
+    const d=cellDist(v.cell,q.cell);if(d<bd){bd=d;best=q;}
+  }
+  if(!best||!(nearestStore(v.cell)||pickCenter()))return false;
+  if(!route(v,best.cell,0)){v.cool=3;return false;}
+  best.go++;v.loot=best.id;v.state='toLoot';return true;
+}
+function lootDeliver(v,c){
+  if(!c)return;
+  if(c.res==='coins')S.coins+=c.q;else S.stock[c.res]+=Math.min(c.q,stockRoom(c.res));
+  S.raid.recovered+=c.q;
+}
 function milGone(g,why){
   if(g.side==='raid'){
     const R=S.raid,bd=R.bands[g.band];
+    if(why==='dead')dropLoot(g);
     if(why==='dead'){R.killed++;if(bd)bd.k++;}else{R.lost++;if(bd)bd.l++;}
     if(bd&&bd.k+bd.l>=bd.n){
       delete R.bands[g.band];
@@ -3762,9 +3814,10 @@ function milLeave(g){
 }
 function loot(g){
   const k=Math.max(1,S.rank),take={wood:8+2*k,stone:5+k},m=refugeBuildings().length?REFUGE_LOOT:1;let got=0,full=0;
-  for(const r of ['wood','stone']){const q=Math.max(0,Math.min(S.stock[r],take[r]));const t=Math.round(q*m);S.stock[r]-=t;got+=t;full+=q;}
-  const cq=Math.min(S.coins,4*k),ct=Math.round(cq*m);S.coins-=ct;got+=ct;full+=cq;
-  g.loot=got;S.raid.stolen+=got;if(m<1){S.raid.saved=(S.raid.saved|0)+(full-got);}
+  const lr={wood:0,stone:0,coins:0};
+  for(const r of ['wood','stone']){const q=Math.max(0,Math.min(S.stock[r],take[r]));const t=Math.round(q*m);S.stock[r]-=t;got+=t;full+=q;lr[r]=t;}
+  const cq=Math.min(S.coins,4*k),ct=Math.round(cq*m);S.coins-=ct;got+=ct;full+=cq;lr.coins=ct;
+  g.lootR=lr;g.loot=got;S.raid.stolen+=got;if(m<1){S.raid.saved=(S.raid.saved|0)+(full-got);}
 }
 function nearestEnemy(g){
   let best=null,bd=1e9;
@@ -3899,7 +3952,7 @@ function regnoNormalize(){
   S.story=!!S.story;S.rank=Number.isFinite(S.rank)?Math.max(0,Math.min(7,S.rank|0)):0;
   S.proj=(S.proj&&typeof S.proj==='object')?S.proj:{};
   S.msgs=Array.isArray(S.msgs)?S.msgs:[];
-  S.raid=Object.assign(raid0(),S.raid||{});S.raid.bands=Object.assign({},S.raid.bands);
+  S.raid=Object.assign(raid0(),S.raid||{});S.raid.bands=Object.assign({},S.raid.bands);S.raid.spoils=Array.isArray(S.raid.spoils)?S.raid.spoils.map(q=>Object.assign({},q,{res:Object.assign({wood:0,stone:0,coins:0},q.res)})):[];
   S.wolf=Object.assign(wolf0(),S.wolf||{});S.wolf.bands=Object.assign({},S.wolf.bands);
   S.war=Object.assign(war0(),S.war||{});S.rk=S.rk|0;
   // salvataggi precedenti alla v87: gli editti erano tutti disponibili. Restano tuoi quelli in vigore e quelli dei titoli già raggiunti; gli altri vanno comprati nell'albero.
@@ -4507,6 +4560,8 @@ function roleText(v){
     case 'toRepair':case 'repair':return 'Ripara un edificio con gli attrezzi';
     case 'toRetting':return v.cargo&&v.cargo.k==='vine'?"Porta l'uva alla cantina":v.cargo&&v.cargo.k==='dye'?'Porta le piante tintorie alla tintoria':'Porta gli steli al maceratoio';
     case 'toCollect':case 'toStoreC':return 'Porta i materiali al magazzino';
+    case 'toLoot':return 'Va a recuperare il bottino lasciato dai briganti';
+    case 'toLootBack':return 'Riporta al magazzino il bottino recuperato';
     case 'toStore':return v.task?'Va al magazzino a prendere '+RESNAME[v.task.res]+(v.task.n>1?' (col carretto, '+v.task.n+' pezzi)':' (a mano, 1 pezzo)')+(v.task.own?' per il suo cantiere':' per un cantiere'):'Va al magazzino a prendere i materiali';
     case 'toSite':return v.task?'Porta '+RESNAME[v.task.res]+(v.task.n>1?' ('+v.task.n+' pezzi, col carretto)':' (1 pezzo, a mano)')+(v.task.own?' al suo cantiere':' al cantiere'):'Porta i materiali al cantiere';
     case 'toBuild':return 'Va al cantiere';
@@ -4669,7 +4724,7 @@ return {capOf,MERGE_CAP,LV_JOY,FAIR_GUESTS,FAIR_FAVOR,FAIR_COIN_BASE,FAIR_COIN_R
   TOWNS,ROUTE_IDS,TGN,T_KEEP,T_TARGET,VISIT_CAP,CARAVAN_GAP,COINS0,BUY_SHARE,WAGE_JOB,EDU_JOBS,CITY_RANK,WAGE_OWE_CAP,wageJob,wageOf,wagePayer,TAX_TABLE,TAX_WEEK,TAX_POUCH,WAGE,WAGE_SEC,SILVER_GOLD,TAX_MARGIN,MSELL,MSELL_KEEP,MSELL_LIM,taxOf,joyOf,TAX_RATES,TAX_JOY,setTaxRate,taxForecast,ledgerTick,money,taxActive,taxStats,taxDue,taxRefuses,merceryTakes,merceryBuy,merceryBuyer,jobless,kingJob,cityMakes,unlockRoute,setTradeOpt,tradeStatus,surplusOf,demandOf,needAll,
   setFarmCrop,fibreCrop,sinkOf,CHAR_CAP,BAR_CAP,CLAY_CAP,BRICK_CAP,LIME_CAP,MATS,BAND,HORSE_CAP,HORSE_FEED,HORSE_DEF,GLASS_CAP,GLASS_PER_DAY,GLASS_JOY,POT_CAP,POT_PER,POT_COVER,POT_JOY,potCover,POTASH_CAP,TALLOW_CAP,SOAP_CAP,SOAP_PER,SOAP_COVER,SOAP_RED,soapCover,HONEY_CAP,WAX_CAP,CANDLE_CAP,MEAD_CAP,CANDLE_PER,CANDLE_JOY,CANDLE_COVER,candleCover,PITCH_CAP,BOAT_CAP,BARGE_CAP,BOAT_FISH,BOAT_TRIPS,BARGE_VISIT,BARGE_TRIPS,BARREL_CAP,CART_CAP,CART_AUX,CART_TRIPS,haulCap,HIDE_CAP,LEATHER_CAP,SHOE_CAP,shoeCover,SALT_CAP,CURED_CAP,CHEESE_CAP,BEER_CAP,WINE_CAP,MILK_CAP,MEAT_KEEP,FISH_KEEP,GRAIN_KEEP,retInfo,RET_CAP,DIFFS,diffOf,maintStats,condOf,condLabel,maintainable,REPAIR_BELOW,WORN_AT,
   STORE_KEYS,GRAN_KEYS,GRAN_TOTAL,CENTER_CAP,setPolicy,storeInfo,stockRoom,capRes,reconcileStock,extraTotal,festTakeFood,
-  _t:{festFair,govDayTick,loot,deployTick,newMil,horseTick,glassTick,potTick,funOf,finish,dioTick,makeCleric,dio0,WS,soapTick,candleTick,boatBonus,visitCap,useCart,wt,BARROW_LOAD,HUTCAP,FOOD_P,MERC_PAY,GRAN_PRICE,FOOD_RES,foodSurplus,gPrice,granaryOpen,joyOf,eatOne,drinkTick,shoeTick,FISH_CYCLE,FAM_FISH_RATE,FAM_FISH_Q,famFishTime,jobNeed,jobSurplus,rebalanceJobs,dutyPass,vacancyOpen,VAC_DAYS,JOBRES,JOB_MARGIN,JOB_DWELL,tradeTick,doTrade,chooseTier,startPlague,fallIll,killV,tick1,addVillager,addBuilding,vmap,buildings:()=>buildings},
+  _t:{festFair,govDayTick,loot,dropLoot,spoilsTick,deployTick,newMil,horseTick,glassTick,potTick,funOf,finish,dioTick,makeCleric,dio0,WS,soapTick,candleTick,boatBonus,visitCap,useCart,wt,BARROW_LOAD,HUTCAP,FOOD_P,MERC_PAY,GRAN_PRICE,FOOD_RES,foodSurplus,gPrice,granaryOpen,joyOf,eatOne,drinkTick,shoeTick,FISH_CYCLE,FAM_FISH_RATE,FAM_FISH_Q,famFishTime,jobNeed,jobSurplus,rebalanceJobs,dutyPass,vacancyOpen,VAC_DAYS,JOBRES,JOB_MARGIN,JOB_DWELL,tradeTick,doTrade,chooseTier,startPlague,fallIll,killV,tick1,addVillager,addBuilding,vmap,buildings:()=>buildings},
   env:{fert,flowS,flowX,flowY,FERT_HIGH,flowSeason,riverInfo,windNow,windAt,flowLabel,windLabel,COMPASS8,WIND_NAME,FLOW_MS},
   grids:{prot,undP,aq,aqK,tree,rock,ore,water,sap,sapT,road,dist,occ,wear,plev,field,door,attr,cen},guests:()=>guests,buildings:()=>buildings,villagers:()=>villagers};
 })();
