@@ -813,6 +813,14 @@ const BUILD={
     // panca con bende e un catino
     bx(g,.9,.12,.4,MAT.timber,-1.0,.3,1.7);cyl(g,.16,.12,.14,10,MAT.stoneD,-.8,.44,1.7);bx(g,.3,.06,.18,MAT.white||MAT.cream,-1.2,.38,1.7);
     return g;},
+  herbalist(b){const g=new THREE.Group();
+    bx(g,2.0,1.1,1.7,MAT.plaster,0,.55,0);bx(g,2.1,.1,1.8,MAT.timber,0,1.1,0);gab(g,2.3,1.5,.7,MAT.thatch,1.1,0,0);bx(g,.5,.8,.06,MAT.door,0,.4,.88);
+    bx(g,.35,.4,.06,MAT.glass,.65,.8,.88);chim(g,.3,1.9,-.4,.4);
+    // mazzi d'erbe appesi ad essiccare sotto la gronda, orto di erbe medicinali e mortaio
+    for(const x of[-.7,-.3,.4])bx(g,.12,.4,.1,MAT.leaf,x,.95,.95);bx(g,2.0,.06,.06,MAT.timber,0,1.1,.95);
+    for(const sx of[-.6,.6]){bx(g,.7,.12,.5,MAT.soil,sx,.08,1.5);for(let k=0;k<3;k++)sph(g,.1,k%2?MAT.leaf2:MAT.leaf,sx-.22+k*.22,.22,1.5,1,1.1,1);}
+    cyl(g,.18,.14,.15,8,MAT.stone,1.6,.15,1.4);
+    return g;},
   infirmary(b){const g=new THREE.Group();
     bx(g,3.2,1.4,2.4,MAT.plaster,0,.7,.2);bx(g,3.3,.2,2.5,MAT.stoneD,0,.1,.2);
     gable(g,3.4,2.5,1.0,MAT.slate,1.4);g.children[g.children.length-1].position.z+=.2;g.children[g.children.length-2].position.z+=.2;
@@ -1442,7 +1450,7 @@ function animSetup(e){
 // chi sta lavorando davvero, calcolato una volta per fotogramma da actTick (frame2)
 const WORKST=new Set(['shop','mill','tax']); // il lavoro fuori dall'edificio (bosco, cava, campo, riva) si anima sull'abitante: workScene
 // edifici di presidio: non hanno un ciclo di lavoro, l'addetto sta al suo posto (fermo o in attesa) e questo conta come lavoro
-const POSTS=new Set(['store','granary','inn','taxoffice','school','infirmary','chapel','church','parish','abbey','cathedral']);
+const POSTS=new Set(['store','granary','inn','taxoffice','school','infirmary','herbalist','chapel','church','parish','abbey','cathedral']);
 let actW=new Set(),drawC=[],pplC=[];
 const ctrCell=b=>(b.y+(b.h>>1))*N+b.x+(b.w>>1);
 function nearCell(c,r,list){const cx=c%N,cy=(c/N)|0;for(const q of list)if(Math.abs(q%N-cx)<=r&&Math.abs(((q/N)|0)-cy)<=r)return true;return false;}
@@ -1504,6 +1512,7 @@ ANIM.school=function(g,A){
 ANIM.surgeon=function(g,A){
   for(let k=0;k<7;k++){const m=A.pk(1.75,.28+k*.2,1.5);if(m)A.fx((dt,T)=>{m.position.y=.28+((k*.2+T*.1)%1.4);});}
   A.fig(-.9,2.3,Math.PI,FCL.bia,{tool:'ladle',pose:'stir'});A.smoke(1.0,2.4,-.5);};
+ANIM.herbalist=function(g,A){A.fig(-.9,1.3,0,FCL.ver,{tool:'ladle',pose:'stir'});A.smoke(-.4,1.9,-.4);};
 ANIM.infirmary=function(g,A){
   A.sway(A.pk(1.7,.8,1.9),'y',.3,3);
   A.walk(-.9,2.5,FCL.bia,[[-.9,2.5],[.9,2.5]],.3,2.5,{go:'carry',stop:'stir'});A.smoke(1.1,2.4,-.5);};
@@ -2009,6 +2018,7 @@ const TOOLS=[
   {id:'dowse',label:'Rabdomante',key:'b',hint:'Clicca un punto: cerca acqua sotto terra in un raggio di 27 celle e scopre le falde (2 legni). Il pozzo si scava sulle zone azzurre.'},
   {id:'school',label:'Scuola',key:'k',hint:'I bambini dai 6 anni vengono qui al mattino (serve un maestro istruito). Ha 10 posti: chi non trova posto non studia, per gli altri serve un\'altra scuola. Chi sa leggere e scrivere fa migliorare la casa più in fretta e fa rendere di più la bottega. Serve alle case entro 45 celle per salire al livello 4.'},
   {id:'surgeon',label:'Cerusico',key:'',hint:'Bottega del cerusico (il barbiere-chirurgo del Medioevo): chi ne ha cura deve aver frequentato la scuola. Cura i feriti delle case entro 45 celle molto più in fretta che a casa: ferite di guerrieri, lupi e briganti.'},
+  {id:'herbalist',label:"Bottega dell'erborista",key:'',hint:"Vita, titolo 2 (dopo il pozzo). È il medico dei primi livelli, solo per le malattie e senza bisogno di scuola. Entro 32 celle le case si ammalano meno (-20%), guariscono prima (+40%) e rischiano meno di morire (-30%); frena un po' il contagio. L'Ospizio, che viene dopo la Chiesa, cura molto meglio."},
   {id:'infirmary',label:'Ospizio',key:'o',hint:'Un erborista cura i malati delle case entro 45 celle: guariscono prima e rischiano meno. Frena le epidemie.'},
   {id:'chapel',label:'Cappella',key:'',hint:'Piccola cappella: serve le case entro 36 celle per salire dal livello 2 in su. È l\'inizio del ramo «Chiesa e Curia»: con la Fede degli abitanti la Curia concede Favori.'},
   {id:'church',label:'Chiesa',key:'c',hint:'Serve alle case entro 54 celle per salire dal livello 2 in su. Molto attraente. Fa crescere la Fede e i Favori della Curia.'},
@@ -2028,7 +2038,7 @@ const CATS=[
   {id:'zone',label:'Zone e strade',ids:['d1','d2','d3','d4','nocut','cutok','d5','d6','undistrict','road']},
   {id:'prod',label:'Produzione',ids:['wood','quarry','mine','forester','granary','mill']},
   {id:'shop',label:'Botteghe',subs:[['Cibo',['butcher','smokehouse','dairy','brewery','winery','bakery','fisher','hunter','apiary','sheepfold','windmill','oilpress','dovecote','fishpond','distillery']],['Legno e pietra',['carpenter','sawmill','shipyard','cooper','wheelwright','mason','claypit','brickworks','limekiln','saltworks','charcoal']],['Metalli',['smithy','hammer','smelter','blastfurnace']],['Tessuti e cuoio',['spinnery','weaver','tailor','retting','ropewalk','dyehouse','fullery','papermill','parchmenter','tannery','cobbler','mercery']],['Vetro e vasi',['potter','glassworks','chandler','soapery']]],ids:['distillery','dovecote','fishpond','windmill','oilpress','papermill','parchmenter','hammer','blastfurnace','spinnery','potter','glassworks','carpenter','sawmill','shipyard','apiary','chandler','soapery','fullery','cooper','wheelwright','mason','claypit','brickworks','limekiln','saltworks','butcher','smokehouse','dairy','brewery','winery','tannery','cobbler','smithy','bakery','sheepfold','charcoal','smelter','retting','ropewalk','dyehouse','weaver','tailor','fisher','hunter','mercery']},
-  {id:'serv',label:'Servizi',ids:['store','well','dowse','school','infirmary','surgeon','inn','tavern','hall','taxoffice']},
+  {id:'serv',label:'Servizi',ids:['store','well','dowse','school','herbalist','infirmary','surgeon','inn','tavern','hall','taxoffice']},
   {id:'sacred',label:'Chiesa',ids:['chapel','church','parish','abbey','cathedral']},
   {id:'deco',label:'Decorazioni',ids:['plaza','flowers','statue']},
   {id:'fun',label:'Svago',ids:['swing','washhouse','games','carousel']},
@@ -2068,6 +2078,7 @@ pot:'<path class="a" d="M10 8h12v3c5 3 5 14-2 17h-8c-7-3-7-14-2-17Z"/>',
 glass:'<path class="a" d="M10 5h12l-2 10c0 3-2 4-4 4s-4-1-4-4Z"/><path class="s" d="M16 19v8M11 27h10"/>',
 candle:'<rect class="a" x="12" y="13" width="8" height="15"/><path class="a" d="M16 4c3 3 3 6 0 8-3-2-3-5 0-8Z"/>',
 drop:'<path class="a" d="M16 4c6 8 9 12 9 17a9 9 0 0 1-18 0c0-5 3-9 9-17Z"/>',
+leaf:'<path class="a" d="M6 26C6 12 14 6 27 5c0 13-6 21-19 21Z"/><path class="s" d="M6 26 20 12"/>',
 scroll:'<path class="a" d="M8 6h14a3 3 0 0 1 3 3v15H11a3 3 0 0 1-3-3Z"/><path class="s" d="M12 12h9M12 17h9M25 24a3 3 0 0 1-3 3H8"/>',
 soap:'<rect class="a" x="5" y="12" width="22" height="12" rx="3"/><circle class="s" cx="10" cy="7" r="2.5"/><circle class="s" cx="17" cy="5" r="2"/>',
 cloth:'<path class="a" d="M6 6h20v20H6Z"/><path class="s" d="M6 12h20M6 18h20M6 24h20M12 6v20M18 6v20"/>',
@@ -2116,7 +2127,7 @@ ICG.swap='<path class="s" d="M5 11h20M20 6l5 5-5 5M27 21H7M12 16l-5 5 5 5"/>';
 const ICMAP={spinnery:'rope',hammer:'hammer',blastfurnace:'flame',select:'cursor',pan:'hand',demolish:'hammer',d1:'house',d2:'wheat',d3:'stall',d4:'tree',d5:'sheep',d6:'houses',nocut:'treeno',cutok:'axe',undistrict:'x',road:'road',
 wood:'axe',quarry:'rocks',forester:'tree',mine:'pick',granary:'silo',mill:'windmill',
 potter:'pot',claypit:'pot',glassworks:'glass',carpenter:'hammer',sawmill:'saw',shipyard:'ship',apiary:'hive',chandler:'candle',soapery:'soap',distillery:'drop',dovecote:'wheat',fishpond:'fish',windmill:'wheat',oilpress:'drop',papermill:'scroll',parchmenter:'scroll',fullery:'tub',cooper:'barrel',wheelwright:'wheel',mason:'bricks',brickworks:'bricks',limekiln:'flame',saltworks:'salt',butcher:'meat',smokehouse:'smoke',dairy:'cheese',brewery:'mug',winery:'barrel',tannery:'hide',cobbler:'shoe',smithy:'anvil',bakery:'loaf',sheepfold:'sheep',charcoal:'flame',smelter:'flame',retting:'wheat',ropewalk:'rope',dyehouse:'drop',weaver:'cloth',tailor:'needle',fisher:'fish',hunter:'bow',mercery:'cloth',
-store:'chest',well:'well',dowse:'dowse',school:'book',infirmary:'cross',surgeon:'cross',inn:'bed',tavern:'mug',hall:'hall',taxoffice:'coins',
+store:'chest',well:'well',dowse:'dowse',school:'book',infirmary:'cross',herbalist:'leaf',surgeon:'cross',inn:'bed',tavern:'mug',hall:'hall',taxoffice:'coins',
 chapel:'chapel',church:'church',parish:'church',abbey:'abbey',cathedral:'cathedral',plaza:'fountain',flowers:'flowers',statue:'statue',swing:'swing',washhouse:'tub',games:'dice',carousel:'carousel',
 watchtower:'tower',barracks:'swords',armory:'shield',bowyer:'bow',stable:'horseshoe'};
 const ICTINT={tools:'#b9c4cf',zone:'#d6ad4e',prod:'#8fbf6a',shop:'#d9a05b',serv:'#6fb0d6',sacred:'#d8cdf0',deco:'#e49ac0',fun:'#f0c05a',def:'#c9694f'};
@@ -2264,7 +2275,7 @@ function refreshSel(){
       +`<div>Tasse dovute in una settimana: ${Sim.money(ts.weekly)} · riscosse in tutto: ${Sim.money(ts.tax)} · mancate per cassa vuota: ${Sim.money(ts.short)}.</div>`
       +(w.length===0?'<div>Nessun esattore: servono abitanti liberi. Senza esattore non si pagano tasse.</div>':'');
   }
-  else if(t.slots&&b.type!=='inn'&&b.type!=='school'&&b.type!=='infirmary'&&b.type!=='surgeon'&&b.type!=='sheepfold'&&!Sim.CLERIC_BLD[b.type]){
+  else if(t.slots&&b.type!=='inn'&&b.type!=='school'&&b.type!=='infirmary'&&b.type!=='herbalist'&&b.type!=='surgeon'&&b.type!=='sheepfold'&&!Sim.CLERIC_BLD[b.type]){
     const res=b.type==='wood'?'wood':b.type==='mine'?'iron':'stone';
     const prod=b.buf!==undefined;
     const full=prod&&(b.buf>=Sim.BUFCAP||(S.stock[res]>=Sim.capRes(res)*0.9&&b.buf>=2));
@@ -2306,6 +2317,9 @@ function refreshSel(){
   }
   else if(b.type==='school'){const w=Sim.villagers().filter(v=>v.job===b.id);info=`Maestri: ${w.length}/${b.want} · iscritti: ${b.enr|0}/${Sim.SCHOOL_CAP} · a lezione ora: ${b.pupils|0} · persone istruite: ${stt.schooled}`;
     list=w.map(v=>`<div>Maestro: ${esc(Sim.roleText(v))}</div>`).join('')+'<div>I bambini dai 6 anni vengono al mattino (con l\'editto sull\'istruzione obbligatoria anche al pomeriggio). A 14 anni chi ha studiato abbastanza sa leggere e scrivere: la sua casa migliora più in fretta.</div>'+(w.length===0?'<div>Senza maestro la scuola resta chiusa.</div>':'')+((b.enr|0)>=Sim.SCHOOL_CAP?'<div>Aula piena: i bambini senza posto non studiano. Costruisci un\'altra scuola.</div>':'');}
+  else if(b.type==='herbalist'){const w=Sim.villagers().filter(v=>v.job===b.id);const near=Sim.villagers().filter(v=>{if(!v.ill)return false;const hb=Sim.buildings().get(v.home);return hb&&Math.hypot(hb.cell%N-b.cell%N,(hb.cell/N|0)-(b.cell/N|0))<=Sim.HERB_R;}).length;
+    info=`Erboristi: ${w.length}/${b.want} · malati nel raggio: ${near} · guariti finora: ${S.cured}`;
+    list=w.map(v=>`<div>Erborista: ${esc(Sim.roleText(v))}</div>`).join('')+'<div>Entro '+Sim.HERB_R+' celle: -20% di rischio di ammalarsi, guarigione +40%, -30% di rischio di morte. Non serve la scuola.</div>'+(w.length===0?'<div>Senza erborista la bottega non cura.</div>':'');}
   else if(b.type==='infirmary'){const w=Sim.villagers().filter(v=>v.job===b.id);const near=Sim.villagers().filter(v=>{if(!v.ill)return false;const hb=Sim.buildings().get(v.home);return hb&&Math.hypot(hb.cell%N-b.cell%N,(hb.cell/N|0)-(b.cell/N|0))<=Sim.HEAL_R;}).length;
     info=`Erboristi: ${w.length}/${b.want} · malati nel raggio di cura: ${near} · guariti finora: ${S.cured}`;
     list=w.map(v=>`<div>Erborista: ${esc(Sim.roleText(v))}</div>`).join('')+'<div>Cura i malati delle case entro 45 celle: guariscono più in fretta e rischiano meno di morire. Frena anche il contagio.</div>'+(w.length===0?'<div>Senza erborista l\'ospizio non cura.</div>':'');}

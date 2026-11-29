@@ -1,5 +1,12 @@
 # Changelog
 
+## v128 – 2026-11-29
+Nuovo edificio: Bottega dell'erborista, il medico dei primi livelli (solo malattie).
+- **Bottega dell'erborista** (Vita, titolo 2, dopo il pozzo): non serve la scuola. Entro 32 celle dalla bottega, con il suo erborista al lavoro: rischio di ammalarsi -20%, guarigione +40% più rapida, rischio di morte -30%; senza ospizio frena anche un po' il contagio (-15%).
+- L'**Ospizio** (Chiesa e Curia, titolo 3) resta più forte e prevale dove copre; il **cerusico** continua a curare le ferite (l'erborista no).
+- Modello 3D con erbe appese e orto, scheda, icona e messaggio di avviso. Test: `tests/erborista.js`.
+- Non verificato in un browser WebGL (modello 3D e scheda). L'effetto sul tasso di malattia è verificato nei suoi parametri e nel raggio, non con una simulazione statistica di epidemie.
+
 ## v127 – 2026-11-29
 Cambio di regole: rotte commerciali con i materiali, dal Casale; il Centro cittadino riscuote le tasse.
 - **Rotte con i materiali:** Valmora costa 30 legno e 15 pietra, Rocca Alta 60 legno, 40 pietra e 20 assi, Porto Fiorito 80 pietra, 40 assi e 20 ferro (`TOWNS[id].mat`). Solo l'ultima, **Campomaggio**, si apre con le monete (500, `cost`). I materiali escono dalle scorte non impegnate.

@@ -87,6 +87,7 @@ const BT={
   games:{name:'Campo dei giochi',w:8,h:8,cost:{wood:12,stone:4,planks:4},time:12,slots:0,want:0},
   carousel:{name:'Giostra',w:7,h:7,cost:{wood:18,stone:8,planks:10},time:20,slots:0,want:0},
   school:{name:'Scuola',w:6,h:6,cost:{wood:14,stone:8,planks:4},time:14,slots:1,want:1},
+  herbalist:{name:"Bottega dell'erborista",w:4,h:4,cost:{wood:8,stone:2},time:8,slots:1,want:1},
   infirmary:{name:'Ospizio',w:6,h:6,cost:{wood:12,stone:8,planks:4},time:12,slots:1,want:1},
   // v65: il cerusico (barbiere-chirurgo medievale) cura i feriti; l'addetto deve aver frequentato la scuola (sa leggere e scrivere)
   surgeon:{name:'Bottega del cerusico',w:6,h:6,cost:{wood:14,stone:8,planks:4},time:12,slots:1,want:1},
@@ -110,7 +111,7 @@ const BT={
   barracks:{name:'Caserma',w:6,h:6,cost:{wood:26,stone:12,planks:4,bricks:6,lime:4},time:16,slots:3,want:2}
 };
 // attrattiva: [forza, raggio in celle]. Positivo = piacevole, negativo = rumore e disagio.
-const ATTR={blastfurnace:[-3,22],hammer:[-1.5,16],swing:[1.5,18],washhouse:[1.2,18],games:[2.5,30],carousel:[4,42],apiary:[1,15],church:[4,36],sawmill:[-2.5,21],tannery:[-3.5,24],well:[2.5,24],stall:[1.2,18],wood:[-3,24],quarry:[-4.5,33],mine:[-5,36],farm:[-1.5,18],forester:[0.6,18],granary:[-0.8,15],mill:[-1.5,21],inn:[1,21],sheepfold:[-0.8,15],school:[1,18],infirmary:[0.5,15],cemetery:[-0.5,15],plaza:[3.2,30],flowers:[0.9,12],statue:[2,21],carpenter:[-1.2,18],mason:[-1.2,18],smithy:[-1.8,21],bakery:[0.4,15],weaver:[-0.3,12],tailor:[0.2,12],mercery:[0.8,18],fisher:[-0.3,12],hunter:[-0.4,12],tavern:[1.6,24],hall:[2.6,30],taxoffice:[-0.5,15]};
+const ATTR={herbalist:[1,14],blastfurnace:[-3,22],hammer:[-1.5,16],swing:[1.5,18],washhouse:[1.2,18],games:[2.5,30],carousel:[4,42],apiary:[1,15],church:[4,36],sawmill:[-2.5,21],tannery:[-3.5,24],well:[2.5,24],stall:[1.2,18],wood:[-3,24],quarry:[-4.5,33],mine:[-5,36],farm:[-1.5,18],forester:[0.6,18],granary:[-0.8,15],mill:[-1.5,21],inn:[1,21],sheepfold:[-0.8,15],school:[1,18],infirmary:[0.5,15],cemetery:[-0.5,15],plaza:[3.2,30],flowers:[0.9,12],statue:[2,21],carpenter:[-1.2,18],mason:[-1.2,18],smithy:[-1.8,21],bakery:[0.4,15],weaver:[-0.3,12],tailor:[0.2,12],mercery:[0.8,18],fisher:[-0.3,12],hunter:[-0.4,12],tavern:[1.6,24],hall:[2.6,30],taxoffice:[-0.5,15]};
 ATTR.watchtower=[0.4,15];ATTR.barracks=[-0.6,15];ATTR.surgeon=[0.3,15];ATTR.chapel=[2,24];ATTR.parish=[4.6,42];ATTR.abbey=[5.4,52];ATTR.cathedral=[7,66];
 const DECO={flowers:1,statue:1};
 const NOGATE={house:1,stall:1,flowers:1,statue:1,swing:1,washhouse:1,games:1,carousel:1,plaza:1,well:1,cemetery:1,tent:1};
@@ -144,7 +145,7 @@ const DIS={
   flux:{n:'Dissenteria',dur:[30,60],mort:0.0007},
   plague:{n:'Peste',dur:[70,120],mort:0.0035}
 };
-const TRADENAME={granary:'granaiolo',wood:'taglialegna',quarry:'cavatore',mine:'minatore',forester:'guardaboschi',farm:'contadino',store:'magazziniere',mill:'mugnaio',school:'maestro',inn:'oste',sheepfold:'pastore',infirmary:'erborista',carpenter:'falegname',mason:'muratore',smithy:'fabbro',bakery:'panettiere',weaver:'tessitore',tailor:'sarto',fisher:'pescatore',hunter:'cacciatore',tavern:'taverniere',hall:'musicante',mercery:'merciaio',claypit:'argillaio',brickworks:'fornaciaio',limekiln:'calcinaio',saltworks:'salinaro',tannery:'conciatore',hammer:'magliatore',blastfurnace:'fonditore',spinnery:'filatore',stable:'maniscalco',glassworks:'vetraio',potter:'vasaio',fullery:'follatore',soapery:'saponaio',distillery:'distillatore',dovecote:'colombaio',fishpond:'piscicoltore',windmill:'mugnaio del vento',oilpress:'frantoiano',papermill:'cartaio',parchmenter:'pergamenaio',apiary:'apicoltore',chandler:'ceraiolo',shipyard:'calafato',armory:'armaiolo',bowyer:'arcaio',sawmill:'segantino',cooper:'bottaio',wheelwright:'carradore',cobbler:'calzolaio',butcher:'macellaio',smokehouse:'affumicatore',dairy:'casaro',brewery:'birraio',winery:'vinaio',retting:'maceratore',ropewalk:'cordaio',dyehouse:'tintore',charcoal:'carbonaio',smelter:'fonditore',barracks:'guerriero',surgeon:'cerusico',taxoffice:'esattore',chapel:'cappellano',church:'prete',parish:'parroco',abbey:'monaco',cathedral:'canonico'};
+const TRADENAME={granary:'granaiolo',wood:'taglialegna',quarry:'cavatore',mine:'minatore',forester:'guardaboschi',farm:'contadino',store:'magazziniere',mill:'mugnaio',school:'maestro',inn:'oste',sheepfold:'pastore',infirmary:'erborista',carpenter:'falegname',mason:'muratore',smithy:'fabbro',bakery:'panettiere',weaver:'tessitore',tailor:'sarto',fisher:'pescatore',hunter:'cacciatore',tavern:'taverniere',hall:'musicante',mercery:'merciaio',claypit:'argillaio',brickworks:'fornaciaio',limekiln:'calcinaio',saltworks:'salinaro',tannery:'conciatore',hammer:'magliatore',blastfurnace:'fonditore',spinnery:'filatore',stable:'maniscalco',glassworks:'vetraio',potter:'vasaio',fullery:'follatore',soapery:'saponaio',distillery:'distillatore',herbalist:'erborista',dovecote:'colombaio',fishpond:'piscicoltore',windmill:'mugnaio del vento',oilpress:'frantoiano',papermill:'cartaio',parchmenter:'pergamenaio',apiary:'apicoltore',chandler:'ceraiolo',shipyard:'calafato',armory:'armaiolo',bowyer:'arcaio',sawmill:'segantino',cooper:'bottaio',wheelwright:'carradore',cobbler:'calzolaio',butcher:'macellaio',smokehouse:'affumicatore',dairy:'casaro',brewery:'birraio',winery:'vinaio',retting:'maceratore',ropewalk:'cordaio',dyehouse:'tintore',charcoal:'carbonaio',smelter:'fonditore',barracks:'guerriero',surgeon:'cerusico',taxoffice:'esattore',chapel:'cappellano',church:'prete',parish:'parroco',abbey:'monaco',cathedral:'canonico'};
 // tratti di carattere (negativi): ogni abitante ne ha al massimo uno; i figli lo ereditano da un genitore con probabilità 35%
 const TRAITS={pigro:{n:'Pigro',d:'Lavora più lentamente e controvoglia.'},cagionevole:{n:'Cagionevole',d:'Si ammala più facilmente.'},brontolone:{n:'Brontolone',d:'Si lamenta di tutto: è sempre meno felice degli altri.'},litigioso:{n:'Litigioso',d:'Litiga con chi vive in casa e ne abbassa la felicità.'}};
 const TRAITK=Object.keys(TRAITS);
@@ -1640,7 +1641,7 @@ function startWork(v){
   if(WS[b.type]){startShop(v,b);return;}
   if(b.type==='granary'){startGranary(v,b);return;}
   if(b.type==='store'){if(findBuild(v,true))return;if(findHaul(v))return;if(findBuild(v))return;if(tryCollect(v))return;if(!b.center&&startTransfer(v,b))return;v.state='wait';v.timer=2.5;return;}
-  if(b.type==='school'||b.type==='infirmary'||CLERIC_BLD[b.type]){
+  if(b.type==='school'||b.type==='infirmary'||b.type==='herbalist'||CLERIC_BLD[b.type]){
     if(v.cell===b.entrance){v.state='wait';v.timer=3;}else if(route(v,b.cell,b.id))v.state='toWork';else{v.state='wait';v.timer=3;}
     return;
   }
@@ -2936,7 +2937,7 @@ function lifeTick(){
     if(v.age>55)a=Math.pow((v.age-55)/22,2)*0.0006;
     if(S.season===3&&h&&h.state==='done'&&!h.warm&&(v.age>45||v.age<3))bc=0.0006;
     if(h&&h.hungry>=250)c=0.0004;
-    if(v.ill)d=DIS[v.ill.k].mort*(v.age>55?2:1)*(v.age<4?2:1)*(h&&careNear(h.cell)?0.4:1)*(h&&h.hungry>=30?1.5:1);
+    if(v.ill)d=DIS[v.ill.k].mort*(v.age>55?2:1)*(v.age<4?2:1)*(h&&careNear(h.cell)?0.4:h&&herbNear(h.cell)?HERB_MORT:1)*(h&&h.hungry>=30?1.5:1);
     if(v.age>=v.life)e=0.05;
     a*=TK;bc*=TK;c*=TK;d*=TK;
     const p=a+bc+c+d+e;
@@ -2951,6 +2952,17 @@ function lifeTick(){
 }
 
 // ---- malattie ed epidemie ----
+// v128: la bottega dell'erborista (Vita, titolo 2, senza istruzione) è il medico dei primi livelli: solo per le malattie. Entro HERB_R celle dalla bottega
+// col suo erborista il rischio di ammalarsi scende a HERB_RISK, la malattia dura meno (HERB_CURE) e si muore meno (HERB_MORT); l'ospizio resta più forte.
+const HERB_R=32,HERB_RISK=0.8,HERB_CURE=1.4,HERB_MORT=0.7,HERB_SPREAD=0.85;
+function herbNear(cell){
+  const cx=cell%N,cy=(cell/N)|0;
+  for(const b of buildings.values()){
+    if(b.type!=='herbalist'||b.state!=='done'||!b.workers.length)continue;
+    if(Math.hypot(b.cell%N-cx,(b.cell/N|0)-cy)<=HERB_R)return true;
+  }
+  return false;
+}
 // un ospizio con un erborista entro HEAL_R celle accelera la guarigione e dimezza il rischio di morte
 function careNear(cell){
   const cx=cell%N,cy=(cell/N)|0;
@@ -2986,7 +2998,7 @@ function outbreakP(hs){
   if(crowd*3>hs.length)f+=0.5;
   if(hung*3>hs.length)f+=0.5;
   if(staffed('church'))f*=0.6;
-  if(countDone('infirmary'))f*=0.6;
+  if(countDone('infirmary'))f*=0.6;else if(staffed('herbalist'))f*=HERB_SPREAD;
   if(S.edicts.quarantine)f*=0.5;
   return 0.00015*f;
 }
@@ -2997,10 +3009,10 @@ function diseaseTick(){
   for(const v of villagers){
     if(!v.ill)continue;
     const h=v.home&&buildings.get(v.home),care=!!(h&&careNear(h.cell));
-    v.ill.left-=care?2.2:1;
+    v.ill.left-=care?2.2:(h&&herbNear(h.cell)?HERB_CURE:1);
     if(v.ill.left<=0){
       const nm=DIS[v.ill.k].n.toLowerCase();v.ill=null;v.immT=S.t+YEARL*0.6;S.cured++;
-      logV(v,'Guarisce da '+nm+(care?', curato all\'ospizio':'')+'.');
+      logV(v,'Guarisce da '+nm+(care?', curato all\'ospizio':(h&&herbNear(h.cell)?', con le erbe dell\'erborista':''))+'.');
       tell('cured','Un malato è guarito: per un po\' sarà immune.');
     }
   }
@@ -3026,7 +3038,7 @@ function diseaseTick(){
   for(const v of villagers){
     if(v.ill||v.immT>S.t)continue;
     const h=v.home&&buildings.get(v.home);if(!h||h.state!=='done')continue;
-    const wf=1+Math.max(0,60-h.well)/60,crowd=h.members.length>capOf(h)?1.4:1,frail=(v.age>55||v.age<4)?1.6:1,k=wf*crowd*frail*(v.trait==='cagionevole'?2:1)*(1-SOAP_RED*soapCover());
+    const wf=1+Math.max(0,60-h.well)/60,crowd=h.members.length>capOf(h)?1.4:1,frail=(v.age>55||v.age<4)?1.6:1,k=wf*crowd*frail*(v.trait==='cagionevole'?2:1)*(1-SOAP_RED*soapCover())*(herbNear(h.cell)?HERB_RISK:1);
     if(S.plague.on&&Math.random()<exposure(h)*k){fallIll(v,'plague');continue;}
     const p1=S.season===3?0.00012*TK*(h.warm?1:4)*(h.glazed?0.6:1):0;
     if(p1&&Math.random()<p1*k){fallIll(v,'fever');continue;}
@@ -3475,7 +3487,7 @@ const PROJ=[
   {id:'tannery',br:'tessile',rank:5,cost:{wood:16,stone:8,coins:30}},{id:'cobbler',br:'tessile',rank:6,req:['tannery'],cost:{wood:14,stone:6,coins:40}},
   {id:'sawmill',br:'legno',rank:5,req:['carpenter'],cost:{wood:20,stone:10,coins:30}},{id:'cooper',br:'legno',rank:6,req:['sawmill'],cost:{wood:16,stone:6,coins:30}},{id:'wheelwright',br:'legno',rank:6,req:['sawmill'],cost:{wood:16,stone:8,coins:40}},
   {id:'dyehouse',br:'tessile',rank:6,req:['retting','weaver'],cost:{wood:20,stone:10,coins:40}},{id:'papermill',br:'tessile',rank:6,req:['weaver'],cost:{wood:18,stone:8,coins:30}},{id:'parchmenter',br:'tessile',rank:6,req:['tannery'],cost:{wood:14,stone:6,coins:25}},{id:'fullery',br:'tessile',rank:6,req:['weaver'],cost:{wood:20,stone:10,coins:40}},
-  {id:'swing',br:'vita',rank:2,cost:{wood:8}},{id:'washhouse',br:'vita',rank:2,req:['well'],cost:{wood:8,stone:6}},
+  {id:'swing',br:'vita',rank:2,cost:{wood:8}},{id:'herbalist',br:'vita',rank:2,req:['well'],cost:{wood:10,stone:4}},{id:'washhouse',br:'vita',rank:2,req:['well'],cost:{wood:8,stone:6}},
   {id:'games',br:'vita',rank:3,req:['swing'],cost:{wood:16,stone:8}},{id:'carousel',br:'vita',rank:5,req:['games'],cost:{wood:30,stone:12,coins:50}},
   {id:'flowers',br:'vita',rank:6,req:['plaza'],cost:{wood:4,coins:10}},{id:'statue',br:'vita',rank:6,req:['plaza'],cost:{stone:16,coins:50}},
   // v88: ramo «Chiesa e Curia». Dalla Chiesa in su i progetti costano Favori, che la Curia concede in proporzione alla Fede.
@@ -4043,6 +4055,7 @@ function finish(b){
   if(b.type==='forester')tell('forester','Il guardaboschi pianta alberi nelle zone forestali: tra poco saranno pronti da tagliare.');
   if(b.type==='mill'&&!countDone('granary'))tell('mill','Il mulino macina il grano del granaio: serve un granaio perché le fattorie portino il grano in eccedenza.');
   if(b.type==='surgeon')tell('cer0','La bottega del cerusico è pronta: serve una persona istruita (che ha frequentato la scuola). Cura i feriti entro '+HEAL_R+' celle molto più in fretta che a casa.');
+  if(b.type==='herbalist')tell('herb0','La bottega dell\'erborista è pronta: serve una persona (non serve la scuola). Entro '+HERB_R+' celle le malattie sono meno frequenti, durano meno e uccidono meno (l\'ospizio cura meglio).');
   if(b.type==='infirmary')tell('inf0','L\'ospizio è pronto: serve un erborista. Cura i malati entro 45 celle: guariscono prima e rischiano meno.');
   if(SAC[b.type]){
     if(villagers.some(v=>v.cleric&&!v.job))tell('ch0','L\'edificio sacro è pronto: il monaco che ha condotto la carovana prende servizio. Gli altri religiosi li manda la Diocesi (a pagamento: potrai accettare o rifiutare).');
@@ -4073,7 +4086,7 @@ const WAGE_SEC=DAY*0.2,TAX_MARGIN=1.5,TAX_THRIFT=0.2;
 // chi non sa leggere e scrivere (non ha fatto la scuola) in un lavoro da istruiti prende lo stipendio da artigiano. Finché il paese non è una Città paga il Re;
 // dal titolo di Città (CITY_RANK) pagano gli stipendi le casse del paese; se non bastano il resto diventa un arretrato della famiglia (b.owed, al massimo WAGE_OWE_CAP).
 const WAGE_JOB={wood:1,quarry:1,mine:1,forester:1,farm:1,sheepfold:1,fisher:1,hunter:1,store:1,mill:1,charcoal:1,retting:1,claypit:1,limekiln:1,saltworks:1,
-  carpenter:2,mason:2,butcher:2,hammer:2,blastfurnace:2,spinnery:2,stable:2,glassworks:2,potter:2,fullery:2,soapery:2,distillery:2,dovecote:1,fishpond:1,windmill:1,oilpress:2,papermill:2,parchmenter:2,apiary:2,chandler:2,shipyard:2,armory:2,bowyer:2,sawmill:2,cooper:2,wheelwright:2,tannery:2,cobbler:2,smokehouse:2,dairy:2,brewery:2,winery:2,brickworks:2,smithy:2,bakery:2,weaver:2,tailor:2,ropewalk:2,dyehouse:2,smelter:2,inn:2,tavern:2,hall:2,barracks:2,
+  carpenter:2,mason:2,butcher:2,hammer:2,blastfurnace:2,spinnery:2,stable:2,glassworks:2,potter:2,fullery:2,soapery:2,distillery:2,herbalist:1,dovecote:1,fishpond:1,windmill:1,oilpress:2,papermill:2,parchmenter:2,apiary:2,chandler:2,shipyard:2,armory:2,bowyer:2,sawmill:2,cooper:2,wheelwright:2,tannery:2,cobbler:2,smokehouse:2,dairy:2,brewery:2,winery:2,brickworks:2,smithy:2,bakery:2,weaver:2,tailor:2,ropewalk:2,dyehouse:2,smelter:2,inn:2,tavern:2,hall:2,barracks:2,
   school:3,infirmary:3,mercery:3,taxoffice:3,chapel:3,church:3,parish:3,abbey:3,cathedral:3};
 const EDU_JOBS=new Set(['school','infirmary','mercery','taxoffice','chapel','church','parish','abbey','cathedral']),WAGE_UNLETTERED=2,CITY_RANK=6,WAGE_OWE_CAP=21;
 const wageJob=type=>WAGE_JOB[type]||WAGE;
@@ -4664,7 +4677,7 @@ function roleText(v){
   }
   if(v.child)return v.age<6?'Gioca in giardino':'Gioca';
   const b=v.job&&buildings.get(v.job);
-  if(b){const R={granary:'Granaiolo',school:'Maestro',inn:'Oste',sheepfold:'Pastore',wood:'Taglialegna',quarry:'Cavatore',mine:'Minatore',forester:'Guardaboschi',mill:'Mugnaio',farm:'Contadino',store:'Magazziniere',infirmary:'Erborista',carpenter:'Falegname',mason:'Muratore',smithy:'Fabbro',bakery:'Panettiere',weaver:'Tessitore',tailor:'Sarto',fisher:'Pescatore',hunter:'Cacciatore',tavern:'Taverniere',hall:'Musicante',mercery:'Merciaio',retting:'Maceratore',ropewalk:'Cordaio',dyehouse:'Tintore',charcoal:'Carbonaio',smelter:'Fonditore',claypit:'Argillaio',brickworks:'Fornaciaio',limekiln:'Calcinaio',saltworks:'Salinaro',tannery:'Conciatore',hammer:'Magliatore',blastfurnace:'Fonditore',spinnery:'Filatore',stable:'Maniscalco',glassworks:'Vetraio',potter:'Vasaio',fullery:'Follatore',soapery:'Saponaio',distillery:'Distillatore',dovecote:'Colombaio',fishpond:'Piscicoltore',windmill:'Mugnaio del vento',oilpress:'Frantoiano',papermill:'Cartaio',parchmenter:'Pergamenaio',apiary:'Apicoltore',chandler:'Ceraiolo',shipyard:'Calafato',armory:'Armaiolo',bowyer:'Arcaio',sawmill:'Segantino',cooper:'Bottaio',wheelwright:'Carradore',cobbler:'Calzolaio',butcher:'Macellaio',smokehouse:'Affumicatore',dairy:'Casaro',brewery:'Birraio',winery:'Vinaio',barracks:'Guerriero',surgeon:'Cerusico',taxoffice:'Esattore',chapel:'Prete',church:'Prete',parish:'Prete',abbey:'Monaco',cathedral:'Prete'};if(R[b.type])return R[b.type]+(v.loan?' (in prestito)':'');}
+  if(b){const R={granary:'Granaiolo',school:'Maestro',inn:'Oste',sheepfold:'Pastore',wood:'Taglialegna',quarry:'Cavatore',mine:'Minatore',forester:'Guardaboschi',mill:'Mugnaio',farm:'Contadino',store:'Magazziniere',infirmary:'Erborista',carpenter:'Falegname',mason:'Muratore',smithy:'Fabbro',bakery:'Panettiere',weaver:'Tessitore',tailor:'Sarto',fisher:'Pescatore',hunter:'Cacciatore',tavern:'Taverniere',hall:'Musicante',mercery:'Merciaio',retting:'Maceratore',ropewalk:'Cordaio',dyehouse:'Tintore',charcoal:'Carbonaio',smelter:'Fonditore',claypit:'Argillaio',brickworks:'Fornaciaio',limekiln:'Calcinaio',saltworks:'Salinaro',tannery:'Conciatore',hammer:'Magliatore',blastfurnace:'Fonditore',spinnery:'Filatore',stable:'Maniscalco',glassworks:'Vetraio',potter:'Vasaio',fullery:'Follatore',soapery:'Saponaio',distillery:'Distillatore',herbalist:'Erborista',dovecote:'Colombaio',fishpond:'Piscicoltore',windmill:'Mugnaio del vento',oilpress:'Frantoiano',papermill:'Cartaio',parchmenter:'Pergamenaio',apiary:'Apicoltore',chandler:'Ceraiolo',shipyard:'Calafato',armory:'Armaiolo',bowyer:'Arcaio',sawmill:'Segantino',cooper:'Bottaio',wheelwright:'Carradore',cobbler:'Calzolaio',butcher:'Macellaio',smokehouse:'Affumicatore',dairy:'Casaro',brewery:'Birraio',winery:'Vinaio',barracks:'Guerriero',surgeon:'Cerusico',taxoffice:'Esattore',chapel:'Prete',church:'Prete',parish:'Prete',abbey:'Monaco',cathedral:'Prete'};if(R[b.type])return R[b.type]+(v.loan?' (in prestito)':'');}
   if(v.cleric&&!b)return (v.cleric==='monk'?'Monaco':'Prete')+' in attesa di un edificio sacro';
   if(v.loan)return 'Senza posto: troppa merce ('+TRADENAME[v.loan]+')';
   const h=v.home&&buildings.get(v.home);
@@ -4791,7 +4804,7 @@ return {MERGE_COST,capOf,MERGE_CAP,LV_JOY,FAIR_GUESTS,FAIR_FAVOR,FAIR_COIN_BASE,
   reg,DIS,TRADENAME,TRAITS,needsOf,commuteOf,COMMUTE_OK,NEEDS,NEED_LOW,skLevel,SKNAME,XPL,SKMAX,fuelNeed,dateStr,
   WS,PROD,FUN,OUTCAP,PLANK_CAP,SHELFCAP,MERC,costOf,siteReady,FEST,callFest,cancelFest,
   TOWNS,routeCostTxt,tradeHubs,ROUTE_IDS,TGN,T_KEEP,T_TARGET,VISIT_CAP,CARAVAN_GAP,COINS0,BUY_SHARE,WAGE_JOB,EDU_JOBS,CITY_RANK,WAGE_OWE_CAP,wageJob,wageOf,wagePayer,TAX_TABLE,TAX_WEEK,TAX_POUCH,WAGE,WAGE_SEC,SILVER_GOLD,TAX_MARGIN,MSELL,MSELL_KEEP,MSELL_LIM,taxOf,joyOf,CENTER_WEEK,CENTER_SHARE,centerCollect,TAX_RATES,TAX_JOY,setTaxRate,taxForecast,ledgerTick,money,taxActive,taxStats,taxDue,taxRefuses,merceryTakes,merceryBuy,merceryBuyer,jobless,kingJob,cityMakes,unlockRoute,setTradeOpt,tradeStatus,surplusOf,demandOf,needAll,
-  setFarmCrop,fibreCrop,sinkOf,CHAR_CAP,BAR_CAP,CLAY_CAP,BRICK_CAP,LIME_CAP,MATS,BAND,HORSE_CAP,HORSE_FEED,HORSE_DEF,GLASS_CAP,GLASS_PER_DAY,GLASS_JOY,POT_CAP,POT_PER,POT_COVER,POT_JOY,potCover,POTASH_CAP,TALLOW_CAP,SOAP_CAP,SOAP_PER,SOAP_COVER,SOAP_RED,soapCover,OIL_CAP,SPIRIT_CAP,SPIRIT_KEEP,SPIRIT_HEAL,SPIRIT_HP,MANURE_CAP,MANURE_PER,POND_FISH,PAPER_CAP,PARCH_CAP,WRITE_PER,WRITE_COVER,WRITE_EDU,WRITE_MONK,writeCover,HONEY_CAP,WAX_CAP,CANDLE_CAP,MEAD_CAP,CANDLE_PER,CANDLE_JOY,CANDLE_COVER,candleCover,PITCH_CAP,BOAT_CAP,BARGE_CAP,BOAT_FISH,BOAT_TRIPS,BARGE_VISIT,BARGE_TRIPS,BARREL_CAP,CART_CAP,CART_AUX,CART_TRIPS,haulCap,HIDE_CAP,LEATHER_CAP,SHOE_CAP,shoeCover,SALT_CAP,CURED_CAP,CHEESE_CAP,BEER_CAP,WINE_CAP,MILK_CAP,MEAT_KEEP,FISH_KEEP,GRAIN_KEEP,retInfo,RET_CAP,DIFFS,diffOf,maintStats,condOf,condLabel,maintainable,REPAIR_BELOW,WORN_AT,
+  setFarmCrop,fibreCrop,sinkOf,CHAR_CAP,BAR_CAP,CLAY_CAP,BRICK_CAP,LIME_CAP,MATS,BAND,HORSE_CAP,HORSE_FEED,HORSE_DEF,GLASS_CAP,GLASS_PER_DAY,GLASS_JOY,POT_CAP,POT_PER,POT_COVER,POT_JOY,potCover,POTASH_CAP,TALLOW_CAP,SOAP_CAP,SOAP_PER,SOAP_COVER,SOAP_RED,soapCover,HERB_R,HERB_RISK,HERB_CURE,HERB_MORT,HERB_SPREAD,herbNear,OIL_CAP,SPIRIT_CAP,SPIRIT_KEEP,SPIRIT_HEAL,SPIRIT_HP,MANURE_CAP,MANURE_PER,POND_FISH,PAPER_CAP,PARCH_CAP,WRITE_PER,WRITE_COVER,WRITE_EDU,WRITE_MONK,writeCover,HONEY_CAP,WAX_CAP,CANDLE_CAP,MEAD_CAP,CANDLE_PER,CANDLE_JOY,CANDLE_COVER,candleCover,PITCH_CAP,BOAT_CAP,BARGE_CAP,BOAT_FISH,BOAT_TRIPS,BARGE_VISIT,BARGE_TRIPS,BARREL_CAP,CART_CAP,CART_AUX,CART_TRIPS,haulCap,HIDE_CAP,LEATHER_CAP,SHOE_CAP,shoeCover,SALT_CAP,CURED_CAP,CHEESE_CAP,BEER_CAP,WINE_CAP,MILK_CAP,MEAT_KEEP,FISH_KEEP,GRAIN_KEEP,retInfo,RET_CAP,DIFFS,diffOf,maintStats,condOf,condLabel,maintainable,REPAIR_BELOW,WORN_AT,
   STORE_KEYS,GRAN_KEYS,GRAN_TOTAL,CENTER_CAP,setPolicy,storeInfo,stockRoom,capRes,reconcileStock,extraTotal,festTakeFood,
   _t:{festFair,govDayTick,loot,dropLoot,spoilsTick,deployTick,newMil,horseTick,glassTick,potTick,funOf,finish,dioTick,makeCleric,dio0,WS,healTick,soapTick,writeTick,candleTick,boatBonus,visitCap,useCart,wt,BARROW_LOAD,HUTCAP,FOOD_P,MERC_PAY,GRAN_PRICE,FOOD_RES,foodSurplus,gPrice,granaryOpen,joyOf,eatOne,drinkTick,shoeTick,FISH_CYCLE,FAM_FISH_RATE,FAM_FISH_Q,famFishTime,jobNeed,jobSurplus,rebalanceJobs,dutyPass,vacancyOpen,VAC_DAYS,JOBRES,JOB_MARGIN,JOB_DWELL,tradeTick,doTrade,chooseTier,startPlague,fallIll,killV,tick1,addVillager,addBuilding,vmap,buildings:()=>buildings},
   env:{fert,flowS,flowX,flowY,FERT_HIGH,flowSeason,riverInfo,windNow,windAt,flowLabel,windLabel,COMPASS8,WIND_NAME,FLOW_MS},
