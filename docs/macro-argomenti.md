@@ -145,3 +145,4 @@ Barra delle risorse (v118): gruppi `.rg` in `head.html` (id dei contatori invari
 
 ## Monete (v119)
 Solo la cassa del Centro Cittadino conta come monete del borgo; casse delle famiglie e borse non si mostrano.
+Cestaio (v141): `basketmaker` (2 legni → 3 `baskets`, BASKET_CAP 30); `basketCover()` (ceste / abitanti×BASKET_COVER); `basketTick` consuma 1 ceste ogni BASKET_PER abitanti; `haulCap` +1 a mano con copertura ≥ 0.5; `fruitTick` marcio × BASKET_ROT. Albero: Legno 3 dopo `forester`.

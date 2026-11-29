@@ -1,5 +1,12 @@
 # Changelog
 
+## v141 – 2026-11-29
+Filiera del legno: Cestaio (ceste).
+- **Cestaio** (Legno, titolo 3, dopo il guardaboschi): intreccia **3 ceste da 2 legni** (massimo 30, nel Magazzino). Le ceste si consumano (1 ogni 10 abitanti al giorno).
+- Con ceste per un quinto degli abitanti **si porta un pezzo in più a viaggio anche senza carro**, e la **frutta marcisce il 30% in meno**.
+- Modello 3D con ceste impilate e fasci di vimini, scheda e icona. Test: `tests/cestaio.js`.
+- Non verificato in un browser WebGL (modello 3D e scheda).
+
 ## v140 – 2026-11-29
 Filiera del cibo: Grotta di stagionatura (formaggio stagionato).
 - **Grotta di stagionatura** (Campi, titolo 6, dopo il caseificio): lo stagionatore fa maturare **3 formaggi + 1 sale in 3 formaggi stagionati** (massimo 30; lavora piano e lascia sempre 4 formaggi freschi).
