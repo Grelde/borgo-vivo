@@ -1,5 +1,13 @@
 # Changelog
 
+## v161 – 2026-11-29
+Filiera dell'acqua: Ghiacciaia (ghiaccio).
+- **Ghiacciaia** (Campi, titolo 5, dopo l'affumicatoio): il ghiacciaiolo taglia **3 blocchi di ghiaccio a ciclo** (massimo 20) **solo quando il lago gela**. D'estate il ghiaccio si scioglie (1 ogni 10 abitanti al giorno).
+- Con ghiaccio per il 15% degli abitanti la **frutta marcisce la metà** e d'estate le bevande fresche danno **+2 di Contentezza**. (Nel gioco marcisce solo la frutta: carne e pesce non marciscono, quindi per ora non cambiano.)
+- Modello 3D con cantina sotto la paglia e blocchi azzurri, scheda e icona. Test: `tests/ghiacciaia.js`.
+- Non verificato in un browser WebGL (modello 3D e scheda).
+- Nota: nel commit v160 dell'altra chat il file `VERSION` era vuoto; con questa versione torna a 161.
+
 ## v160 – 2026-11-29
 Funzione nuova: giardini di specializzazione (pesca, caccia, bacche) con grafica solo specialistica.
 - **Grafica:** le case con `side` pesca/caccia/bacche non disegnano più il giardino generico (aiuole, galline, fiori): il blocco principale mostra solo reti e graticci, pelli e selvaggina, o cespugli carichi; ogni cella aggiuntiva ha un piccolo elemento dell'attività. Rimossi i props d'angolo di v112.1.
