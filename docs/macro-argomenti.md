@@ -152,3 +152,4 @@ Pellicciaio (v143): `furrier` (2 pelli + 1 sale → 1 `furs`, FUR_CAP 30); `furC
 Miniatore (v145): `illuminator` (2 pergamene + 1 cera + 1 allume → 1 `codices`, CODEX_CAP 6, durevoli); `curiaRate` ×(1+CODEX_FAVOR×codici); scuola ('learn') ×(1+CODEX_EDU×codici). Albero: Chiesa 6 dopo `c_scriptorium`.
 Orologiaio (v146): `clockmaker` (8 barre + 2 carboni, serve ≥1 campana non consumata → `clock` 1); `workRate` ×(1+CLOCK_WORK) con l'orologio. Albero: Legno 6 dopo `bellfoundry`.
 Grafica (v149): case `tiled` → tetto MAT.tile (houseLevel, hook regarden da tileTick); `belfryFx` (campana se bells≥1, quadrante se clock) su chapel/church/parish/abbey; watchtower: campana nella lanterna e quadrante; `animHorse`: sella se saddles≥1.
+Chiodaio (v150): `nailery` (1 barra + 1 carbone → 6 `nails`, NAIL_CAP 60); `nailCover()` (chiodi / abitanti×NAIL_COVER); `nailTick` consuma 1 ogni NAIL_PER abitanti; `maintTick` logorio ×(1−NAIL_REP×copertura). Albero: Legno 4 dopo `smithy`.

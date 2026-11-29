@@ -1,5 +1,12 @@
 # Changelog
 
+## v150 – 2026-11-29
+Filiera dei metalli: Chiodaio (chiodi).
+- **Chiodaio** (Legno, titolo 4, dopo il fabbro): forgia **6 chiodi da 1 barra + 1 carbone** (massimo 60, nel Magazzino). I chiodi si consumano (1 ogni 20 abitanti al giorno).
+- Con chiodi per metà degli abitanti **gli edifici si logorano fino al 20% in meno** (si somma al tetto di tegole).
+- Modello 3D con incudine e chiodi appesi, scheda e icona. Test: `tests/chiodaio.js`.
+- Non verificato in un browser WebGL (modello 3D e scheda).
+
 ## v149 – 2026-11-29
 Grafica delle filiere approvate.
 - **Tetti di tegole:** le case che ricevono le tegole dal tegolaio cambiano subito il tetto (da paglia a coppi rossi).
