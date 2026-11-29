@@ -947,6 +947,17 @@ const BUILD={
     bx(g,.5,.35,.05,MAT.gold,-.7,1.15,.45);
     for(const sx of[1.1,1.7])bx(g,.4,.4,.4,MAT.flour,sx,.2,-1.5);
     return g;},
+  hammer(b){const g=new THREE.Group();
+    bx(g,2.6,1.2,2.0,MAT.stone,-.8,.6,-1.0);bx(g,2.7,.1,2.1,MAT.timber,-.8,1.2,-1.0);gab(g,2.9,1.8,.8,MAT.tile,1.1,-.8,-1.0);bx(g,.6,.9,.06,MAT.door,-1.2,.45,.02);
+    // ruota ad acqua, albero a camme, maglio di legno e incudine
+    cyl(g,.9,.9,.2,14,MAT.timber,1.2,.9,-.6,0,Math.PI/2);cyl(g,.12,.12,.9,8,MAT.iron,1.2,.9,-.6,0,Math.PI/2);
+    bx(g,1.6,.14,.14,MAT.timber,.3,1.3,1.1);bx(g,.4,.3,.3,MAT.iron,-.5,1.3,1.1);bx(g,.06,1.1,.06,MAT.timber,.9,.55,1.1);bx(g,.6,.4,.4,MAT.iron,-.5,.2,1.1);
+    return g;},
+  blastfurnace(b){const g=new THREE.Group();
+    bx(g,2.2,2.4,2.2,MAT.stone,-.4,1.2,-1.1);bx(g,1.2,.3,1.2,MAT.stone,-.4,2.55,-1.1);chim(g,.5,3.3,-.4,-1.1);bx(g,.5,.5,.06,MAT.iron,-.4,.6,.05);
+    // mantici azionati da una ruota ad acqua e barre di ferro in fila
+    cyl(g,.8,.8,.2,14,MAT.timber,1.4,.8,-.6,0,Math.PI/2);bx(g,1.0,.6,.7,MAT.timber,.9,.4,.8);for(let i=0;i<4;i++)bx(g,1.2,.08,.1,MAT.iron,2.0,.15+i*.1,1.4);
+    return g;},
   spinnery(b){const g=new THREE.Group();
     bx(g,2.0,1.0,1.6,MAT.plaster,-.5,.5,-.8);bx(g,2.1,.1,1.7,MAT.timber,-.5,1.0,-.8);gab(g,2.3,1.6,.65,MAT.thatch,1.1,-.5,-.8);bx(g,.5,.8,.06,MAT.door,-.9,.4,.02);
     // ruote da filare, matasse di filo sulle pertiche e balle di lana
@@ -1857,6 +1868,8 @@ const TOOLS=[
   {id:'bakery',label:'Forno del panettiere',key:'',hint:'Trasforma la farina del mulino in pane (3 pagnotte per farina ogni 8 s) e lo porta alle famiglie.'},
   {id:'weaver',label:'Telaio del tessitore',key:'',hint:'Trasforma la lana degli ovili in tessuto (2 per lana ogni 9 s) o la fibra di lino del maceratoio (3 per fibra). Serve un ovile con i pastori, oppure lino e maceratoio.'},
   {id:'spinnery',label:'Filatoio',key:'',hint:"Dopo il tessitore (Tessile e cuoio, titolo 5). Il filatore trasforma la lana degli ovili vicini in filo (1 lana → 1 filo ogni 7 s). Il telaio dal filo ricava 3 pezze di tessuto, come dal lino, invece delle 2 che ricava dalla lana grezza."},
+  {id:'hammer',label:'Maglio idraulico',key:'',hint:"Sulla riva di un lago o di un fiume (Legno, titolo 6, dopo la fucina). Con un addetto muove i magli ad acqua della fucina vicina: il fabbro ricava il doppio di attrezzi da ogni barra o ferro."},
+  {id:'blastfurnace',label:'Altoforno',key:'',hint:"Sulla riva di un lago o di un fiume (Legno, titolo 6, dopo fonderia e fornace). Con i mantici ad acqua fonde 3 ferri + 2 carboni in 5 barre (la fonderia: 2 ferri + 1 carbone in 2 barre)."},
   {id:'retting',label:'Maceratoio',key:'',hint:'Sulla riva di un lago o di un fiume. Macera gli steli di lino e canapa portati dalle fattorie (1 fibra per stelo ogni 8 s). La coltura si sceglie nel pannello della fattoria.'},
   {id:'claypit',label:"Cava d'argilla",key:'',hint:"Sulla riva di un lago o di un fiume. Scava argilla (3 ogni 8 s per addetto) per la fornace dei mattoni."},
   {id:'brickworks',label:'Fornace',key:'',hint:"Cuoce 2 argilla con carbone (o 3 legni, se il legno è abbondante) in 3 mattoni. I mattoni servono a costruire fucina, fonderia, forno e caserma: senza fornace si pagano in pietra, più cara."},
@@ -1925,7 +1938,7 @@ const CATS=[
   {id:'tools',label:'Strumenti',ids:['select','pan','demolish']},
   {id:'zone',label:'Zone e strade',ids:['d1','d2','d3','d4','nocut','cutok','d5','d6','undistrict','road']},
   {id:'prod',label:'Produzione',ids:['wood','quarry','mine','forester','granary','mill']},
-  {id:'shop',label:'Botteghe',subs:[['Cibo',['butcher','smokehouse','dairy','brewery','winery','bakery','fisher','hunter','apiary','sheepfold']],['Legno e pietra',['carpenter','sawmill','shipyard','cooper','wheelwright','mason','claypit','brickworks','limekiln','saltworks','charcoal']],['Metalli',['smithy','smelter']],['Tessuti e cuoio',['spinnery','weaver','tailor','retting','ropewalk','dyehouse','fullery','tannery','cobbler','mercery']],['Vetro e vasi',['potter','glassworks','chandler','soapery']]],ids:['spinnery','potter','glassworks','carpenter','sawmill','shipyard','apiary','chandler','soapery','fullery','cooper','wheelwright','mason','claypit','brickworks','limekiln','saltworks','butcher','smokehouse','dairy','brewery','winery','tannery','cobbler','smithy','bakery','sheepfold','charcoal','smelter','retting','ropewalk','dyehouse','weaver','tailor','fisher','hunter','mercery']},
+  {id:'shop',label:'Botteghe',subs:[['Cibo',['butcher','smokehouse','dairy','brewery','winery','bakery','fisher','hunter','apiary','sheepfold']],['Legno e pietra',['carpenter','sawmill','shipyard','cooper','wheelwright','mason','claypit','brickworks','limekiln','saltworks','charcoal']],['Metalli',['smithy','hammer','smelter','blastfurnace']],['Tessuti e cuoio',['spinnery','weaver','tailor','retting','ropewalk','dyehouse','fullery','tannery','cobbler','mercery']],['Vetro e vasi',['potter','glassworks','chandler','soapery']]],ids:['hammer','blastfurnace','spinnery','potter','glassworks','carpenter','sawmill','shipyard','apiary','chandler','soapery','fullery','cooper','wheelwright','mason','claypit','brickworks','limekiln','saltworks','butcher','smokehouse','dairy','brewery','winery','tannery','cobbler','smithy','bakery','sheepfold','charcoal','smelter','retting','ropewalk','dyehouse','weaver','tailor','fisher','hunter','mercery']},
   {id:'serv',label:'Servizi',ids:['store','well','dowse','school','infirmary','surgeon','inn','tavern','hall','taxoffice']},
   {id:'sacred',label:'Chiesa',ids:['chapel','church','parish','abbey','cathedral']},
   {id:'deco',label:'Decorazioni',ids:['plaza','flowers','statue']},
@@ -2087,6 +2100,8 @@ function refreshSel(){
       carpenter:`Trasforma il legno del magazzino in assi (2 per legno ogni ${spec.t} s per falegname). Legno ${S.stock.wood} · assi ${S.stock.planks}/${Sim.PLANK_CAP}. Le assi servono ai cantieri di scuola, ospizio, chiesa, mulino, locanda, magazzino e botteghe.`,
       smithy:`Un fabbro trasforma 1 ferro in 3 attrezzi ogni ${spec.t} s e li porta alle case (con gli attrezzi il giardino rende il 10% in più). Ferro nel magazzino: ${S.stock.iron}. Se c'è una caserma che ha bisogno di armi, il fabbro forgia prima quelle (1 barra o 2 ferri per un'arma): armi nel magazzino ${S.stock.weapons|0}.`,
       bakery:`Un panettiere trasforma 1 farina in 3 pagnotte ogni ${spec.t} s e le porta alle famiglie. Farina nei mulini: ${S.stock.flour}.`,
+      hammer:`Il maglio ad acqua muove i magli della fucina vicina: ${Sim.buildings&&[...Sim.buildings().values()].some(x=>x.type==='smithy'&&x.state==='done')?'il fabbro ricava il doppio di attrezzi da ogni barra o ferro':'costruisci una fucina vicina'} (serve un addetto al maglio).`,
+      blastfurnace:`Un fonditore fonde 3 ferri + 2 carboni in 5 barre ogni ${spec.t} s. Ferro ${S.stock.iron|0} · carbone ${S.stock.charcoal|0} · barre ${S.stock.bars|0}.`,
       spinnery:`Un filatore trasforma 1 lana degli ovili vicini in 1 filo ogni ${spec.t} s. Filo pronto ${b.out&&b.out.yarn|0}. Il tessitore dal filo ricava 3 pezze invece di 2.`,
       weaver:`Un tessitore trasforma 1 lana in 2 pezze di tessuto ogni ${spec.t} s, o 1 fibra di lino in 3 pezze. La lana viene dagli ovili vicini, la fibra dal maceratoio. Le pezze vanno ai sarti e alle case con il telaio.`,
       retting:`Un maceratore trasforma 1 stelo di lino o canapa in 1 fibra ogni ${spec.t} s. Steli in attesa: lino ${(b.inp||{}).flax|0}, canapa ${(b.inp||{}).hemp|0} (max ${Sim.RET_CAP}) · fibra pronta: lino ${b.out.flaxf|0}, canapa ${b.out.hempf|0}. Il lino va ai telai, la canapa ai cordai. Gli steli li portano i contadini delle fattorie che coltivano lino o canapa.`,

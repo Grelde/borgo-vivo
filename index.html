@@ -360,7 +360,7 @@ body{--sb:env(safe-area-inset-bottom,0px);--sl:env(safe-area-inset-left,0px);--s
 <div id="app">
   <canvas id="cv" tabindex="0" aria-label="Mappa del borgo"></canvas>
   <div id="top">
-    <div class="panel brand">Borgo Vivo <small id="ver" title="Versione del gioco">v116</small></div>
+    <div class="panel brand">Borgo Vivo <small id="ver" title="Versione del gioco">v117</small></div>
     <div class="panel stats">
       <span class="chip" title="Legno nei magazzini"><i class="sw w"></i>Legno <b id="rWood">0</b></span>
       <span class="chip" title="Pietra nei magazzini"><i class="sw s"></i>Pietra <b id="rStone">0</b></span>
@@ -519,6 +519,8 @@ const BT={
   glassworks:{name:'Vetreria',w:6,h:6,cost:{wood:14,stone:10,bricks:4},time:13,slots:2,want:1},
   stable:{name:'Scuderia',w:7,h:6,cost:{wood:24,stone:8,planks:4},time:14,slots:2,want:1},
   spinnery:{name:'Filatoio',w:5,h:5,cost:{wood:12,stone:2,planks:2},time:9,slots:2,want:1},
+  hammer:{name:'Maglio idraulico',w:6,h:6,cost:{wood:16,stone:10,planks:4,bricks:6},time:13,slots:1,want:1,need:'water'},
+  blastfurnace:{name:'Altoforno',w:7,h:7,cost:{wood:14,stone:20,bricks:12,lime:6},time:16,slots:2,want:1,need:'water'},
   brewery:{name:'Birrificio',w:6,h:6,cost:{wood:14,stone:6,planks:4},time:12,slots:2,want:1},
   tannery:{name:'Conceria',w:6,h:6,cost:{wood:12,stone:4,bricks:4,lime:2},time:11,slots:2,want:1,need:'water'},
   cobbler:{name:'Bottega del calzolaio',w:6,h:6,cost:{wood:10,stone:2,planks:2},time:10,slots:2,want:1},
@@ -564,7 +566,7 @@ const BT={
   barracks:{name:'Caserma',w:6,h:6,cost:{wood:26,stone:12,planks:4,bricks:6,lime:4},time:16,slots:3,want:2}
 };
 // attrattiva: [forza, raggio in celle]. Positivo = piacevole, negativo = rumore e disagio.
-const ATTR={swing:[1.5,18],washhouse:[1.2,18],games:[2.5,30],carousel:[4,42],apiary:[1,15],church:[4,36],sawmill:[-2.5,21],tannery:[-3.5,24],well:[2.5,24],stall:[1.2,18],wood:[-3,24],quarry:[-4.5,33],mine:[-5,36],farm:[-1.5,18],forester:[0.6,18],granary:[-0.8,15],mill:[-1.5,21],inn:[1,21],sheepfold:[-0.8,15],school:[1,18],infirmary:[0.5,15],cemetery:[-0.5,15],plaza:[3.2,30],flowers:[0.9,12],statue:[2,21],carpenter:[-1.2,18],mason:[-1.2,18],smithy:[-1.8,21],bakery:[0.4,15],weaver:[-0.3,12],tailor:[0.2,12],mercery:[0.8,18],fisher:[-0.3,12],hunter:[-0.4,12],tavern:[1.6,24],hall:[2.6,30],taxoffice:[-0.5,15]};
+const ATTR={blastfurnace:[-3,22],hammer:[-1.5,16],swing:[1.5,18],washhouse:[1.2,18],games:[2.5,30],carousel:[4,42],apiary:[1,15],church:[4,36],sawmill:[-2.5,21],tannery:[-3.5,24],well:[2.5,24],stall:[1.2,18],wood:[-3,24],quarry:[-4.5,33],mine:[-5,36],farm:[-1.5,18],forester:[0.6,18],granary:[-0.8,15],mill:[-1.5,21],inn:[1,21],sheepfold:[-0.8,15],school:[1,18],infirmary:[0.5,15],cemetery:[-0.5,15],plaza:[3.2,30],flowers:[0.9,12],statue:[2,21],carpenter:[-1.2,18],mason:[-1.2,18],smithy:[-1.8,21],bakery:[0.4,15],weaver:[-0.3,12],tailor:[0.2,12],mercery:[0.8,18],fisher:[-0.3,12],hunter:[-0.4,12],tavern:[1.6,24],hall:[2.6,30],taxoffice:[-0.5,15]};
 ATTR.watchtower=[0.4,15];ATTR.barracks=[-0.6,15];ATTR.surgeon=[0.3,15];ATTR.chapel=[2,24];ATTR.parish=[4.6,42];ATTR.abbey=[5.4,52];ATTR.cathedral=[7,66];
 const DECO={flowers:1,statue:1};
 const NOGATE={house:1,stall:1,flowers:1,statue:1,swing:1,washhouse:1,games:1,carousel:1,plaza:1,well:1,cemetery:1,tent:1};
@@ -598,7 +600,7 @@ const DIS={
   flux:{n:'Dissenteria',dur:[30,60],mort:0.0007},
   plague:{n:'Peste',dur:[70,120],mort:0.0035}
 };
-const TRADENAME={granary:'granaiolo',wood:'taglialegna',quarry:'cavatore',mine:'minatore',forester:'guardaboschi',farm:'contadino',store:'magazziniere',mill:'mugnaio',school:'maestro',inn:'oste',sheepfold:'pastore',infirmary:'erborista',carpenter:'falegname',mason:'muratore',smithy:'fabbro',bakery:'panettiere',weaver:'tessitore',tailor:'sarto',fisher:'pescatore',hunter:'cacciatore',tavern:'taverniere',hall:'musicante',mercery:'merciaio',claypit:'argillaio',brickworks:'fornaciaio',limekiln:'calcinaio',saltworks:'salinaro',tannery:'conciatore',spinnery:'filatore',stable:'maniscalco',glassworks:'vetraio',potter:'vasaio',fullery:'follatore',soapery:'saponaio',apiary:'apicoltore',chandler:'ceraiolo',shipyard:'calafato',armory:'armaiolo',bowyer:'arcaio',sawmill:'segantino',cooper:'bottaio',wheelwright:'carradore',cobbler:'calzolaio',butcher:'macellaio',smokehouse:'affumicatore',dairy:'casaro',brewery:'birraio',winery:'vinaio',retting:'maceratore',ropewalk:'cordaio',dyehouse:'tintore',charcoal:'carbonaio',smelter:'fonditore',barracks:'guerriero',surgeon:'cerusico',taxoffice:'esattore',chapel:'cappellano',church:'prete',parish:'parroco',abbey:'monaco',cathedral:'canonico'};
+const TRADENAME={granary:'granaiolo',wood:'taglialegna',quarry:'cavatore',mine:'minatore',forester:'guardaboschi',farm:'contadino',store:'magazziniere',mill:'mugnaio',school:'maestro',inn:'oste',sheepfold:'pastore',infirmary:'erborista',carpenter:'falegname',mason:'muratore',smithy:'fabbro',bakery:'panettiere',weaver:'tessitore',tailor:'sarto',fisher:'pescatore',hunter:'cacciatore',tavern:'taverniere',hall:'musicante',mercery:'merciaio',claypit:'argillaio',brickworks:'fornaciaio',limekiln:'calcinaio',saltworks:'salinaro',tannery:'conciatore',hammer:'magliatore',blastfurnace:'fonditore',spinnery:'filatore',stable:'maniscalco',glassworks:'vetraio',potter:'vasaio',fullery:'follatore',soapery:'saponaio',apiary:'apicoltore',chandler:'ceraiolo',shipyard:'calafato',armory:'armaiolo',bowyer:'arcaio',sawmill:'segantino',cooper:'bottaio',wheelwright:'carradore',cobbler:'calzolaio',butcher:'macellaio',smokehouse:'affumicatore',dairy:'casaro',brewery:'birraio',winery:'vinaio',retting:'maceratore',ropewalk:'cordaio',dyehouse:'tintore',charcoal:'carbonaio',smelter:'fonditore',barracks:'guerriero',surgeon:'cerusico',taxoffice:'esattore',chapel:'cappellano',church:'prete',parish:'parroco',abbey:'monaco',cathedral:'canonico'};
 // tratti di carattere (negativi): ogni abitante ne ha al massimo uno; i figli lo ereditano da un genitore con probabilità 35%
 const TRAITS={pigro:{n:'Pigro',d:'Lavora più lentamente e controvoglia.'},cagionevole:{n:'Cagionevole',d:'Si ammala più facilmente.'},brontolone:{n:'Brontolone',d:'Si lamenta di tutto: è sempre meno felice degli altri.'},litigioso:{n:'Litigioso',d:'Litiga con chi vive in casa e ne abbassa la felicità.'}};
 const TRAITK=Object.keys(TRAITS);
@@ -1683,6 +1685,9 @@ const RET_CAP=24,CHAR_CAP=30,BAR_CAP=30,CLAY_CAP=40,BRICK_CAP=40,LIME_CAP=30;
 // una casa a vetri dà GLASS_JOY di benessere e soffre meno la febbre d'inverno (×0,6).
 // v107: scuderia e maniscalco. 3 grano (avena) + 1 barra (ferri) + 1 cuoio (sella) → 1 cavallo (`HORSE_CAP` 6). Ogni cavallo mangia HORSE_FEED grano al giorno (solo oltre la riserva dei Granai; senza cibo ogni giorno
 // ne muore uno ogni 4 al più). Con un cavallo e un carro i trasporti portano CART_LOAD pezzi anche fuori dal Magazzino; ogni cavallo aggiunge HORSE_DEF alla difesa (caserma e predoni).
+// v117: maglio idraulico e altoforno. Il maglio (sulla riva, con un addetto) muove i magli ad acqua della fucina vicina: il fabbro ricava il doppio di attrezzi da ogni barra o ferro.
+// L'altoforno (ad acqua, mantici) fonde 3 ferri + 2 carboni in 5 barre (la fonderia: 2 ferri + 1 carbone in 2 barre).
+const hammerNear=b=>{for(const o of buildings.values())if(o.type==='hammer'&&o.state==='done'&&o.workers.length&&cellDist(o.cell,b.cell)<BAND)return true;return false;};
 const HORSE_CAP=6,HORSE_FEED=0.5,HORSE_DEF=0.03;
 function horseTick(){
   if(S.t<(S.horseT||0))return;S.horseT=S.t+DAY;
@@ -1760,8 +1765,10 @@ const WS={
     // v62: se c'è una caserma che ha bisogno di armi il fabbro forgia prima quelle (1 barra o 2 ferri per un'arma), direttamente nel magazzino
     if(weaponsWanted()){if(S.stock.bars>=1){S.stock.bars--;S.stock.weapons++;return;}if(S.stock.iron>=2){S.stock.iron-=2;S.stock.weapons++;return;}}
     if(b.out.tools>=OUTCAP)return;
-    if(S.stock.bars>=1){S.stock.bars--;b.out.tools+=5;}else if(S.stock.iron>=1){S.stock.iron--;b.out.tools+=3;}}},
+    {const m=hammerNear(b)?2:1;if(S.stock.bars>=1){S.stock.bars--;b.out.tools+=5*m;}else if(S.stock.iron>=1){S.stock.iron--;b.out.tools+=3*m;}}}},
   barracks:{t:12,can:b=>true,run:b=>{}},
+  hammer:{t:12,can:b=>true,run:b=>{}},
+  blastfurnace:{t:13,why:'Servono ferro (minerale) e carbone nel magazzino, o il magazzino delle barre è pieno',can:b=>S.stock.iron>=3&&S.stock.charcoal>=2&&S.stock.bars<BAR_CAP&&stockRoom('bars')>=5,run:b=>{S.stock.iron-=3;S.stock.charcoal-=2;S.stock.bars=Math.min(BAR_CAP,S.stock.bars+5);}},
   stable:{t:14,why:'Servono grano in eccedenza nei Granai (oltre la riserva), una barra di ferro e cuoio, o la scuderia è piena',can:b=>S.stock.grain>=GRAIN_KEEP+3&&S.stock.bars>=1&&S.stock.leather>=1&&S.stock.horses<HORSE_CAP&&stockRoom('horses')>=1,run:b=>{S.stock.grain-=3;S.stock.bars--;S.stock.leather--;S.stock.horses=Math.min(HORSE_CAP,S.stock.horses+1);}},
   glassworks:{t:12,why:'Servono pietra, potassa (carbonaia) e combustibile (carbone, o legno in abbondanza) nel magazzino, o il magazzino del vetro è pieno',can:b=>S.stock.stone>=2&&S.stock.potash>=1&&(S.stock.charcoal>=1||S.stock.wood>=30)&&S.stock.glass<GLASS_CAP&&stockRoom('glass')>=2,run:b=>{S.stock.stone-=2;S.stock.potash--;if(S.stock.charcoal>=1)S.stock.charcoal--;else S.stock.wood-=3;S.stock.glass=Math.min(GLASS_CAP,S.stock.glass+2);}},
   potter:{t:10,why:'Servono argilla (cava) e combustibile (carbone, o legno in abbondanza) nel magazzino, o il magazzino delle stoviglie è pieno',can:b=>S.stock.clay>=2&&(S.stock.charcoal>=1||S.stock.wood>=30)&&S.stock.pots<POT_CAP&&stockRoom('pots')>=3,run:b=>{S.stock.clay-=2;if(S.stock.charcoal>=1)S.stock.charcoal--;else S.stock.wood-=3;S.stock.pots=Math.min(POT_CAP,S.stock.pots+3);}},
@@ -3859,7 +3866,7 @@ const PROJ=[
   {id:'armory',br:'difesa',rank:5,req:['barracks'],cost:{wood:24,stone:20,coins:40}},{id:'bowyer',br:'difesa',rank:5,req:['watchtower'],cost:{wood:20,stone:8,coins:30}},
   {id:'shipyard',br:'legno',rank:6,req:['sawmill','charcoal'],cost:{wood:24,stone:12,coins:50}},
   {id:'saltworks',br:'campi',rank:3,req:['fisher'],cost:{wood:14,stone:10}},{id:'butcher',br:'campi',rank:4,req:['hunter','saltworks'],cost:{wood:16,stone:10}},{id:'smokehouse',br:'campi',rank:4,req:['fisher','saltworks'],cost:{wood:16,stone:12}},{id:'bakery',br:'campi',rank:4,req:['mill','well'],cost:{wood:20,stone:20}},{id:'d5',br:'campi',rank:4,cost:{wood:12}},{id:'d6',br:'vita',rank:4,cost:{wood:20,stone:12}},{id:'sheepfold',br:'campi',rank:4,req:['d5'],cost:{wood:16,stone:4}},{id:'apiary',br:'campi',rank:4,req:['sheepfold'],cost:{wood:16,stone:4,coins:30}},{id:'chandler',br:'campi',rank:5,req:['apiary'],cost:{wood:14,stone:6,coins:30}},{id:'inn',br:'commercio',rank:4,req:['store'],cost:{wood:26,stone:18}},{id:'tavern',br:'commercio',rank:4,req:['inn'],cost:{wood:24,stone:16}},{id:'mercery',br:'commercio',rank:4,req:['store','d3'],cost:{wood:22,stone:16}},{id:'taxoffice',br:'commercio',rank:5,req:['mercery'],cost:{wood:20,stone:14}},{id:'barracks',br:'difesa',rank:4,req:['watchtower'],cost:{wood:30,stone:28}},{id:'stable',br:'difesa',rank:6,req:['barracks'],cost:{wood:24,stone:12,coins:60}},
-  {id:'charcoal',br:'legno',rank:4,req:['forester'],cost:{wood:14,stone:4}},{id:'smelter',br:'legno',rank:4,req:['mine','charcoal','brickworks'],cost:{wood:16,stone:24}},
+  {id:'charcoal',br:'legno',rank:4,req:['forester'],cost:{wood:14,stone:4}},{id:'smelter',br:'legno',rank:4,req:['mine','charcoal','brickworks'],cost:{wood:16,stone:24}},{id:'hammer',br:'legno',rank:6,req:['smithy'],cost:{wood:24,stone:16,coins:50}},{id:'blastfurnace',br:'legno',rank:6,req:['smelter','limekiln'],cost:{wood:24,stone:30,coins:60}},
   {id:'retting',br:'tessile',rank:5,cost:{wood:16,stone:6,coins:20}},{id:'ropewalk',br:'tessile',rank:5,req:['retting'],cost:{wood:18,stone:6,coins:30}},
   {id:'weaver',br:'tessile',rank:5,cost:{wood:20,stone:10,coins:30}},{id:'spinnery',br:'tessile',rank:5,req:['weaver'],cost:{wood:14,stone:4,coins:20}},{id:'tailor',br:'tessile',rank:5,req:['weaver'],cost:{wood:20,stone:10,coins:30}},{id:'plaza',br:'vita',rank:5,cost:{stone:30,coins:40}},{id:'hall',br:'vita',rank:5,req:['plaza'],cost:{wood:30,stone:30,coins:60}},
   {id:'dairy',br:'campi',rank:5,req:['sheepfold'],cost:{wood:18,stone:8,coins:30}},{id:'brewery',br:'campi',rank:5,req:['mill'],cost:{wood:20,stone:10,coins:30}},{id:'winery',br:'campi',rank:6,req:['brewery'],cost:{wood:22,stone:12,coins:40}},
@@ -4423,7 +4430,7 @@ const WAGE_SEC=DAY*0.2,TAX_MARGIN=1.5,TAX_THRIFT=0.2;
 // chi non sa leggere e scrivere (non ha fatto la scuola) in un lavoro da istruiti prende lo stipendio da artigiano. Finché il paese non è una Città paga il Re;
 // dal titolo di Città (CITY_RANK) pagano gli stipendi le casse del paese; se non bastano il resto diventa un arretrato della famiglia (b.owed, al massimo WAGE_OWE_CAP).
 const WAGE_JOB={wood:1,quarry:1,mine:1,forester:1,farm:1,sheepfold:1,fisher:1,hunter:1,store:1,mill:1,charcoal:1,retting:1,claypit:1,limekiln:1,saltworks:1,
-  carpenter:2,mason:2,butcher:2,spinnery:2,stable:2,glassworks:2,potter:2,fullery:2,soapery:2,apiary:2,chandler:2,shipyard:2,armory:2,bowyer:2,sawmill:2,cooper:2,wheelwright:2,tannery:2,cobbler:2,smokehouse:2,dairy:2,brewery:2,winery:2,brickworks:2,smithy:2,bakery:2,weaver:2,tailor:2,ropewalk:2,dyehouse:2,smelter:2,inn:2,tavern:2,hall:2,barracks:2,
+  carpenter:2,mason:2,butcher:2,hammer:2,blastfurnace:2,spinnery:2,stable:2,glassworks:2,potter:2,fullery:2,soapery:2,apiary:2,chandler:2,shipyard:2,armory:2,bowyer:2,sawmill:2,cooper:2,wheelwright:2,tannery:2,cobbler:2,smokehouse:2,dairy:2,brewery:2,winery:2,brickworks:2,smithy:2,bakery:2,weaver:2,tailor:2,ropewalk:2,dyehouse:2,smelter:2,inn:2,tavern:2,hall:2,barracks:2,
   school:3,infirmary:3,mercery:3,taxoffice:3,chapel:3,church:3,parish:3,abbey:3,cathedral:3};
 const EDU_JOBS=new Set(['school','infirmary','mercery','taxoffice','chapel','church','parish','abbey','cathedral']),WAGE_UNLETTERED=2,CITY_RANK=6,WAGE_OWE_CAP=21;
 const wageJob=type=>WAGE_JOB[type]||WAGE;
@@ -4996,7 +5003,7 @@ function roleText(v){
   }
   if(v.child)return v.age<6?'Gioca in giardino':'Gioca';
   const b=v.job&&buildings.get(v.job);
-  if(b){const R={granary:'Granaiolo',school:'Maestro',inn:'Oste',sheepfold:'Pastore',wood:'Taglialegna',quarry:'Cavatore',mine:'Minatore',forester:'Guardaboschi',mill:'Mugnaio',farm:'Contadino',store:'Magazziniere',infirmary:'Erborista',carpenter:'Falegname',mason:'Muratore',smithy:'Fabbro',bakery:'Panettiere',weaver:'Tessitore',tailor:'Sarto',fisher:'Pescatore',hunter:'Cacciatore',tavern:'Taverniere',hall:'Musicante',mercery:'Merciaio',retting:'Maceratore',ropewalk:'Cordaio',dyehouse:'Tintore',charcoal:'Carbonaio',smelter:'Fonditore',claypit:'Argillaio',brickworks:'Fornaciaio',limekiln:'Calcinaio',saltworks:'Salinaro',tannery:'Conciatore',spinnery:'Filatore',stable:'Maniscalco',glassworks:'Vetraio',potter:'Vasaio',fullery:'Follatore',soapery:'Saponaio',apiary:'Apicoltore',chandler:'Ceraiolo',shipyard:'Calafato',armory:'Armaiolo',bowyer:'Arcaio',sawmill:'Segantino',cooper:'Bottaio',wheelwright:'Carradore',cobbler:'Calzolaio',butcher:'Macellaio',smokehouse:'Affumicatore',dairy:'Casaro',brewery:'Birraio',winery:'Vinaio',barracks:'Guerriero',surgeon:'Cerusico',taxoffice:'Esattore',chapel:'Prete',church:'Prete',parish:'Prete',abbey:'Monaco',cathedral:'Prete'};if(R[b.type])return R[b.type]+(v.loan?' (in prestito)':'');}
+  if(b){const R={granary:'Granaiolo',school:'Maestro',inn:'Oste',sheepfold:'Pastore',wood:'Taglialegna',quarry:'Cavatore',mine:'Minatore',forester:'Guardaboschi',mill:'Mugnaio',farm:'Contadino',store:'Magazziniere',infirmary:'Erborista',carpenter:'Falegname',mason:'Muratore',smithy:'Fabbro',bakery:'Panettiere',weaver:'Tessitore',tailor:'Sarto',fisher:'Pescatore',hunter:'Cacciatore',tavern:'Taverniere',hall:'Musicante',mercery:'Merciaio',retting:'Maceratore',ropewalk:'Cordaio',dyehouse:'Tintore',charcoal:'Carbonaio',smelter:'Fonditore',claypit:'Argillaio',brickworks:'Fornaciaio',limekiln:'Calcinaio',saltworks:'Salinaro',tannery:'Conciatore',hammer:'Magliatore',blastfurnace:'Fonditore',spinnery:'Filatore',stable:'Maniscalco',glassworks:'Vetraio',potter:'Vasaio',fullery:'Follatore',soapery:'Saponaio',apiary:'Apicoltore',chandler:'Ceraiolo',shipyard:'Calafato',armory:'Armaiolo',bowyer:'Arcaio',sawmill:'Segantino',cooper:'Bottaio',wheelwright:'Carradore',cobbler:'Calzolaio',butcher:'Macellaio',smokehouse:'Affumicatore',dairy:'Casaro',brewery:'Birraio',winery:'Vinaio',barracks:'Guerriero',surgeon:'Cerusico',taxoffice:'Esattore',chapel:'Prete',church:'Prete',parish:'Prete',abbey:'Monaco',cathedral:'Prete'};if(R[b.type])return R[b.type]+(v.loan?' (in prestito)':'');}
   if(v.cleric&&!b)return (v.cleric==='monk'?'Monaco':'Prete')+' in attesa di un edificio sacro';
   if(v.loan)return 'Senza posto: troppa merce ('+TRADENAME[v.loan]+')';
   const h=v.home&&buildings.get(v.home);
@@ -6079,6 +6086,17 @@ const BUILD={
     bx(g,.5,.35,.05,MAT.gold,-.7,1.15,.45);
     for(const sx of[1.1,1.7])bx(g,.4,.4,.4,MAT.flour,sx,.2,-1.5);
     return g;},
+  hammer(b){const g=new THREE.Group();
+    bx(g,2.6,1.2,2.0,MAT.stone,-.8,.6,-1.0);bx(g,2.7,.1,2.1,MAT.timber,-.8,1.2,-1.0);gab(g,2.9,1.8,.8,MAT.tile,1.1,-.8,-1.0);bx(g,.6,.9,.06,MAT.door,-1.2,.45,.02);
+    // ruota ad acqua, albero a camme, maglio di legno e incudine
+    cyl(g,.9,.9,.2,14,MAT.timber,1.2,.9,-.6,0,Math.PI/2);cyl(g,.12,.12,.9,8,MAT.iron,1.2,.9,-.6,0,Math.PI/2);
+    bx(g,1.6,.14,.14,MAT.timber,.3,1.3,1.1);bx(g,.4,.3,.3,MAT.iron,-.5,1.3,1.1);bx(g,.06,1.1,.06,MAT.timber,.9,.55,1.1);bx(g,.6,.4,.4,MAT.iron,-.5,.2,1.1);
+    return g;},
+  blastfurnace(b){const g=new THREE.Group();
+    bx(g,2.2,2.4,2.2,MAT.stone,-.4,1.2,-1.1);bx(g,1.2,.3,1.2,MAT.stone,-.4,2.55,-1.1);chim(g,.5,3.3,-.4,-1.1);bx(g,.5,.5,.06,MAT.iron,-.4,.6,.05);
+    // mantici azionati da una ruota ad acqua e barre di ferro in fila
+    cyl(g,.8,.8,.2,14,MAT.timber,1.4,.8,-.6,0,Math.PI/2);bx(g,1.0,.6,.7,MAT.timber,.9,.4,.8);for(let i=0;i<4;i++)bx(g,1.2,.08,.1,MAT.iron,2.0,.15+i*.1,1.4);
+    return g;},
   spinnery(b){const g=new THREE.Group();
     bx(g,2.0,1.0,1.6,MAT.plaster,-.5,.5,-.8);bx(g,2.1,.1,1.7,MAT.timber,-.5,1.0,-.8);gab(g,2.3,1.6,.65,MAT.thatch,1.1,-.5,-.8);bx(g,.5,.8,.06,MAT.door,-.9,.4,.02);
     // ruote da filare, matasse di filo sulle pertiche e balle di lana
@@ -6989,6 +7007,8 @@ const TOOLS=[
   {id:'bakery',label:'Forno del panettiere',key:'',hint:'Trasforma la farina del mulino in pane (3 pagnotte per farina ogni 8 s) e lo porta alle famiglie.'},
   {id:'weaver',label:'Telaio del tessitore',key:'',hint:'Trasforma la lana degli ovili in tessuto (2 per lana ogni 9 s) o la fibra di lino del maceratoio (3 per fibra). Serve un ovile con i pastori, oppure lino e maceratoio.'},
   {id:'spinnery',label:'Filatoio',key:'',hint:"Dopo il tessitore (Tessile e cuoio, titolo 5). Il filatore trasforma la lana degli ovili vicini in filo (1 lana → 1 filo ogni 7 s). Il telaio dal filo ricava 3 pezze di tessuto, come dal lino, invece delle 2 che ricava dalla lana grezza."},
+  {id:'hammer',label:'Maglio idraulico',key:'',hint:"Sulla riva di un lago o di un fiume (Legno, titolo 6, dopo la fucina). Con un addetto muove i magli ad acqua della fucina vicina: il fabbro ricava il doppio di attrezzi da ogni barra o ferro."},
+  {id:'blastfurnace',label:'Altoforno',key:'',hint:"Sulla riva di un lago o di un fiume (Legno, titolo 6, dopo fonderia e fornace). Con i mantici ad acqua fonde 3 ferri + 2 carboni in 5 barre (la fonderia: 2 ferri + 1 carbone in 2 barre)."},
   {id:'retting',label:'Maceratoio',key:'',hint:'Sulla riva di un lago o di un fiume. Macera gli steli di lino e canapa portati dalle fattorie (1 fibra per stelo ogni 8 s). La coltura si sceglie nel pannello della fattoria.'},
   {id:'claypit',label:"Cava d'argilla",key:'',hint:"Sulla riva di un lago o di un fiume. Scava argilla (3 ogni 8 s per addetto) per la fornace dei mattoni."},
   {id:'brickworks',label:'Fornace',key:'',hint:"Cuoce 2 argilla con carbone (o 3 legni, se il legno è abbondante) in 3 mattoni. I mattoni servono a costruire fucina, fonderia, forno e caserma: senza fornace si pagano in pietra, più cara."},
@@ -7057,7 +7077,7 @@ const CATS=[
   {id:'tools',label:'Strumenti',ids:['select','pan','demolish']},
   {id:'zone',label:'Zone e strade',ids:['d1','d2','d3','d4','nocut','cutok','d5','d6','undistrict','road']},
   {id:'prod',label:'Produzione',ids:['wood','quarry','mine','forester','granary','mill']},
-  {id:'shop',label:'Botteghe',subs:[['Cibo',['butcher','smokehouse','dairy','brewery','winery','bakery','fisher','hunter','apiary','sheepfold']],['Legno e pietra',['carpenter','sawmill','shipyard','cooper','wheelwright','mason','claypit','brickworks','limekiln','saltworks','charcoal']],['Metalli',['smithy','smelter']],['Tessuti e cuoio',['spinnery','weaver','tailor','retting','ropewalk','dyehouse','fullery','tannery','cobbler','mercery']],['Vetro e vasi',['potter','glassworks','chandler','soapery']]],ids:['spinnery','potter','glassworks','carpenter','sawmill','shipyard','apiary','chandler','soapery','fullery','cooper','wheelwright','mason','claypit','brickworks','limekiln','saltworks','butcher','smokehouse','dairy','brewery','winery','tannery','cobbler','smithy','bakery','sheepfold','charcoal','smelter','retting','ropewalk','dyehouse','weaver','tailor','fisher','hunter','mercery']},
+  {id:'shop',label:'Botteghe',subs:[['Cibo',['butcher','smokehouse','dairy','brewery','winery','bakery','fisher','hunter','apiary','sheepfold']],['Legno e pietra',['carpenter','sawmill','shipyard','cooper','wheelwright','mason','claypit','brickworks','limekiln','saltworks','charcoal']],['Metalli',['smithy','hammer','smelter','blastfurnace']],['Tessuti e cuoio',['spinnery','weaver','tailor','retting','ropewalk','dyehouse','fullery','tannery','cobbler','mercery']],['Vetro e vasi',['potter','glassworks','chandler','soapery']]],ids:['hammer','blastfurnace','spinnery','potter','glassworks','carpenter','sawmill','shipyard','apiary','chandler','soapery','fullery','cooper','wheelwright','mason','claypit','brickworks','limekiln','saltworks','butcher','smokehouse','dairy','brewery','winery','tannery','cobbler','smithy','bakery','sheepfold','charcoal','smelter','retting','ropewalk','dyehouse','weaver','tailor','fisher','hunter','mercery']},
   {id:'serv',label:'Servizi',ids:['store','well','dowse','school','infirmary','surgeon','inn','tavern','hall','taxoffice']},
   {id:'sacred',label:'Chiesa',ids:['chapel','church','parish','abbey','cathedral']},
   {id:'deco',label:'Decorazioni',ids:['plaza','flowers','statue']},
@@ -7219,6 +7239,8 @@ function refreshSel(){
       carpenter:`Trasforma il legno del magazzino in assi (2 per legno ogni ${spec.t} s per falegname). Legno ${S.stock.wood} · assi ${S.stock.planks}/${Sim.PLANK_CAP}. Le assi servono ai cantieri di scuola, ospizio, chiesa, mulino, locanda, magazzino e botteghe.`,
       smithy:`Un fabbro trasforma 1 ferro in 3 attrezzi ogni ${spec.t} s e li porta alle case (con gli attrezzi il giardino rende il 10% in più). Ferro nel magazzino: ${S.stock.iron}. Se c'è una caserma che ha bisogno di armi, il fabbro forgia prima quelle (1 barra o 2 ferri per un'arma): armi nel magazzino ${S.stock.weapons|0}.`,
       bakery:`Un panettiere trasforma 1 farina in 3 pagnotte ogni ${spec.t} s e le porta alle famiglie. Farina nei mulini: ${S.stock.flour}.`,
+      hammer:`Il maglio ad acqua muove i magli della fucina vicina: ${Sim.buildings&&[...Sim.buildings().values()].some(x=>x.type==='smithy'&&x.state==='done')?'il fabbro ricava il doppio di attrezzi da ogni barra o ferro':'costruisci una fucina vicina'} (serve un addetto al maglio).`,
+      blastfurnace:`Un fonditore fonde 3 ferri + 2 carboni in 5 barre ogni ${spec.t} s. Ferro ${S.stock.iron|0} · carbone ${S.stock.charcoal|0} · barre ${S.stock.bars|0}.`,
       spinnery:`Un filatore trasforma 1 lana degli ovili vicini in 1 filo ogni ${spec.t} s. Filo pronto ${b.out&&b.out.yarn|0}. Il tessitore dal filo ricava 3 pezze invece di 2.`,
       weaver:`Un tessitore trasforma 1 lana in 2 pezze di tessuto ogni ${spec.t} s, o 1 fibra di lino in 3 pezze. La lana viene dagli ovili vicini, la fibra dal maceratoio. Le pezze vanno ai sarti e alle case con il telaio.`,
       retting:`Un maceratore trasforma 1 stelo di lino o canapa in 1 fibra ogni ${spec.t} s. Steli in attesa: lino ${(b.inp||{}).flax|0}, canapa ${(b.inp||{}).hemp|0} (max ${Sim.RET_CAP}) · fibra pronta: lino ${b.out.flaxf|0}, canapa ${b.out.hempf|0}. Il lino va ai telai, la canapa ai cordai. Gli steli li portano i contadini delle fattorie che coltivano lino o canapa.`,

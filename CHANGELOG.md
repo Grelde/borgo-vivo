@@ -1,5 +1,11 @@
 # Changelog
 
+## v117 – 2026-11-29
+Funzione nuova: Maglio idraulico e Altoforno (ferro ad acqua).
+- **Maglio idraulico** (ramo Legno, titolo 6, dopo la fucina): sulla riva di lago o fiume, 1 posto. Con un addetto muove i magli ad acqua della fucina vicina (`hammerNear`): il fabbro ricava il **doppio di attrezzi** da ogni barra (10 invece di 5) o ferro (6 invece di 3).
+- **Altoforno** (Legno, titolo 6, dopo fonderia e fornace): sulla riva, 2 posti, mantici ad acqua. 3 ferri + 2 carboni → **5 barre** (la fonderia: 2 ferri + 1 carbone → 2 barre).
+- Grafica, hint, pannello, mestieri (magliatore, fonditore) e salari; puzzano e rumoreggiano (`ATTR` negativo). Test: `tests/maglio.js`. Non commerciabile. Non verificato in un browser WebGL.
+
 ## v116 – 2026-11-29
 Funzione nuova: Filatoio (filatura della lana).
 - **Filatoio** (ramo Tessile e cuoio, titolo 5, dopo il tessitore): 2 posti; il filatore trasforma 1 lana degli ovili vicini in 1 **filo** (`b.out.yarn`) ogni 7 s.
