@@ -1,5 +1,12 @@
 # Changelog
 
+## v142 – 2026-11-29
+Filiera della difesa: Sellaio (selle).
+- **Sellaio** (Difesa, titolo 6, dopo la scuderia): cuce **1 sella da 2 cuoio + 1 asse** (massimo 6, durano).
+- Ogni cavallo sellato (al più quante selle) aggiunge **+3% alla difesa** contro i predoni.
+- Modello 3D con cavalletto e rotoli di cuoio, scheda e icona. Test: `tests/sellaio.js`.
+- Non verificato in un browser WebGL (modello 3D e scheda).
+
 ## v141 – 2026-11-29
 Filiera del legno: Cestaio (ceste).
 - **Cestaio** (Legno, titolo 3, dopo il guardaboschi): intreccia **3 ceste da 2 legni** (massimo 30, nel Magazzino). Le ceste si consumano (1 ogni 10 abitanti al giorno).
