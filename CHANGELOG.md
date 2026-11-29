@@ -10,6 +10,7 @@ Magazzino e Granaio ripensati: non più 45 righe di casella e numero.
 - I comandi di Lavoratori, Zona di lavoro, Favori e Demolisci stanno **sopra** l'elenco, non più in fondo; la scheda scorre se è lunga.
 - Test: `tests/magazzino-gruppi.js`; adattati `barra-risorse` e `pannelli`.
 - Non verificato in un browser con WebGL (solo Chromium headless sul pannello).
+- Ritocco scheda casa: il giardino di una casa specializzata in pesca/caccia/bacche è descritto come tale (non più «legna da ardere») e non diventa bottega.
 
 ## v171 – 2026-11-29
 Libro del Borgo: guida in gioco con ricerca («come si fanno le conserve?»).
