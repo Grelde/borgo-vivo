@@ -172,3 +172,4 @@ Acquedotto (v164): `aqueduct` (4 pietre + 2 assi + 1 barra → 1 `pipes`, PIPE_C
 v165: torri presidiate: `towerManned(b)` (lato del centro della torre = lato di una Caserma con `post` e guerrieri) → `TOWER_POST` ×1,3 sul danno in `milTick`. Test `tests/torre-presidiata.js`.
 Lastricatore (v166): `paver` (4 pietre → 3 `slabs`, SLAB_CAP 30, durevoli); `slabCover()` (lastre/SLAB_FULL); `moveV` su strada ×(1+SLAB_SPEED×copertura); usura strade ×(1−SLAB_WEAR×copertura). Albero: Legno 4 dopo `mason`.
 Malteria (v167): `mortarworks` (2 calce + 2 pietre → 3 `mortar`, MORTAR_CAP 20); `mortarApplies(type)` (stock ≥ MORTAR_PER e costo pietra ≥ MORTAR_MIN); `costOf(type,use)` toglie MORTAR_SAVE di pietra e, da `place`, consuma MORTAR_PER. Albero: Legno 5 dopo `limekiln`.
+Travi maestre (v168): `beammaker` (6 assi + 2 chiodi → 1 `beams`, BEAM_CAP 10); `startHouseWork` per kind 'up' consuma 1 trave e porta il tempo a BEAM_TIME. Albero: Legno 6 dopo `wheelwright`.

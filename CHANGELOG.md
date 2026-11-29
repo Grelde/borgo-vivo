@@ -1,5 +1,12 @@
 # Changelog
 
+## v168 – 2026-11-29
+Filiera del legno: Bottega delle travi (travi maestre).
+- **Bottega delle travi** (Legno, titolo 6, dopo il carradore): il travatore squadra **1 trave maestra da 6 assi + 2 chiodi** (massimo 10, nel Magazzino, durano finché non si usano).
+- Ogni **miglioramento di una casa** usa **1 trave** (se c'è): i costruttori finiscono in **60% del tempo**.
+- Modello 3D con travi squadrate e sega a telaio, scheda e icona. Test: `tests/travi.js`.
+- Non verificato in un browser WebGL (modello 3D e scheda).
+
 ## v167 – 2026-11-29
 Filiera della pietra: Malteria (malta).
 - **Malteria** (Legno, titolo 5, dopo il calcinaio): l'impastatore prepara **3 malte da 2 calce + 2 pietre** (massimo 20, nel Magazzino).
