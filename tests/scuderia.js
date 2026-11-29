@@ -22,7 +22,7 @@ const st=put('stable',108,112);
 S.stock.wood=Math.min(S.stock.wood,60);S.stock.stone=Math.min(S.stock.stone,30);S.extra={};
 console.log('1) albero');
 const by=Object.fromEntries(Sim.PROJ.map(p=>[p.id,p]));
-ok(by.stable&&by.stable.br==='difesa'&&by.stable.rank===6&&by.stable.req.includes('barracks'),'scuderia: Difesa, titolo 6, dopo la caserma');
+ok(by.stable&&by.stable.br==='difesa'&&by.stable.rank===4&&by.stable.req.includes('barracks'),'scuderia: Difesa, titolo 4, dopo la caserma');
 ok(Sim.PROJ.every(p=>(p.req||[]).every(q=>by[q].rank<=p.rank)),'nessun blueprint dipende da uno di titolo più alto');
 console.log('2) piazzamento e produzione');
 ok(!!stM&&!!gr&&!!st,'piazzati: Magazzino, Granaio e scuderia');

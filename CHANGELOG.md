@@ -1,5 +1,14 @@
 # Changelog
 
+## v135 – 2026-11-29
+Funzione nuova: l'esercito prende forma (primo passo): gradi dei guerrieri, armature e difesa dal titolo 4.
+- **Gradi:** ogni giorno in caserma è un giorno di addestramento (`v.svc`); ogni battaglia superata vale 3 giorni (`v.bt`, contano le prime 6). Recluta → **fante** (8 giorni, forza ×1,2) → **veterano** (24 giorni, ×1,45). Il grado si vede nel mestiere («Guerriero (veterano)») e nel testo della Caserma; chi cade perde l'esperienza con la vita.
+- **Armature:** nuova merce `armor` nel Magazzino. L'armaiolo ne forgia una per posto di guerriero (2 barre + 1 cuoio) ma solo quando ogni guerriero ha già un'arma. Chi la indossa ha ×1,35 punti ferita; se sopravvive la riporta in magazzino, se muore è perduta. Nella leva dei cittadini la forza dei difensori tiene conto di grado e armatura (`g.str`).
+- **Titolo 4:** Armeria, Bottega dell'arcaio e Scuderia ora si comprano dal titolo 4 (prima 5, 5 e 6), come Torre e Caserma.
+- **Salvataggi:** i vecchi salvataggi ripartono con zero armature e senza giorni di servizio (tutti reclute).
+- Test: nuovo `tests/esercito.js` (30 controlli: costanti e titolo, giorni di servizio, forza in battaglia per grado, armatura che esce e rientra, produzione solo con le armi pronte, salvataggio); `tests/storage.js` aggiornato con la nuova merce.
+- Non verificato in un browser WebGL (testi del pannello Caserma/Armeria e voce «Armature» nel Magazzino). Da fare, a pezzi: battaglioni che escono ad aiutare i paesi vicini (ricompense in denari e fama nel Regno), ordini ai gruppi e presidio, paga sostenibile (solo se il bilancio regge).
+
 ## v134 – 2026-11-29
 Filiera nuova: Maniscalco (ferri da cavallo).
 - **Maniscalco** (Difesa, titolo 6, dopo la scuderia): forgia **4 ferri da cavallo** da 1 barra di ferro + 1 carbone (massimo 40). Ogni cavallo porta 4 ferri, che si consumano in 8 giorni.

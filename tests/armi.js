@@ -22,8 +22,8 @@ const bk=put('barracks',112,112),tw=put('watchtower',100,82),ar=put('armory',108
 S.stock.wood=Math.min(S.stock.wood,60);S.stock.stone=Math.min(S.stock.stone,30);S.extra={};
 console.log('1) albero');
 const by=Object.fromEntries(Sim.PROJ.map(p=>[p.id,p]));
-ok(by.armory&&by.armory.br==='difesa'&&by.armory.rank===5&&by.armory.req.includes('barracks'),'armeria: Difesa, titolo 5, dopo la caserma');
-ok(by.bowyer&&by.bowyer.br==='difesa'&&by.bowyer.rank===5&&by.bowyer.req.includes('watchtower'),'arcaio: Difesa, titolo 5, dopo la torre');
+ok(by.armory&&by.armory.br==='difesa'&&by.armory.rank===4&&by.armory.req.includes('barracks'),'armeria: Difesa, titolo 4, dopo la caserma');
+ok(by.bowyer&&by.bowyer.br==='difesa'&&by.bowyer.rank===4&&by.bowyer.req.includes('watchtower'),'arcaio: Difesa, titolo 4, dopo la torre');
 ok(Sim.PROJ.every(p=>(p.req||[]).every(q=>by[q].rank<=p.rank)),'nessun blueprint dipende da uno di titolo più alto');
 console.log('2) piazzamento');ok(!!stM,'piazzato: secondo Magazzino');
 for(const [n,b] of [['caserma',bk],['torre',tw],['armeria',ar],['arcaio',bo]])ok(!!b,'piazzato: '+n);
