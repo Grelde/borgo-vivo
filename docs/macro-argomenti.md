@@ -162,3 +162,4 @@ Pasticceria (v154): `pastry` (2 farine + 1 miele → 3 `sweets`, SWEET_CAP 30, G
 Cumuli nel cortile di Magazzini e Granai e barre di riempimento nel pannello.
 
 Lavoro e pannelli (v157): `stats().working/jobList`, `REST_ST` in `sim.js`; chip `rWork`, dettagli dei gruppi (`popJobs`, `popLand`, `renderGroupDetails`, `.rgd`) e pannelli spostabili (blocco «pannelli spostabili», `bv_panelpos`) in `render.js`.
+v158: udienza dal Re: `S.grace` (`grace0`: `next`, `n`, `kingUntil`, `last`); `GRACES` (purse, wares, arms, wages) spendono `S.fame` con attesa `GRACE_CD`; `graceList`/`askGrace` dal pannello degli editti (`graceHtml`); `wagePayer` torna 'king' finché `S.grace.kingUntil > S.t`. Aiuti a magazzino con `addStock` (limitato da `stockRoom`). Test `tests/grazie.js`.

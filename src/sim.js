@@ -561,7 +561,7 @@ function init(sd,mode,diff,opt){
   buildings.clear();stCache=null;villagers=[];vmap.clear();reg.clear();resv.clear();plantResv.clear();nextId=1;guests.length=0;
   S.t=0;S.horseT=0;S.basketT=0;S.nailT=0;S.nailAcc=0;S.furT=0;S.furAcc=0;S.basketAcc=0;S.horseHungry=0;S.glassT=0;S.potT=0;S.potAcc=0;S.soapT=0;S.soapAcc=0;S.writeT=0;S.writeAcc=0;S.candleT=0;S.candleAcc=0;S.cartTrips=0;S.fishN=0;S.boatWear=0;S.bargeTrips=0;S.wtype={spear:0,sword:0,bow:0};S.festA=[];S.fests=0;festSeq=0;S.edicts=EDICT0();S.births=0;S.deaths=0;S.buried=0;S.unburied=0;S.extra={};S.wh={wood:0,stone:0,iron:0};S.xf={wood:0,stone:0,iron:0};S.stock={wood:30,stone:10,iron:0,grain:0,flour:0,planks:0,tools:0,cloth:0,clothes:0,bread:0,fish:0,meat:0,game:0,rope:0,charcoal:0,bars:0,weapons:0,clay:0,bricks:0,lime:0,salt:0,cured:0,cheese:0,beer:0,wine:0,hides:0,leather:0,shoes:0,barrels:0,carts:0,pitch:0,boats:0,barges:0,wax:0,candles:0,honey:0,mead:0,potash:0,tallow:0,soap:0,pots:0,glass:0,horses:0,paper:0,parchment:0,oil:0,manure:0,spirits:0,alum:0,tiles:0,bells:0,hshoes:0,armor:0,sweets:0,carvings:0,stained:0,tapestries:0,nails:0,fruit:0,preserves:0,butter:0,aged:0,baskets:0,saddles:0,furs:0,codices:0,clock:0};S.inflight={wood:0,stone:0,iron:0};S.grow=0;S.left=0;S.att={joy:0,unemp:0,a:0,bonus:0};S.pet=[];S.petNext=0;S.petSeq=0;S.petOk=0;S.petNo=0;S.petLate=0;S.arrivedFam=0;S.barters=0;S.helps=0;S.visits=0;S.settled=0;S.season=0;S.year=1;S.frozen=false;acc.a1=0;acc.a05=0;acc.farm=0;acc.attr=99;for(const k in told)delete told[k];
   S.deathsBy={age:0,cold:0,hunger:0,ill:0};S.plague={on:false,since:0,dead:0};S.inherits=0;S.cured=0;S.sickTot=0;S.moves=0;S.made={};S.delivered=0;S.coins=COINS0;S.fin=mkFin();S.taxDay=-1;S.taxRate='normal';S.ledger={snap:null,rows:[]};S.routes=mkRoutes();S.tradeOpt={sell:true,buy:true};S.tlog=[];S.trade={sold:0,bought:0,visits:0};
-  S.story=!!(opt&&opt.story);S.rank=0;S.proj={};S.edp=1;S.chv=1;S.faith=0;S.favors=0;S.favM=0;S.msgs=[];S.raid=raid0();S.wolf=wolf0();S.war=war0();S.rk=0;S.aid=aid0();S.fame=0;S.dio=dio0();
+  S.story=!!(opt&&opt.story);S.rank=0;S.proj={};S.edp=1;S.chv=1;S.faith=0;S.favors=0;S.favM=0;S.msgs=[];S.raid=raid0();S.wolf=wolf0();S.war=war0();S.rk=0;S.aid=aid0();S.grace=grace0();S.fame=0;S.dio=dio0();
   let okT=false,att=0;const base=(sd||7)|0;
   for(;att<48&&!okT;att++){genTerrain(S.mode,base,att);okT=terrainOK(S.mode);}
   S.seed=base;S.mapTries=att;S.mapOK=okT;
@@ -4237,6 +4237,31 @@ function aidReturn(m){
     guests.push(g);hooks.villager(g);goHomeMil(g); // se non c'è più una Caserma o la strada, milGone lo rimette comunque in paese e restituisce armi e armatura
   }
 }
+// v158: grazie del Re. La fama (`S.fame`) si spende: l'udienza concede un beneficio per un certo numero di punti, al più una ogni GRACE_CD; spendere fama toglie anche parte del bonus famiglie.
+const GRACE_RANK=4,GRACE_CD=DAY*3,GRACE_PAY_DAYS=5;
+const grace0=()=>({next:0,n:0,kingUntil:0,last:''});
+const addStock=(k,n)=>{const q=Math.max(0,Math.min(n,Math.floor(stockRoom(k))));S.stock[k]=(S.stock[k]|0)+q;return q;};
+const GRACES=[
+  {k:'purse',t:'Sovvenzione della corona',cost:4,fx:()=>'Il Re manda '+(25*S.rank)+' monete alla cassa.',ok:()=>'',run:()=>{const x=25*S.rank;S.coins+=x;return x+' monete in cassa.';}},
+  {k:'wares',t:'Carovana reale',cost:6,fx:()=>'Un carro del Re porta 40 legno, 30 pietra e 10 ferro (fin dove c\'è posto nei magazzini).',ok:()=>'',run:()=>{const a=addStock('wood',40),b=addStock('stone',30),c=addStock('iron',10);return a+' legno, '+b+' pietra, '+c+' ferro nei magazzini.';}},
+  {k:'arms',t:'Armeria regia',cost:8,fx:()=>'Il Re dona 4 armi e 2 armature alla Caserma (fin dove c\'è posto).',ok:()=>[...buildings.values()].some(b=>b.type==='barracks'&&b.state==='done')?'':'Serve una Caserma.',run:()=>{const a=addStock('weapons',4),b=addStock('armor',2);return a+' armi e '+b+' armature nei magazzini.';}},
+  {k:'wages',t:'Stipendi a carico del Re',cost:10,fx:()=>'Per '+GRACE_PAY_DAYS+' giorni gli stipendi li paga di nuovo il Re, non la cassa.',ok:()=>S.rank>=CITY_RANK?'':'Il Re già paga gli stipendi finché non sei una Città.',run:()=>{S.grace.kingUntil=Math.max(S.t,S.grace.kingUntil)+GRACE_PAY_DAYS*DAY;return 'stipendi a carico del Re per '+GRACE_PAY_DAYS+' giorni.';}}
+];
+function graceList(){
+  const G=S.grace||grace0(),wait=G.next>S.t?G.next-S.t:0;
+  return GRACES.map(g=>{
+    let why=(S.story?'':'Serve la partita con i titoli.')||(S.rank<GRACE_RANK?'Dal titolo '+GRACE_RANK+'.':'')||g.ok()||((S.fame|0)<g.cost?'Servono '+g.cost+' di fama (ne hai '+(S.fame|0)+').':'')||(wait>0?'Il Re ti riceverà di nuovo fra '+Math.ceil(wait/DAY)+' giorni.':'');
+    return {k:g.k,t:g.t,cost:g.cost,fx:g.fx(),ok:!why,why};
+  });
+}
+function askGrace(k){
+  const g=graceList().find(x=>x.k===k);if(!g)return {ok:false,msg:'Il Re non conosce questa richiesta.'};
+  if(!g.ok)return {ok:false,msg:g.why};
+  const def=GRACES.find(x=>x.k===k);S.fame=Math.max(0,(S.fame|0)-def.cost);
+  S.grace.next=S.t+GRACE_CD;S.grace.n++;S.grace.last=k;
+  const r=def.run();
+  return {ok:true,msg:'Il Re concede: '+def.t+' ('+r+')'};
+}
 // combattimento: le torri tirano sul nemico più vicino entro TOWER_R celle; i difensori vengono alle mani con chi hanno a 1,7 passi (ognuno col proprio danno al secondo)
 function milTick(dt){
   let any=false;for(const g of guests)if(g.mil){any=true;break;}
@@ -4300,6 +4325,7 @@ function regnoNormalize(){
   S.wolf=Object.assign(wolf0(),S.wolf||{});S.wolf.bands=Object.assign({},S.wolf.bands);
   S.war=Object.assign(war0(),S.war||{});S.rk=S.rk|0;
   S.aid=Object.assign(aid0(),S.aid||{});S.aid.calls=Array.isArray(S.aid.calls)?S.aid.calls:[];S.aid.away=Array.isArray(S.aid.away)?S.aid.away:[];S.fame=Math.max(0,Math.min(FAME_MAX,+S.fame||0)); // v139
+  S.grace=Object.assign(grace0(),S.grace||{}); // v158
   // salvataggi precedenti alla v87: gli editti erano tutti disponibili. Restano tuoi quelli in vigore e quelli dei titoli già raggiunti; gli altri vanno comprati nell'albero.
   // (e il Rabdomante e il bosco protetto, che prima erano sempre disponibili)
   S.faith=Math.max(0,Math.min(100,+S.faith||0));S.favors=Math.max(0,S.favors|0);S.favM=Math.max(0,Math.min(0.999,+S.favM||0));
@@ -4371,7 +4397,7 @@ const WAGE_JOB={wood:1,quarry:1,mine:1,forester:1,farm:1,sheepfold:1,fisher:1,hu
 const EDU_JOBS=new Set(['school','infirmary','mercery','taxoffice','chapel','church','parish','abbey','cathedral']),WAGE_UNLETTERED=2,CITY_RANK=6,WAGE_OWE_CAP=21;
 const wageJob=type=>WAGE_JOB[type]||WAGE;
 const wageOf=(v,jb)=>{const w=wageJob(jb.type);return EDU_JOBS.has(jb.type)&&!v.schooled?Math.min(w,WAGE_UNLETTERED):w;};
-const wagePayer=()=>S.story&&S.rank>=CITY_RANK?'town':'king';
+const wagePayer=()=>S.story&&S.rank>=CITY_RANK&&!(S.grace&&S.grace.kingUntil>S.t)?'town':'king'; // v158: con la grazia «stipendi» il Re paga ancora per qualche giorno
 const MSELL={tools:3,bread:1,cloth:2,clothes:5},MSELL_KEEP={tools:2,bread:3,cloth:2,clothes:1},MSELL_PROD={tools:'smithy',bread:'bakery',cloth:'weaver',clothes:'tailor'},MSELL_LIM=[12,30],MSELL_LOT=4;
 function mkFin(){return {fees:0,fines:0,wages:0,king:0,town:0,unpaid:0,bill:0,tax:0,due:0,short:0,visits:0,bought:0,refused:0,sold:0};}
 // v110: banalità e corte. Con l'editto delle banalità ogni giorno mulino e forno con addetti rendono un canone alla cassa (BANAL_FEE), ma tutti ne sono scontenti (BANAL_JOY).
@@ -5087,7 +5113,7 @@ function importState(d){
   for(const g of guests)hooks.villager(g);
   hooks.trees();hooks.rocks();hooks.saps();hooks.ground();
 }
-return {MERGE_COST,capOf,MERGE_CAP,LV_JOY,FAIR_GUESTS,FAIR_FAVOR,FAIR_COIN_BASE,FAIR_COIN_RANK,banalityFee,courtFines,BANAL_FEE,BANAL_JOY,COURT_FINE,COURT_UNEASE,refugeAt,REFUGE_R,REFUGE_LOOT,bishopVisit,bishopVerdict,PORTICO_CAP,isSchoolB,schoolCapOf,BISHOP_EVERY,BISHOP_FIRST,acceptOffer,refuseOffer,acceptRequest,refuseRequest,favorExchange,reqText,staffed,dioNeed,CLERIC_BLD,PRIEST_COST,FAVOR_SHOP,REQ_POOL,MONK_FAVOR,FEST_ALE,SAC,faithInfo,curiaRate,faithTarget,FAV_BASE,FAITH_MIN,EXTRA_NAMES,OWN_VIA,paintNoCut,under,berriesRipe,berryRipeAt,capOf,PET_LIFE,petitionTick,acceptPetition,refusePetition,arriveFamily,famText,newPetition,MT,CT,CEN,dowse,soilOf,soilF,soilName,AQ_FIND_R,AQ_COST,TL,hpOf,surgeonOpen,HEAL_R,HEAL_CER,HEAL_HOME,FRATIO,raidPower,weaponsWanted,WEAPON_PER_POST,MIL_LV,MIL_NAMES,MIL_AT,milRank,ARMOR_HP,ARMOR_PER_POST,armorWanted,acceptAid,refuseAid,aidText,aidStatus,fameBonus,setPost,postGuard,POST_BONUS,POST_NAMES,AID_RANK,AID_LIFE,AID_BASE,FAME_MAX,startHouseWork,mergeTick,trySpawnDense,owns,PROJ,BRANCHES,PROJ_NAMES,RANK_NAMES,projectState,buyProject,regnoInfo,msgCount,peekMsg,takeMsg,TOWER_R,TOWER_DPS,SIEGE_HOLD,lotOutline,claimLane,SAVE_FMT,exportState,importState,SHAPE_NAME,diagVal,setEdict,addCemetery,AGEY,YEARL,setZone,ZONED,SC,ROTD,dimsOf,entranceOf,inHouse,UPC,SEASONS,SEASON_DAYS,canDemolish,N,CS,W,BT,PATH,ROADT,S,GN,TYPES,TRADE,CAPS,LVNAME,MAXLV,QUAL5,WELL_R,CHURCH_R,SCHOOL_R,HEAL_R,DAY,STORE_CAP,BUFCAP,SAPLING_T,SCHOOL_CAP,EDUREQ,EDU_BLD,IMM_LIT,HIRE_COST,canWorkAt,eduBld,hireEducated,hireNeeded,hooks,init,step,canPlace,afford,place,demolishAt,removeBuilding,paintDistrict,paintRoad,ROAD_STONE,setWant,stats,roleText,attrLabel,hash,cx2w,cy2w,
+return {MERGE_COST,capOf,MERGE_CAP,LV_JOY,FAIR_GUESTS,FAIR_FAVOR,FAIR_COIN_BASE,FAIR_COIN_RANK,banalityFee,courtFines,BANAL_FEE,BANAL_JOY,COURT_FINE,COURT_UNEASE,refugeAt,REFUGE_R,REFUGE_LOOT,bishopVisit,bishopVerdict,PORTICO_CAP,isSchoolB,schoolCapOf,BISHOP_EVERY,BISHOP_FIRST,acceptOffer,refuseOffer,acceptRequest,refuseRequest,favorExchange,reqText,staffed,dioNeed,CLERIC_BLD,PRIEST_COST,FAVOR_SHOP,REQ_POOL,MONK_FAVOR,FEST_ALE,SAC,faithInfo,curiaRate,faithTarget,FAV_BASE,FAITH_MIN,EXTRA_NAMES,OWN_VIA,paintNoCut,under,berriesRipe,berryRipeAt,capOf,PET_LIFE,petitionTick,acceptPetition,refusePetition,arriveFamily,famText,newPetition,MT,CT,CEN,dowse,soilOf,soilF,soilName,AQ_FIND_R,AQ_COST,TL,hpOf,surgeonOpen,HEAL_R,HEAL_CER,HEAL_HOME,FRATIO,raidPower,weaponsWanted,WEAPON_PER_POST,MIL_LV,MIL_NAMES,MIL_AT,milRank,ARMOR_HP,ARMOR_PER_POST,armorWanted,acceptAid,refuseAid,askGrace,graceList,GRACE_CD,GRACE_PAY_DAYS,GRACE_RANK,aidText,aidStatus,fameBonus,setPost,postGuard,POST_BONUS,POST_NAMES,AID_RANK,AID_LIFE,AID_BASE,FAME_MAX,startHouseWork,mergeTick,trySpawnDense,owns,PROJ,BRANCHES,PROJ_NAMES,RANK_NAMES,projectState,buyProject,regnoInfo,msgCount,peekMsg,takeMsg,TOWER_R,TOWER_DPS,SIEGE_HOLD,lotOutline,claimLane,SAVE_FMT,exportState,importState,SHAPE_NAME,diagVal,setEdict,addCemetery,AGEY,YEARL,setZone,ZONED,SC,ROTD,dimsOf,entranceOf,inHouse,UPC,SEASONS,SEASON_DAYS,canDemolish,N,CS,W,BT,PATH,ROADT,S,GN,TYPES,TRADE,CAPS,LVNAME,MAXLV,QUAL5,WELL_R,CHURCH_R,SCHOOL_R,HEAL_R,DAY,STORE_CAP,BUFCAP,SAPLING_T,SCHOOL_CAP,EDUREQ,EDU_BLD,IMM_LIT,HIRE_COST,canWorkAt,eduBld,hireEducated,hireNeeded,hooks,init,step,canPlace,afford,place,demolishAt,removeBuilding,paintDistrict,paintRoad,ROAD_STONE,setWant,stats,roleText,attrLabel,hash,cx2w,cy2w,
   reg,DIS,TRADENAME,TRAITS,needsOf,commuteOf,COMMUTE_OK,NEEDS,NEED_LOW,skLevel,SKNAME,XPL,SKMAX,fuelNeed,dateStr,
   WS,PROD,FUN,OUTCAP,PLANK_CAP,SHELFCAP,MERC,costOf,siteReady,FEST,callFest,cancelFest,
   TOWNS,routeCostTxt,tradeHubs,ROUTE_IDS,TGN,T_KEEP,T_TARGET,VISIT_CAP,CARAVAN_GAP,COINS0,BUY_SHARE,WAGE_JOB,EDU_JOBS,CITY_RANK,WAGE_OWE_CAP,wageJob,wageOf,wagePayer,TAX_TABLE,TAX_WEEK,TAX_POUCH,WAGE,WAGE_SEC,SILVER_GOLD,TAX_MARGIN,MSELL,MSELL_KEEP,MSELL_LIM,taxOf,joyOf,CENTER_WEEK,CENTER_SHARE,centerCollect,TAX_RATES,TAX_JOY,setTaxRate,taxForecast,ledgerTick,money,taxActive,taxStats,taxDue,taxRefuses,merceryTakes,merceryBuy,merceryBuyer,jobless,kingJob,cityMakes,unlockRoute,setTradeOpt,tradeStatus,surplusOf,demandOf,needAll,

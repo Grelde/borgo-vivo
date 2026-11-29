@@ -2691,6 +2691,13 @@ const EDICTS=[
   {k:'court',ic:'⚖️',t:'Corte del villaggio e gogna',d:'Il siniscalco giudica le liti in piazza: i litigiosi e i brontoloni pagano una multa di 1 argento al giorno e la gogna ne attenua gli effetti sul vicinato.',fx:'Meno attriti tra i vicini, ma tutti stanno un po\' più a disagio.'},
   {k:'banalities',ic:'🥖',t:'Banalità del forno e del mulino',d:'Chi usa il mulino e il forno del borgo paga un canone alla cassa: 4 argenti al giorno per ogni mulino e 3 per ogni forno con addetti.',fx:'Entrate sicure, ma la gente ne è scontenta.'},
   {k:'woodDuty',ic:'🪵',t:'Obbligo di legna da ardere',d:'Ogni famiglia deve tenere in casa il doppio della scorta di legna e comprarla al mercato in ogni stagione; le case col giardino della legna ne tengono fino a 32.',fx:'Case più calde e sane, ma i giardini rendono un po\' meno.'}];
+// v158: udienza dal Re: la fama si spende in benefici
+function graceHtml(){
+  if(!Sim.regnoInfo().story)return '';
+  const L=Sim.graceList();
+  return '<div class="edC lock"><div class="ic">👑</div><div><b>Udienza dal Re</b><span class="d">La fama che il borgo si è guadagnato aiutando i paesi vicini si spende qui: il Re concede un beneficio ogni '+Math.round(Sim.GRACE_CD/Sim.DAY)+' giorni al massimo. Fama: <b>'+(S.fame|0)+'</b>. Spenderla riduce anche il bonus di famiglie in arrivo.</span></div></div>'
+    +L.map(g=>`<div class="edC${g.ok?' on':''}"><div class="ic">🎁</div><div><b>${esc(g.t)} <small>· ${g.cost} di fama</small></b><span class="d">${esc(g.fx)}</span>${g.ok?'':`<span class="fx">${esc(g.why)}</span>`}</div><button class="btn" type="button" data-grace="${g.k}"${g.ok?'':' disabled'}>Chiedi</button><div class="seal">✠</div></div>`).join('');
+}
 function renderEdicts(){
   const E=S.edicts||{},inf=Sim.regnoInfo();
   $('edList').innerHTML=EDICTS.map(e=>{
@@ -2700,12 +2707,13 @@ function renderEdicts(){
       return `<div class="edC lock"><div class="ic">🔒</div><div><b>${e.t}</b><span class="d">${e.d}</span><span class="fx">${why}.</span></div><button class="btn" type="button" data-edp="${pid}">Nell'albero</button><div class="seal">✠</div></div>`;
     }
     return `<div class="edC${E[e.k]?' on':''}"><div class="ic">${e.ic}</div><div><b>${e.t}</b><span class="d">${e.d}</span><span class="fx">${E[e.k]?'In vigore · ':''}${e.fx}</span></div><button class="btn" type="button" data-ed="${e.k}">${E[e.k]?'Ritira':'Emana'}</button><div class="seal">✠</div></div>`;
-  }).join('')+(inf.story?'<div class="edC lock"><div class="ic">🏛️</div><div><b>Gli altri editti</b><span class="d">Si sbloccano nell\'albero dei progetti del Re (🏛️), ramo «Editti del Re». Il divieto di avanzamento delle case e il blocco dell\'immigrazione sono sempre a tua disposizione.</span></div></div>':'');
+  }).join('')+graceHtml()+(inf.story?'<div class="edC lock"><div class="ic">🏛️</div><div><b>Gli altri editti</b><span class="d">Si sbloccano nell\'albero dei progetti del Re (🏛️), ramo «Editti del Re». Il divieto di avanzamento delle case e il blocco dell\'immigrazione sono sempre a tua disposizione.</span></div></div>':'');
 }
 function openEdicts(v){$('edicts').hidden=!v;$('edictBtn').classList.toggle('on',!!v);if(v)renderEdicts();}
 $('edictBtn').addEventListener('click',()=>openEdicts($('edicts').hidden));
 $('edClose').addEventListener('click',()=>openEdicts(false));
 $('edicts').addEventListener('click',ev=>{if(ev.target===$('edicts')){openEdicts(false);return;}const gp=ev.target.closest&&ev.target.closest('[data-edp]');if(gp){openEdicts(false);prSel=gp.getAttribute('data-edp');openProjects(true);return;}const bt=ev.target.closest&&ev.target.closest('[data-ed]');if(!bt)return;const k=bt.getAttribute('data-ed');const on=!(S.edicts&&S.edicts[k]);if(!Sim.setEdict(k,on)){toast('Questo editto non è ancora tuo: compralo tra i Progetti del Re (🏛️).',true);return;}const e=EDICTS.find(x=>x.k===k);toast(on?`Editto emanato: ${e.t}`:`Editto ritirato: ${e.t}`);renderEdicts();});
+$('edicts').addEventListener('click',ev=>{const bt=ev.target.closest&&ev.target.closest('[data-grace]');if(!bt)return;const r=Sim.askGrace(bt.getAttribute('data-grace'));toast(r.msg,!r.ok);renderEdicts();});
 addEventListener('keydown',ev=>{if(ev.key==='Escape'&&!$('edicts').hidden)openEdicts(false);});
 
 // ---------- commercio: registro delle rotte (v44) ----------

@@ -1,5 +1,12 @@
 # Changelog
 
+## v158 – 2026-11-29
+Funzione nuova: udienza dal Re (la fama si spende in benefici).
+- **Dove:** nel pannello degli editti (📜), sezione «Udienza dal Re», dal titolo 4. Il Re concede **un beneficio ogni 3 giorni** al massimo, in cambio di fama (che si guadagna con i soccorsi ai paesi vicini; spenderla riduce anche il bonus di famiglie in arrivo).
+- **Sovvenzione della corona** (4 di fama): 25 monete per livello di titolo in cassa. **Carovana reale** (6): 40 legno, 30 pietra, 10 ferro, fin dove c'è posto nei magazzini. **Armeria regia** (8): 4 armi e 2 armature (serve una Caserma). **Stipendi a carico del Re** (10): per 5 giorni li paga di nuovo il Re invece della cassa (solo dalla Città, prima li paga già lui).
+- Salvataggi: `S.grace` (attesa, contatore, scadenza degli stipendi); i vecchi salvataggi partono senza attese.
+- Test: nuovo `tests/grazie.js` (16 controlli). Non verificato in un browser WebGL (sezione del pannello e pulsanti). Da fare: altri benefici (famiglie, titoli, prezzi) e tarare costi e frequenza su partite lunghe.
+
 ## v157 – 2026-11-29
 Funzione nuova: lavoro in barra, gruppi espandibili con i dettagli, pannelli spostabili.
 - **Lavoro:** la barra ha ora «Posti di lavoro» (occupati/posti richiesti dagli edifici) e «All'opera» (chi sta lavorando davvero in questo momento / chi ha un posto: non conta chi dorme, mangia, è malato o sta andando al lavoro). `stats()` espone `working` e `jobList` (per mestiere: edifici, posti, addetti, all'opera; esclusi i posti dei cittadini-proprietari `sur`). Stati di riposo in `REST_ST` (`sim.js`).
