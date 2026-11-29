@@ -1,5 +1,14 @@
 # Changelog
 
+## v114.1 – 2026-11-29
+Ritocco alle animazioni degli edifici (v114): si animano solo quando gli abitanti ci stanno lavorando davvero.
+- **Prima:** bastava avere un addetto assegnato e l'orario di lavoro; così il fabbro batteva anche mentre l'addetto era altrove. **Ora** si guarda cosa fa davvero l'abitante (`actTick`, una volta per fotogramma): botteghe e campi si animano mentre l'addetto è in uno stato di lavoro (`shop`, `mill`, `tax`, `chop`, `mine`, `plant`, `till`, `graze`); magazzino, granaio, locanda, ufficio tasse, scuola, ospizio e chiese quando l'addetto è fermo o in attesa vicino al suo posto (entro metà impronta + 2 celle dal centro); il banco del mercato solo col mercante al banco (`keep`); la scuola anche con alunni in classe (`learn`); il pozzo solo mentre qualcuno attinge (`draw`).
+- A riposo le figurine spariscono, ruote, sega, magli, secchio e carrelli stanno fermi e le fiamme restano basse; il fumo già emesso finisce di salire. Insegne, stendardi, uccelli, api e gocce della fontana restano sempre in vita.
+- Giochi, aiuole, statue, fontana e simili (nessun addetto nella simulazione): le figurine dei bambini compaiono solo con abitanti vicini e di giorno.
+- Misurato sulla simulazione vera (900 s dopo la fase di costruzione): taglialegna attivo ~20% del tempo, guardaboschi ~28%, locanda ~16%, banco del mercato ~37%; il granaio resta fermo perché i suoi addetti aspettano lontano dal granaio.
+- Test: `tests/animazioni-edifici.js` ora controlla anche che un addetto assegnato ma non al lavoro non animi nulla, che a riposo non si muova niente, il pozzo, il banco e i bambini (370 controlli).
+- **Non verificato** in un browser WebGL. Gli edifici dove l'addetto lavora fuori (taglialegna, cava, miniera, guardaboschi, pescatore, cacciatore) si animano mentre lui lavora, ma la scena resta nel suo edificio, non nel bosco o sulla riva.
+
 ## v114 – 2026-11-29
 Funzione nuova: animazioni per ogni edificio costruito dal giocatore (le case organiche restano com'erano).
 - **Artigiani al lavoro** (figurine come gli abitanti, con braccia e attrezzo): il falegname pialla il legno e i trucioli saltano via, il fabbro batte sull'incudine tra le scintille, il panettiere inforna con la pala, il taglialegna spacca un ceppo, lo scalpellino batte la pietra, il vasaio gira il tornio, il vetraio soffia la bolla, il macellaio, il bottaio, il calzolaio, l'armaiolo, il carradore e i carpentieri del cantiere navale battono col martello; saponaio, ceraiolo, birraio, tintore, conciatore, cerusico e macerazione mescolano; il casaro sbatte il burro; il guardaboschi pianta; l'arcaio e il cacciatore tirano al bersaglio (la freccia vola e il bersaglio trema); il pescatore siede nella barca che dondola, con i gabbiani sopra la capanna.

@@ -360,7 +360,7 @@ body{--sb:env(safe-area-inset-bottom,0px);--sl:env(safe-area-inset-left,0px);--s
 <div id="app">
   <canvas id="cv" tabindex="0" aria-label="Mappa del borgo"></canvas>
   <div id="top">
-    <div class="panel brand">Borgo Vivo <small id="ver" title="Versione del gioco">v114</small></div>
+    <div class="panel brand">Borgo Vivo <small id="ver" title="Versione del gioco">v114.1</small></div>
     <div class="panel stats">
       <span class="chip" title="Legno nei magazzini"><i class="sw w"></i>Legno <b id="rWood">0</b></span>
       <span class="chip" title="Pietra nei magazzini"><i class="sw s"></i>Pietra <b id="rStone">0</b></span>
@@ -6376,7 +6376,8 @@ BUILD.barracks=function(b){const g=new THREE.Group();
 // ---------- v113: animazioni degli edifici ----------
 // Ogni edificio costruito dal giocatore (non le case) ha una piccola scena viva: artigiani al lavoro, bambini che giocano,
 // ruote, fiamme, fumo, insegne al vento. Il montaggio avviene in mountBody (ANIM[tipo]); il movimento in animTick, solo a edificio
-// finito e vicino alla camera. Gli artigiani si vedono solo con addetti e in orario di lavoro; i giochi dall'alba al tramonto.
+// finito e vicino alla camera. Si animano solo quando qualcuno ci sta lavorando davvero (stato di lavoro dell'addetto, non il solo
+// posto assegnato): vedi actTick/animOn. Giochi e aiuole: solo con abitanti vicini, di giorno. Ruote e fiamme riposano a vuoto.
 // I pezzi del modello che si muovono si trovano per coordinate (A.pk), così i modelli restano intatti.
 const FSK=L(0xe0b48c),FMC={},fmat=c=>FMC[c]||(FMC[c]=L(c));
 const sm01=x=>x<=0?0:x>=1?1:x*x*(3-2*x);
@@ -6465,11 +6466,34 @@ function animSetup(e){
   e.an=null;const b=e.b,fn=ANIM[b.type];if(!fn||b.type==='house')return;
   const A=mkAnim(e.body);fn(e.body,A,b);A.R.visible=false;e.an=A;
 }
+// chi sta lavorando davvero, calcolato una volta per fotogramma da actTick (frame2)
+const WORKST=new Set(['shop','mill','tax','chop','mine','plant','till','graze']);
+// edifici di presidio: non hanno un ciclo di lavoro, l'addetto sta al suo posto (fermo o in attesa) e questo conta come lavoro
+const POSTS=new Set(['store','granary','inn','taxoffice','school','infirmary','chapel','church','parish','abbey','cathedral']);
+let actW=new Set(),drawC=[],pplC=[];
+const ctrCell=b=>(b.y+(b.h>>1))*N+b.x+(b.w>>1);
+function nearCell(c,r,list){const cx=c%N,cy=(c/N)|0;for(const q of list)if(Math.abs(q%N-cx)<=r&&Math.abs(((q/N)|0)-cy)<=r)return true;return false;}
+function actTick(){
+  actW=new Set();drawC=[];pplC=[];const bs=Sim.buildings();
+  for(const v of Sim.villagers()){
+    if(v.job){if(WORKST.has(v.state))actW.add(v.job);
+      else if((v.state==='idle'||v.state==='wait')&&!v.moving){const jb=bs.get(v.job);if(jb&&POSTS.has(jb.type)&&nearCell(ctrCell(jb),Math.max(jb.w,jb.h)/2+2,[v.cell]))actW.add(v.job);}}
+    if(v.state==='keep'&&v.stall)actW.add(v.stall);
+    if(v.state==='learn'&&v.sch)actW.add(v.sch);
+    if(v.state==='draw')drawC.push(v.cell);
+    if(!v.inside)pplC.push(v.cell);
+  }
+}
+function animOn(b){
+  if(b.type==='well')return nearCell(ctrCell(b),3,drawC);
+  if((b.want|0)>0||b.type==='stall')return actW.has(b.id);
+  return S.ph!=='night'&&nearCell(ctrCell(b),Math.max(b.w,b.h)/2+3,pplC);
+}
 function animTick(e,dt){
   const A=e.an,b=e.b;if(!A)return;
   const done=b.state==='done';A.R.visible=done;if(!done)return;
   if(Math.hypot(e.root.position.x-cam.x,e.root.position.z-cam.z)>60+cam.dist*1.5)return;
-  const on=(b.want|0)>0?(b.workers.length>0&&S.ph==='work'):S.ph!=='night';
+  const on=animOn(b);
   for(const f of A.L)f(dt,clock,on);
 }
 // colori degli abiti e piccoli carichi
@@ -8399,6 +8423,7 @@ function frame2(now){
   if(treesDirty)rebuildTrees();if(rocksDirty)rebuildRocks();if(sapsDirty)rebuildSaps();
   if(groundDirty&&now-lastGround>350){drawGround();groundDirty=false;lastGround=now;}
   envFrame(now);
+  actTick();
   for(const e of ents.values()){
     const b=e.b,ud=e.body.userData;
     if(e.sheep)animSheep(e,dt);

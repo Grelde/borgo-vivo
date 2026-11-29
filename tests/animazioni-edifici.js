@@ -28,7 +28,7 @@ global.performance=require('perf_hooks').performance;
 global.ResizeObserver=class{observe(){}};
 process.on('uncaughtException',e=>{console.log('ERRORE',e.stack);process.exit(1)});
 const fs=require('fs');
-eval(fs.readFileSync(__dirname+'/../dist/all.js','utf8').replace('requestAnimationFrame(frame);\n})();','global.__mount=mountBody;global.__tick=(e,dt)=>{clock+=dt;animTick(e,dt);};global.__ANIM=ANIM;global.__BUILD=BUILD;global.__CS=CS;\n})();')+';global.Sim=Sim;');
+eval(fs.readFileSync(__dirname+'/../dist/all.js','utf8').replace('requestAnimationFrame(frame);\n})();','global.__mount=mountBody;global.__tick=(e,dt)=>{clock+=dt;animTick(e,dt);};global.__ANIM=ANIM;global.__BUILD=BUILD;global.__CS=CS;global.__setAct=(ids,draw,ppl)=>{actW=new Set(ids);drawC=draw;pplC=ppl;};\n})();')+';global.Sim=Sim;');
 
 let fails=0;const ok=(c,m)=>{console.log((c?'  ok ':'  ERRORE ')+m);if(!c)fails++;};
 const S=Sim.S,ANIM=global.__ANIM,BUILD=global.__BUILD;
@@ -44,9 +44,10 @@ ok(Object.keys(ANIM).every(t=>BUILD[t]),'ogni animazione ha il suo modello');
 const snap=body=>{const a=[];body.traverse(o=>{a.push(o.id,o.position.x,o.position.y,o.position.z,o.rotation.x,o.rotation.y,o.rotation.z,o.scale.x,o.scale.y,o.scale.z,o.visible?1:0);});return a;};
 const differs=(a,b)=>a.length!==b.length||a.some((v,i)=>Math.abs(v-b[i])>1e-6);
 const finite=a=>a.every(Number.isFinite);
+const ctr=b=>(b.y+(b.h>>1))*192+b.x+(b.w>>1);
 function mkEnt(type,state){
   const d=Sim.BT[type]||{w:6,h:6};
-  const b={id:1000+ID,type,x:0,y:0,w:d.w,h:d.h,rot:0,state,workers:(d.want|0)>0?[1]:[],want:d.want|0,center:false,stage:0};
+  const b={id:1000+ID,type,x:0,y:0,w:d.w,h:d.h,rot:0,state,cell:0,workers:(d.want|0)>0?[1]:[],want:d.want|0,center:false,stage:0};
   const e={b,root:new Group(),body:null};global.__mount(e);return e;
 }
 const solids=body=>{const r=[];for(const c of body.children)if(c.isMesh&&c.geometry&&c.geometry.t==='box'&&!c.rotation.x&&!c.rotation.y&&!c.rotation.z){const [w,h,d]=c.geometry.p;if(c.position.y+h/2>.3&&c.position.y-h/2<.9&&h>.3)r.push({x:c.position.x,z:c.position.z,w,d,y:c.position.y,h});}return r;};
@@ -60,7 +61,7 @@ for(const t of types.filter(x=>ANIM[x])){
   const hiddenInSite=site.an&&site.an.R.visible===false;
   // edificio finito, orario di lavoro
   S.ph='work';
-  const e=mkEnt(t,'done');
+  const e=mkEnt(t,'done');global.__setAct([e.b.id],[ctr(e.b)],[ctr(e.b)]); // qualcuno ci lavora davvero
   const sol=solids(e.body),start=snap(e.body);
   let moved=false,bad=false,hit=null,seen=0;
   for(let i=0;i<2400;i++){
@@ -77,18 +78,31 @@ for(const t of types.filter(x=>ANIM[x])){
   mosse++;
 }
 
-// 2) di notte gli artigiani spariscono; senza addetti non lavorano
-S.ph='night';
-{const e=mkEnt('carpenter','done');for(let i=0;i<20;i++)global.__tick(e,.05);
- ok(e.an.R.children.filter(isFig).every(o=>!o.visible),'falegnameria: di notte nessun artigiano in vista');
- S.ph='work';e.b.workers=[];for(let i=0;i<20;i++)global.__tick(e,.05);
- ok(e.an.R.children.filter(isFig).every(o=>!o.visible),'falegnameria: senza addetti nessun artigiano in vista');
- e.b.workers=[1];for(let i=0;i<20;i++)global.__tick(e,.05);
- ok(e.an.R.children.filter(isFig).some(o=>o.visible),'falegnameria: con addetti e di giorno l\'artigiano è in vista');}
-// 3) giochi dei bambini: senza addetti, ma solo di giorno
-{S.ph='work';const e=mkEnt('swing','done');for(let i=0;i<20;i++)global.__tick(e,.05);
- let vis=0;e.body.traverse(o=>{if(isFig(o)&&o.visible)vis++;});ok(vis>=3,'altalena: di giorno i bambini giocano ('+vis+')');
+// 2) gli artigiani si vedono solo mentre qualcuno ci lavora davvero (non basta il posto assegnato)
+const figs=e=>e.an.R.children.filter(isFig);
+{S.ph='work';const e=mkEnt('carpenter','done');
+ global.__setAct([],[],[]);for(let i=0;i<20;i++)global.__tick(e,.05);
+ ok(figs(e).length>0&&figs(e).every(o=>!o.visible),'falegnameria: addetto assegnato ma non al lavoro → nessun artigiano in vista');
+ const fermo=snap(e.body);for(let i=0;i<40;i++)global.__tick(e,.05);ok(!differs(fermo,snap(e.body)),'falegnameria: a riposo nulla si muove');
+ global.__setAct([e.b.id],[],[]);for(let i=0;i<20;i++)global.__tick(e,.05);
+ ok(figs(e).some(o=>o.visible),'falegnameria: l\'addetto lavora → l\'artigiano è in vista');
+ global.__setAct([],[],[]);for(let i=0;i<20;i++)global.__tick(e,.05);
+ ok(figs(e).every(o=>!o.visible),'falegnameria: finito il lavoro l\'artigiano sparisce');}
+// 3) giochi e aiuole: solo con abitanti vicini e di giorno
+{S.ph='work';const e=mkEnt('swing','done');
+ global.__setAct([],[],[]);for(let i=0;i<20;i++)global.__tick(e,.05);
+ let vis=0;e.body.traverse(o=>{if(isFig(o)&&o.visible)vis++;});ok(vis===0,'altalena: senza abitanti vicini nessun bambino');
+ global.__setAct([],[],[ctr(e.b)]);for(let i=0;i<20;i++)global.__tick(e,.05);
+ vis=0;e.body.traverse(o=>{if(isFig(o)&&o.visible)vis++;});ok(vis>=3,'altalena: con abitanti vicini di giorno i bambini giocano ('+vis+')');
  S.ph='night';for(let i=0;i<20;i++)global.__tick(e,.05);vis=0;e.body.traverse(o=>{if(isFig(o)&&o.visible)vis++;});ok(vis===0,'altalena: di notte nessun bambino');}
+// 3b) pozzo: il secchio si muove solo mentre qualcuno attinge; banco: solo col mercante al banco
+{S.ph='work';const e=mkEnt('well','done');
+ global.__setAct([],[],[]);for(let i=0;i<40;i++)global.__tick(e,.05);const v0=snap(e.body);for(let i=0;i<40;i++)global.__tick(e,.05);
+ ok(!differs(v0,snap(e.body)),'pozzo: senza nessuno che attinge il secchio sta fermo');
+ global.__setAct([],[ctr(e.b)],[]);for(let i=0;i<40;i++)global.__tick(e,.05);ok(differs(v0,snap(e.body)),'pozzo: mentre qualcuno attinge il secchio si muove');
+ const st=mkEnt('stall','done');global.__setAct([],[],[ctr(st.b)]);for(let i=0;i<20;i++)global.__tick(st,.05);
+ ok(figs(st).every(o=>!o.visible),'banco: abitanti vicini ma nessun mercante al banco → nessuna figurina');
+ global.__setAct([st.b.id],[],[]);for(let i=0;i<20;i++)global.__tick(st,.05);ok(figs(st).some(o=>o.visible),'banco: il mercante è al banco → figurina in vista');}
 // 4) le case (organiche) non hanno animazioni
 ok(!ANIM.house&&!ANIM.tent,'le case e le tende non hanno animazioni');
 console.log(fails?'FALLITI '+fails:'ANIMAZIONI_OK edifici animati '+mosse);
