@@ -1,5 +1,13 @@
 # Changelog
 
+## v126 – 2026-11-29
+Filiera nuova: Distilleria (acquavite).
+- **Distilleria** (Campi, titolo 6, dopo la cantina): 3 vino in eccedenza (restano sempre 6 vini di riserva) + 1 carbone (o 3 legni) → 2 **acquaviti**.
+- **Cura:** con acquavite nelle scorte il cerusico cura le ferite il 50% più in fretta (1 acquavite ogni 60 punti di salute curati).
+- **Commercio:** l'acquavite si vende ai mercanti (Rocca Alta 22, Porto Fiorito 24, Valmora e Campomaggio 20), più del vino; se ne tengono sempre 4.
+- Acquavite nel Magazzino; modello 3D, scheda e icona. Test: `tests/distilleria.js` (`healTick` esportato in `_t`).
+- Non verificato in un browser WebGL (modello 3D e scheda).
+
 ## v125 – 2026-11-29
 Filiera nuova: Colombaia, concimazione dei campi e Peschiera.
 - **Colombaia** (Campi, titolo 4, dopo l'ovile): 2 **concime** a ciclo. Ogni 2 raccolti dei campi un contadino sparge 1 concime e porta **1 grano in più**.
