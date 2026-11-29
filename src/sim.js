@@ -780,7 +780,7 @@ function removeBuilding(id,noRefund){
   if(b.state==='site'||b.work){for(const k of MATS)S.stock[k]+=b.got[k]|0;if(b.work&&b.work.cells)for(const i of b.work.cells)if(occ[i]===b.id)occ[i]=0;}
   if(b.state==='site'){}
   else if(!b.center&&!noRefund){S.stock.wood+=Math.floor(t.cost.wood/2);S.stock.stone+=Math.floor(t.cost.stone/2);for(const k of ['planks','bricks','lime'])S.stock[k]+=Math.floor((t.cost[k]||0)/2);}
-  for(const vid of b.workers.slice())release(vid);
+  for(const vid of b.workers.slice()){release(vid);const w=vmap.get(vid);if(w){w.duty=false;w.noDutyT=S.t+DAY*0.5;}} // v113: chi perde il posto per una demolizione resta libero (non va subito di turno in casa) e può riempire i posti vuoti
   for(const v of villagers){
     if(v.home===id)v.home=null;
     if(v.job===id)release(v.id);
@@ -2180,7 +2180,9 @@ function assignJobs(){
   // v65: negli edifici per istruiti non può restare chi non ha studiato (salvataggi vecchi, eredità)
   for(const b of order)if(EDUREQ[b.type])for(const id of b.workers.slice()){const w=vmap.get(id);if(w&&!canWorkAt(w,b.type)){b.workers=b.workers.filter(x=>x!==id);release(id);}}
   // un addetto per edificio alla volta, cosi' con pochi abitanti nessun mestiere resta scoperto
-  for(let pass=1;pass<=3;pass++)for(const b of order){
+  // v113: i passaggi arrivano fino al numero di posti più alto (prima si fermavano a 3: un Magazzino da 6 posti restava a metà anche con abitanti liberi)
+  let maxWant=3;for(const b of order)maxWant=Math.max(maxWant,wantOf(b));
+  for(let pass=1;pass<=maxWant;pass++)for(const b of order){
     if(CLERIC_BLD[b.type])continue;
     const isStore=b.type==='store',wn=Math.min(wantOf(b),pass);
     while(b.workers.length<wn&&(isStore||free.length>reserve)){
@@ -3109,7 +3111,7 @@ function dutyPass(){
     const extras=(h.craft?1:0)+(h.bake?1:0)+(h.weave?1:0)+(h.tailor?1:0);
     let want=Math.min(m.length,2+extras);if(unmet>0)want=Math.min(want,Math.max(1,m.length-1));let have=0;
     for(const v of m)if(v.duty)have++;
-    for(const v of m){if(have>=want)break;if(!v.duty&&!v.job&&v.state!=='toStall'&&v.state!=='keep'){v.duty=true;have++;}}
+    for(const v of m){if(have>=want)break;if(!v.duty&&!v.job&&v.state!=='toStall'&&v.state!=='keep'&&!(S.t<(v.noDutyT||0))){v.duty=true;have++;}}
     for(let i=m.length-1;i>=0&&have>want;i--)if(m[i].duty){m[i].duty=false;have--;}
   }
 }
