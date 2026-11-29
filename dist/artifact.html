@@ -356,7 +356,7 @@ body{--sb:env(safe-area-inset-bottom,0px);--sl:env(safe-area-inset-left,0px);--s
 <div id="app">
   <canvas id="cv" tabindex="0" aria-label="Mappa del borgo"></canvas>
   <div id="top">
-    <div class="panel brand">Borgo Vivo <small id="ver" title="Versione del gioco">v114.3</small></div>
+    <div class="panel brand">Borgo Vivo <small id="ver" title="Versione del gioco">v115</small></div>
     <div class="panel stats">
       <span class="chip" title="Legno nei magazzini"><i class="sw w"></i>Legno <b id="rWood">0</b></span>
       <span class="chip" title="Pietra nei magazzini"><i class="sw s"></i>Pietra <b id="rStone">0</b></span>
@@ -471,7 +471,7 @@ const TYPES=['veg','eggs','grain','fish','meat','game','berries','bread'];   // 
 const GN={veg:'ortaggi',eggs:'uova',grain:'grano',fish:'pesce',meat:'carne',game:'selvaggina',berries:'bacche',bread:'pane',firewood:'legna da ardere',tools:'attrezzi',iron:'ferro',flour:'farina',wool:'lana',cloth:'tessuto',clothes:'abiti'};
 const GOODS=TYPES.concat(['firewood','tools','iron','flour','wool','cloth','clothes']);
 const TRADE=TYPES.concat(['firewood','tools','cloth','clothes']);
-const CAPS=[3,4,5,6,7],MAXLV=5,QUAL5=3,WELL_R=30,CHURCH_R=54,SCHOOL_R=45,KEEP=2,LVNAME=['Capanna','Casa','Casa a due piani','Casa signorile','Palazzo'];
+const CAPS=[3,4,5,5,5],MERGE_CAP=2,LV_JOY=[0,1,2,4,6],MAXLV=5,QUAL5=3,WELL_R=30,CHURCH_R=54,SCHOOL_R=45,KEEP=2,LVNAME=['Capanna','Casa','Casa a due piani','Casa signorile','Palazzo'];
 // v88: catena sacra Cappella → Chiesa → Pieve → Abbazia → Cattedrale. r = raggio di servizio (celle), w = peso presso la Curia, tier = gradino.
 // «church» nelle ricerche (countDone, nearDone, nearestOf) è una categoria: vale per tutti gli edifici sacri, ciascuno col suo raggio.
 const SAC={chapel:{r:36,w:.5,tier:1},church:{r:CHURCH_R,w:1,tier:2},parish:{r:66,w:1.5,tier:3},abbey:{r:78,w:2.5,tier:4},cathedral:{r:96,w:4,tier:5}};
@@ -681,7 +681,7 @@ function setFine(arr,cx,cy,val,k){const x=cx*SC+((hash(cx,cy+k)*SC)|0),y=cy*SC+(
 function blob(arr,cx,cy,r,val){const M=N/SC;for(let y=0;y<M;y++)for(let x=0;x<M;x++){if(Math.hypot(x-cx,y-cy)<=r*(0.75+hash(x,y)*0.45)&&hash(x+9,y+4)>0.2)setFine(arr,x,y,val,3);}}
 function buildSAT(f){const T=new Int32Array((N+1)*(N+1));for(let y=0;y<N;y++){let row=0;for(let x=0;x<N;x++){row+=f(y*N+x);T[(y+1)*(N+1)+x+1]=T[y*(N+1)+x+1]+row;}}return T;}
 function rect(T,x,y,w,h){const x0=Math.max(0,x),y0=Math.max(0,y),x1=Math.min(N,x+w),y1=Math.min(N,y+h);if(x1<=x0||y1<=y0)return 0;return T[y1*(N+1)+x1]-T[y0*(N+1)+x1]-T[y1*(N+1)+x0]+T[y0*(N+1)+x0];}
-const capOf=b=>CAPS[b.level-1];
+const capOf=b=>CAPS[b.level-1]+MERGE_CAP*(b.merged|0);
 const countDone=type=>{let n=0;for(const b of buildings.values())if(isT(b,type)&&b.state==='done')n++;return n;};
 const heldCenter=r=>Math.max(0,S.stock[r]-S.wh[r]-S.xf[r]);
 // ---- v36: Magazzino e Granaio con regole di accettazione e massimali configurabili ----
@@ -3132,7 +3132,7 @@ function joyOf(v){
   {const cd=commuteOf(v);if(cd>COMMUTE_OK)s-=Math.min(COMMUTE_MAX,(cd-COMMUTE_OK)*COMMUTE_PEN);}
   if(h&&h.level>=2&&h.flags.church&&v.n.church>=40)s+=6; // andare in chiesa consola
   for(const k of NK)if(v.n[k]<25)s-=(25-v.n[k])*0.4; // bisogni insoddisfatti pesano (fino a 10 punti ciascuno)
-  if(h&&h.state==='done'){s+=h.fun||0;s+=festJoy(h);if(h.level>=3&&h.goods.clothes>=1)s+=3;s+=Math.round(SHOE_JOY*shoeCover())+Math.round(POT_JOY*potCover())+Math.round(CANDLE_JOY*candleCover());if(h.glazed)s+=GLASS_JOY;} // v32: taverna e sala delle feste vicine, abiti in casa
+  if(h&&h.state==='done'){s+=LV_JOY[Math.min(5,Math.max(1,h.level|0))-1];s+=h.fun||0;s+=festJoy(h);if(h.level>=3&&h.goods.clothes>=1)s+=3;s+=Math.round(SHOE_JOY*shoeCover())+Math.round(POT_JOY*potCover())+Math.round(CANDLE_JOY*candleCover());if(h.glazed)s+=GLASS_JOY;} // v32: taverna e sala delle feste vicine, abiti in casa
   if(taxAct)s+=TAX_JOY[S.taxRate]||0; // v80: editto delle tasse
   if(h&&(h.owed|0)>0&&wagePayer()==='town')s-=h.owed>=WAGE_OWE_CAP?15:h.owed>=11?10:4; // v80: stipendi arretrati
   if(S.edicts.banalities)s-=BANAL_JOY; // v110: il canone pesa su tutti
@@ -5112,7 +5112,7 @@ function importState(d){
   for(const g of guests)hooks.villager(g);
   hooks.trees();hooks.rocks();hooks.saps();hooks.ground();
 }
-return {FAIR_GUESTS,FAIR_FAVOR,FAIR_COIN_BASE,FAIR_COIN_RANK,banalityFee,courtFines,BANAL_FEE,BANAL_JOY,COURT_FINE,COURT_UNEASE,refugeAt,REFUGE_R,REFUGE_LOOT,bishopVisit,bishopVerdict,PORTICO_CAP,isSchoolB,schoolCapOf,BISHOP_EVERY,BISHOP_FIRST,acceptOffer,refuseOffer,acceptRequest,refuseRequest,favorExchange,reqText,staffed,dioNeed,CLERIC_BLD,PRIEST_COST,FAVOR_SHOP,REQ_POOL,MONK_FAVOR,FEST_ALE,SAC,faithInfo,curiaRate,faithTarget,FAV_BASE,FAITH_MIN,EXTRA_NAMES,OWN_VIA,paintNoCut,under,berriesRipe,berryRipeAt,capOf,PET_LIFE,petitionTick,acceptPetition,refusePetition,arriveFamily,famText,newPetition,MT,CT,CEN,dowse,soilOf,soilF,soilName,AQ_FIND_R,AQ_COST,TL,hpOf,surgeonOpen,HEAL_R,HEAL_CER,HEAL_HOME,FRATIO,raidPower,weaponsWanted,WEAPON_PER_POST,startHouseWork,mergeTick,trySpawnDense,owns,PROJ,BRANCHES,PROJ_NAMES,RANK_NAMES,projectState,buyProject,regnoInfo,msgCount,peekMsg,takeMsg,TOWER_R,TOWER_DPS,SIEGE_HOLD,lotOutline,claimLane,SAVE_FMT,exportState,importState,SHAPE_NAME,diagVal,setEdict,addCemetery,AGEY,YEARL,setZone,ZONED,SC,ROTD,dimsOf,entranceOf,inHouse,UPC,SEASONS,SEASON_DAYS,canDemolish,N,CS,W,BT,PATH,ROADT,S,GN,TYPES,TRADE,CAPS,LVNAME,MAXLV,QUAL5,WELL_R,CHURCH_R,SCHOOL_R,HEAL_R,DAY,STORE_CAP,BUFCAP,SAPLING_T,SCHOOL_CAP,EDUREQ,EDU_BLD,IMM_LIT,HIRE_COST,canWorkAt,eduBld,hireEducated,hireNeeded,hooks,init,step,canPlace,afford,place,demolishAt,removeBuilding,paintDistrict,paintRoad,ROAD_STONE,setWant,stats,roleText,attrLabel,hash,cx2w,cy2w,
+return {capOf,MERGE_CAP,LV_JOY,FAIR_GUESTS,FAIR_FAVOR,FAIR_COIN_BASE,FAIR_COIN_RANK,banalityFee,courtFines,BANAL_FEE,BANAL_JOY,COURT_FINE,COURT_UNEASE,refugeAt,REFUGE_R,REFUGE_LOOT,bishopVisit,bishopVerdict,PORTICO_CAP,isSchoolB,schoolCapOf,BISHOP_EVERY,BISHOP_FIRST,acceptOffer,refuseOffer,acceptRequest,refuseRequest,favorExchange,reqText,staffed,dioNeed,CLERIC_BLD,PRIEST_COST,FAVOR_SHOP,REQ_POOL,MONK_FAVOR,FEST_ALE,SAC,faithInfo,curiaRate,faithTarget,FAV_BASE,FAITH_MIN,EXTRA_NAMES,OWN_VIA,paintNoCut,under,berriesRipe,berryRipeAt,capOf,PET_LIFE,petitionTick,acceptPetition,refusePetition,arriveFamily,famText,newPetition,MT,CT,CEN,dowse,soilOf,soilF,soilName,AQ_FIND_R,AQ_COST,TL,hpOf,surgeonOpen,HEAL_R,HEAL_CER,HEAL_HOME,FRATIO,raidPower,weaponsWanted,WEAPON_PER_POST,startHouseWork,mergeTick,trySpawnDense,owns,PROJ,BRANCHES,PROJ_NAMES,RANK_NAMES,projectState,buyProject,regnoInfo,msgCount,peekMsg,takeMsg,TOWER_R,TOWER_DPS,SIEGE_HOLD,lotOutline,claimLane,SAVE_FMT,exportState,importState,SHAPE_NAME,diagVal,setEdict,addCemetery,AGEY,YEARL,setZone,ZONED,SC,ROTD,dimsOf,entranceOf,inHouse,UPC,SEASONS,SEASON_DAYS,canDemolish,N,CS,W,BT,PATH,ROADT,S,GN,TYPES,TRADE,CAPS,LVNAME,MAXLV,QUAL5,WELL_R,CHURCH_R,SCHOOL_R,HEAL_R,DAY,STORE_CAP,BUFCAP,SAPLING_T,SCHOOL_CAP,EDUREQ,EDU_BLD,IMM_LIT,HIRE_COST,canWorkAt,eduBld,hireEducated,hireNeeded,hooks,init,step,canPlace,afford,place,demolishAt,removeBuilding,paintDistrict,paintRoad,ROAD_STONE,setWant,stats,roleText,attrLabel,hash,cx2w,cy2w,
   reg,DIS,TRADENAME,TRAITS,needsOf,commuteOf,COMMUTE_OK,NEEDS,NEED_LOW,skLevel,SKNAME,XPL,SKMAX,fuelNeed,dateStr,
   WS,PROD,FUN,OUTCAP,PLANK_CAP,SHELFCAP,MERC,costOf,siteReady,FEST,callFest,cancelFest,
   TOWNS,ROUTE_IDS,TGN,T_KEEP,T_TARGET,VISIT_CAP,CARAVAN_GAP,COINS0,BUY_SHARE,WAGE_JOB,EDU_JOBS,CITY_RANK,WAGE_OWE_CAP,wageJob,wageOf,wagePayer,TAX_TABLE,TAX_WEEK,TAX_POUCH,WAGE,WAGE_SEC,SILVER_GOLD,TAX_MARGIN,MSELL,MSELL_KEEP,MSELL_LIM,taxOf,joyOf,TAX_RATES,TAX_JOY,setTaxRate,taxForecast,ledgerTick,money,taxActive,taxStats,taxDue,taxRefuses,merceryTakes,merceryBuy,merceryBuyer,jobless,kingJob,cityMakes,unlockRoute,setTradeOpt,tradeStatus,surplusOf,demandOf,needAll,
@@ -7163,7 +7163,7 @@ function refreshSel(){
   const stt=Sim.stats();
   if(b.state==='site'){const sc=b.cost||Sim.costOf(b.type),need=Sim.MATS.reduce((a,k)=>a+(sc[k]||0),0),got=Sim.MATS.reduce((a,k)=>a+(b.got[k]|0),0);info=(b.prog>0?`In costruzione: ${Math.round(b.prog*100)}%`:`Cantiere: materiali portati ${got}/${need}${[['planks','assi'],['bricks','mattoni'],['lime','calce']].filter(([k])=>sc[k]).map(([k,n])=>` (${n} ${b.got[k]|0}/${sc[k]})`).join('')}`)+(()=>{const nb=Sim.villagers().filter(v=>v.state==='build'&&v.target===b.id).length;const full=Sim.siteReady(b);return full?` · operai al lavoro: ${nb}${nb?'':' (servono operai)'}`:'';})()+(S.ph==='work'?'':' · i lavori riprendono al mattino');}
   else if(b.type==='house'){
-    name=Sim.LVNAME[b.level-1];const cap=Sim.CAPS[b.level-1],fl=b.flags,gd=b.goods,fn=Sim.fuelNeed();
+    name=Sim.LVNAME[b.level-1];const cap=Sim.capOf(b),fl=b.flags,gd=b.goods,fn=Sim.fuelNeed();
     const hd=b.head&&VM(b.head);
     info=`Famiglia ${hd?esc(hd.fam):''}: ${b.members.length}/${cap} · casa ${b.hw}×${b.hh} · giardino ${Sim.SHAPE_NAME[b.shape]||'a lato'} ${b.gcells.length+b.ext.length} celle (max 24) · suolo ${soilTxt(Sim.soilOf(b))} · giardino: ${b.crop==='veg'?'orto':b.crop==='eggs'?'galline':b.crop==='wood'?'legna da ardere (catasta, ceppo e alberelli)':'allevamento'}${b.pure?' (giardino fisso: staccionata chiara e fiori, resta sempre così)':''}${b.crop==='wood'?' (specializzazione fissa)':''}${b.craft?' · fabbro':''}${b.bake?' · panificio':''}${b.weave?' · tessitore':''}${b.tailor?' · sarto':''}`;
     if(b.dens)info=info.replace(/ · giardino .*$/,'')+' · casa di mattoni ad alta densità: nessun giardino, cibo e legna dal magazzino';else if(b.merged)info+=' · due case unite: giardino unico';
@@ -8055,7 +8055,7 @@ function whyV(v){
     if(!f.food)r.push('cibo scarso');if(!f.water)r.push('niente acqua');
     if(!f.heat)r.push('al freddo');else if(!f.fuel)r.push('poca legna');
     if(!f.attr)r.push('zona rumorosa');if(b.level>=2&&!f.church)r.push('chiesa lontana');
-    if(b.members.length>Sim.CAPS[b.level-1])r.push('casa affollata');}
+    if(b.members.length>Sim.capOf(b))r.push('casa affollata');}
   if(v.ill)r.push('malato');
   if(v.trait==='brontolone'||v.trait==='litigioso')r.push(Sim.TRAITS[v.trait].n.toLowerCase());
   return r;
@@ -8088,7 +8088,7 @@ function popJoy(st){
   if(!hs.length)return h+'<p>Nessuna casa ancora: la felicità dipende da cibo, casa, acqua e (dal livello 2) chiesa.</p>';
   const mean=(arr,f)=>arr.length?arr.reduce((a,x)=>a+f(x),0)/arr.length:0;
   const hc=hs.filter(b=>b.level>=2),nd=hs.map(b=>Sim.needsOf(b)),ndc=hc.map(b=>Sim.needsOf(b));
-  const over=b=>b.members.length>Sim.CAPS[b.level-1];
+  const over=b=>b.members.length>Sim.capOf(b);
   const NEED=[
     {t:'Cibo',max:30,v:mean(nd,x=>x.food),tip:'Servono più tipi di cibo: orti, galline, pesca, caccia e baratti al mercato.'},
     {t:'Casa (caldo, legna, quiete, spazio)',max:25,v:mean(nd,x=>x.home),tip:'Controlla la legna da ardere (giardini della legna e mercato), il rumore di cave e taglialegna vicino alle case, il sovraffollamento.'},

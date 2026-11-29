@@ -1,5 +1,12 @@
 # Changelog
 
+## v115 – 2026-11-29
+Cambio di regole: la capienza delle case cresce solo fino al livello 3.
+- Capienza per livello: 3, 4, 5 (livelli 1-3), poi resta 5 ai livelli 4 e 5 (prima 6 e 7). Dal livello 3 in poi i posti aumentano **solo con la fusione**: ogni casa unita aggiunge 2 posti (`MERGE_CAP`).
+- I livelli alti danno più qualità della vita: bonus di felicità per livello 0, 1, 2, 4, 6 (`LV_JOY`). I costi salgono già con il livello: tasse per livello 1/3/5/10/20 (e costi dei lavori di miglioramento).
+- Le case già a livello 4-5 con più di 5 abitanti risultano affollate finché qualcuno non si trasferisce.
+- Pannello e liste usano `Sim.capOf(b)`. Test: `tests/capienza.js`.
+
 ## v114.3 – 2026-11-29
 Ritocco alle animazioni (v114): i lavori che raccolgono materiale fuori dall'edificio si animano dove si lavora, non all'edificio.
 - **Sull'abitante:** taglio (ascia e schegge), cava e miniera (piccone e scintille), semina e aratura (vanga e zolle), pesca (canna e galleggiante, rivolto verso l'acqua), caccia (arco e freccia, nel bosco). L'abitante si volta verso l'albero, la roccia o la pianta e la scena sparisce circa 3 s dopo la fine del lavoro. Solo vicino alla camera.

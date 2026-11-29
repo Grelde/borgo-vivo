@@ -2038,7 +2038,7 @@ function refreshSel(){
   const stt=Sim.stats();
   if(b.state==='site'){const sc=b.cost||Sim.costOf(b.type),need=Sim.MATS.reduce((a,k)=>a+(sc[k]||0),0),got=Sim.MATS.reduce((a,k)=>a+(b.got[k]|0),0);info=(b.prog>0?`In costruzione: ${Math.round(b.prog*100)}%`:`Cantiere: materiali portati ${got}/${need}${[['planks','assi'],['bricks','mattoni'],['lime','calce']].filter(([k])=>sc[k]).map(([k,n])=>` (${n} ${b.got[k]|0}/${sc[k]})`).join('')}`)+(()=>{const nb=Sim.villagers().filter(v=>v.state==='build'&&v.target===b.id).length;const full=Sim.siteReady(b);return full?` · operai al lavoro: ${nb}${nb?'':' (servono operai)'}`:'';})()+(S.ph==='work'?'':' · i lavori riprendono al mattino');}
   else if(b.type==='house'){
-    name=Sim.LVNAME[b.level-1];const cap=Sim.CAPS[b.level-1],fl=b.flags,gd=b.goods,fn=Sim.fuelNeed();
+    name=Sim.LVNAME[b.level-1];const cap=Sim.capOf(b),fl=b.flags,gd=b.goods,fn=Sim.fuelNeed();
     const hd=b.head&&VM(b.head);
     info=`Famiglia ${hd?esc(hd.fam):''}: ${b.members.length}/${cap} · casa ${b.hw}×${b.hh} · giardino ${Sim.SHAPE_NAME[b.shape]||'a lato'} ${b.gcells.length+b.ext.length} celle (max 24) · suolo ${soilTxt(Sim.soilOf(b))} · giardino: ${b.crop==='veg'?'orto':b.crop==='eggs'?'galline':b.crop==='wood'?'legna da ardere (catasta, ceppo e alberelli)':'allevamento'}${b.pure?' (giardino fisso: staccionata chiara e fiori, resta sempre così)':''}${b.crop==='wood'?' (specializzazione fissa)':''}${b.craft?' · fabbro':''}${b.bake?' · panificio':''}${b.weave?' · tessitore':''}${b.tailor?' · sarto':''}`;
     if(b.dens)info=info.replace(/ · giardino .*$/,'')+' · casa di mattoni ad alta densità: nessun giardino, cibo e legna dal magazzino';else if(b.merged)info+=' · due case unite: giardino unico';
@@ -2930,7 +2930,7 @@ function whyV(v){
     if(!f.food)r.push('cibo scarso');if(!f.water)r.push('niente acqua');
     if(!f.heat)r.push('al freddo');else if(!f.fuel)r.push('poca legna');
     if(!f.attr)r.push('zona rumorosa');if(b.level>=2&&!f.church)r.push('chiesa lontana');
-    if(b.members.length>Sim.CAPS[b.level-1])r.push('casa affollata');}
+    if(b.members.length>Sim.capOf(b))r.push('casa affollata');}
   if(v.ill)r.push('malato');
   if(v.trait==='brontolone'||v.trait==='litigioso')r.push(Sim.TRAITS[v.trait].n.toLowerCase());
   return r;
@@ -2963,7 +2963,7 @@ function popJoy(st){
   if(!hs.length)return h+'<p>Nessuna casa ancora: la felicità dipende da cibo, casa, acqua e (dal livello 2) chiesa.</p>';
   const mean=(arr,f)=>arr.length?arr.reduce((a,x)=>a+f(x),0)/arr.length:0;
   const hc=hs.filter(b=>b.level>=2),nd=hs.map(b=>Sim.needsOf(b)),ndc=hc.map(b=>Sim.needsOf(b));
-  const over=b=>b.members.length>Sim.CAPS[b.level-1];
+  const over=b=>b.members.length>Sim.capOf(b);
   const NEED=[
     {t:'Cibo',max:30,v:mean(nd,x=>x.food),tip:'Servono più tipi di cibo: orti, galline, pesca, caccia e baratti al mercato.'},
     {t:'Casa (caldo, legna, quiete, spazio)',max:25,v:mean(nd,x=>x.home),tip:'Controlla la legna da ardere (giardini della legna e mercato), il rumore di cave e taglialegna vicino alle case, il sovraffollamento.'},
