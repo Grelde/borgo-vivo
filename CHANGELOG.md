@@ -1,5 +1,12 @@
 # Changelog
 
+## v130 – 2026-11-29
+Filiera nuova: Tegolaio (tetti di tegole).
+- **Tegolaio** (Legno e pietra, titolo 5, dopo la fornace dei mattoni): 2 argille + 1 carbone (o 3 legni) → 4 **tegole**.
+- **Tetti:** ogni giorno fino a 3 case abitate ricevono un tetto di tegole (4 tegole a casa). La casa col tetto **si logora la metà** (meno riparazioni con gli attrezzi) e d'inverno **soffre meno il freddo** (-15% di rischio di malattia da freddo).
+- Le tegole si vendono ai mercanti (5 monete); se ne tengono sempre 8. Modello 3D, scheda e icona. Non c'è ancora un tetto diverso disegnato sulle case. Test: `tests/tegolaio.js`.
+- Non verificato in un browser WebGL (modello 3D e scheda).
+
 ## v129 – 2026-11-29
 Filiera nuova: Allumiera e mordente.
 - **Allumiera** (Tessile e cuoio, titolo 6, dopo la tintoria): 3 pietre + 1 carbone (o 3 legni) → 2 **allume**.
