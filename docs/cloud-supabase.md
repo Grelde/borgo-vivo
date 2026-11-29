@@ -4,9 +4,15 @@ Il progetto Supabase `borgo-vivo` (piano gratuito, regione `eu-west-1`, Irlanda)
 Il codice è in `src/render.js` (blocco «salvataggi nel cloud (v133)») e l'interfaccia nel pannello `#saves` di `src/head.html`. Test: `tests/cloud-render.js` (client finto).
 
 ## Impostazioni nel pannello Supabase
-- **Authentication → Providers:** solo Email (link di accesso, nessuna password). Google non è attivo.
+- **Authentication → Providers:** Email (link di accesso, nessuna password) e, dalla v144, Google.
 - **Authentication → URL Configuration:** Site URL `https://grelde.github.io/borgo-vivo/` e lo stesso indirizzo tra i Redirect URLs, altrimenti il link dell'email non riporta al gioco.
 - **Chiavi:** nel codice c'è solo la chiave pubblica (`sb_publishable_…`), fatta per stare nella pagina. Le chiavi `secret` / `service_role` e la password del database non vanno mai nel repository.
+
+## Accesso con Google (v144)
+- **Google Cloud**, progetto `borgo-vivo` (ID `borgo-vivo`), Google Auth Platform: Branding «Borgo Vivo»; Pubblico **Esterno**, stato **Test**; Accesso ai dati: solo `openid`, `userinfo.email`, `userinfo.profile` (non sensibili); Client «Borgo Vivo web» di tipo Applicazione web con origine `https://grelde.github.io` e URI di reindirizzamento `https://ltswvimiiureqfcaacvz.supabase.co/auth/v1/callback`.
+- **Supabase**, provider Google: Client ID del client sopra e il suo segreto (il segreto sta solo in Supabase, mai nel repository).
+- **Nel gioco:** `cloudGoogle()` salva la partita nel posto automatico, lascia `bv_cloud_resume` in `sessionStorage` e chiama `signInWithOAuth`; al ritorno `cloudResume()` ricarica quel salvataggio se la partita non è avviata.
+- **Per aprirlo a tutti:** in stato «Test» Google limita l'accesso; per la pubblicazione («Pubblica app») servono i link a home page, informativa sulla privacy e termini nel Branding, con i domini autorizzati. Con i soli permessi base non dovrebbe servire la verifica dei permessi; la verifica del marchio (nome e logo) è facoltativa.
 
 ## Tabella e regole di accesso (da eseguire una volta nell'editor SQL)
 ```sql

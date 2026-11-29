@@ -18,14 +18,16 @@ global.performance=require('perf_hooks').performance;
 global.ResizeObserver=class{observe(){}};
 const store=new Map();
 global.localStorage={getItem:k=>store.has(k)?store.get(k):null,setItem:(k,v)=>{store.set(k,String(v));},removeItem:k=>{store.delete(k);}};
-const asked=[];let cloudAns=true;
-global.confirm=m=>{asked.push(m);return /cloud/i.test(m)&&/diversa/.test(m)?cloudAns:true;};
+const sess=new Map();
+global.sessionStorage={getItem:k=>sess.has(k)?sess.get(k):null,setItem:(k,v)=>{sess.set(k,String(v));},removeItem:k=>{sess.delete(k);}};
+const asked=[];let cloudAns=true,googleAns=true;
+global.confirm=m=>{asked.push(m);if(/Google/.test(m))return googleAns;return /cloud/i.test(m)&&/diversa/.test(m)?cloudAns:true;};
 const errs=[];console.error=(...a)=>{errs.push(a.map(x=>x&&x.stack||(x&&typeof x==='object'?JSON.stringify(x):String(x))).join(' '));};
 process.on('uncaughtException',e=>{console.log('ERRORE',e.stack);process.exit(1)});
 process.on('unhandledRejection',e=>{console.log('ERRORE',e&&e.stack||e);process.exit(1)});
 
 // ---- client Supabase finto: una tabella `saves` in memoria con le stesse regole (una riga per utente e posto, ognuno vede solo le sue)
-const fake={table:[],uid:'u1',writes:0,reads:0,otp:[],otpErr:null,fail:null,cb:null,url:null,key:null,opts:null,signOuts:0};
+const fake={table:[],uid:'u1',writes:0,reads:0,otp:[],otpErr:null,oauth:[],oauthErr:null,fail:null,cb:null,url:null,key:null,opts:null,signOuts:0};
 function pick(r,cols){if(!cols||cols==='*')return Object.assign({},r);const o={};for(const c of String(cols).split(',').map(s=>s.trim()))o[c]=r[c];return o;}
 function query(){
   const q={op:null,f:[],p:null,ret:false,single:false,cols:null};
@@ -58,14 +60,18 @@ function query(){
 const client={from:()=>query(),auth:{
   onAuthStateChange(cb){fake.cb=cb;return {data:{subscription:{unsubscribe(){}}}};},
   async signInWithOtp(a){fake.otp.push(a);return {error:fake.otpErr};},
+  async signInWithOAuth(a){fake.oauth.push(a);return {data:{url:'https://accounts.google.com/'},error:fake.oauthErr};},
   async signOut(){fake.signOuts++;fake.cb&&fake.cb('SIGNED_OUT',null);return {error:null};}}};
 
 const fs=require('fs');
 const src=fs.readFileSync(__dirname+'/../dist/all.js','utf8');
-eval(src.replace('requestAnimationFrame(frame);\n})();','global.__begin=begin;global.__t={readSlot,makeSave,saveTo,autoSave,applySave,renderCloud,renderSaves,cloudInit,cloudSignIn,cloudPull,cloudDel,cloudDelAll,cloudRefresh,cloudUnpack,cloudPack,cloud:()=>({user:cloudUser,hold:cloudHold,rows:cloudRows,seen:k=>cloudSeen(k)}),ui:()=>({started})};requestAnimationFrame(frame);\n})();')+';global.Sim=Sim;');
+eval(src.replace('requestAnimationFrame(frame);\n})();','global.__begin=begin;global.__t={readSlot,makeSave,saveTo,autoSave,applySave,renderCloud,renderSaves,cloudInit,cloudSignIn,cloudPull,cloudDel,cloudDelAll,cloudRefresh,cloudUnpack,cloudPack,cloudGoogle,cloudResume,setStarted:v=>{started=v;},cloud:()=>({user:cloudUser,hold:cloudHold,rows:cloudRows,seen:k=>cloudSeen(k)}),ui:()=>({started})};requestAnimationFrame(frame);\n})();')+';global.Sim=Sim;');
 let fails=0;const ok=(c,m)=>{console.log((c?'  ok ':'  ERRORE ')+m);if(!c)fails++;};
 const T=global.__t,S=Sim.S,sleep=ms=>new Promise(r=>setTimeout(r,ms));
+// storico degli avvisi: un avviso arrivato subito dopo (per esempio quello del seme della valle) non deve nascondere quello che si controlla
+const toasts=[];{const t=el('toast');let v='';Object.defineProperty(t,'textContent',{get:()=>v,set:x=>{v=String(x);toasts.push(v);}});}
 const toastTxt=()=>String(el('toast').textContent);
+const toastSince=(n,re)=>toasts.slice(n).some(x=>re.test(x));
 const row=k=>fake.table.find(r=>r.user_id==='u1'&&r.slot===k);
 const run=t=>{for(let i=0;i<t;i+=0.05)Sim.step(0.05);};
 const snap=()=>{const s=Sim.stats();return JSON.stringify({pop:s.pop,houses:s.houses,day:s.day,b:Sim.buildings().size,wood:Math.round(S.stock.wood),t:Math.round(S.t)});};
@@ -118,12 +124,12 @@ const put=(type,cx,cy,r)=>{S.stock.wood=Math.max(S.stock.wood,60);S.stock.stone=
 Sim.paintDistrict(78,78,111,108,1);Sim.paintDistrict(114,84,135,114,2);Sim.paintDistrict(81,114,102,126,3);Sim.paintDistrict(72,36,102,60,4);
 put('wood',72,78,24);put('quarry',132,90,24);put('well',99,87,18);put('church',120,120,30);
 run(300);
-T.saveTo('1');await sleep(200);
+const nT5=toasts.length;T.saveTo('1');await sleep(200);
 const r1=row('1'),at1=r1.at_ms,loc1=T.readSlot('1');
 ok(!!r1&&r1.at_ms===loc1.at&&r1.fmt===Sim.SAVE_FMT&&r1.map_size===Sim.MT&&r1.meta.pop===loc1.meta.pop,'il posto 1 è nel cloud con data, formato, mappa e anteprima');
 const back=await T.cloudUnpack(r1.data);
 ok(JSON.stringify(back)===JSON.stringify(loc1),'decompresso è identico al salvataggio locale ('+Math.round(r1.data.length/1024)+' KB nel cloud, '+Math.round(JSON.stringify(loc1).length/1024)+' KB in chiaro)');
-ok(T.cloud().seen('1')===loc1.at&&/Salvata anche nel cloud|salvata anche nel cloud/i.test(toastTxt()),'il dispositivo ricorda quale versione ha scritto: "'+toastTxt()+'"');
+ok(T.cloud().seen('1')===loc1.at&&toastSince(nT5,/salvata anche nel cloud/i),'il dispositivo ricorda quale versione ha scritto e lo dice');
 ok((el('svCloudList').innerHTML.match(/data-cl="load"/g)||[]).length===1,'l\'elenco del cloud mostra il posto 1 con Carica');
 const w1=fake.writes;await sleep(5);
 T.saveTo('1');await sleep(200);
@@ -207,6 +213,39 @@ el('svOut').h.click[0]();await sleep(40);
 ok(fake.signOuts===1&&T.cloud().user===null&&el('svAccForm').hidden===false,'uscito: torna la casella dell\'email');
 const wO=fake.writes;T.saveTo('3');run(5);for(const f of handlers.pagehide)f();await sleep(150);
 ok(fake.writes===wO,'da uscito, salvare e chiudere non scrive nel cloud');
+
+console.log('13b) accesso con Google');
+T.renderSaves();
+ok(el('svAccG').hidden===false&&el('svOr').hidden===false&&el('svAccForm').hidden===false&&/entra con Google/.test(el('svAccTxt').innerHTML),'da uscito compaiono «Entra con Google» e il link via email');
+googleAns=false;asked.length=0;const autoBefore=T.readSlot('auto').at;await sleep(5);
+await T.cloudGoogle();
+ok(asked.some(m=>/Google/.test(m)&&/riprende/.test(m))&&fake.oauth.length===0&&T.readSlot('auto').at===autoBefore,'durante una partita chiede conferma; se rifiuti non parte nulla e non si salva');
+googleAns=true;run(5);await sleep(5);
+await T.cloudGoogle();
+const savedA=snap(),autoAt=T.readSlot('auto').at;
+ok(fake.oauth.length===1&&fake.oauth[0].provider==='google'&&fake.oauth[0].options.redirectTo==='https://grelde.github.io/borgo-vivo/','accesso chiesto a Google con ritorno al gioco');
+ok(autoAt>autoBefore&&sess.get('bv_cloud_resume')===String(autoAt),'prima di partire la partita è salvata nel posto automatico e segnata per la ripresa');
+ok(el('svGoogle').disabled===true,'il pulsante resta spento mentre la pagina va da Google');
+fake.oauthErr={message:'oauth guasto'};el('svGoogle').disabled=false;
+await T.cloudGoogle();fake.oauthErr=null;
+ok(/Google non riuscito/.test(toastTxt())&&!sess.has('bv_cloud_resume')&&el('svGoogle').disabled===false,'errore: avviso, pulsante di nuovo attivo, nessuna ripresa pendente');
+// ritorno da Google: pagina nuova (partita non avviata) con il segno di ripresa
+sess.set('bv_cloud_resume',String(T.readSlot('auto').at));
+run(30);ok(snap()!==savedA,'(la partita in memoria è andata avanti: si simula la pagina ricaricata)');
+T.setStarted(false);
+global.location={hash:'#access_token=abc&refresh_token=def&provider_token=x',search:''};
+const nT13=toasts.length;T.cloudInit();fake.cb('SIGNED_IN',{user:{id:'u1',email:'giacomo@esempio.it'}});await sleep(60);
+ok(T.ui().started===true&&snap()===savedA,'al ritorno la partita riprende da sola da dove era stata lasciata');
+ok(toastSince(nT13,/ripresa/)&&el('saves').hidden===false&&!sess.has('bv_cloud_resume'),'avviso di ripresa, pannello aperto, segno cancellato');
+ok(T.cloud().user&&T.cloud().user.id==='u1','utente di nuovo dentro');
+sess.set('bv_cloud_resume','12345');T.setStarted(false);
+ok(T.cloudResume()===false&&!sess.has('bv_cloud_resume'),'un segno che non corrisponde al salvataggio non carica nulla');
+T.setStarted(true);
+sess.set('bv_cloud_resume',String(T.readSlot('auto').at));
+ok(T.cloudResume()===false,'se si sta già giocando non si sostituisce la partita');
+global.location={hash:'#error=access_denied&error_code=bad_oauth_callback&error_description=Accesso+annullato',search:''};
+T.cloudInit();
+ok(/Accesso non riuscito: Accesso annullato/.test(toastTxt())&&!sess.has('bv_cloud_resume'),'Google rifiutato o annullato: "'+toastTxt().slice(0,60)+'"');
 
 console.log('14) nessun errore imprevisto');
 await sleep(300);

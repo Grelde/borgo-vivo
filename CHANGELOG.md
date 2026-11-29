@@ -1,5 +1,13 @@
 # Changelog
 
+## v144 – 2026-11-29
+Funzione nuova: accesso con Google per i salvataggi nel cloud.
+- Nel pannello 💾 Salvataggi, sezione «Account e cloud», c'è **«Entra con Google»** accanto al link via email. Non spedisce email, quindi non conta nel limite di 2 email all'ora del servizio incluso in Supabase.
+- La pagina va da Google e torna al gioco: se si sta giocando, prima chiede conferma e salva la partita nel posto automatico del dispositivo; al ritorno, ad accesso riuscito, **la partita riprende da sola** (segno in `sessionStorage`, solo se il salvataggio è ancora quello e non si sta già giocando). Se il salvataggio non riesce, l'accesso non parte.
+- Messaggi chiari se Google rifiuta o l'accesso viene annullato (`?error=…` al ritorno); il link email scaduto ha il suo messaggio come prima.
+- Configurazione: client OAuth «Borgo Vivo web» nel progetto Google Cloud `borgo-vivo` (stato «Test», solo permessi base openid, email, profilo), provider Google attivo in Supabase. Dettagli in `docs/cloud-supabase.md`.
+- Test: `tests/cloud-render.js` (sezione 13b; ora tiene lo storico degli avvisi, perché l'avviso del seme della valle copriva quello del cloud). Non verificato con il vero Google in un browser: va provato su https://grelde.github.io/borgo-vivo/ dopo la pubblicazione.
+
 ## v143 – 2026-11-29
 Filiera dei tessuti: Pellicciaio (pellicce).
 - **Pellicciaio** (Tessuti, titolo 6, dopo la conceria): concia **1 pelliccia da 2 pelli + 1 sale** (massimo 30, nel Magazzino).

@@ -375,7 +375,7 @@ body{--sb:env(safe-area-inset-bottom,0px);--sl:env(safe-area-inset-left,0px);--s
 <div id="app">
   <canvas id="cv" tabindex="0" aria-label="Mappa del borgo"></canvas>
   <div id="top">
-    <div class="panel brand">Borgo Vivo <small id="ver" title="Versione del gioco">v143</small></div>
+    <div class="panel brand">Borgo Vivo <small id="ver" title="Versione del gioco">v144</small></div>
             <div class="panel stats">
       <div class="rg"><span class="rgh clk" role="button" tabindex="0" aria-expanded="false" title="Clicca per vedere anche il resto di questo gruppo">Risorse ▾</span><span class="chip" title="Legno nei magazzini">Legno <b id="rWood">0</b></span><span class="chip" title="Pietra nei magazzini">Pietra <b id="rStone">0</b></span><span class="rgx"><span class="chip" title="Ferro nei magazzini">Ferro <b id="rIron">0</b></span><span class="chip" title="Assi di legno prodotte dalla falegnameria: servono a molti cantieri">Assi <b id="rPlanks">0</b></span><span class="chip clk" id="chipRes" role="button" tabindex="0" title="La scheda con tutte le scorte: materiali, metalli, tessuti, cibo">Tutte le scorte ›</span></span></div>
       <div class="rg"><span class="rgh clk" role="button" tabindex="0" aria-expanded="false" title="Clicca per vedere anche il resto di questo gruppo">Dispensa ▾</span><span class="chip clk" id="chipFood" role="button" tabindex="0" title="Pane, pesce, carne e selvaggina nei Granai (il cibo nelle case non si conta) · clicca per vedere che cibi abbiamo">Cibo <b id="rFood">0</b></span><span class="rgx"><span class="chip" title="Grano nei granai · farina nei mulini">Grano·Farina <b id="rGrain">0</b></span><span class="chip" title="Legna da ardere nelle case · fabbisogno di tutte le case">Legna case <b id="rFire">0</b></span></span></div>
@@ -398,7 +398,7 @@ body{--sb:env(safe-area-inset-bottom,0px);--sl:env(safe-area-inset-left,0px);--s
     <div class="edBox"><h2>Editti del Borgo</h2><p class="sub">La tua parola è legge: emana un editto, o ritiralo quando vuoi.</p><div id="edList"></div><button class="btn x" id="edClose" type="button">Chiudi</button></div>
   </div>
   <div id="saves" hidden role="dialog" aria-label="Salvataggi">
-    <div class="edBox"><h2>Salvataggi</h2><p class="sub">Il borgo si salva da solo ogni minuto e quando chiudi la pagina. Qui puoi tenere anche salvataggi tuoi, o portare la partita su un altro dispositivo con un file o con un account.</p><h3 class="svH">Su questo dispositivo</h3><div id="svList"></div><div class="svF"><button class="btn" id="svExport" type="button">Esporta in un file</button><button class="btn" id="svImport" type="button">Importa da un file</button></div><h3 class="svH">Account e cloud</h3><div id="svAcc"><p class="d" id="svAccTxt"></p><div class="svF" id="svAccForm"><input id="svEmail" type="email" inputmode="email" autocomplete="email" placeholder="la tua email" maxlength="200"><button class="btn" id="svSend" type="button">Invia link di accesso</button></div><div class="svF" id="svAccOn" hidden><button class="btn" id="svNow" type="button">Salva ora nel cloud</button><button class="btn" id="svOut" type="button">Esci</button><button class="btn danger" id="svWipe" type="button">Elimina i miei salvataggi dal cloud</button></div></div><div id="svCloudList"></div><button class="btn x" id="svClose" type="button">Chiudi</button></div>
+    <div class="edBox"><h2>Salvataggi</h2><p class="sub">Il borgo si salva da solo ogni minuto e quando chiudi la pagina. Qui puoi tenere anche salvataggi tuoi, o portare la partita su un altro dispositivo con un file o con un account.</p><h3 class="svH">Su questo dispositivo</h3><div id="svList"></div><div class="svF"><button class="btn" id="svExport" type="button">Esporta in un file</button><button class="btn" id="svImport" type="button">Importa da un file</button></div><h3 class="svH">Account e cloud</h3><div id="svAcc"><p class="d" id="svAccTxt"></p><div class="svF" id="svAccG"><button class="btn" id="svGoogle" type="button">Entra con Google</button></div><p class="d" id="svOr">oppure ricevi un link di accesso per email:</p><div class="svF" id="svAccForm"><input id="svEmail" type="email" inputmode="email" autocomplete="email" placeholder="la tua email" maxlength="200"><button class="btn" id="svSend" type="button">Invia link di accesso</button></div><div class="svF" id="svAccOn" hidden><button class="btn" id="svNow" type="button">Salva ora nel cloud</button><button class="btn" id="svOut" type="button">Esci</button><button class="btn danger" id="svWipe" type="button">Elimina i miei salvataggi dal cloud</button></div></div><div id="svCloudList"></div><button class="btn x" id="svClose" type="button">Chiudi</button></div>
   </div>
   <div id="trade" hidden role="dialog" aria-label="Rotte commerciali">
     <div class="edBox"><h2>Rotte commerciali</h2><p class="sub">Quattro città vicine mandano carovane alla Merceria: apri le rotte con i denari.</p><div id="trList"></div><button class="btn x" id="trClose" type="button">Chiudi</button></div>
@@ -9209,13 +9209,14 @@ async function cloudSignIn(){
 }
 function renderCloud(){
   const c=cloudClient(),acc=$('svAccTxt'),form=$('svAccForm'),on=$('svAccOn'),list=$('svCloudList');
-  if(!c){acc.textContent='Il cloud non è disponibile ora (sei offline o il browser è troppo vecchio). I salvataggi su questo dispositivo funzionano come sempre.';form.hidden=true;on.hidden=true;list.innerHTML='';return;}
+  const showLogin=v=>{form.hidden=!v;$('svAccG').hidden=!v;$('svOr').hidden=!v;};
+  if(!c){acc.textContent='Il cloud non è disponibile ora (sei offline o il browser è troppo vecchio). I salvataggi su questo dispositivo funzionano come sempre.';showLogin(false);on.hidden=true;list.innerHTML='';return;}
   if(!cloudUser){
-    acc.innerHTML=(cloudState.startsWith('sent:')?`Ti ho scritto a <b>${esc(cloudState.slice(5))}</b>: apri il link nell'email per entrare. `:'')+'Con un account riprendi la partita da qualunque dispositivo o browser: scrivi la tua email e ricevi un link di accesso, senza password. L\'email e le partite sono conservate su un server in Irlanda (UE) e puoi eliminarle da qui.';
-    form.hidden=false;on.hidden=true;list.innerHTML='';return;
+    acc.innerHTML=(cloudState.startsWith('sent:')?`Ti ho scritto a <b>${esc(cloudState.slice(5))}</b>: apri il link nell'email per entrare. `:'')+'Con un account riprendi la partita da qualunque dispositivo o browser: entra con Google, oppure scrivi la tua email e ricevi un link di accesso, senza password. L\'email e le partite sono conservate su un server in Irlanda (UE) e puoi eliminarle da qui.';
+    showLogin(true);on.hidden=true;list.innerHTML='';return;
   }
   acc.innerHTML='Accesso eseguito come <b>'+esc(cloudUser.email||'')+'</b>.'+(cloudHold?' <b>Attenzione:</b> il salvataggio automatico nel cloud è fermo perché lì c\'è una partita diversa: scegli sotto quale tenere (Carica dal cloud, oppure «Salva ora nel cloud» per sostituirla).':'');
-  form.hidden=true;on.hidden=false;$('svNow').disabled=!started;
+  showLogin(false);on.hidden=false;$('svNow').disabled=!started;
   if(cloudRows===null){list.innerHTML='<p class="sub">'+(cloudState==='err'?'Cloud non raggiungibile.':'Carico i salvataggi del cloud…')+'</p>';return;}
   list.innerHTML=SAVE_SLOTS.map(k=>{
     const r=cloudRows.find(x=>x&&x.slot===k),name=k==='auto'?'Cloud · automatico':'Cloud · posto '+k,newer=!!r&&(r.fmt|0)>Sim.SAVE_FMT;
@@ -9223,12 +9224,43 @@ function renderCloud(){
     return `<div class="svC${r?'':' empty'}"><div><b>${name}</b><span class="d">${r?saveInfo({meta:r.meta,at:r.at_ms})+(newer?'<br>di una versione più recente del gioco: ricarica la pagina':''):'Vuoto'}</span></div><div class="svB">${btns}</div></div>`;
   }).join('');
 }
+// Accesso con Google: la pagina va da Google e poi torna al gioco. Prima di partire la partita si salva nel posto automatico del dispositivo
+// e si lascia un segno in sessionStorage: al ritorno, se l'accesso è riuscito e non si sta già giocando, la partita riprende da sola.
+const RESUME_KEY='bv_cloud_resume';
+async function cloudGoogle(){
+  const c=cloudClient();if(!c)return;
+  if(started){
+    if(!askOk('Per entrare con Google la pagina si sposta su Google e poi torna al gioco. La partita viene salvata su questo dispositivo e riprende da sola al ritorno. Continuare?'))return;
+    if(!writeSlot('auto'))return;   // senza salvataggio non si parte: la partita andrebbe persa
+    try{sessionStorage.setItem(RESUME_KEY,String(readSlot('auto').at));}catch(e){}
+  }
+  $('svGoogle').disabled=true;
+  try{
+    const r=await c.auth.signInWithOAuth({provider:'google',options:{redirectTo:CLOUD_SITE}});
+    if(r&&r.error)throw r.error;
+  }catch(e){
+    console.error(e);try{sessionStorage.removeItem(RESUME_KEY);}catch(err){}
+    $('svGoogle').disabled=false;toast('Accesso con Google non riuscito: controlla la rete e riprova.',true);
+  }
+}
+// al ritorno da Google riprende la partita salvata prima di partire (solo se è ancora quella e non si sta già giocando)
+function cloudResume(){
+  let at=null;try{at=sessionStorage.getItem(RESUME_KEY);sessionStorage.removeItem(RESUME_KEY);}catch(e){}
+  if(at===null||started)return false;
+  const w=readSlot('auto');if(!w||String(w.at)!==at)return false;
+  try{applySave(w);return true;}catch(e){console.error(e);return false;}
+}
 function cloudInit(){
   try{
     if(typeof location!=='undefined'){
       const h=(location.hash||'')+(location.search||'');
-      cloudFromLink=/access_token=|error_code=/.test(h);
-      if(/error_code=otp_expired|error=access_denied/.test(h))toast('Il link è scaduto o è già stato usato: chiedine uno nuovo dal pannello Salvataggi.',true);
+      cloudFromLink=/access_token=|error_code=|[?&#]code=|[?&#]error=/.test(h);
+      if(/error_code=otp_expired/.test(h))toast('Il link è scaduto o è già stato usato: chiedine uno nuovo dal pannello Salvataggi.',true);
+      else if(/[?&#]error=/.test(h)){
+        const m=h.match(/error_description=([^&]*)/);let why='';try{why=m?decodeURIComponent(m[1].replace(/\+/g,' ')):'';}catch(e){}
+        toast('Accesso non riuscito'+(why?': '+why.slice(0,120):'')+'. Riprova dal pannello Salvataggi.',true);
+        try{sessionStorage.removeItem(RESUME_KEY);}catch(e){}
+      }
     }
   }catch(e){}
   const c=cloudClient();
@@ -9240,12 +9272,13 @@ function cloudInit(){
     setTimeout(()=>{   // dentro la funzione di ascolto non si chiamano altri metodi di Supabase
       if(u&&(!was||was.id!==u.id)){
         cloudRefresh();
-        if(ev==='SIGNED_IN'&&cloudFromLink){cloudFromLink=false;openSaves(true);toast('Accesso eseguito: ora puoi salvare e caricare dal cloud.');}
+        if(ev==='SIGNED_IN'&&cloudFromLink){cloudFromLink=false;const back=cloudResume();openSaves(true);toast(back?'Accesso eseguito: la partita è ripresa da dove l\'avevi lasciata. Ora puoi salvare e caricare dal cloud.':'Accesso eseguito: ora puoi salvare e caricare dal cloud.');}
       }else renderSaves();
     },0);
   });
 }
 $('svSend').addEventListener('click',cloudSignIn);
+$('svGoogle').addEventListener('click',cloudGoogle);
 // nella casella dell'email i tasti non devono comandare il gioco (scorciatoie, telecamera)
 for(const t of ['keydown','keyup'])$('svEmail').addEventListener(t,e=>{e.stopPropagation();if(t==='keydown'&&e.key==='Enter')cloudSignIn();});
 $('svOut').addEventListener('click',()=>{const c=cloudClient();if(c)c.auth.signOut().catch(e=>console.error(e));});

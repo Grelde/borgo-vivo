@@ -3708,13 +3708,14 @@ async function cloudSignIn(){
 }
 function renderCloud(){
   const c=cloudClient(),acc=$('svAccTxt'),form=$('svAccForm'),on=$('svAccOn'),list=$('svCloudList');
-  if(!c){acc.textContent='Il cloud non è disponibile ora (sei offline o il browser è troppo vecchio). I salvataggi su questo dispositivo funzionano come sempre.';form.hidden=true;on.hidden=true;list.innerHTML='';return;}
+  const showLogin=v=>{form.hidden=!v;$('svAccG').hidden=!v;$('svOr').hidden=!v;};
+  if(!c){acc.textContent='Il cloud non è disponibile ora (sei offline o il browser è troppo vecchio). I salvataggi su questo dispositivo funzionano come sempre.';showLogin(false);on.hidden=true;list.innerHTML='';return;}
   if(!cloudUser){
-    acc.innerHTML=(cloudState.startsWith('sent:')?`Ti ho scritto a <b>${esc(cloudState.slice(5))}</b>: apri il link nell'email per entrare. `:'')+'Con un account riprendi la partita da qualunque dispositivo o browser: scrivi la tua email e ricevi un link di accesso, senza password. L\'email e le partite sono conservate su un server in Irlanda (UE) e puoi eliminarle da qui.';
-    form.hidden=false;on.hidden=true;list.innerHTML='';return;
+    acc.innerHTML=(cloudState.startsWith('sent:')?`Ti ho scritto a <b>${esc(cloudState.slice(5))}</b>: apri il link nell'email per entrare. `:'')+'Con un account riprendi la partita da qualunque dispositivo o browser: entra con Google, oppure scrivi la tua email e ricevi un link di accesso, senza password. L\'email e le partite sono conservate su un server in Irlanda (UE) e puoi eliminarle da qui.';
+    showLogin(true);on.hidden=true;list.innerHTML='';return;
   }
   acc.innerHTML='Accesso eseguito come <b>'+esc(cloudUser.email||'')+'</b>.'+(cloudHold?' <b>Attenzione:</b> il salvataggio automatico nel cloud è fermo perché lì c\'è una partita diversa: scegli sotto quale tenere (Carica dal cloud, oppure «Salva ora nel cloud» per sostituirla).':'');
-  form.hidden=true;on.hidden=false;$('svNow').disabled=!started;
+  showLogin(false);on.hidden=false;$('svNow').disabled=!started;
   if(cloudRows===null){list.innerHTML='<p class="sub">'+(cloudState==='err'?'Cloud non raggiungibile.':'Carico i salvataggi del cloud…')+'</p>';return;}
   list.innerHTML=SAVE_SLOTS.map(k=>{
     const r=cloudRows.find(x=>x&&x.slot===k),name=k==='auto'?'Cloud · automatico':'Cloud · posto '+k,newer=!!r&&(r.fmt|0)>Sim.SAVE_FMT;
@@ -3722,12 +3723,43 @@ function renderCloud(){
     return `<div class="svC${r?'':' empty'}"><div><b>${name}</b><span class="d">${r?saveInfo({meta:r.meta,at:r.at_ms})+(newer?'<br>di una versione più recente del gioco: ricarica la pagina':''):'Vuoto'}</span></div><div class="svB">${btns}</div></div>`;
   }).join('');
 }
+// Accesso con Google: la pagina va da Google e poi torna al gioco. Prima di partire la partita si salva nel posto automatico del dispositivo
+// e si lascia un segno in sessionStorage: al ritorno, se l'accesso è riuscito e non si sta già giocando, la partita riprende da sola.
+const RESUME_KEY='bv_cloud_resume';
+async function cloudGoogle(){
+  const c=cloudClient();if(!c)return;
+  if(started){
+    if(!askOk('Per entrare con Google la pagina si sposta su Google e poi torna al gioco. La partita viene salvata su questo dispositivo e riprende da sola al ritorno. Continuare?'))return;
+    if(!writeSlot('auto'))return;   // senza salvataggio non si parte: la partita andrebbe persa
+    try{sessionStorage.setItem(RESUME_KEY,String(readSlot('auto').at));}catch(e){}
+  }
+  $('svGoogle').disabled=true;
+  try{
+    const r=await c.auth.signInWithOAuth({provider:'google',options:{redirectTo:CLOUD_SITE}});
+    if(r&&r.error)throw r.error;
+  }catch(e){
+    console.error(e);try{sessionStorage.removeItem(RESUME_KEY);}catch(err){}
+    $('svGoogle').disabled=false;toast('Accesso con Google non riuscito: controlla la rete e riprova.',true);
+  }
+}
+// al ritorno da Google riprende la partita salvata prima di partire (solo se è ancora quella e non si sta già giocando)
+function cloudResume(){
+  let at=null;try{at=sessionStorage.getItem(RESUME_KEY);sessionStorage.removeItem(RESUME_KEY);}catch(e){}
+  if(at===null||started)return false;
+  const w=readSlot('auto');if(!w||String(w.at)!==at)return false;
+  try{applySave(w);return true;}catch(e){console.error(e);return false;}
+}
 function cloudInit(){
   try{
     if(typeof location!=='undefined'){
       const h=(location.hash||'')+(location.search||'');
-      cloudFromLink=/access_token=|error_code=/.test(h);
-      if(/error_code=otp_expired|error=access_denied/.test(h))toast('Il link è scaduto o è già stato usato: chiedine uno nuovo dal pannello Salvataggi.',true);
+      cloudFromLink=/access_token=|error_code=|[?&#]code=|[?&#]error=/.test(h);
+      if(/error_code=otp_expired/.test(h))toast('Il link è scaduto o è già stato usato: chiedine uno nuovo dal pannello Salvataggi.',true);
+      else if(/[?&#]error=/.test(h)){
+        const m=h.match(/error_description=([^&]*)/);let why='';try{why=m?decodeURIComponent(m[1].replace(/\+/g,' ')):'';}catch(e){}
+        toast('Accesso non riuscito'+(why?': '+why.slice(0,120):'')+'. Riprova dal pannello Salvataggi.',true);
+        try{sessionStorage.removeItem(RESUME_KEY);}catch(e){}
+      }
     }
   }catch(e){}
   const c=cloudClient();
@@ -3739,12 +3771,13 @@ function cloudInit(){
     setTimeout(()=>{   // dentro la funzione di ascolto non si chiamano altri metodi di Supabase
       if(u&&(!was||was.id!==u.id)){
         cloudRefresh();
-        if(ev==='SIGNED_IN'&&cloudFromLink){cloudFromLink=false;openSaves(true);toast('Accesso eseguito: ora puoi salvare e caricare dal cloud.');}
+        if(ev==='SIGNED_IN'&&cloudFromLink){cloudFromLink=false;const back=cloudResume();openSaves(true);toast(back?'Accesso eseguito: la partita è ripresa da dove l\'avevi lasciata. Ora puoi salvare e caricare dal cloud.':'Accesso eseguito: ora puoi salvare e caricare dal cloud.');}
       }else renderSaves();
     },0);
   });
 }
 $('svSend').addEventListener('click',cloudSignIn);
+$('svGoogle').addEventListener('click',cloudGoogle);
 // nella casella dell'email i tasti non devono comandare il gioco (scorciatoie, telecamera)
 for(const t of ['keydown','keyup'])$('svEmail').addEventListener(t,e=>{e.stopPropagation();if(t==='keydown'&&e.key==='Enter')cloudSignIn();});
 $('svOut').addEventListener('click',()=>{const c=cloudClient();if(c)c.auth.signOut().catch(e=>console.error(e));});
