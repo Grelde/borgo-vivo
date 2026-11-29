@@ -2453,12 +2453,12 @@ const tprices=o=>Object.keys(o).map(k=>`<span>${Sim.TGN[k]} ${o[k]}</span>`).joi
 const daysTxt=sec=>{const d=sec/Sim.DAY;return d<0.5?'poche ore':d<1.5?'circa 1 giorno':'circa '+Math.round(d)+' giorni';};
 function tradeRule(){
   const K=Sim.T_KEEP,T=Sim.T_TARGET;
-  return `Il merciaio vende ciò che supera la scorta da tenere (legno ${K.wood}, pietra ${K.stone}, ferro ${K.iron}, assi ${K.planks}; per cibo, attrezzi e abiti il fabbisogno delle case più ${K.tools}-${K.bread} pezzi) e compra ciò che manca (legno sotto ${T.wood}, pietra ${T.stone}, ferro ${T.iron}, assi ${T.planks} e solo con una falegnameria; attrezzi, pane, tessuto e abiti per gli scaffali della merceria, pesce e carne per le case secondo il bisogno). Al massimo ${Sim.VISIT_CAP} pezzi per merce a visita, e spende al massimo metà della cassa.`;
+  return `Il paese vende ciò che supera la scorta da tenere (legno ${K.wood}, pietra ${K.stone}, ferro ${K.iron}, assi ${K.planks}; per cibo, attrezzi e abiti il fabbisogno delle case più ${K.tools}-${K.bread} pezzi) e compra ciò che manca (legno sotto ${T.wood}, pietra ${T.stone}, ferro ${T.iron}, assi ${T.planks} e solo con una falegnameria; attrezzi, pane, tessuto e abiti per gli scaffali della merceria, pesce e carne per le case secondo il bisogno). Al massimo ${Sim.VISIT_CAP} pezzi per merce a visita, e spende al massimo metà della cassa.`;
 }
 function renderTrade(force){
   if($('trade').hidden)return;
   const st=Sim.tradeStatus(),O=S.tradeOpt,live=Sim.guests().filter(g=>g.caravan);
-  const hasHub=[...Sim.buildings().values()].some(b=>b.type==='mercery'&&b.state==='done');
+  const hasHub=[...Sim.buildings().values()].some(b=>(b.type==='mercery'||b.type==='store')&&b.state==='done');
   let h=`<div class="trTop"><div class="trPurse">Denari in cassa: <b>${Sim.money(S.coins)}</b></div><div class="trOpt"><button class="btn${O.sell?'':' off'}" type="button" data-topt="sell">Vendi eccedenze: ${O.sell?'sì':'no'}</button><button class="btn${O.buy?'':' off'}" type="button" data-topt="buy">Compra il necessario: ${O.buy?'sì':'no'}</button></div></div>`;
   {const ts=Sim.taxStats();h+=`<p class="trRule">${ts.payer==='king'?'Gli stipendi li paga il Re finché il paese non diventa una Città; poi li paga la cassa del paese.':'Gli stipendi li paga la cassa del paese.'} Stipendi di ieri: ${Sim.money(ts.bill)}${ts.owed?` · arretrati dovuti alle famiglie: ${Sim.money(ts.owed)}`:''} · tasse di una settimana: ${Sim.money(ts.weekly)}.</p>`;}
   {const R=S.taxRate||'normal',N={low:'Bassa',normal:'Normale',high:'Alta'},D={low:'tasse ridotte, gli abitanti sono un po\' più contenti',normal:'copre circa i 3/4 degli stipendi',high:'tasse doppie: più entrate, ma gli abitanti sono scontenti e rinunciano a migliorare la casa'};
@@ -2473,8 +2473,8 @@ function renderTrade(force){
     if(r.open){
       const coming=live.some(g=>g.route===id);
       state=`<span class="fx">Rotta aperta · ${r.visits} visite · incassati ${r.earned} · spesi ${r.spent} · `+(!st.ok?'carovane ferme':coming?'una carovana è in arrivo':r.blocked?'la carovana non trova la strada fino alla Merceria: libera un passaggio dal bordo della mappa':'prossima carovana tra '+daysTxt(r.next))+`</span>`;
-    }else state=`<span class="fx">${hasHub?`Rotta chiusa: aprirla costa ${T.cost} denari.`:'Rotta chiusa: serve prima una Merceria.'}</span>`;
-    const btn=r.open?'':`<button class="btn" type="button" data-route="${id}" title="Costa ${T.cost} denari">Apri · ${T.cost}</button>`;
+    }else state=`<span class="fx">${hasHub?`Rotta chiusa: per aprirla servono ${Sim.routeCostTxt(T)}.`:'Rotta chiusa: serve prima un Magazzino.'}</span>`;
+    const btn=r.open?'':`<button class="btn" type="button" data-route="${id}" title="Costo: ${Sim.routeCostTxt(T)}">Apri · ${T.mat?Sim.routeCostTxt(T):Sim.money(T.cost)}</button>`;
     return `<div class="edC${r.open?' on':''}"><div class="ic">${TDIR[id]}</div><div><b>${T.name} <small>· a ${T.side}</small></b><span class="d">${T.desc}</span><div class="trP"><em>Vende a te:</em>${tprices(T.sells)}</div><div class="trP"><em>Compra da te:</em>${tprices(T.buys)}</div>${state}</div>${btn}<div class="seal">✠</div></div>`;
   }).join('');
   const lg=(S.tlog||[]).slice(0,8);
@@ -2485,7 +2485,7 @@ function renderTrade(force){
 }
 function taxHtml(b){
   const tx=Sim.taxOf(b.level),left=Number.isFinite(b.taxT)?b.taxT:Sim.TAX_WEEK;
-  const st=!Sim.taxActive()?'nessun ufficio delle tasse aperto':(left>0?`prossima visita dell'esattore fra ${Math.ceil(left)} giorni`:'in attesa dell\'esattore');
+  const st=!Sim.taxActive()?`riscuote il Centro cittadino: ogni ${Sim.CENTER_WEEK} giorni il ${Math.round(Sim.CENTER_SHARE*100)}% del dovuto, più veloce e completo con un ufficio delle tasse`:(left>0?`prossima visita dell'esattore fra ${Math.ceil(left)} giorni`:'in attesa dell\'esattore');
   const lt=b.lastTax?` · ultima: ${Sim.money(b.lastTax.pay)} su ${Sim.money(b.lastTax.due)}`:'';
   return `<div>Tassa: ${Sim.money(tx)} a settimana (${st})${lt}</div>`+((b.owed|0)>0&&Sim.wagePayer()==='town'?`<div>La cassa del paese le deve ${Sim.money(b.owed)} di stipendi: la famiglia è scontenta.</div>`:'')+(b.noUp?'<div>La famiglia non vuole migliorare la casa: la tassa sarebbe troppo alta.</div>':'');
 }

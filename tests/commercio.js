@@ -23,14 +23,17 @@ put('store',96,112);put('granary',112,116); // v62: il centro tiene solo 30 mate
 run(12,true);
 console.log('Abitanti',Sim.villagers().length,'case',hs().length);
 
-console.log('1) senza merceria non si commercia');
-ok(S.coins===Sim.COINS0&&S.coins>0,'denari iniziali: '+S.coins);
+console.log('1) rotte e materiali');
+ok(S.coins>0,'denari in cassa (le tasse del Centro li fanno crescere dalla v127): '+S.coins);
 ok(S.routes.length===4&&S.routes.every(r=>!r.open),'4 rotte, tutte bloccate');
 ok(Object.keys(Sim.TOWNS).length===4&&Sim.ROUTE_IDS.join('')==='wnes','4 città, una per lato');
 ok(!Sim.BT.emporium,'nessun edificio nuovo: il commercio passa dalla Merceria');
-const u0=Sim.unlockRoute('w');ok(!u0.ok&&/Merceria/.test(u0.msg),'sblocco rifiutato senza merceria: '+u0.msg);
-ok(!Sim.tradeStatus().ok&&/Merceria/.test(Sim.tradeStatus().why),'stato commercio: '+Sim.tradeStatus().why);
-run(2,true);ok(caravans().length===0,'nessuna carovana');
+// v127: le rotte si aprono con materiali e le carovane arrivano anche al Magazzino
+ok(Sim.TOWNS.w.mat&&Sim.TOWNS.n.mat&&Sim.TOWNS.e.mat&&!Sim.TOWNS.s.mat&&Sim.TOWNS.s.cost>0,'tre rotte con materiali, solo Campomaggio con le monete');
+ok(Object.keys(Sim.TOWNS.w.sells).concat(Object.keys(Sim.TOWNS.w.buys)).every(k=>['wood','stone','planks'].includes(k)),'Valmora commercia solo i materiali più semplici');
+{const sv={...S.stock};S.stock.wood=0;const u0=Sim.unlockRoute('w');ok(!u0.ok&&/servono/.test(u0.msg),'sblocco rifiutato senza materiali: '+u0.msg);S.stock=sv;}
+{const st=S.story,rk=S.rank;S.story=true;S.rank=0;const u=Sim.unlockRoute('w');ok(!u.ok&&/Casale/.test(u.msg),'prima del titolo di Casale le rotte non si aprono: '+u.msg);S.rank=1;S.stock.wood=Math.max(S.stock.wood,100);S.stock.stone=Math.max(S.stock.stone,60);const u2=Sim.unlockRoute('w');ok(u2.ok,'dal titolo di Casale la prima rotta si apre');S.routes[0].open=false;S.story=st;S.rank=rk;}
+run(2,true);ok(caravans().length===0,'nessuna carovana senza rotte aperte');
 
 console.log('2) merceria aperta e rotta sbloccata');
 const carp=put('carpenter',104,112);
@@ -42,9 +45,10 @@ ok(done('mercery')[0].workers.length>=1,'la merceria ha un merciaio: '+done('mer
 ok(Sim.tradeStatus().ok,'stato commercio ok');
 // dalla v64 la cassa paga le paghe: dopo 10 giorni di lavoro non ha più i denari iniziali. Per provare le rotte la si rimette alla cifra di partenza.
 S.coins=Sim.COINS0;
-const bad=Sim.unlockRoute('s');ok(!bad.ok&&/denari/.test(bad.msg),'rotta costosa rifiutata con pochi denari: '+bad.msg);
-const c0=S.coins;const u1=Sim.unlockRoute('w');
-ok(u1.ok&&S.coins===c0-Sim.TOWNS.w.cost&&S.routes[0].open,'rotta di Valmora aperta, denari '+c0+' -> '+S.coins);
+const bad=Sim.unlockRoute('s');ok(!bad.ok&&/Servono/.test(bad.msg),'Campomaggio rifiutata con pochi denari: '+bad.msg);
+S.stock.wood=Math.max(S.stock.wood,100);S.stock.stone=Math.max(S.stock.stone,60);
+const c0=S.coins,w0=S.stock.wood,s0=S.stock.stone;const u1=Sim.unlockRoute('w');
+ok(u1.ok&&S.coins===c0&&S.stock.wood===w0-Sim.TOWNS.w.mat.wood&&S.stock.stone===s0-Sim.TOWNS.w.mat.stone&&S.routes[0].open,'rotta di Valmora aperta con materiali, denari intatti');
 ok(!Sim.unlockRoute('w').ok,'non si apre due volte');
 ok(!Sim.unlockRoute('x').ok,'rotta inesistente rifiutata');
 
@@ -79,7 +83,7 @@ for(const h of hs())h.goods.bread=5;
 mer.shelf.bread=0;S.stock.bread=40;
 const need=Sim.needAll('bread'),keep=Sim.T_KEEP.bread+need;
 ok(Sim.surplusOf('bread')===Math.max(0,40-keep),'eccedenza di pane = scorta nei Granai - (scorta da tenere + bisogno delle case): '+Sim.surplusOf('bread'));
-const b0=S.stock.bread;const e1b=Sim._t.doTrade({route:'w'});
+const b0=S.stock.bread;const e1b=Sim._t.doTrade({route:'n'});
 const soldBread=(e1b.sold.find(x=>x.k==='bread')||{q:0}).q;
 ok(soldBread===Math.min(Sim.VISIT_CAP,Math.max(0,40-keep))&&S.stock.bread===b0-soldBread,'pane venduto dalla scorta dei Granai: '+soldBread+' ('+b0+' -> '+S.stock.bread+')');
 // se le case hanno bisogno di pane non si vende oltre il necessario
@@ -114,8 +118,9 @@ const carpDone=done('carpenter').length>0;
 S.stock.planks=0;ok(carpDone?Sim.demandOf('planks')>0:Sim.demandOf('planks')===0,'assi: domanda coerente con la falegnameria');
 // la merceria chiusa non commercia
 const wk=mer.workers.slice();mer.workers.length=0;
-ok(!Sim.tradeStatus().ok&&/merciaio/.test(Sim.tradeStatus().why),'senza merciaio: '+Sim.tradeStatus().why);
-mer.workers.push(...wk);ok(Sim.tradeStatus().ok,'con il merciaio il commercio riparte');
+const stW=done('store').map(b=>[b,b.workers.slice()]);for(const [b] of stW)b.workers.length=0; // v127: anche il Magazzino fa da punto d'arrivo
+ok(!Sim.tradeStatus().ok&&/magazziniere/.test(Sim.tradeStatus().why),'senza addetti: '+Sim.tradeStatus().why);
+mer.workers.push(...wk);for(const [b,w] of stW)b.workers.push(...w);ok(Sim.tradeStatus().ok,'con il merciaio il commercio riparte');
 
 console.log('5) quarantena e carovane');
 S.routes.forEach(r=>{r.open=true;r.next=0;});S.edicts.quarantine=true;
@@ -149,7 +154,7 @@ Sim.importState(JSON.parse(dump));
 console.log('8) merceria demolita: le carovane se ne vanno');
 const me2=done('mercery')[0];
 S.routes.forEach(r=>{r.next=0;});run(0.5,true);
-Sim.removeBuilding(me2.id);run(1,true);
+Sim.removeBuilding(me2.id);for(const b of done('store'))Sim.removeBuilding(b.id);run(1,true);
 ok(!Sim.tradeStatus().ok,'senza merceria lo stato lo dice: '+Sim.tradeStatus().why);
 ok(caravans().length===0,'nessuna carovana resta senza merceria');
 

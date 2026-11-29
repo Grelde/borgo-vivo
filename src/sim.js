@@ -192,9 +192,9 @@ const EDICT0=()=>({noUpgrade:false,noImmig:false,birthBonus:false,schoolMandator
 const TAX_WEEK=7,TAX_POUCH=16,WAGE=1,SILVER_GOLD=10; // v64: 1 denaro = 1 moneta d'argento; 10 d'argento = 1 d'oro
 const COINS0=80,VISIT_CAP=6,CARAVAN_GAP=220,TRADE_STAY=8,MAXCARAV=3,BUY_SHARE=0.5; // a ogni visita il merciaio spende al massimo la metà dei denari in cassa (così si può risparmiare per le rotte)
 const TOWNS={
-  w:{id:'w',name:'Valmora',side:'ovest',desc:'Borgo di fondovalle, famoso per lana e tessuti.',cost:60,sells:{cloth:5,clothes:11,fish:2},buys:{wood:3,stone:4,bread:3,rope:4,cheese:6,beer:4,leather:7,shoes:9,barrels:6,pots:5,spirits:20}},
-  n:{id:'n',name:'Rocca Alta',side:'nord',desc:'Città di montagna con miniere di ferro e fucine.',cost:150,sells:{iron:6,tools:9,stone:3,weapons:16,salt:3},buys:{bread:4,meat:4,clothes:14,wood:3,cured:7,beer:5,wine:10,shoes:8,carts:13,spirits:22}},
-  e:{id:'e',name:'Porto Fiorito',side:'est',desc:'Porto sul fiume: assi di legno, pesce e tessuti da lontano.',cost:300,sells:{planks:4,fish:2,cloth:5,salt:2},buys:{iron:9,tools:12,stone:4,planks:6,rope:7,bars:15,cured:8,cheese:7,wine:11,leather:8,hides:3,barrels:7,carts:14,pots:6,spirits:24}},
+  w:{id:'w',name:'Valmora',side:'ovest',desc:'Borgo di fondovalle: commercia i materiali più semplici, legno, pietra e assi.',mat:{wood:30,stone:15},sells:{wood:4,stone:5,planks:6},buys:{wood:3,stone:4,planks:5}},
+  n:{id:'n',name:'Rocca Alta',side:'nord',desc:'Città di montagna con miniere di ferro e fucine.',mat:{wood:60,stone:40,planks:20},sells:{iron:6,tools:9,stone:3,weapons:16,salt:3},buys:{bread:4,meat:4,clothes:14,wood:3,cured:7,beer:5,wine:10,shoes:8,carts:13,spirits:22}},
+  e:{id:'e',name:'Porto Fiorito',side:'est',desc:'Porto sul fiume: assi di legno, pesce e tessuti da lontano.',mat:{stone:80,planks:40,iron:20},sells:{planks:4,fish:2,cloth:5,salt:2},buys:{iron:9,tools:12,stone:4,planks:6,rope:7,bars:15,cured:8,cheese:7,wine:11,leather:8,hides:3,barrels:7,carts:14,pots:6,spirits:24}},
   s:{id:'s',name:'Campomaggio',side:'sud',desc:'Piana fertile con una grande fiera: pane, carne e attrezzi.',cost:500,sells:{bread:2,meat:3,tools:9,weapons:18},buys:{cloth:7,clothes:14,iron:8,planks:6,fish:3,bars:14,beer:5,wine:12,cured:6,shoes:10,leather:7,carts:15,barrels:6,pots:5,spirits:20}}
 };
 const ROUTE_IDS=['w','n','e','s'];
@@ -2731,7 +2731,7 @@ function joyOf(v){
   if(h&&h.level>=2&&h.flags.church&&v.n.church>=40)s+=6; // andare in chiesa consola
   for(const k of NK)if(v.n[k]<25)s-=(25-v.n[k])*0.4; // bisogni insoddisfatti pesano (fino a 10 punti ciascuno)
   if(h&&h.state==='done'){s+=LV_JOY[Math.min(5,Math.max(1,h.level|0))-1];s+=h.fun||0;s+=festJoy(h);if(h.level>=3&&h.goods.clothes>=1)s+=3;s+=Math.round(SHOE_JOY*shoeCover())+Math.round(POT_JOY*potCover())+Math.round(CANDLE_JOY*candleCover());if(h.glazed)s+=GLASS_JOY;} // v32: taverna e sala delle feste vicine, abiti in casa
-  if(taxAct)s+=TAX_JOY[S.taxRate]||0; // v80: editto delle tasse
+  s+=TAX_JOY[S.taxRate]||0; // v80: editto delle tasse (v127: vale anche quando riscuote il Centro)
   if(h&&(h.owed|0)>0&&wagePayer()==='town')s-=h.owed>=WAGE_OWE_CAP?15:h.owed>=11?10:4; // v80: stipendi arretrati
   if(S.edicts.banalities)s-=BANAL_JOY; // v110: il canone pesa su tutti
   if(S.edicts.court)s-=COURT_UNEASE;   // v110: la gogna mette a disagio
@@ -3335,6 +3335,9 @@ function spawnGuest(){
 const TRADE_STOCK={wood:1,stone:1,iron:1,planks:1,rope:1,bars:1,weapons:1,salt:1,cured:1,cheese:1,beer:1,wine:1,hides:1,leather:1,shoes:1,barrels:1,carts:1,pots:1},TRADE_FOOD={fish:1,meat:1,game:1};
 const heldOf=g=>g==='wood'||g==='stone'||g==='iron'?heldCenter(g):S.stock[g];
 const openMerceries=()=>{const r=[];for(const o of buildings.values())if(merceryOpen(o))r.push(o);return r;};
+// v127: le carovane arrivano alla Merceria aperta oppure, se non c'è, a un Magazzino con il magazziniere
+const storeOpen=o=>o.type==='store'&&o.state==='done'&&o.workers.length>0;
+const tradeHubs=()=>{const m=openMerceries();if(m.length)return m;const r=[];for(const o of buildings.values())if(storeOpen(o))r.push(o);return r;};
 function needAll(g){let n=0;for(const h of buildings.values())if(h.type==='house'&&h.state==='done'&&h.members.length)n+=Math.ceil(needOfGood(h,g));return n;}
 const shelfTotal=g=>{let n=0;for(const o of openMerceries())n+=o.shelf[g]||0;return n;};
 const shelfRoom=g=>{let n=0;for(const o of openMerceries())n+=Math.max(0,SHELFCAP-(o.shelf[g]||0));return n;};
@@ -3349,6 +3352,7 @@ function surplusOf(g){return Math.max(0,Math.floor(poolOf(g)-tradeKeep(g)));}
 function demandOf(g){
   if(TRADE_STOCK[g]){if(g==='planks'&&!countDone('carpenter'))return 0;if(g==='weapons'&&!countDone('barracks'))return 0;return Math.max(0,Math.min(T_TARGET[g]-S.stock[g],stockRoom(g)));}
   const need=needAll(g);if(need<=0)return 0;
+  if(!TRADE_FOOD[g]&&!openMerceries().length)return 0; // v127: senza Merceria niente scaffali per i beni da bottega
   if(TRADE_FOOD[g])return Math.max(0,Math.min(T_TARGET[g]-poolOf(g),need));
   return Math.max(0,Math.min(T_TARGET[g]-poolOf(g),stockRoom(g),need));
 }
@@ -3406,21 +3410,30 @@ function edgeCell(id){
 }
 // stato del commercio, per pannelli e test: perché le carovane non arrivano
 function tradeStatus(){
-  const ms=[...buildings.values()].filter(b=>b.type==='mercery');
-  if(!ms.length)return {ok:false,why:"Costruisci una Merceria (categoria Botteghe): senza di essa nessuna carovana arriva e nessuna rotta si può aprire."};
-  if(!ms.some(b=>b.state==='done'))return {ok:false,why:'La Merceria è ancora in costruzione.'};
-  if(!ms.some(merceryOpen))return {ok:false,why:"La Merceria non ha un merciaio: servono abitanti liberi che ci lavorino."};
+  const hs=[...buildings.values()].filter(b=>b.type==='mercery'||b.type==='store');
+  if(!hs.length)return {ok:false,why:"Costruisci un Magazzino (o una Merceria): senza di essi nessuna carovana arriva."};
+  if(!hs.some(b=>b.state==='done'))return {ok:false,why:'Il Magazzino è ancora in costruzione.'};
+  if(!tradeHubs().length)return {ok:false,why:"Il Magazzino non ha un magazziniere: servono abitanti liberi che ci lavorino."};
   if(S.edicts.quarantine)return {ok:false,why:'Quarantena in vigore: il commercio è fermo.'};
   return {ok:true,why:''};
 }
+function routeCostTxt(T){return T.mat?Object.entries(T.mat).map(([k,q])=>q+' '+(TGN[k]||k)).join(', '):money(T.cost)+' ('+T.cost+' monete)';}
+// v127: le rotte si aprono con materiali (solo l'ultima, Campomaggio, con le monete) e si possono aprire dal titolo di Casale, insieme al Magazzino
 function unlockRoute(id){
   const r=S.routes.find(x=>x.id===id),T=TOWNS[id];
   if(!r||!T)return {ok:false,msg:'Rotta sconosciuta.'};
   if(r.open)return {ok:false,msg:'Questa rotta è già aperta.'};
-  if(!countDone('mercery'))return {ok:false,msg:'Prima costruisci una Merceria.'};
-  if(S.coins<T.cost)return {ok:false,msg:'Servono '+T.cost+' denari per aprire la rotta di '+T.name+' (ne hai '+S.coins+').'};
-  S.coins-=T.cost;r.open=true;r.next=15;r.blocked=false;
-  return {ok:true,msg:'Rotta aperta: le carovane di '+T.name+' (da '+T.side+') arriveranno presto alla Merceria.'};
+  if(S.story&&S.rank<1)return {ok:false,msg:'Le rotte commerciali si aprono dal titolo di Casale.'};
+  if(T.mat){
+    const miss=Object.keys(T.mat).filter(k=>uncommitted(k)<T.mat[k]);
+    if(miss.length)return {ok:false,msg:'Per aprire la rotta di '+T.name+' servono '+routeCostTxt(T)+' (mancano: '+miss.map(k=>(TGN[k]||k)).join(', ')+').'};
+    for(const k of Object.keys(T.mat))S.stock[k]-=T.mat[k];
+  }else{
+    if(S.coins<T.cost)return {ok:false,msg:'Servono '+money(T.cost)+' per aprire la rotta di '+T.name+' (ne hai '+money(S.coins)+').'};
+    S.coins-=T.cost;
+  }
+  r.open=true;r.next=15;r.blocked=false;
+  return {ok:true,msg:'Rotta aperta: le carovane di '+T.name+' (da '+T.side+') arriveranno presto al Magazzino o alla Merceria.'};
 }
 function setTradeOpt(k,v){if(k in S.tradeOpt)S.tradeOpt[k]=!!v;}
 function tradeTick(){
@@ -3428,7 +3441,7 @@ function tradeTick(){
   if(!S.routes.some(r=>r.open))return;
   if(!tradeStatus().ok)return;
   if(S.ph!=='work'&&S.ph!=='evening')return;
-  const hubs=openMerceries();if(!hubs.length)return;
+  const hubs=tradeHubs();if(!hubs.length)return;
   let live=0;for(const g of guests)if(g.caravan)live++;
   if(live>=MAXCARAV)return;
   for(const r of S.routes){
@@ -4099,7 +4112,7 @@ function ledgerTick(){
 // previsione: tasse attese (circa 78% di quanto dovuto) contro il conto degli stipendi di una settimana
 function taxForecast(){
   let weekly=0;for(const o of buildings.values())if(o.type==='house'&&o.state==='done')weekly+=taxOf(o.level);
-  const exp=Math.round(weekly*0.78),wages=((S.fin&&S.fin.bill)|0)*TAX_WEEK;
+  const exp=Math.round(weekly*(taxActive()?0.78:0.78*CENTER_SHARE*TAX_WEEK/CENTER_WEEK)),wages=((S.fin&&S.fin.bill)|0)*TAX_WEEK;
   return {weekly,expect:exp,wages,cover:wages>0?exp/wages:null};
 }
 const money=n=>{n=Math.max(0,Math.floor(n)|0);const g=Math.floor(n/SILVER_GOLD),a=n%SILVER_GOLD;return g?g+' oro'+(a?' '+a+' arg':''):a+' arg';};
@@ -4148,6 +4161,22 @@ function taxDayTick(){
   for(const b of buildings.values())if(b.type==='house'&&b.state==='done'){
     if(!Number.isFinite(b.taxT))b.taxT=TAX_WEEK;
     b.taxT=Math.max(0,b.taxT-n);
+  }
+  centerCollect();
+}
+// v127: senza ufficio delle tasse è il Centro cittadino a riscuotere dalle famiglie: ogni CENTER_WEEK giorni e solo CENTER_SHARE del dovuto.
+// L'esattore dell'ufficio passa ogni TAX_WEEK giorni e riscuote tutto ciò che la famiglia ha in cassa fino al dovuto.
+const CENTER_WEEK=14,CENTER_SHARE=0.6;
+function centerCollect(){
+  const act=taxActive();
+  for(const h of buildings.values()){
+    if(h.type!=='house'||h.state!=='done')continue;
+    if(act){if(h.taxT>TAX_WEEK)h.taxT=TAX_WEEK;continue;} // aperto l'ufficio, il contatore torna a 7 giorni
+    if(!taxDue(h))continue;
+    const due=taxOf(h.level),pay=Math.min(Math.floor(due*CENTER_SHARE),h.cash|0);
+    h.cash=(h.cash|0)-pay;S.coins+=pay;
+    h.lastInc=h.wk|0;h.wk=0;h.taxT=CENTER_WEEK;h.lastTax={day:S.day,due,pay};
+    S.fin.tax+=pay;S.fin.due+=due;S.fin.short+=due-pay;S.fin.center=(S.fin.center|0)+pay;
   }
 }
 // una famiglia può decidere di non migliorare la casa se con la tassa del livello dopo non ci starebbe dentro, o per carattere
@@ -4761,7 +4790,7 @@ function importState(d){
 return {MERGE_COST,capOf,MERGE_CAP,LV_JOY,FAIR_GUESTS,FAIR_FAVOR,FAIR_COIN_BASE,FAIR_COIN_RANK,banalityFee,courtFines,BANAL_FEE,BANAL_JOY,COURT_FINE,COURT_UNEASE,refugeAt,REFUGE_R,REFUGE_LOOT,bishopVisit,bishopVerdict,PORTICO_CAP,isSchoolB,schoolCapOf,BISHOP_EVERY,BISHOP_FIRST,acceptOffer,refuseOffer,acceptRequest,refuseRequest,favorExchange,reqText,staffed,dioNeed,CLERIC_BLD,PRIEST_COST,FAVOR_SHOP,REQ_POOL,MONK_FAVOR,FEST_ALE,SAC,faithInfo,curiaRate,faithTarget,FAV_BASE,FAITH_MIN,EXTRA_NAMES,OWN_VIA,paintNoCut,under,berriesRipe,berryRipeAt,capOf,PET_LIFE,petitionTick,acceptPetition,refusePetition,arriveFamily,famText,newPetition,MT,CT,CEN,dowse,soilOf,soilF,soilName,AQ_FIND_R,AQ_COST,TL,hpOf,surgeonOpen,HEAL_R,HEAL_CER,HEAL_HOME,FRATIO,raidPower,weaponsWanted,WEAPON_PER_POST,startHouseWork,mergeTick,trySpawnDense,owns,PROJ,BRANCHES,PROJ_NAMES,RANK_NAMES,projectState,buyProject,regnoInfo,msgCount,peekMsg,takeMsg,TOWER_R,TOWER_DPS,SIEGE_HOLD,lotOutline,claimLane,SAVE_FMT,exportState,importState,SHAPE_NAME,diagVal,setEdict,addCemetery,AGEY,YEARL,setZone,ZONED,SC,ROTD,dimsOf,entranceOf,inHouse,UPC,SEASONS,SEASON_DAYS,canDemolish,N,CS,W,BT,PATH,ROADT,S,GN,TYPES,TRADE,CAPS,LVNAME,MAXLV,QUAL5,WELL_R,CHURCH_R,SCHOOL_R,HEAL_R,DAY,STORE_CAP,BUFCAP,SAPLING_T,SCHOOL_CAP,EDUREQ,EDU_BLD,IMM_LIT,HIRE_COST,canWorkAt,eduBld,hireEducated,hireNeeded,hooks,init,step,canPlace,afford,place,demolishAt,removeBuilding,paintDistrict,paintRoad,ROAD_STONE,setWant,stats,roleText,attrLabel,hash,cx2w,cy2w,
   reg,DIS,TRADENAME,TRAITS,needsOf,commuteOf,COMMUTE_OK,NEEDS,NEED_LOW,skLevel,SKNAME,XPL,SKMAX,fuelNeed,dateStr,
   WS,PROD,FUN,OUTCAP,PLANK_CAP,SHELFCAP,MERC,costOf,siteReady,FEST,callFest,cancelFest,
-  TOWNS,ROUTE_IDS,TGN,T_KEEP,T_TARGET,VISIT_CAP,CARAVAN_GAP,COINS0,BUY_SHARE,WAGE_JOB,EDU_JOBS,CITY_RANK,WAGE_OWE_CAP,wageJob,wageOf,wagePayer,TAX_TABLE,TAX_WEEK,TAX_POUCH,WAGE,WAGE_SEC,SILVER_GOLD,TAX_MARGIN,MSELL,MSELL_KEEP,MSELL_LIM,taxOf,joyOf,TAX_RATES,TAX_JOY,setTaxRate,taxForecast,ledgerTick,money,taxActive,taxStats,taxDue,taxRefuses,merceryTakes,merceryBuy,merceryBuyer,jobless,kingJob,cityMakes,unlockRoute,setTradeOpt,tradeStatus,surplusOf,demandOf,needAll,
+  TOWNS,routeCostTxt,tradeHubs,ROUTE_IDS,TGN,T_KEEP,T_TARGET,VISIT_CAP,CARAVAN_GAP,COINS0,BUY_SHARE,WAGE_JOB,EDU_JOBS,CITY_RANK,WAGE_OWE_CAP,wageJob,wageOf,wagePayer,TAX_TABLE,TAX_WEEK,TAX_POUCH,WAGE,WAGE_SEC,SILVER_GOLD,TAX_MARGIN,MSELL,MSELL_KEEP,MSELL_LIM,taxOf,joyOf,CENTER_WEEK,CENTER_SHARE,centerCollect,TAX_RATES,TAX_JOY,setTaxRate,taxForecast,ledgerTick,money,taxActive,taxStats,taxDue,taxRefuses,merceryTakes,merceryBuy,merceryBuyer,jobless,kingJob,cityMakes,unlockRoute,setTradeOpt,tradeStatus,surplusOf,demandOf,needAll,
   setFarmCrop,fibreCrop,sinkOf,CHAR_CAP,BAR_CAP,CLAY_CAP,BRICK_CAP,LIME_CAP,MATS,BAND,HORSE_CAP,HORSE_FEED,HORSE_DEF,GLASS_CAP,GLASS_PER_DAY,GLASS_JOY,POT_CAP,POT_PER,POT_COVER,POT_JOY,potCover,POTASH_CAP,TALLOW_CAP,SOAP_CAP,SOAP_PER,SOAP_COVER,SOAP_RED,soapCover,OIL_CAP,SPIRIT_CAP,SPIRIT_KEEP,SPIRIT_HEAL,SPIRIT_HP,MANURE_CAP,MANURE_PER,POND_FISH,PAPER_CAP,PARCH_CAP,WRITE_PER,WRITE_COVER,WRITE_EDU,WRITE_MONK,writeCover,HONEY_CAP,WAX_CAP,CANDLE_CAP,MEAD_CAP,CANDLE_PER,CANDLE_JOY,CANDLE_COVER,candleCover,PITCH_CAP,BOAT_CAP,BARGE_CAP,BOAT_FISH,BOAT_TRIPS,BARGE_VISIT,BARGE_TRIPS,BARREL_CAP,CART_CAP,CART_AUX,CART_TRIPS,haulCap,HIDE_CAP,LEATHER_CAP,SHOE_CAP,shoeCover,SALT_CAP,CURED_CAP,CHEESE_CAP,BEER_CAP,WINE_CAP,MILK_CAP,MEAT_KEEP,FISH_KEEP,GRAIN_KEEP,retInfo,RET_CAP,DIFFS,diffOf,maintStats,condOf,condLabel,maintainable,REPAIR_BELOW,WORN_AT,
   STORE_KEYS,GRAN_KEYS,GRAN_TOTAL,CENTER_CAP,setPolicy,storeInfo,stockRoom,capRes,reconcileStock,extraTotal,festTakeFood,
   _t:{festFair,govDayTick,loot,dropLoot,spoilsTick,deployTick,newMil,horseTick,glassTick,potTick,funOf,finish,dioTick,makeCleric,dio0,WS,healTick,soapTick,writeTick,candleTick,boatBonus,visitCap,useCart,wt,BARROW_LOAD,HUTCAP,FOOD_P,MERC_PAY,GRAN_PRICE,FOOD_RES,foodSurplus,gPrice,granaryOpen,joyOf,eatOne,drinkTick,shoeTick,FISH_CYCLE,FAM_FISH_RATE,FAM_FISH_Q,famFishTime,jobNeed,jobSurplus,rebalanceJobs,dutyPass,vacancyOpen,VAC_DAYS,JOBRES,JOB_MARGIN,JOB_DWELL,tradeTick,doTrade,chooseTier,startPlague,fallIll,killV,tick1,addVillager,addBuilding,vmap,buildings:()=>buildings},

@@ -1,5 +1,13 @@
 # Changelog
 
+## v127 – 2026-11-29
+Cambio di regole: rotte commerciali con i materiali, dal Casale; il Centro cittadino riscuote le tasse.
+- **Rotte con i materiali:** Valmora costa 30 legno e 15 pietra, Rocca Alta 60 legno, 40 pietra e 20 assi, Porto Fiorito 80 pietra, 40 assi e 20 ferro (`TOWNS[id].mat`). Solo l'ultima, **Campomaggio**, si apre con le monete (500, `cost`). I materiali escono dalle scorte non impegnate.
+- **Dal titolo di Casale, insieme al Magazzino:** in storia le rotte si aprono dal titolo di Casale (`S.rank>=1`); non serve più la Merceria. Le carovane arrivano alla Merceria aperta o, se non c'è, a un **Magazzino** con il magazziniere (`tradeHubs`). Senza Merceria la città non compra beni da scaffale (`demandOf`), solo materiali, cibo e simili.
+- **Valmora, la prima rotta,** commercia solo i materiali più semplici: vende e compra legno, pietra e assi.
+- **Il Centro cittadino riscuote:** senza ufficio delle tasse il Centro raccoglie dalle famiglie ogni `CENTER_WEEK` = 14 giorni il `CENTER_SHARE` = 60% del dovuto (`centerCollect`, non oltre la cassa della famiglia). Con l'ufficio l'esattore passa ogni 7 giorni e riscuote tutto il dovuto: meglio e più in fretta. L'aliquota dell'editto e il suo effetto sulla felicità valgono anche quando riscuote il Centro; la previsione del bilancio ne tiene conto.
+- Test: nuovo `tests/centro-tasse.js`; aggiornati `commercio.js`, `stipendi.js`, `tasse.js`. Non verificato in un browser WebGL.
+
 ## v126 – 2026-11-29
 Filiera nuova: Distilleria (acquavite).
 - **Distilleria** (Campi, titolo 6, dopo la cantina): 3 vino in eccedenza (restano sempre 6 vini di riserva) + 1 carbone (o 3 legni) → 2 **acquaviti**.
