@@ -1,5 +1,14 @@
 # Changelog
 
+## v147 – 2026-11-29
+Funzione nuova: presidio di un lato (controllo diretto dei guerrieri della Caserma).
+- **Scelta del lato:** nella scheda di ogni Caserma, «Presidio»: Centro (come prima), Nord, Est, Sud o Ovest (`b.post`). Si può cambiare in ogni momento; più Caserme possono presidiare lati diversi.
+- **Sul posto:** contro nemici che arrivano dal lato presidiato (briganti, lupi, esercito del Re: conta da dove arriva il nemico più vicino) i guerrieri di quella Caserma partono già sul bordo di quel lato e valgono **×1,15** (punti ferita, danno e forza per la leva dei cittadini). Contro nemici da altri lati partono dalla Caserma come prima.
+- **Deterrenza:** i briganti che scelgono un lato presidiato lo **rilanciano una volta** (ne scelgono un altro; non sempre lo evitano). Presidiare un lato ne lascia quindi più scoperto un altro: bisogna decidere dove tenere la guardia. Non vale per i lupi (escono dal bosco) né per l'esercito del Re.
+- Salvataggi: `b.post` si salva con l'edificio; i vecchi salvataggi e le Caserme esistenti restano sul centro.
+- Test: nuovo `tests/presidio.js` (21 controlli: lati delle celle, validazione, rilancio dei briganti, partenza dal bordo con bonus, nessun effetto per altri lati, salvataggio).
+- Non verificato in un browser WebGL (pulsanti del presidio nella scheda della Caserma, figure che compaiono sul bordo). Da fare: guerrieri che stazionano visibilmente al posto di guardia; paga dei soldati solo se il bilancio regge; presidio anche per torri e mura.
+
 ## v146 – 2026-11-29
 Filiera del legno e dei metalli: Orologiaio (orologio della torre).
 - **Orologiaio** (Legno, titolo 6, dopo la fonderia di campane): costruisce **l'orologio della torre da 8 barre + 2 carboni**; serve una campana già fusa (non si consuma). Ne basta uno.
