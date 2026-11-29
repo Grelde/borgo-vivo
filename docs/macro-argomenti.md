@@ -1,4 +1,4 @@
-# Borgo Vivo — macro argomenti (stato a v119)
+# Borgo Vivo — macro argomenti (stato a v156)
 
 Prototipo: city builder medievale, un solo file HTML (Three.js). Sorgente di riferimento: il repository GitHub `Grelde/borgo-vivo` (`src/`, build con `./build.sh`, gioco in `index.html`). I documenti `claude/borgo-vivo-v*.html` nel Progetto sono solo istantanee. La v21 unisce la linea "popolazione" (malattie, eredità, editti, scheda, legna per casa) con la linea "giardini puri" (35% di giardini che non diventano mai allevamento/bottega; solo le case col giardino della legna la raccolgono, le altre la comprano al mercato).
 
@@ -157,3 +157,6 @@ Arazziere (v151): `tapestry` (4 tessuti + 1 corda → 1 `tapestries`, TAP_CAP 8,
 Vetrario (v152): `stainedglass` (3 vetri + 1 carbone → 1 `stained`, STAIN_CAP 6, durevoli); `curiaRate` ×(1+STAIN_FAVOR×n); `joyOf` chiesa +STAIN_JOY×(n/STAIN_CAP). Albero: Chiesa 6 dopo `abbey`.
 Scalpellino (v153): `stonecarver` (3 pietre + 1 attrezzo → 1 `carvings`, CARVE_CAP 10, durevoli); `visitCap` +floor(sculture/CARVE_PER). Albero: Legno 4 dopo `mason`.
 Pasticceria (v154): `pastry` (2 farine + 1 miele → 3 `sweets`, SWEET_CAP 30, Granaio); `eatOne` mangia prima i dolci (SWEET_FOOD); `joyOf` +SWEET_JOY×sweetCover(). Albero: Campi 5 dopo `bakery`.
+
+## Contenuto dei magazzini (v156)
+Cumuli nel cortile di Magazzini e Granai e barre di riempimento nel pannello.

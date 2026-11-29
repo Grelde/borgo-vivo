@@ -1,5 +1,11 @@
 # Changelog
 
+## v156 – 2026-11-29
+Funzione nuova: si vede cosa tengono Magazzini e Granai.
+- **Nel cortile** di ogni Magazzino e Granaio (non del Centro) compaiono fino a 8 cumuli: tronchi, blocchi di pietra, barre, assi, sacchi, casse di pane/pesce/carne, rotoli di stoffa. Più merce rispetto al massimale = cumulo più grande (da 1 a 6 pezzi); si aggiornano ogni 0,8 s e solo vicino alla telecamera.
+- **Nel pannello** ogni riga di merce ha una barra dorata che si riempie col contenuto (merce / massimale).
+- Test: nuovo `tests/magazzino-grafica.js` (senza WebGL). Non verificato l'aspetto in un browser con grafica.
+
 ## v155 – 2026-11-29
 Funzione nuova: battute contro i lupi (secondo tipo di richiesta d'aiuto dei paesi vicini).
 - **Chiamata dei lupi:** circa una richiesta su tre è di un paese assediato dai lupi. L'impresa è **più dura (×1,25)** delle altre; se riesce si torna con **pelli** (in magazzino, utili a pellicciaio e pergamenaio) e **1 di fama nel Regno**, ma niente monete.

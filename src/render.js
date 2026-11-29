@@ -2578,6 +2578,7 @@ function updStoreCfg(b){
     if(document.activeElement!==nm)nm.value=p.max;
     row.classList.toggle('off',!p.on);
     row.querySelector('.held').textContent=p.held;
+    row.style.setProperty('--f',(p.max>0?Math.min(100,Math.round(p.held/p.max*100)):0)+'%');
   }
   for(const g of box.querySelectorAll('.sg')){let n=0;for(const r of g.querySelectorAll('.sr'))n+=+(r.querySelector('.held').textContent)||0;const c=g.querySelector('.sgn');if(c)c.textContent=n?`(${n})`:'';}
   const ex=Sim.S.extra||{},exl=Object.keys(ex).filter(k=>ex[k]>0).map(k=>STKNAME[k]+' '+ex[k]);
@@ -2633,6 +2634,37 @@ function animFest(e){
   F.food.visible=prog>=.7&&f.have.food>0;F.food.scale.setScalar(.4+.6*Math.min(1,f.have.food/N0.food));
   F.fire.visible=st==='on';
   if(st==='on')F.flame.scale.set(1+.15*Math.sin(clock*13),1+.3*Math.sin(clock*9+1),1+.15*Math.sin(clock*11));
+}
+
+// v156: grafica del contenuto di Magazzini e Granai: nel cortile compaiono cumuli, sacchi e casse delle merci davvero stoccate (più merce = cumulo più grande)
+const YARD_SPOT=[[-3.9,-1.6],[-3.9,1.6],[3.9,-1.6],[3.9,1.6],[-1.6,-3.9],[1.6,-3.9],[-1.6,3.9],[1.6,3.9]];
+const YARD_KIND={wood:['log',MAT.log],stone:['block',MAT.stoneD],iron:['bar',MAT.iron],bars:['bar',MAT.iron],planks:['plank',MAT.timber],
+  clay:['block',MAT.tile],bricks:['block',MAT.tile],lime:['sack',MAT.cream],salt:['sack',MAT.cream],grain:['sack',MAT.grain],flour:['sack',MAT.flour],
+  bread:['crate',MAT.hay],fish:['crate',MAT.fishM],meat:['crate',MAT.meatM],cloth:['bolt',MAT.cloth],clothes:['bolt',MAT.cloth],rope:['log',MAT.hay],
+  charcoal:['block',MAT.logD],tools:['bar',MAT.rust||MAT.iron]};
+function yardItem(g,kind,mat,i){
+  const c=i%3,r=(i/3)|0,x=(c-1)*.5,z=(r-.5)*.5;
+  if(kind==='log')cyl(g,.13,.13,.9,6,mat,x*.8,.14+(r%2)*.24,z*.4,0,Math.PI/2);
+  else if(kind==='block')bx(g,.42,.3,.42,mat,x,.15+(r%2)*.3,z,.2*i);
+  else if(kind==='bar')bx(g,.7,.1,.14,mat,x*.4,.07+r*.11,z*.5,0);
+  else if(kind==='plank')bx(g,.9,.07,.34,mat,x*.2,.04+i*.08,z*.2,0);
+  else if(kind==='sack')sph(g,.27,mat,x,.22+(r%2)*.1,z,1,.8,1);
+  else if(kind==='bolt')cyl(g,.14,.14,.6,8,mat,x,.16+(r%2)*.28,z*.4,0,Math.PI/2);
+  else{bx(g,.42,.28,.42,MAT.timber,x,.14+(r%2)*.28,z,0);bx(g,.34,.06,.34,mat,x,.3+(r%2)*.28,z,0);}
+}
+function animYard(e,dt){
+  const b=e.b;if(b.state!=='done'||!(b.type==='granary'||(b.type==='store'&&!b.center)))return;
+  if(Math.hypot(e.root.position.x-cam.x,e.root.position.z-cam.z)>60+cam.dist*1.5){if(e.yard)e.yard.g.visible=false;return;}
+  if(!e.yard){const g=new THREE.Group();e.root.add(g);e.yard={g,t:0,sig:'',spots:[]};}
+  const Y=e.yard;Y.g.visible=true;Y.t-=dt;if(Y.t>0)return;Y.t=.8;
+  const si=Sim.storeInfo(b),items=si.pol.filter(p=>p.held>0).sort((a,c)=>c.held-a.held).slice(0,YARD_SPOT.length);
+  const sig=items.map(p=>p.k+Math.min(6,Math.ceil(p.held/Math.max(1,p.max)*6))).join(',');
+  if(sig===Y.sig)return;Y.sig=sig;
+  while(Y.g.children.length)Y.g.remove(Y.g.children[0]);
+  items.forEach((p,si2)=>{const sp=YARD_SPOT[si2],[kind,mat]=YARD_KIND[p.k]||['crate',MAT.timber];
+    const n=Math.max(1,Math.min(6,Math.ceil(p.held/Math.max(1,p.max)*6))),g=new THREE.Group();
+    for(let i=0;i<n;i++)yardItem(g,kind,mat,i);
+    g.position.set(sp[0],0,sp[1]);Y.g.add(g);});
 }
 const EDICTS=[
   {k:'noUpgrade',ic:'🏚️',t:'Vieta l\'avanzamento delle Case',d:'Le famiglie non potranno più migliorare la propria casa: i livelli restano come sono.',fx:'Utile per tenere basso il livello del borgo.'},
@@ -3949,6 +3981,7 @@ function frame2(now){
     const b=e.b,ud=e.body.userData;
     if(e.sheep)animSheep(e,dt);
     if(b.type==='plaza')animFest(e);
+    if(b.type==='granary'||b.type==='store')animYard(e,dt);
     if(e.an)animTick(e,dt);
     if(ud&&ud.sails)ud.sails.rotation.z-=dt*0.7;
     if(ud&&ud.gv){const n=Math.min(ud.gv.length,S.buried|0);if(ud.shown!==n){ud.shown=n;ud.gv.forEach((m,i)=>{m.visible=i<n;});}}
