@@ -1,5 +1,12 @@
 # Changelog
 
+## v159 – 2026-11-29
+Filiera dell'acqua: Reteiaio (reti da pesca).
+- **Reteiaio** (Campi, titolo 4, dopo il pescatore): annoda **2 reti da pesca da 2 corde** (massimo 30, nel Magazzino). Le reti si consumano (0,4 al giorno per capanna di pescatori, non col gelo).
+- Con **2 reti per capanna** ogni uscita dei pescatori rende **+25% di pesce**. Canapa → corda → reti → pesce.
+- Modello 3D con rete stesa sui pali e galleggianti, scheda e icona. Test: `tests/reteiaio.js`.
+- Non verificato in un browser WebGL (modello 3D e scheda).
+
 ## v158 – 2026-11-29
 Funzione nuova: udienza dal Re (la fama si spende in benefici).
 - **Dove:** nel pannello degli editti (📜), sezione «Udienza dal Re», dal titolo 4. Il Re concede **un beneficio ogni 3 giorni** al massimo, in cambio di fama (che si guadagna con i soccorsi ai paesi vicini; spenderla riduce anche il bonus di famiglie in arrivo).

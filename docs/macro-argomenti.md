@@ -163,3 +163,4 @@ Cumuli nel cortile di Magazzini e Granai e barre di riempimento nel pannello.
 
 Lavoro e pannelli (v157): `stats().working/jobList`, `REST_ST` in `sim.js`; chip `rWork`, dettagli dei gruppi (`popJobs`, `popLand`, `renderGroupDetails`, `.rgd`) e pannelli spostabili (blocco «pannelli spostabili», `bv_panelpos`) in `render.js`.
 v158: udienza dal Re: `S.grace` (`grace0`: `next`, `n`, `kingUntil`, `last`); `GRACES` (purse, wares, arms, wages) spendono `S.fame` con attesa `GRACE_CD`; `graceList`/`askGrace` dal pannello degli editti (`graceHtml`); `wagePayer` torna 'king' finché `S.grace.kingUntil > S.t`. Aiuti a magazzino con `addStock` (limitato da `stockRoom`). Test `tests/grazie.js`.
+Reteiaio (v159): `netmaker` (2 corde → 2 `nets`, NET_CAP 30); `netCover()` (reti / (capanne×NET_COVER)); `netTick` consuma NET_USE per capanna al giorno (non col gelo); `fisher` +`netBonus()` (frazioni NET_FISH). Albero: Campi 4 dopo `fisher`.
