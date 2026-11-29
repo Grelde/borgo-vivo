@@ -2067,6 +2067,12 @@ const ICTINT={tools:'#b9c4cf',zone:'#d6ad4e',prod:'#8fbf6a',shop:'#d9a05b',serv:
 // v113: la barra delle risorse in alto: un disegno per ogni voce
 const CHIPIC={rWood:['log','#9a6a37'],rStone:['rocks','#9c9c94'],rIron:['ingot','#7b8089'],rPlanks:['bricks','#d2b45a'],rGrain:['wheat','#d6b24e'],rFood:['loaf','#7fae4e'],rFire:['flame','#d9773f'],rPop:['people','#e3b84a'],rSick:['skull','#a8c07a'],rFaith:['chapel','#d8cdf0'],rWell:['smile','#f0c05a'],rJobs:['hammer','#d9a05b'],rCoins:['coin','#d6ad4e'],rBarter:['swap','#e0773f'],rDay:['sun','#f0c05a']};
 for(const id in CHIPIC){const b=$(id),chip=b&&b.parentNode;if(!chip||!chip.insertBefore)continue;const [g,col]=CHIPIC[id];const d=document.createElement('span');d.innerHTML=`<svg class="ic" viewBox="0 0 32 32" aria-hidden="true" style="--ic:${col}">${ICG[g]}</svg>`;const sv=d.firstChild;if(sv)chip.insertBefore(sv,chip.firstChild);}
+// v119: i gruppi della barra mostrano le voci principali; il resto si apre con un clic sull'etichetta del gruppo (si chiude cliccando fuori o con Esc)
+{const closeRg=()=>{document.querySelectorAll('.rg.open').forEach(g=>{g.classList.remove('open');const h=g.querySelector('.rgh');if(h)h.setAttribute('aria-expanded','false');});};
+ document.querySelectorAll('.rgh').forEach(h=>{const g=h.parentNode,tog=ev=>{ev.stopPropagation();const was=g.classList.contains('open');closeRg();if(!was){g.classList.add('open');h.setAttribute('aria-expanded','true');}};
+  h.addEventListener('click',tog);h.addEventListener('keydown',ev=>{if(ev.key==='Enter'||ev.key===' '){ev.preventDefault();tog(ev);}});});
+ document.addEventListener&&document.addEventListener('click',ev=>{if(!(ev.target&&ev.target.closest&&ev.target.closest('.rgx')))closeRg();});
+ document.addEventListener&&document.addEventListener('keydown',ev=>{if(ev.key==='Escape')closeRg();});}
 function toolIcon(t,cat){const g=ICG[ICMAP[t.id]]||ICG.house;const col=t.col!==undefined?'#'+t.col.toString(16).padStart(6,'0'):ICTINT[cat]||ICTINT.shop;
   return `<svg class="ic" viewBox="0 0 32 32" aria-hidden="true" style="--ic:${col}">${g}</svg>`;}
 const catBtns={};

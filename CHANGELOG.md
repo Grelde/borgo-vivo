@@ -1,5 +1,11 @@
 # Changelog
 
+## v122 – 2026-11-29
+Ritocco dell'interfaccia: barra delle risorse più raccolta.
+- La barra in alto andava su due righe e copriva il pannello sotto: ora i quattro gruppi mostrano solo le voci principali (Risorse: Legno, Pietra · Dispensa: Cibo · Popolo: Abitanti, Malati, Felicità · Paese: Cassa, Giorno) e stanno su una sola riga.
+- Il resto di ogni gruppo (Ferro, Assi · Grano·Farina, Legna case · Fede, Al lavoro · Baratti) si apre con un clic sull'etichetta del gruppo (▾) in una finestrella sotto la barra; si chiude cliccando fuori, con Esc o aprendo un altro gruppo. Nel gruppo Risorse la finestrella ha anche «Tutte le scorte ›» che apre la scheda Risorse (prima era l'etichetta).
+- Gli id dei contatori non cambiano. Test: `tests/barra-risorse.js` verifica apertura/chiusura e che la barra stia su una riga a 1500 px. Non verificato nel gioco completo in un browser WebGL né su schermo stretto/tocco (lì la finestrella occupa tutta la larghezza sotto la barra).
+
 ## v121 – 2026-11-29
 Cambio di regole: la fusione di due case è un cantiere.
 - La famiglia della casa che sparisce si trasferisce subito e la casa viene demolita; poi i costruttori portano i materiali (8 legno, 6 pietra; senza scorte la fusione non parte) e **costruiscono sul suo terreno una nuova ala** della casa vicina: si vedono i muri salire, le pietre e le assi accatastate, il tetto in cima.
