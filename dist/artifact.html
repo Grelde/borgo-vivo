@@ -31,6 +31,22 @@ body{margin:0;background:var(--ink);color:var(--parch);font:16px/1.35 var(--seri
 .rg{position:relative;display:inline-flex;align-items:center;gap:4px 12px;padding-left:12px;border-left:1px solid var(--line)}
 .rgx{display:none;position:absolute;top:calc(100% + 8px);left:8px;z-index:6;flex-direction:column;align-items:flex-start;gap:6px;padding:8px 12px;min-width:190px;background:rgba(36,27,19,.97);border:1px solid var(--gold);border-radius:6px;box-shadow:0 6px 18px rgba(0,0,0,.5)}
 .rg.open .rgx{display:flex}
+.rgd{width:100%;box-sizing:border-box;max-height:min(46vh,340px);overflow:auto;border-top:1px solid var(--line);padding-top:6px;margin-top:2px;font-size:13px;line-height:1.3;color:var(--parch)}
+.rgd:empty{display:none}
+.rgd h4{margin:8px 0 3px;font:700 11px/1.2 var(--disp);letter-spacing:.1em;text-transform:uppercase;color:var(--gold)}
+.rgd h4:first-child{margin-top:0}
+.rgd .row{display:flex;justify-content:space-between;gap:12px;padding:2px 0;border-bottom:1px dotted rgba(255,240,200,.18)}
+.rgd .row b{font-variant-numeric:tabular-nums;white-space:nowrap;color:var(--parch)}
+.rgd .kv{display:grid;grid-template-columns:repeat(auto-fit,minmax(86px,1fr));gap:5px;margin:2px 0 4px}
+.rgd .kv div{background:rgba(0,0,0,.28);border:1px solid var(--line);border-radius:5px;padding:3px 7px;font-size:11px}
+.rgd .kv b{display:block;font-size:16px;color:var(--parch)}
+.rgd .popTip,.rgd p{margin:6px 0 0;font-size:12px;opacity:.85}
+.rgd .bar{height:5px;border-radius:3px;background:rgba(255,255,255,.12);overflow:hidden;margin:1px 0 3px}.rgd .bar i{display:block;height:100%;background:#8fbf6a}
+.rg.open .rgx{min-width:250px;max-width:min(360px,92vw)}
+/* v149: pannelli spostabili */
+.dragH{cursor:grab;touch-action:none;user-select:none}.dragH:active{cursor:grabbing}
+.panel.moved{right:auto!important;bottom:auto!important}
+#popBox.moved{position:fixed;margin:0;right:auto;bottom:auto}
 .rg.open>.rgh{color:var(--parch)}
 .rgh.noext{pointer-events:none}.rgh.noext::after{content:''}
 .rgedit{flex:none;background:transparent;color:var(--gold);border:1px solid var(--line);border-radius:5px;padding:2px 7px;cursor:pointer;font:700 13px/1.2 var(--disp)}
@@ -387,10 +403,10 @@ body{--sb:env(safe-area-inset-bottom,0px);--sl:env(safe-area-inset-left,0px);--s
   <div id="top">
     <div class="panel brand">Borgo Vivo <small id="ver" title="Versione del gioco">v156</small></div>
             <div class="panel stats" id="statsBar">
-      <div class="rg"><span class="rgh clk" role="button" tabindex="0" aria-expanded="false" title="Clicca per vedere anche il resto di questo gruppo">Risorse ▾</span><span class="chip" title="Legno nei magazzini">Legno <b id="rWood">0</b></span><span class="chip" title="Pietra nei magazzini">Pietra <b id="rStone">0</b></span><span class="rgx"><span class="chip" title="Ferro nei magazzini">Ferro <b id="rIron">0</b></span><span class="chip" title="Assi di legno prodotte dalla falegnameria: servono a molti cantieri">Assi <b id="rPlanks">0</b></span><span class="chip clk" id="chipRes" data-nopin="1" role="button" tabindex="0" title="La scheda con tutte le scorte: materiali, metalli, tessuti, cibo">Tutte le scorte ›</span></span></div>
-      <div class="rg"><span class="rgh clk" role="button" tabindex="0" aria-expanded="false" title="Clicca per vedere anche il resto di questo gruppo">Dispensa ▾</span><span class="chip clk" id="chipFood" role="button" tabindex="0" title="Pane, pesce, carne e selvaggina nei Granai (il cibo nelle case non si conta) · clicca per vedere che cibi abbiamo">Cibo <b id="rFood">0</b></span><span class="rgx"><span class="chip" title="Grano nei granai · farina nei mulini">Grano·Farina <b id="rGrain">0</b></span><span class="chip" title="Legna da ardere nelle case · fabbisogno di tutte le case">Legna case <b id="rFire">0</b></span></span></div>
-      <div class="rg"><span class="rgh clk" role="button" tabindex="0" aria-expanded="false" title="Clicca per vedere anche il resto di questo gruppo">Popolo ▾</span><span class="chip clk" id="chipPop" role="button" tabindex="0" title="Abitanti / posti nelle case · clicca per i dettagli"><span>Abitanti</span> <b id="rPop">0</b></span><span class="chip" id="chipSick" title="Abitanti malati (☣ = epidemia in corso)">Malati <b id="rSick">0</b></span><span class="chip clk" id="chipJoy" role="button" tabindex="0" title="Felicità media degli abitanti: cibo, casa, acqua e chiesa (dal livello 2). Chi resta molto infelice se ne va. Clicca per i dettagli.">Felicità <b id="rWell">0</b></span><span class="rgx"><span class="chip clk" id="chipFaith" role="button" tabindex="0" hidden title="Fede degli abitanti e Favori della Curia. Più Fede e più edifici sacri: più Favori. Si spendono nel ramo «Chiesa e Curia» dell'albero. Clicca per aprirlo.">Fede <b id="rFaith">0</b></span><span class="chip" title="Abitanti con un mestiere fuori casa / posti disponibili">Al lavoro <b id="rJobs">0</b></span></span></div>
-      <div class="rg"><span class="rgh clk" role="button" tabindex="0" aria-expanded="false" title="Clicca per vedere anche il resto di questo gruppo">Paese ▾</span><span class="chip clk" id="chipCoins" role="button" tabindex="0" title="Cassa del paese in monete d'oro e d'argento (1 oro = 10 argento). Clicca per aprire il registro delle rotte commerciali.">Cassa <b id="rCoins">0</b></span><span class="chip" title="Un'annata dura quattro stagioni (24 giorni). Gli abitanti invecchiano di un anno ogni 2,4 giorni: in un'annata passano 10 anni di vita.">Giorno <b id="rDay">1</b></span><span class="rgx"><span class="chip" title="Scambi conclusi al mercato">Baratti <b id="rBarter">0</b></span></span></div>
+      <div class="rg"><span class="rgh clk" role="button" tabindex="0" aria-expanded="false" title="Clicca per vedere anche il resto di questo gruppo">Risorse ▾</span><span class="chip" title="Legno nei magazzini">Legno <b id="rWood">0</b></span><span class="chip" title="Pietra nei magazzini">Pietra <b id="rStone">0</b></span><span class="rgx"><span class="chip" title="Ferro nei magazzini">Ferro <b id="rIron">0</b></span><span class="chip" title="Assi di legno prodotte dalla falegnameria: servono a molti cantieri">Assi <b id="rPlanks">0</b></span><span class="chip clk" id="chipRes" data-nopin="1" role="button" tabindex="0" title="La scheda con tutte le scorte: materiali, metalli, tessuti, cibo">Tutte le scorte ›</span><div class="rgd" data-d="res"></div></span></div>
+      <div class="rg"><span class="rgh clk" role="button" tabindex="0" aria-expanded="false" title="Clicca per vedere anche il resto di questo gruppo">Dispensa ▾</span><span class="chip clk" id="chipFood" role="button" tabindex="0" title="Pane, pesce, carne e selvaggina nei Granai (il cibo nelle case non si conta) · clicca per vedere che cibi abbiamo">Cibo <b id="rFood">0</b></span><span class="rgx"><span class="chip" title="Grano nei granai · farina nei mulini">Grano·Farina <b id="rGrain">0</b></span><span class="chip" title="Legna da ardere nelle case · fabbisogno di tutte le case">Legna case <b id="rFire">0</b></span><div class="rgd" data-d="food"></div></span></div>
+      <div class="rg"><span class="rgh clk" role="button" tabindex="0" aria-expanded="false" title="Clicca per vedere anche il resto di questo gruppo">Popolo ▾</span><span class="chip clk" id="chipPop" role="button" tabindex="0" title="Abitanti / posti nelle case · clicca per i dettagli"><span>Abitanti</span> <b id="rPop">0</b></span><span class="chip" id="chipSick" title="Abitanti malati (☣ = epidemia in corso)">Malati <b id="rSick">0</b></span><span class="chip clk" id="chipJoy" role="button" tabindex="0" title="Felicità media degli abitanti: cibo, casa, acqua e chiesa (dal livello 2). Chi resta molto infelice se ne va. Clicca per i dettagli.">Felicità <b id="rWell">0</b></span><span class="rgx"><span class="chip clk" id="chipFaith" role="button" tabindex="0" hidden title="Fede degli abitanti e Favori della Curia. Più Fede e più edifici sacri: più Favori. Si spendono nel ramo «Chiesa e Curia» dell'albero. Clicca per aprirlo.">Fede <b id="rFaith">0</b></span><span class="chip" title="Posti di lavoro occupati / posti richiesti dagli edifici">Posti di lavoro <b id="rJobs">0</b></span><span class="chip" id="chipWork" title="Chi sta lavorando davvero in questo momento / chi ha un posto (non conta chi dorme, mangia, è malato o sta andando al lavoro)">All'opera <b id="rWork">0</b></span><div class="rgd" data-d="pop"></div></span></div>
+      <div class="rg"><span class="rgh clk" role="button" tabindex="0" aria-expanded="false" title="Clicca per vedere anche il resto di questo gruppo">Paese ▾</span><span class="chip clk" id="chipCoins" role="button" tabindex="0" title="Cassa del paese in monete d'oro e d'argento (1 oro = 10 argento). Clicca per aprire il registro delle rotte commerciali.">Cassa <b id="rCoins">0</b></span><span class="chip" title="Un'annata dura quattro stagioni (24 giorni). Gli abitanti invecchiano di un anno ogni 2,4 giorni: in un'annata passano 10 anni di vita.">Giorno <b id="rDay">1</b></span><span class="rgx"><span class="chip" title="Scambi conclusi al mercato">Baratti <b id="rBarter">0</b></span><div class="rgd" data-d="land"></div></span></div>
           <button type="button" class="rgedit" id="rgEdit" aria-pressed="false" title="Scegli quali risorse vedere sempre in barra e quali tenere nel menu a tendina">⚙</button><span class="rghint" id="rgHint" hidden>Clicca una risorsa per fissarla alla barra (contorno dorato) o metterla nel menu del gruppo</span>
     </div>
     <div class="panel speed" id="speed">
@@ -709,6 +725,7 @@ const guests=[];const buildings=new Map();let villagers=[];const vmap=new Map();
 const acc={a1:0,a05:0,farm:0,attr:99};
 const told={};
 function tell(k,msg){if(told[k])return;told[k]=1;hooks.toast(msg);}
+const REST_ST=new Set(['idle','sleep','eat','wait','toWork','toHomeLife','toStoreSleep','away','chat','fest','toFest','toSchool','learn','draw','done','war','toLoot','toLootBack','gEat','mEat']);
 const JOBSTATES=new Set(['toCenterT','toWhT','toTree','toRock','chop','mine','toWork','wait','toField','till','toHomeF','toGranary','toPlant','plant','toMill','mill','toShop','toShore','shop','toGraze','graze','toSupply','toInnSup','toTax','tax','toTaxDep']);
 const ERRKEY={berry:'berries',wool:'wool',cloth:'cloth',iron:'iron',flour:'flour',wood:'firewood',hunt:'game',fish:'fish'};
 // fabbisogno di legna da ardere per casa: scorta minima per stare tranquilli (più alta d'autunno e d'inverno)
@@ -5464,8 +5481,12 @@ function stats(){
   let roads=0,saps=0;const dc=[0,0,0,0,0,0,0];for(let i=0;i<N*N;i++){roads+=road[i];dc[dist[i]]++;saps+=sap[i];}
   for(let k=0;k<7;k++)dc[k]=Math.round(dc[k]/9);roads=Math.round(roads/SC);
   let jobs=0;for(const v of villagers)if(v.job)jobs++;
+  // v149: chi sta lavorando davvero adesso (ha un posto e non sta dormendo, mangiando, curandosi o andando al lavoro) e l'elenco dei posti per mestiere
+  let working=0;const act={};for(const v of villagers)if(v.job&&!v.ill&&!REST_ST.has(v.state)){working++;act[v.job]=(act[v.job]||0)+1;}
+  const jobList=[];{const by={};for(const b of buildings.values()){if(b.state!=='done'||!BT[b.type]||BT[b.type].slots<1||b.sur)continue;const o=by[b.type]||(by[b.type]={type:b.type,name:BT[b.type].name,n:0,want:0,workers:0,active:0});o.n++;o.want+=b.want||0;o.workers+=b.workers.length;o.active+=act[b.id]||0;}
+    for(const k in by)if(by[k].want>0||by[k].workers>0)jobList.push(by[k]);jobList.sort((a,b)=>b.want-a.want||a.name.localeCompare(b.name));}
   food=Math.floor((S.stock.bread||0)+(S.stock.fish||0)+(S.stock.meat||0)+(S.stock.game||0)+(S.stock.cured||0)+(S.stock.cheese||0)); // v53: viveri pronti nei Granai (il grano e la farina hanno il loro contatore)
-  return {pop:villagers.length,jobs,slots,masters,avgSkill:skN?skSum/skN:0,far,avgCommute:cdN?cdSum/cdN:0,commuters:cdN,houses,cap:cap+S.att.bonus,capHouses:cap,capBonus:S.att.bonus,att:S.att,sites,roads,dc,built,levels,food,farms,stalls,hungry,barters:S.barters,helps:S.helps,stock:S.stock,extra:extraTotal(),capRes:capTotal(),capStone:capRes('stone'),capGrain:capGrain(),capFlour:capFlour(),
+  return {pop:villagers.length,jobs,slots,working,jobList,masters,avgSkill:skN?skSum/skN:0,far,avgCommute:cdN?cdSum/cdN:0,commuters:cdN,houses,cap:cap+S.att.bonus,capHouses:cap,capBonus:S.att.bonus,att:S.att,sites,roads,dc,built,levels,food,farms,stalls,hungry,barters:S.barters,helps:S.helps,stock:S.stock,extra:extraTotal(),capRes:capTotal(),capStone:capRes('stone'),capGrain:capGrain(),capFlour:capFlour(),
     avgAttr:houses?asum/houses:0,maxAttr:houses?amax:0,day:S.day,ph:S.ph,f:S.f,herds,crafters,bakers,fishers,hunters,tools,saps,weavers,tailors,clothes,season:S.season,year:S.year,visits:S.visits,settled:S.settled,guests:guests.length,children:kids,schooled,births:S.births,deaths:S.deaths,buried:S.buried,
     sick,plagueN,plague:S.plague.on,avgWell:houses?wsum/houses:0,avgJoy:villagers.length?villagers.reduce((a,v)=>a+v.joy,0)/villagers.length:0,unhappy:villagers.filter(v=>v.joy<35).length,left:S.left,fire,fireNeed,inherits:S.inherits,cured:S.cured,moves:S.moves,deathsBy:S.deathsBy,pupils,coins:S.coins,routesOpen:S.routes.filter(r=>r.open).length};
 }
@@ -7865,19 +7886,19 @@ chapel:'chapel',church:'church',parish:'church',abbey:'abbey',cathedral:'cathedr
 watchtower:'tower',barracks:'swords',armory:'shield',bowyer:'bow',stable:'horseshoe'};
 const ICTINT={tools:'#b9c4cf',zone:'#d6ad4e',prod:'#8fbf6a',shop:'#d9a05b',serv:'#6fb0d6',sacred:'#d8cdf0',deco:'#e49ac0',fun:'#f0c05a',def:'#c9694f'};
 // v113: la barra delle risorse in alto: un disegno per ogni voce
-const CHIPIC={rWood:['log','#9a6a37'],rStone:['rocks','#9c9c94'],rIron:['ingot','#7b8089'],rPlanks:['bricks','#d2b45a'],rGrain:['wheat','#d6b24e'],rFood:['loaf','#7fae4e'],rFire:['flame','#d9773f'],rPop:['people','#e3b84a'],rSick:['skull','#a8c07a'],rFaith:['chapel','#d8cdf0'],rWell:['smile','#f0c05a'],rJobs:['hammer','#d9a05b'],rCoins:['coin','#d6ad4e'],rBarter:['swap','#e0773f'],rDay:['sun','#f0c05a']};
+const CHIPIC={rWood:['log','#9a6a37'],rStone:['rocks','#9c9c94'],rIron:['ingot','#7b8089'],rPlanks:['bricks','#d2b45a'],rGrain:['wheat','#d6b24e'],rFood:['loaf','#7fae4e'],rFire:['flame','#d9773f'],rPop:['people','#e3b84a'],rSick:['skull','#a8c07a'],rFaith:['chapel','#d8cdf0'],rWell:['smile','#f0c05a'],rJobs:['hammer','#d9a05b'],rWork:['pick','#e3b84a'],rCoins:['coin','#d6ad4e'],rBarter:['swap','#e0773f'],rDay:['sun','#f0c05a']};
 for(const id in CHIPIC){const b=$(id),chip=b&&b.parentNode;if(!chip||!chip.insertBefore)continue;const [g,col]=CHIPIC[id];const d=document.createElement('span');d.innerHTML=`<svg class="ic" viewBox="0 0 32 32" aria-hidden="true" style="--ic:${col}">${ICG[g]}</svg>`;const sv=d.firstChild;if(sv)chip.insertBefore(sv,chip.firstChild);
   // v123: solo il disegno e il numero; il nome della risorsa sta nel suggerimento (e nel nome per i lettori di schermo)
   let lab='';const kids=chip.childNodes?[...chip.childNodes]:[];for(const n of kids){if(n.nodeType===3){lab+=n.textContent;chip.removeChild(n);}else if(n.tagName==='SPAN'&&!n.id&&!(n.children&&n.children.length)&&/^[A-Za-zÀ-ÿ·\s]+$/.test(n.textContent||'')){lab+=n.textContent;chip.removeChild(n);}}
   lab=lab.replace(/\s+/g,' ').trim();if(lab&&chip.setAttribute){const old=chip.getAttribute('title');chip.setAttribute('title',old&&old!==lab?(old.toLowerCase().includes(lab.toLowerCase())?old:lab+' — '+old):lab);chip.setAttribute('aria-label',lab);}}
 // v119: i gruppi della barra mostrano le voci principali; il resto si apre con un clic sull'etichetta del gruppo (si chiude cliccando fuori o con Esc)
 {const closeRg=()=>{document.querySelectorAll('.rg.open').forEach(g=>{g.classList.remove('open');const h=g.querySelector('.rgh');if(h)h.setAttribute('aria-expanded','false');});};
- document.querySelectorAll('.rgh').forEach(h=>{const g=h.parentNode,tog=ev=>{ev.stopPropagation();const was=g.classList.contains('open');closeRg();if(!was){g.classList.add('open');h.setAttribute('aria-expanded','true');}};
+ document.querySelectorAll('.rgh').forEach(h=>{const g=h.parentNode,tog=ev=>{ev.stopPropagation();const was=g.classList.contains('open');closeRg();if(!was){g.classList.add('open');h.setAttribute('aria-expanded','true');if(typeof renderGroupDetails==='function')renderGroupDetails();}};
   h.addEventListener('click',tog);h.addEventListener('keydown',ev=>{if(ev.key==='Enter'||ev.key===' '){ev.preventDefault();tog(ev);}});});
  document.addEventListener&&document.addEventListener('click',ev=>{if(!(ev.target&&ev.target.closest&&ev.target.closest('.rgx')))closeRg();});
  document.addEventListener&&document.addEventListener('keydown',ev=>{if(ev.key==='Escape')closeRg();});}
 // v123: l'utente sceglie quali risorse restano sempre in barra e quali stanno nel menu a tendina del gruppo (⚙ in fondo alla barra; la scelta si ricorda)
-{const PIN_DEF=['rWood','rStone','rFood','rPop','rSick','rWell','rCoins','rDay'],ORDER=Object.keys(CHIPIC);
+{const PIN_DEF=['rWood','rStone','rFood','rPop','rSick','rWell','rJobs','rWork','rCoins','rDay'],ORDER=Object.keys(CHIPIC);
  let pins=null;try{const v=JSON.parse(localStorage.getItem('bv_pins')||'null');if(Array.isArray(v))pins=v.filter(x=>ORDER.includes(x));}catch(e){}
  if(!pins)pins=PIN_DEF.slice();
  const save=()=>{try{localStorage.setItem('bv_pins',JSON.stringify(pins));}catch(e){}};
@@ -7895,6 +7916,22 @@ for(const id in CHIPIC){const b=$(id),chip=b&&b.parentNode;if(!chip||!chip.inser
    const id=ORDER.find(i=>chipOf(i)===c);if(!id)return;ev.preventDefault();ev.stopPropagation();
    pins=pins.includes(id)?pins.filter(x=>x!==id):pins.concat(id);save();layout();},true);
  layout();}
+// v149: pannelli spostabili: si trascinano dal titolo (doppio clic = posizione originale); la posizione si ricorda
+{const KEY='bv_panelpos';let pos={};try{pos=JSON.parse(localStorage.getItem(KEY)||'{}')||{};}catch(e){}
+ const save=()=>{try{localStorage.setItem(KEY,JSON.stringify(pos));}catch(e){}};
+ const clamp=(el,x,y)=>{const r=el.getBoundingClientRect(),W=window.innerWidth||1000,H=window.innerHeight||700;return [Math.max(4,Math.min(W-Math.min(r.width,W)-4,x)),Math.max(4,Math.min(H-40,y))];};
+ const place=(el,x,y)=>{[x,y]=clamp(el,x,y);el.classList.add('moved');el.style.left=x+'px';el.style.top=y+'px';};
+ const reset=el=>{el.classList.remove('moved');el.style.left='';el.style.top='';};
+ for(const [pid,hsel] of [['lvl','h2'],['layers','h3'],['sel','h3'],['popBox','h2']]){const el=document.getElementById(pid);const h=el&&el.querySelector&&el.querySelector(hsel);if(!h||!h.addEventListener)continue;
+   h.classList.add('dragH');h.title=(h.title?h.title+' · ':'')+'Trascina per spostare; doppio clic per rimettere a posto';
+   h.addEventListener('pointerdown',ev=>{if(ev.button>0||(ev.target&&ev.target.closest&&ev.target.closest('button')))return;const r=el.getBoundingClientRect(),ox=ev.clientX-r.left,oy=ev.clientY-r.top;let moved=false;
+     const mm=e=>{moved=true;place(el,e.clientX-ox,e.clientY-oy);};
+     const up=()=>{removeEventListener('pointermove',mm);removeEventListener('pointerup',up);if(moved){const r2=el.getBoundingClientRect();pos[pid]=[Math.round(r2.left),Math.round(r2.top)];save();}};
+     addEventListener('pointermove',mm);addEventListener('pointerup',up);ev.preventDefault();});
+   h.addEventListener('dblclick',()=>{reset(el);delete pos[pid];save();});
+   if(pos[pid]&&el.classList)place(el,pos[pid][0],pos[pid][1]);
+   el.__restore=()=>{if(pos[pid])place(el,pos[pid][0],pos[pid][1]);};}
+ addEventListener('resize',()=>{for(const pid in pos){const el=document.getElementById(pid);if(el&&el.classList&&el.classList.contains('moved'))place(el,pos[pid][0],pos[pid][1]);}});}
 function toolIcon(t,cat){const g=ICG[ICMAP[t.id]]||ICG.house;const col=t.col!==undefined?'#'+t.col.toString(16).padStart(6,'0'):ICTINT[cat]||ICTINT.shop;
   return `<svg class="ic" viewBox="0 0 32 32" aria-hidden="true" style="--ic:${col}">${g}</svg>`;}
 const catBtns={};
@@ -8979,6 +9016,25 @@ function popRes(st){
   h+=`<p style="opacity:.75;font-size:12px">Sono le scorte nei Magazzini e nei Granai. Il cibo nelle case si vede nella scheda Cibo.</p>`;
   return h;
 }
+// v149: i gruppi della barra si espandono con più informazioni (si aggiornano mentre sono aperti)
+function popJobs(st){
+  let h=`<div class="kv"><div>Posti<b>${st.slots}</b></div><div>Occupati<b>${st.jobs}</b></div><div>All'opera<b>${st.working}</b></div><div>Liberi<b>${Math.max(0,st.slots-st.jobs)}</b></div></div>`;
+  h+='<h4>Lavori per mestiere</h4><div class="row"><span><i>mestiere (edifici)</i></span><b><i>opera · addetti · posti</i></b></div>';
+  for(const j of st.jobList||[])h+=popRow(`${j.name}${j.n>1?' ×'+j.n:''}`,`${j.active} · ${j.workers} · ${j.want}`)+`<div class="bar"><i style="width:${j.want?Math.min(100,Math.round(j.workers*100/j.want)):0}%"></i></div>`;
+  if(!(st.jobList||[]).length)h+='<p>Nessun edificio ha ancora posti di lavoro.</p>';
+  h+=`<h4>Popolo</h4>`+popRow('Abitanti',`${st.pop}/${st.cap}`)+popRow('Bambini',st.children||0)+popRow('Malati',st.sick||0)+popRow('Affamati (case)',st.hungry||0);
+  h+=`<p>«All'opera» non conta chi dorme, mangia, è malato o sta andando al lavoro. Chi ha un posto ma non è all'opera è in pausa o sta raggiungendo il lavoro.</p>`;
+  return h;
+}
+function popLand(st){
+  return `<div class="kv"><div>Cassa<b>${Sim.money(st.coins)}</b></div><div>Baratti<b>${st.barters}</b></div><div>Aiuti tra vicini<b>${st.helps||0}</b></div></div>`+
+    popRow('Stagione',Sim.SEASONS[st.season])+popRow('Giorno',`${st.day%Sim.SEASON_DAYS+1}/${Sim.SEASON_DAYS}`)+popRow('Annata',st.year)+popRow('Momento',PHN[st.ph])+
+    `<p>Il commercio con le altre città si gestisce dal bottone 💰.</p>`;
+}
+function renderGroupDetails(){
+  const open=document.querySelectorAll?document.querySelectorAll('.rg.open .rgd'):[];if(!open.length)return;const st=Sim.stats();
+  for(const d of open){const k=d.getAttribute('data-d');d.innerHTML=k==='res'?popRes(st):k==='food'?popFood(st):k==='pop'?popJobs(st):k==='land'?popLand(st):'';}
+}
 function renderPop(st){
   if(!popOpen)return;
   st=st||Sim.stats();
@@ -9044,9 +9100,9 @@ function updateHUD(){
   capNow=st.capRes||80;capStoneNow=st.capStone||80;if(attrOn)groundDirty=true;
   $('rWood').textContent=`${S.stock.wood}/${capNow}`;$('rStone').textContent=`${S.stock.stone}/${capStoneNow}`;$('rFood').textContent=st.food;$('rIron').textContent=`${S.stock.iron}`;$('rPlanks').textContent=`${S.stock.planks}`;$('rCoins').textContent=Sim.money(st.coins);$('rGrain').textContent=`${S.stock.grain}·${S.stock.flour}`;
   $('rDay').textContent=`${Sim.SEASONS[st.season]} ${st.day%Sim.SEASON_DAYS+1}/${Sim.SEASON_DAYS} · annata ${st.year} · ${PHN[st.ph]}`;
-  $('rPop').textContent=`${st.pop}/${st.cap}`+(st.children?` (👶${st.children})`:'');$('rJobs').textContent=`${st.jobs}/${st.slots}`;$('rBarter').textContent=st.barters;
+  $('rPop').textContent=`${st.pop}/${st.cap}`+(st.children?` (👶${st.children})`:'');$('rJobs').textContent=`${st.jobs}/${st.slots}`;$('rWork').textContent=`${st.working}/${st.jobs}`;$('rBarter').textContent=st.barters;
   $('rFire').textContent=`${st.fire}/${st.fireNeed}`;$('rSick').textContent=st.sick+(st.plague?' ☣':'');$('chipSick').classList.toggle('alert',st.sick>0);{const fi=Sim.faithInfo(),cf=$('chipFaith');if(cf){cf.hidden=!fi.active;if(fi.active)$('rFaith').textContent=Math.round(fi.faith)+' · '+fi.favors+(fi.favors===1?' Favore':' Favori');}}$('rWell').textContent=Math.round(st.avgJoy)+(st.unhappy?' · '+st.unhappy+' tristi':'');$('chipJoy').classList.toggle('alert',st.unhappy>0&&st.avgJoy<45);
-  renderPets();refreshLayers();refreshGuide(st);pollEnvoy();refreshPalette();if(!$('projects').hidden)renderProjects();else $('projBtn').classList.toggle('on',newProjects());refreshSel();if(cardId)renderCard();renderPop(st);renderTrade();
+  renderPets();refreshLayers();refreshGuide(st);pollEnvoy();refreshPalette();if(!$('projects').hidden)renderProjects();else $('projBtn').classList.toggle('on',newProjects());refreshSel();if(cardId)renderCard();renderPop(st);renderTrade();renderGroupDetails();
   for(const t of TOOLS)if(BT[t.id])toolBtns[t.id].classList.toggle('poor',!Sim.afford(t.id));
 }
 

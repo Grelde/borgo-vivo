@@ -2291,19 +2291,19 @@ chapel:'chapel',church:'church',parish:'church',abbey:'abbey',cathedral:'cathedr
 watchtower:'tower',barracks:'swords',armory:'shield',bowyer:'bow',stable:'horseshoe'};
 const ICTINT={tools:'#b9c4cf',zone:'#d6ad4e',prod:'#8fbf6a',shop:'#d9a05b',serv:'#6fb0d6',sacred:'#d8cdf0',deco:'#e49ac0',fun:'#f0c05a',def:'#c9694f'};
 // v113: la barra delle risorse in alto: un disegno per ogni voce
-const CHIPIC={rWood:['log','#9a6a37'],rStone:['rocks','#9c9c94'],rIron:['ingot','#7b8089'],rPlanks:['bricks','#d2b45a'],rGrain:['wheat','#d6b24e'],rFood:['loaf','#7fae4e'],rFire:['flame','#d9773f'],rPop:['people','#e3b84a'],rSick:['skull','#a8c07a'],rFaith:['chapel','#d8cdf0'],rWell:['smile','#f0c05a'],rJobs:['hammer','#d9a05b'],rCoins:['coin','#d6ad4e'],rBarter:['swap','#e0773f'],rDay:['sun','#f0c05a']};
+const CHIPIC={rWood:['log','#9a6a37'],rStone:['rocks','#9c9c94'],rIron:['ingot','#7b8089'],rPlanks:['bricks','#d2b45a'],rGrain:['wheat','#d6b24e'],rFood:['loaf','#7fae4e'],rFire:['flame','#d9773f'],rPop:['people','#e3b84a'],rSick:['skull','#a8c07a'],rFaith:['chapel','#d8cdf0'],rWell:['smile','#f0c05a'],rJobs:['hammer','#d9a05b'],rWork:['pick','#e3b84a'],rCoins:['coin','#d6ad4e'],rBarter:['swap','#e0773f'],rDay:['sun','#f0c05a']};
 for(const id in CHIPIC){const b=$(id),chip=b&&b.parentNode;if(!chip||!chip.insertBefore)continue;const [g,col]=CHIPIC[id];const d=document.createElement('span');d.innerHTML=`<svg class="ic" viewBox="0 0 32 32" aria-hidden="true" style="--ic:${col}">${ICG[g]}</svg>`;const sv=d.firstChild;if(sv)chip.insertBefore(sv,chip.firstChild);
   // v123: solo il disegno e il numero; il nome della risorsa sta nel suggerimento (e nel nome per i lettori di schermo)
   let lab='';const kids=chip.childNodes?[...chip.childNodes]:[];for(const n of kids){if(n.nodeType===3){lab+=n.textContent;chip.removeChild(n);}else if(n.tagName==='SPAN'&&!n.id&&!(n.children&&n.children.length)&&/^[A-Za-zÀ-ÿ·\s]+$/.test(n.textContent||'')){lab+=n.textContent;chip.removeChild(n);}}
   lab=lab.replace(/\s+/g,' ').trim();if(lab&&chip.setAttribute){const old=chip.getAttribute('title');chip.setAttribute('title',old&&old!==lab?(old.toLowerCase().includes(lab.toLowerCase())?old:lab+' — '+old):lab);chip.setAttribute('aria-label',lab);}}
 // v119: i gruppi della barra mostrano le voci principali; il resto si apre con un clic sull'etichetta del gruppo (si chiude cliccando fuori o con Esc)
 {const closeRg=()=>{document.querySelectorAll('.rg.open').forEach(g=>{g.classList.remove('open');const h=g.querySelector('.rgh');if(h)h.setAttribute('aria-expanded','false');});};
- document.querySelectorAll('.rgh').forEach(h=>{const g=h.parentNode,tog=ev=>{ev.stopPropagation();const was=g.classList.contains('open');closeRg();if(!was){g.classList.add('open');h.setAttribute('aria-expanded','true');}};
+ document.querySelectorAll('.rgh').forEach(h=>{const g=h.parentNode,tog=ev=>{ev.stopPropagation();const was=g.classList.contains('open');closeRg();if(!was){g.classList.add('open');h.setAttribute('aria-expanded','true');if(typeof renderGroupDetails==='function')renderGroupDetails();}};
   h.addEventListener('click',tog);h.addEventListener('keydown',ev=>{if(ev.key==='Enter'||ev.key===' '){ev.preventDefault();tog(ev);}});});
  document.addEventListener&&document.addEventListener('click',ev=>{if(!(ev.target&&ev.target.closest&&ev.target.closest('.rgx')))closeRg();});
  document.addEventListener&&document.addEventListener('keydown',ev=>{if(ev.key==='Escape')closeRg();});}
 // v123: l'utente sceglie quali risorse restano sempre in barra e quali stanno nel menu a tendina del gruppo (⚙ in fondo alla barra; la scelta si ricorda)
-{const PIN_DEF=['rWood','rStone','rFood','rPop','rSick','rWell','rCoins','rDay'],ORDER=Object.keys(CHIPIC);
+{const PIN_DEF=['rWood','rStone','rFood','rPop','rSick','rWell','rJobs','rWork','rCoins','rDay'],ORDER=Object.keys(CHIPIC);
  let pins=null;try{const v=JSON.parse(localStorage.getItem('bv_pins')||'null');if(Array.isArray(v))pins=v.filter(x=>ORDER.includes(x));}catch(e){}
  if(!pins)pins=PIN_DEF.slice();
  const save=()=>{try{localStorage.setItem('bv_pins',JSON.stringify(pins));}catch(e){}};
@@ -2321,6 +2321,22 @@ for(const id in CHIPIC){const b=$(id),chip=b&&b.parentNode;if(!chip||!chip.inser
    const id=ORDER.find(i=>chipOf(i)===c);if(!id)return;ev.preventDefault();ev.stopPropagation();
    pins=pins.includes(id)?pins.filter(x=>x!==id):pins.concat(id);save();layout();},true);
  layout();}
+// v149: pannelli spostabili: si trascinano dal titolo (doppio clic = posizione originale); la posizione si ricorda
+{const KEY='bv_panelpos';let pos={};try{pos=JSON.parse(localStorage.getItem(KEY)||'{}')||{};}catch(e){}
+ const save=()=>{try{localStorage.setItem(KEY,JSON.stringify(pos));}catch(e){}};
+ const clamp=(el,x,y)=>{const r=el.getBoundingClientRect(),W=window.innerWidth||1000,H=window.innerHeight||700;return [Math.max(4,Math.min(W-Math.min(r.width,W)-4,x)),Math.max(4,Math.min(H-40,y))];};
+ const place=(el,x,y)=>{[x,y]=clamp(el,x,y);el.classList.add('moved');el.style.left=x+'px';el.style.top=y+'px';};
+ const reset=el=>{el.classList.remove('moved');el.style.left='';el.style.top='';};
+ for(const [pid,hsel] of [['lvl','h2'],['layers','h3'],['sel','h3'],['popBox','h2']]){const el=document.getElementById(pid);const h=el&&el.querySelector&&el.querySelector(hsel);if(!h||!h.addEventListener)continue;
+   h.classList.add('dragH');h.title=(h.title?h.title+' · ':'')+'Trascina per spostare; doppio clic per rimettere a posto';
+   h.addEventListener('pointerdown',ev=>{if(ev.button>0||(ev.target&&ev.target.closest&&ev.target.closest('button')))return;const r=el.getBoundingClientRect(),ox=ev.clientX-r.left,oy=ev.clientY-r.top;let moved=false;
+     const mm=e=>{moved=true;place(el,e.clientX-ox,e.clientY-oy);};
+     const up=()=>{removeEventListener('pointermove',mm);removeEventListener('pointerup',up);if(moved){const r2=el.getBoundingClientRect();pos[pid]=[Math.round(r2.left),Math.round(r2.top)];save();}};
+     addEventListener('pointermove',mm);addEventListener('pointerup',up);ev.preventDefault();});
+   h.addEventListener('dblclick',()=>{reset(el);delete pos[pid];save();});
+   if(pos[pid]&&el.classList)place(el,pos[pid][0],pos[pid][1]);
+   el.__restore=()=>{if(pos[pid])place(el,pos[pid][0],pos[pid][1]);};}
+ addEventListener('resize',()=>{for(const pid in pos){const el=document.getElementById(pid);if(el&&el.classList&&el.classList.contains('moved'))place(el,pos[pid][0],pos[pid][1]);}});}
 function toolIcon(t,cat){const g=ICG[ICMAP[t.id]]||ICG.house;const col=t.col!==undefined?'#'+t.col.toString(16).padStart(6,'0'):ICTINT[cat]||ICTINT.shop;
   return `<svg class="ic" viewBox="0 0 32 32" aria-hidden="true" style="--ic:${col}">${g}</svg>`;}
 const catBtns={};
@@ -3405,6 +3421,25 @@ function popRes(st){
   h+=`<p style="opacity:.75;font-size:12px">Sono le scorte nei Magazzini e nei Granai. Il cibo nelle case si vede nella scheda Cibo.</p>`;
   return h;
 }
+// v149: i gruppi della barra si espandono con più informazioni (si aggiornano mentre sono aperti)
+function popJobs(st){
+  let h=`<div class="kv"><div>Posti<b>${st.slots}</b></div><div>Occupati<b>${st.jobs}</b></div><div>All'opera<b>${st.working}</b></div><div>Liberi<b>${Math.max(0,st.slots-st.jobs)}</b></div></div>`;
+  h+='<h4>Lavori per mestiere</h4><div class="row"><span><i>mestiere (edifici)</i></span><b><i>opera · addetti · posti</i></b></div>';
+  for(const j of st.jobList||[])h+=popRow(`${j.name}${j.n>1?' ×'+j.n:''}`,`${j.active} · ${j.workers} · ${j.want}`)+`<div class="bar"><i style="width:${j.want?Math.min(100,Math.round(j.workers*100/j.want)):0}%"></i></div>`;
+  if(!(st.jobList||[]).length)h+='<p>Nessun edificio ha ancora posti di lavoro.</p>';
+  h+=`<h4>Popolo</h4>`+popRow('Abitanti',`${st.pop}/${st.cap}`)+popRow('Bambini',st.children||0)+popRow('Malati',st.sick||0)+popRow('Affamati (case)',st.hungry||0);
+  h+=`<p>«All'opera» non conta chi dorme, mangia, è malato o sta andando al lavoro. Chi ha un posto ma non è all'opera è in pausa o sta raggiungendo il lavoro.</p>`;
+  return h;
+}
+function popLand(st){
+  return `<div class="kv"><div>Cassa<b>${Sim.money(st.coins)}</b></div><div>Baratti<b>${st.barters}</b></div><div>Aiuti tra vicini<b>${st.helps||0}</b></div></div>`+
+    popRow('Stagione',Sim.SEASONS[st.season])+popRow('Giorno',`${st.day%Sim.SEASON_DAYS+1}/${Sim.SEASON_DAYS}`)+popRow('Annata',st.year)+popRow('Momento',PHN[st.ph])+
+    `<p>Il commercio con le altre città si gestisce dal bottone 💰.</p>`;
+}
+function renderGroupDetails(){
+  const open=document.querySelectorAll?document.querySelectorAll('.rg.open .rgd'):[];if(!open.length)return;const st=Sim.stats();
+  for(const d of open){const k=d.getAttribute('data-d');d.innerHTML=k==='res'?popRes(st):k==='food'?popFood(st):k==='pop'?popJobs(st):k==='land'?popLand(st):'';}
+}
 function renderPop(st){
   if(!popOpen)return;
   st=st||Sim.stats();
@@ -3470,9 +3505,9 @@ function updateHUD(){
   capNow=st.capRes||80;capStoneNow=st.capStone||80;if(attrOn)groundDirty=true;
   $('rWood').textContent=`${S.stock.wood}/${capNow}`;$('rStone').textContent=`${S.stock.stone}/${capStoneNow}`;$('rFood').textContent=st.food;$('rIron').textContent=`${S.stock.iron}`;$('rPlanks').textContent=`${S.stock.planks}`;$('rCoins').textContent=Sim.money(st.coins);$('rGrain').textContent=`${S.stock.grain}·${S.stock.flour}`;
   $('rDay').textContent=`${Sim.SEASONS[st.season]} ${st.day%Sim.SEASON_DAYS+1}/${Sim.SEASON_DAYS} · annata ${st.year} · ${PHN[st.ph]}`;
-  $('rPop').textContent=`${st.pop}/${st.cap}`+(st.children?` (👶${st.children})`:'');$('rJobs').textContent=`${st.jobs}/${st.slots}`;$('rBarter').textContent=st.barters;
+  $('rPop').textContent=`${st.pop}/${st.cap}`+(st.children?` (👶${st.children})`:'');$('rJobs').textContent=`${st.jobs}/${st.slots}`;$('rWork').textContent=`${st.working}/${st.jobs}`;$('rBarter').textContent=st.barters;
   $('rFire').textContent=`${st.fire}/${st.fireNeed}`;$('rSick').textContent=st.sick+(st.plague?' ☣':'');$('chipSick').classList.toggle('alert',st.sick>0);{const fi=Sim.faithInfo(),cf=$('chipFaith');if(cf){cf.hidden=!fi.active;if(fi.active)$('rFaith').textContent=Math.round(fi.faith)+' · '+fi.favors+(fi.favors===1?' Favore':' Favori');}}$('rWell').textContent=Math.round(st.avgJoy)+(st.unhappy?' · '+st.unhappy+' tristi':'');$('chipJoy').classList.toggle('alert',st.unhappy>0&&st.avgJoy<45);
-  renderPets();refreshLayers();refreshGuide(st);pollEnvoy();refreshPalette();if(!$('projects').hidden)renderProjects();else $('projBtn').classList.toggle('on',newProjects());refreshSel();if(cardId)renderCard();renderPop(st);renderTrade();
+  renderPets();refreshLayers();refreshGuide(st);pollEnvoy();refreshPalette();if(!$('projects').hidden)renderProjects();else $('projBtn').classList.toggle('on',newProjects());refreshSel();if(cardId)renderCard();renderPop(st);renderTrade();renderGroupDetails();
   for(const t of TOOLS)if(BT[t.id])toolBtns[t.id].classList.toggle('poor',!Sim.afford(t.id));
 }
 

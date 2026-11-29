@@ -230,6 +230,7 @@ const guests=[];const buildings=new Map();let villagers=[];const vmap=new Map();
 const acc={a1:0,a05:0,farm:0,attr:99};
 const told={};
 function tell(k,msg){if(told[k])return;told[k]=1;hooks.toast(msg);}
+const REST_ST=new Set(['idle','sleep','eat','wait','toWork','toHomeLife','toStoreSleep','away','chat','fest','toFest','toSchool','learn','draw','done','war','toLoot','toLootBack','gEat','mEat']);
 const JOBSTATES=new Set(['toCenterT','toWhT','toTree','toRock','chop','mine','toWork','wait','toField','till','toHomeF','toGranary','toPlant','plant','toMill','mill','toShop','toShore','shop','toGraze','graze','toSupply','toInnSup','toTax','tax','toTaxDep']);
 const ERRKEY={berry:'berries',wool:'wool',cloth:'cloth',iron:'iron',flour:'flour',wood:'firewood',hunt:'game',fish:'fish'};
 // fabbisogno di legna da ardere per casa: scorta minima per stare tranquilli (più alta d'autunno e d'inverno)
@@ -4985,8 +4986,12 @@ function stats(){
   let roads=0,saps=0;const dc=[0,0,0,0,0,0,0];for(let i=0;i<N*N;i++){roads+=road[i];dc[dist[i]]++;saps+=sap[i];}
   for(let k=0;k<7;k++)dc[k]=Math.round(dc[k]/9);roads=Math.round(roads/SC);
   let jobs=0;for(const v of villagers)if(v.job)jobs++;
+  // v149: chi sta lavorando davvero adesso (ha un posto e non sta dormendo, mangiando, curandosi o andando al lavoro) e l'elenco dei posti per mestiere
+  let working=0;const act={};for(const v of villagers)if(v.job&&!v.ill&&!REST_ST.has(v.state)){working++;act[v.job]=(act[v.job]||0)+1;}
+  const jobList=[];{const by={};for(const b of buildings.values()){if(b.state!=='done'||!BT[b.type]||BT[b.type].slots<1||b.sur)continue;const o=by[b.type]||(by[b.type]={type:b.type,name:BT[b.type].name,n:0,want:0,workers:0,active:0});o.n++;o.want+=b.want||0;o.workers+=b.workers.length;o.active+=act[b.id]||0;}
+    for(const k in by)if(by[k].want>0||by[k].workers>0)jobList.push(by[k]);jobList.sort((a,b)=>b.want-a.want||a.name.localeCompare(b.name));}
   food=Math.floor((S.stock.bread||0)+(S.stock.fish||0)+(S.stock.meat||0)+(S.stock.game||0)+(S.stock.cured||0)+(S.stock.cheese||0)); // v53: viveri pronti nei Granai (il grano e la farina hanno il loro contatore)
-  return {pop:villagers.length,jobs,slots,masters,avgSkill:skN?skSum/skN:0,far,avgCommute:cdN?cdSum/cdN:0,commuters:cdN,houses,cap:cap+S.att.bonus,capHouses:cap,capBonus:S.att.bonus,att:S.att,sites,roads,dc,built,levels,food,farms,stalls,hungry,barters:S.barters,helps:S.helps,stock:S.stock,extra:extraTotal(),capRes:capTotal(),capStone:capRes('stone'),capGrain:capGrain(),capFlour:capFlour(),
+  return {pop:villagers.length,jobs,slots,working,jobList,masters,avgSkill:skN?skSum/skN:0,far,avgCommute:cdN?cdSum/cdN:0,commuters:cdN,houses,cap:cap+S.att.bonus,capHouses:cap,capBonus:S.att.bonus,att:S.att,sites,roads,dc,built,levels,food,farms,stalls,hungry,barters:S.barters,helps:S.helps,stock:S.stock,extra:extraTotal(),capRes:capTotal(),capStone:capRes('stone'),capGrain:capGrain(),capFlour:capFlour(),
     avgAttr:houses?asum/houses:0,maxAttr:houses?amax:0,day:S.day,ph:S.ph,f:S.f,herds,crafters,bakers,fishers,hunters,tools,saps,weavers,tailors,clothes,season:S.season,year:S.year,visits:S.visits,settled:S.settled,guests:guests.length,children:kids,schooled,births:S.births,deaths:S.deaths,buried:S.buried,
     sick,plagueN,plague:S.plague.on,avgWell:houses?wsum/houses:0,avgJoy:villagers.length?villagers.reduce((a,v)=>a+v.joy,0)/villagers.length:0,unhappy:villagers.filter(v=>v.joy<35).length,left:S.left,fire,fireNeed,inherits:S.inherits,cured:S.cured,moves:S.moves,deathsBy:S.deathsBy,pupils,coins:S.coins,routesOpen:S.routes.filter(r=>r.open).length};
 }

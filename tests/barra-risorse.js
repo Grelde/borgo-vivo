@@ -22,7 +22,7 @@ let fails=0;const ok=(c,m)=>{console.log((c?'  ok ':'  ERRORE ')+m);if(!c)fails+
     const $=id=>document.getElementById(id);
     new Function('$',icons.replace(/function toolIcon[\s\S]*$/,'')+';'+tog)($);
     const out={};
-    const ids0=['rWood','rStone','rIron','rPlanks','rGrain','rFood','rFire','rPop','rSick','rFaith','rWell','rJobs','rCoins','rBarter','rDay'];
+    const ids0=['rWood','rStone','rIron','rPlanks','rGrain','rFood','rFire','rPop','rSick','rFaith','rWell','rJobs','rWork','rCoins','rBarter','rDay'];
     out.withText=ids0.filter(i=>/[A-Za-zÀ-ÿ]{3,}/.test($(i).parentNode.textContent.replace(/Tutte le scorte/,''))&&false);
     out.noTitle=ids0.filter(i=>!($(i).parentNode.getAttribute('title')||'').length);
     out.title=$('rWood').parentNode.getAttribute('title')+'|'+$('rIron').parentNode.getAttribute('aria-label');
@@ -36,7 +36,7 @@ let fails=0;const ok=(c,m)=>{console.log((c?'  ok ':'  ERRORE ')+m);if(!c)fails+
     h0.click();document.dispatchEvent(new KeyboardEvent('keydown',{key:'Escape'}));out.esc=document.querySelectorAll('.rg.open').length;
     h0.click();out.shotOpen=1;
     out.groups=[...document.querySelectorAll('.rg')].map(g=>(g.querySelector('.rgh')||{}).textContent+':'+g.querySelectorAll('.chip').length);
-    const ids=['rWood','rStone','rIron','rPlanks','rGrain','rFood','rFire','rPop','rSick','rFaith','rWell','rJobs','rCoins','rBarter','rDay'];
+    const ids=['rWood','rStone','rIron','rPlanks','rGrain','rFood','rFire','rPop','rSick','rFaith','rWell','rJobs','rWork','rCoins','rBarter','rDay'];
     out.missingId=ids.filter(i=>!$(i));out.noIcon=ids.filter(i=>$(i)&&!$(i).parentNode.querySelector('svg.ic'));
     out.chips=['chipRes','chipFood','chipPop','chipJoy','chipCoins'].filter(i=>!$(i));
     // scheda Risorse
@@ -60,7 +60,7 @@ let fails=0;const ok=(c,m)=>{console.log((c?'  ok ':'  ERRORE ')+m);if(!c)fails+
   ok(r.esc===0,'Esc chiude');
   ok(r.h0<70,'la barra sta su una riga ('+Math.round(r.h0)+' px di altezza a 1500 px di larghezza)');
   ok(r.noTitle.length===0&&/Legno/.test(r.title)&&/Ferro/.test(r.title),'niente nome scritto: ogni risorsa ha il nome nel suggerimento ('+r.title+')');
-  ok(r.pinned0.join()==='rWood,rStone,rFood,rPop,rSick,rWell,rCoins,rDay','di base restano in barra le voci principali: '+r.pinned0.join());
+  ok(r.pinned0.join()==='rWood,rStone,rFood,rPop,rSick,rWell,rJobs,rWork,rCoins,rDay','di base restano in barra le voci principali: '+r.pinned0.join());
   const labels=await pg.evaluate(()=>[...document.querySelectorAll('.rg .chip:not([data-nopin])')].map(c=>c.textContent.replace(/\s+/g,'')).join(','));
   ok(!/[A-Za-z]{3,}/.test(labels),'le voci mostrano solo il numero (nessun nome scritto): '+labels);
   // scelta dell'utente: modalità ⚙, clic su una risorsa nel menu la fissa alla barra; resta dopo il ricaricamento
