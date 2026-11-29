@@ -562,7 +562,7 @@ function entOK(ex,ey){if(ex<0||ey<0||ex>=N||ey>=N)return false;return !BLOCKED(e
 // taglio diagonale: n = normale verso l'esterno, k = offset; diagVal(b,X,Y) > 0 fuori dal taglio
 function diagOf(p,gcs){const dx=p[2]-p[0],dy=p[3]-p[1],L=Math.hypot(dx,dy);let nx=dy/L,ny=-dx/L,k=nx*p[0]+ny*p[1];let mx=0,my=0;for(const i of gcs){mx+=i%N+.5;my+=((i/N)|0)+.5;}mx/=gcs.length;my/=gcs.length;if(nx*mx+ny*my-k>0){nx=-nx;ny=-ny;k=-k;}return {p,n:[nx,ny],k};}
 const diagVal=(b,X,Y)=>b.diag.n[0]*X+b.diag.n[1]*Y-b.diag.k;
-function lotCells(b){const c=[];for(let yy=b.hy;yy<b.hy+b.hh;yy++)for(let xx=b.hx;xx<b.hx+b.hw;xx++)c.push(yy*N+xx);for(const i of b.gcells)c.push(i);return c;}
+function lotCells(b){const c=[];for(let yy=b.hy;yy<b.hy+b.hh;yy++)for(let xx=b.hx;xx<b.hx+b.hw;xx++)c.push(yy*N+xx);for(const i of b.gcells)c.push(i);if(b.wing)for(const r of b.wing)for(let yy=r.y;yy<r.y+r.h;yy++)for(let xx=r.x;xx<r.x+r.w;xx++)c.push(yy*N+xx);return c;}
 function addBuilding(type,x,y,done,o){
   const t=BT[type];o=o||{};stCache=null;
   const rot=o.rot|0;let w,h;
@@ -780,7 +780,7 @@ function release(vid){
 function removeBuilding(id,noRefund){
   const b=buildings.get(id);if(!b)return;
   const t=BT[b.type];
-  if(b.state==='site'||b.work){for(const k of MATS)S.stock[k]+=b.got[k]|0;if(b.work&&b.work.cells)for(const i of b.work.cells)if(occ[i]===b.id)occ[i]=0;}
+  if(b.state==='site'||b.work){for(const k of MATS)S.stock[k]+=b.got[k]|0;if(b.work&&b.work.cells)for(const i of b.work.cells)if(occ[i]===b.id)occ[i]=0;if(b.work&&b.work.wing){const r=b.work.wing;for(let yy=r.y;yy<r.y+r.h;yy++)for(let xx=r.x;xx<r.x+r.w;xx++)if(occ[yy*N+xx]===b.id)occ[yy*N+xx]=0;}}
   if(b.state==='site'){}
   else if(!b.center&&!noRefund){S.stock.wood+=Math.floor(t.cost.wood/2);S.stock.stone+=Math.floor(t.cost.stone/2);for(const k of ['planks','bricks','lime'])S.stock[k]+=Math.floor((t.cost[k]||0)/2);}
   for(const vid of b.workers.slice()){release(vid);const w=vmap.get(vid);if(w){w.duty=false;w.noDutyT=S.t+DAY*0.5;}} // v113: chi perde il posto per una demolizione resta libero (non va subito di turno in casa) e può riempire i posti vuoti
@@ -2516,6 +2516,7 @@ function trySpawnDense(){
   return false;
 }
 // v61: dal Borgo fortificato, in centro (zona iniziale) due case vicine possono fondersi: la famiglia dell'una si trasferisce in un'altra casa libera e il suo terreno va ad allargare il giardino dell'altra
+const MERGE_COST={wood:8,stone:6};
 function mergeTick(){
   const c=centerCell();if(c<0)return false;const cx=c%N,cy=(c/N)|0;
   const hs=[...buildings.values()].filter(b=>b.type==='house'&&!b.dens&&b.state==='done'&&!b.work&&b.gfull!==false&&Math.hypot(b.cell%N-cx,((b.cell/N)|0)-cy)<=28);
@@ -2545,13 +2546,17 @@ function mergeTick(){
         }
         if(!tgt)continue;
       }
-      for(const v of mem)transfer(v,B,tgt.h,'La sua casa è stata accorpata a quella accanto: si trasferisce.');
+      if(uncommitted('wood')<MERGE_COST.wood||uncommitted('stone')<MERGE_COST.stone)return false; // senza materiali non si parte
+      for(const v of mem)transfer(v,B,tgt.h,'La sua casa sta per essere unita a quella accanto: si trasferisce.');
+      const wing={x:B.hx,y:B.hy,w:B.hw,h:B.hh},cells=cb.filter(i=>!(i%N>=wing.x&&i%N<wing.x+wing.w&&((i/N)|0)>=wing.y&&((i/N)|0)<wing.y+wing.h)&&dist[i]===1).concat(bridge);
       removeBuilding(B.id,true);
-      A.ext=(A.ext||[]).concat(cb.filter(i=>!occ[i]&&dist[i]===1),bridge.filter(i=>!occ[i]));
-      for(const i of A.ext)occ[i]=A.id;
-      A.merged=(A.merged|0)+1;occStamp++;stCache=null;acc.attr=99;
-      hooks.regarden(A);hooks.ground();
-      tell('merged','Due case del centro sono state unite: un solo giardino più grande e una famiglia si è trasferita altrove.');
+      const gcells=cells.filter(i=>!occ[i]);
+      for(let yy=wing.y;yy<wing.y+wing.h;yy++)for(let xx=wing.x;xx<wing.x+wing.w;xx++)occ[yy*N+xx]=A.id;
+      for(const i of gcells)occ[i]=A.id;
+      occStamp++;stCache=null;acc.attr=99;
+      startHouseWork(A,'merge',MERGE_COST,26+4*(wing.w*wing.h>>2),{wing,cells:gcells});
+      tell('mergeStart','Due case del centro si uniranno: i costruttori portano i materiali per costruire la nuova ala.');
+      hooks.ground();
       return true;
     }
   }
@@ -3012,6 +3017,11 @@ function workDone(b){
   if(w.kind==='up'){
     b.level++;b.up=0;chooseTier(b);hooks.upgraded(b);acc.attr=99;
     tell('upg','Una casa è stata migliorata dai costruttori: più spazio per la famiglia e nuove attività nel giardino.');
+  }
+  else if(w.kind==='merge'){ // v121: la casa unita è finita: l'ala nuova resta come parte della casa, il giardino dell'altra casa si aggiunge al suo
+    b.wing=(b.wing||[]).concat([w.wing]);b.ext=b.ext.concat(w.cells);b.merged=(b.merged|0)+1;b.cells=lotCells(b);
+    occStamp++;acc.attr=99;hooks.ground();
+    tell('merged','Due case del centro sono state unite: i costruttori hanno finito la nuova ala e il giardino è diventato uno solo, più grande.');
   }
   else if(w.kind==='garden'||w.kind==='ext'){
     if(w.kind==='garden'){b.gcells=b.gcells.concat(w.cells);b.gfull=true;setGardenBox(b);b.cells=lotCells(b);}
@@ -4718,7 +4728,7 @@ function importState(d){
   for(const g of guests)hooks.villager(g);
   hooks.trees();hooks.rocks();hooks.saps();hooks.ground();
 }
-return {capOf,MERGE_CAP,LV_JOY,FAIR_GUESTS,FAIR_FAVOR,FAIR_COIN_BASE,FAIR_COIN_RANK,banalityFee,courtFines,BANAL_FEE,BANAL_JOY,COURT_FINE,COURT_UNEASE,refugeAt,REFUGE_R,REFUGE_LOOT,bishopVisit,bishopVerdict,PORTICO_CAP,isSchoolB,schoolCapOf,BISHOP_EVERY,BISHOP_FIRST,acceptOffer,refuseOffer,acceptRequest,refuseRequest,favorExchange,reqText,staffed,dioNeed,CLERIC_BLD,PRIEST_COST,FAVOR_SHOP,REQ_POOL,MONK_FAVOR,FEST_ALE,SAC,faithInfo,curiaRate,faithTarget,FAV_BASE,FAITH_MIN,EXTRA_NAMES,OWN_VIA,paintNoCut,under,berriesRipe,berryRipeAt,capOf,PET_LIFE,petitionTick,acceptPetition,refusePetition,arriveFamily,famText,newPetition,MT,CT,CEN,dowse,soilOf,soilF,soilName,AQ_FIND_R,AQ_COST,TL,hpOf,surgeonOpen,HEAL_R,HEAL_CER,HEAL_HOME,FRATIO,raidPower,weaponsWanted,WEAPON_PER_POST,startHouseWork,mergeTick,trySpawnDense,owns,PROJ,BRANCHES,PROJ_NAMES,RANK_NAMES,projectState,buyProject,regnoInfo,msgCount,peekMsg,takeMsg,TOWER_R,TOWER_DPS,SIEGE_HOLD,lotOutline,claimLane,SAVE_FMT,exportState,importState,SHAPE_NAME,diagVal,setEdict,addCemetery,AGEY,YEARL,setZone,ZONED,SC,ROTD,dimsOf,entranceOf,inHouse,UPC,SEASONS,SEASON_DAYS,canDemolish,N,CS,W,BT,PATH,ROADT,S,GN,TYPES,TRADE,CAPS,LVNAME,MAXLV,QUAL5,WELL_R,CHURCH_R,SCHOOL_R,HEAL_R,DAY,STORE_CAP,BUFCAP,SAPLING_T,SCHOOL_CAP,EDUREQ,EDU_BLD,IMM_LIT,HIRE_COST,canWorkAt,eduBld,hireEducated,hireNeeded,hooks,init,step,canPlace,afford,place,demolishAt,removeBuilding,paintDistrict,paintRoad,ROAD_STONE,setWant,stats,roleText,attrLabel,hash,cx2w,cy2w,
+return {MERGE_COST,capOf,MERGE_CAP,LV_JOY,FAIR_GUESTS,FAIR_FAVOR,FAIR_COIN_BASE,FAIR_COIN_RANK,banalityFee,courtFines,BANAL_FEE,BANAL_JOY,COURT_FINE,COURT_UNEASE,refugeAt,REFUGE_R,REFUGE_LOOT,bishopVisit,bishopVerdict,PORTICO_CAP,isSchoolB,schoolCapOf,BISHOP_EVERY,BISHOP_FIRST,acceptOffer,refuseOffer,acceptRequest,refuseRequest,favorExchange,reqText,staffed,dioNeed,CLERIC_BLD,PRIEST_COST,FAVOR_SHOP,REQ_POOL,MONK_FAVOR,FEST_ALE,SAC,faithInfo,curiaRate,faithTarget,FAV_BASE,FAITH_MIN,EXTRA_NAMES,OWN_VIA,paintNoCut,under,berriesRipe,berryRipeAt,capOf,PET_LIFE,petitionTick,acceptPetition,refusePetition,arriveFamily,famText,newPetition,MT,CT,CEN,dowse,soilOf,soilF,soilName,AQ_FIND_R,AQ_COST,TL,hpOf,surgeonOpen,HEAL_R,HEAL_CER,HEAL_HOME,FRATIO,raidPower,weaponsWanted,WEAPON_PER_POST,startHouseWork,mergeTick,trySpawnDense,owns,PROJ,BRANCHES,PROJ_NAMES,RANK_NAMES,projectState,buyProject,regnoInfo,msgCount,peekMsg,takeMsg,TOWER_R,TOWER_DPS,SIEGE_HOLD,lotOutline,claimLane,SAVE_FMT,exportState,importState,SHAPE_NAME,diagVal,setEdict,addCemetery,AGEY,YEARL,setZone,ZONED,SC,ROTD,dimsOf,entranceOf,inHouse,UPC,SEASONS,SEASON_DAYS,canDemolish,N,CS,W,BT,PATH,ROADT,S,GN,TYPES,TRADE,CAPS,LVNAME,MAXLV,QUAL5,WELL_R,CHURCH_R,SCHOOL_R,HEAL_R,DAY,STORE_CAP,BUFCAP,SAPLING_T,SCHOOL_CAP,EDUREQ,EDU_BLD,IMM_LIT,HIRE_COST,canWorkAt,eduBld,hireEducated,hireNeeded,hooks,init,step,canPlace,afford,place,demolishAt,removeBuilding,paintDistrict,paintRoad,ROAD_STONE,setWant,stats,roleText,attrLabel,hash,cx2w,cy2w,
   reg,DIS,TRADENAME,TRAITS,needsOf,commuteOf,COMMUTE_OK,NEEDS,NEED_LOW,skLevel,SKNAME,XPL,SKMAX,fuelNeed,dateStr,
   WS,PROD,FUN,OUTCAP,PLANK_CAP,SHELFCAP,MERC,costOf,siteReady,FEST,callFest,cancelFest,
   TOWNS,ROUTE_IDS,TGN,T_KEEP,T_TARGET,VISIT_CAP,CARAVAN_GAP,COINS0,BUY_SHARE,WAGE_JOB,EDU_JOBS,CITY_RANK,WAGE_OWE_CAP,wageJob,wageOf,wagePayer,TAX_TABLE,TAX_WEEK,TAX_POUCH,WAGE,WAGE_SEC,SILVER_GOLD,TAX_MARGIN,MSELL,MSELL_KEEP,MSELL_LIM,taxOf,joyOf,TAX_RATES,TAX_JOY,setTaxRate,taxForecast,ledgerTick,money,taxActive,taxStats,taxDue,taxRefuses,merceryTakes,merceryBuy,merceryBuyer,jobless,kingJob,cityMakes,unlockRoute,setTradeOpt,tradeStatus,surplusOf,demandOf,needAll,

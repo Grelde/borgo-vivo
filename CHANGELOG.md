@@ -1,5 +1,12 @@
 # Changelog
 
+## v121 – 2026-11-29
+Cambio di regole: la fusione di due case è un cantiere.
+- La famiglia della casa che sparisce si trasferisce subito e la casa viene demolita; poi i costruttori portano i materiali (8 legno, 6 pietra; senza scorte la fusione non parte) e **costruiscono sul suo terreno una nuova ala** della casa vicina: si vedono i muri salire, le pietre e le assi accatastate, il tetto in cima.
+- A fine lavori l'ala resta come parte della casa (`b.wing`), il giardino dell'altra casa si aggiunge al suo e i posti aumentano (+2, `merged`). Prima la fusione era immediata.
+- Pannello: «Lavori in corso: nuova ala per unire due case». Test: `tests/fusione.js` (cantiere con materiali portati e fine lavori), `tests/densita.js` adattato.
+- Non verificato in un browser WebGL (grafica dell'ala e del cantiere).
+
 ## v120 – 2026-11-29
 Funzione nuova: il popolo recupera il bottino dei briganti caduti sulla via del ritorno.
 - **Il bottino cade a terra:** un predone che muore con la refurtiva addosso (cioè dopo aver raggiunto il magazzino o il centro, in fuga) la lascia dove cade (`dropLoot`; `S.raid.spoils`: legno, pietre, monete; più cadaveri nello stesso punto si sommano). Chi muore prima di arrivare non lascia nulla. Avviso: «la refurtiva è a terra e il popolo andrà a recuperarla».

@@ -368,7 +368,7 @@ body{--sb:env(safe-area-inset-bottom,0px);--sl:env(safe-area-inset-left,0px);--s
 <div id="app">
   <canvas id="cv" tabindex="0" aria-label="Mappa del borgo"></canvas>
   <div id="top">
-    <div class="panel brand">Borgo Vivo <small id="ver" title="Versione del gioco">v120</small></div>
+    <div class="panel brand">Borgo Vivo <small id="ver" title="Versione del gioco">v121</small></div>
         <div class="panel stats">
       <div class="rg" ><span class="rgh clk" id="chipRes" role="button" tabindex="0" title="Materiali e scorte: clicca per la scheda Risorse (materiali, metalli, tessuti, cibo)">Risorse ▾</span><span class="chip" title="Legno nei magazzini">Legno <b id="rWood">0</b></span><span class="chip" title="Pietra nei magazzini">Pietra <b id="rStone">0</b></span><span class="chip" title="Ferro nei magazzini">Ferro <b id="rIron">0</b></span><span class="chip" title="Assi di legno prodotte dalla falegnameria: servono a molti cantieri">Assi <b id="rPlanks">0</b></span></div>
       <div class="rg" ><span class=rgh>Dispensa</span><span class="chip" title="Grano nei granai · farina nei mulini">Grano·Farina <b id="rGrain">0</b></span><span class="chip clk" id="chipFood" role="button" tabindex="0" title="Pane, pesce, carne e selvaggina nei Granai (il cibo nelle case non si conta) · clicca per vedere che cibi abbiamo">Cibo <b id="rFood">0</b></span><span class="chip" title="Legna da ardere nelle case · fabbisogno di tutte le case">Legna case <b id="rFire">0</b></span></div>
@@ -1022,7 +1022,7 @@ function entOK(ex,ey){if(ex<0||ey<0||ex>=N||ey>=N)return false;return !BLOCKED(e
 // taglio diagonale: n = normale verso l'esterno, k = offset; diagVal(b,X,Y) > 0 fuori dal taglio
 function diagOf(p,gcs){const dx=p[2]-p[0],dy=p[3]-p[1],L=Math.hypot(dx,dy);let nx=dy/L,ny=-dx/L,k=nx*p[0]+ny*p[1];let mx=0,my=0;for(const i of gcs){mx+=i%N+.5;my+=((i/N)|0)+.5;}mx/=gcs.length;my/=gcs.length;if(nx*mx+ny*my-k>0){nx=-nx;ny=-ny;k=-k;}return {p,n:[nx,ny],k};}
 const diagVal=(b,X,Y)=>b.diag.n[0]*X+b.diag.n[1]*Y-b.diag.k;
-function lotCells(b){const c=[];for(let yy=b.hy;yy<b.hy+b.hh;yy++)for(let xx=b.hx;xx<b.hx+b.hw;xx++)c.push(yy*N+xx);for(const i of b.gcells)c.push(i);return c;}
+function lotCells(b){const c=[];for(let yy=b.hy;yy<b.hy+b.hh;yy++)for(let xx=b.hx;xx<b.hx+b.hw;xx++)c.push(yy*N+xx);for(const i of b.gcells)c.push(i);if(b.wing)for(const r of b.wing)for(let yy=r.y;yy<r.y+r.h;yy++)for(let xx=r.x;xx<r.x+r.w;xx++)c.push(yy*N+xx);return c;}
 function addBuilding(type,x,y,done,o){
   const t=BT[type];o=o||{};stCache=null;
   const rot=o.rot|0;let w,h;
@@ -1240,7 +1240,7 @@ function release(vid){
 function removeBuilding(id,noRefund){
   const b=buildings.get(id);if(!b)return;
   const t=BT[b.type];
-  if(b.state==='site'||b.work){for(const k of MATS)S.stock[k]+=b.got[k]|0;if(b.work&&b.work.cells)for(const i of b.work.cells)if(occ[i]===b.id)occ[i]=0;}
+  if(b.state==='site'||b.work){for(const k of MATS)S.stock[k]+=b.got[k]|0;if(b.work&&b.work.cells)for(const i of b.work.cells)if(occ[i]===b.id)occ[i]=0;if(b.work&&b.work.wing){const r=b.work.wing;for(let yy=r.y;yy<r.y+r.h;yy++)for(let xx=r.x;xx<r.x+r.w;xx++)if(occ[yy*N+xx]===b.id)occ[yy*N+xx]=0;}}
   if(b.state==='site'){}
   else if(!b.center&&!noRefund){S.stock.wood+=Math.floor(t.cost.wood/2);S.stock.stone+=Math.floor(t.cost.stone/2);for(const k of ['planks','bricks','lime'])S.stock[k]+=Math.floor((t.cost[k]||0)/2);}
   for(const vid of b.workers.slice()){release(vid);const w=vmap.get(vid);if(w){w.duty=false;w.noDutyT=S.t+DAY*0.5;}} // v113: chi perde il posto per una demolizione resta libero (non va subito di turno in casa) e può riempire i posti vuoti
@@ -2976,6 +2976,7 @@ function trySpawnDense(){
   return false;
 }
 // v61: dal Borgo fortificato, in centro (zona iniziale) due case vicine possono fondersi: la famiglia dell'una si trasferisce in un'altra casa libera e il suo terreno va ad allargare il giardino dell'altra
+const MERGE_COST={wood:8,stone:6};
 function mergeTick(){
   const c=centerCell();if(c<0)return false;const cx=c%N,cy=(c/N)|0;
   const hs=[...buildings.values()].filter(b=>b.type==='house'&&!b.dens&&b.state==='done'&&!b.work&&b.gfull!==false&&Math.hypot(b.cell%N-cx,((b.cell/N)|0)-cy)<=28);
@@ -3005,13 +3006,17 @@ function mergeTick(){
         }
         if(!tgt)continue;
       }
-      for(const v of mem)transfer(v,B,tgt.h,'La sua casa è stata accorpata a quella accanto: si trasferisce.');
+      if(uncommitted('wood')<MERGE_COST.wood||uncommitted('stone')<MERGE_COST.stone)return false; // senza materiali non si parte
+      for(const v of mem)transfer(v,B,tgt.h,'La sua casa sta per essere unita a quella accanto: si trasferisce.');
+      const wing={x:B.hx,y:B.hy,w:B.hw,h:B.hh},cells=cb.filter(i=>!(i%N>=wing.x&&i%N<wing.x+wing.w&&((i/N)|0)>=wing.y&&((i/N)|0)<wing.y+wing.h)&&dist[i]===1).concat(bridge);
       removeBuilding(B.id,true);
-      A.ext=(A.ext||[]).concat(cb.filter(i=>!occ[i]&&dist[i]===1),bridge.filter(i=>!occ[i]));
-      for(const i of A.ext)occ[i]=A.id;
-      A.merged=(A.merged|0)+1;occStamp++;stCache=null;acc.attr=99;
-      hooks.regarden(A);hooks.ground();
-      tell('merged','Due case del centro sono state unite: un solo giardino più grande e una famiglia si è trasferita altrove.');
+      const gcells=cells.filter(i=>!occ[i]);
+      for(let yy=wing.y;yy<wing.y+wing.h;yy++)for(let xx=wing.x;xx<wing.x+wing.w;xx++)occ[yy*N+xx]=A.id;
+      for(const i of gcells)occ[i]=A.id;
+      occStamp++;stCache=null;acc.attr=99;
+      startHouseWork(A,'merge',MERGE_COST,26+4*(wing.w*wing.h>>2),{wing,cells:gcells});
+      tell('mergeStart','Due case del centro si uniranno: i costruttori portano i materiali per costruire la nuova ala.');
+      hooks.ground();
       return true;
     }
   }
@@ -3472,6 +3477,11 @@ function workDone(b){
   if(w.kind==='up'){
     b.level++;b.up=0;chooseTier(b);hooks.upgraded(b);acc.attr=99;
     tell('upg','Una casa è stata migliorata dai costruttori: più spazio per la famiglia e nuove attività nel giardino.');
+  }
+  else if(w.kind==='merge'){ // v121: la casa unita è finita: l'ala nuova resta come parte della casa, il giardino dell'altra casa si aggiunge al suo
+    b.wing=(b.wing||[]).concat([w.wing]);b.ext=b.ext.concat(w.cells);b.merged=(b.merged|0)+1;b.cells=lotCells(b);
+    occStamp++;acc.attr=99;hooks.ground();
+    tell('merged','Due case del centro sono state unite: i costruttori hanno finito la nuova ala e il giardino è diventato uno solo, più grande.');
   }
   else if(w.kind==='garden'||w.kind==='ext'){
     if(w.kind==='garden'){b.gcells=b.gcells.concat(w.cells);b.gfull=true;setGardenBox(b);b.cells=lotCells(b);}
@@ -5178,7 +5188,7 @@ function importState(d){
   for(const g of guests)hooks.villager(g);
   hooks.trees();hooks.rocks();hooks.saps();hooks.ground();
 }
-return {capOf,MERGE_CAP,LV_JOY,FAIR_GUESTS,FAIR_FAVOR,FAIR_COIN_BASE,FAIR_COIN_RANK,banalityFee,courtFines,BANAL_FEE,BANAL_JOY,COURT_FINE,COURT_UNEASE,refugeAt,REFUGE_R,REFUGE_LOOT,bishopVisit,bishopVerdict,PORTICO_CAP,isSchoolB,schoolCapOf,BISHOP_EVERY,BISHOP_FIRST,acceptOffer,refuseOffer,acceptRequest,refuseRequest,favorExchange,reqText,staffed,dioNeed,CLERIC_BLD,PRIEST_COST,FAVOR_SHOP,REQ_POOL,MONK_FAVOR,FEST_ALE,SAC,faithInfo,curiaRate,faithTarget,FAV_BASE,FAITH_MIN,EXTRA_NAMES,OWN_VIA,paintNoCut,under,berriesRipe,berryRipeAt,capOf,PET_LIFE,petitionTick,acceptPetition,refusePetition,arriveFamily,famText,newPetition,MT,CT,CEN,dowse,soilOf,soilF,soilName,AQ_FIND_R,AQ_COST,TL,hpOf,surgeonOpen,HEAL_R,HEAL_CER,HEAL_HOME,FRATIO,raidPower,weaponsWanted,WEAPON_PER_POST,startHouseWork,mergeTick,trySpawnDense,owns,PROJ,BRANCHES,PROJ_NAMES,RANK_NAMES,projectState,buyProject,regnoInfo,msgCount,peekMsg,takeMsg,TOWER_R,TOWER_DPS,SIEGE_HOLD,lotOutline,claimLane,SAVE_FMT,exportState,importState,SHAPE_NAME,diagVal,setEdict,addCemetery,AGEY,YEARL,setZone,ZONED,SC,ROTD,dimsOf,entranceOf,inHouse,UPC,SEASONS,SEASON_DAYS,canDemolish,N,CS,W,BT,PATH,ROADT,S,GN,TYPES,TRADE,CAPS,LVNAME,MAXLV,QUAL5,WELL_R,CHURCH_R,SCHOOL_R,HEAL_R,DAY,STORE_CAP,BUFCAP,SAPLING_T,SCHOOL_CAP,EDUREQ,EDU_BLD,IMM_LIT,HIRE_COST,canWorkAt,eduBld,hireEducated,hireNeeded,hooks,init,step,canPlace,afford,place,demolishAt,removeBuilding,paintDistrict,paintRoad,ROAD_STONE,setWant,stats,roleText,attrLabel,hash,cx2w,cy2w,
+return {MERGE_COST,capOf,MERGE_CAP,LV_JOY,FAIR_GUESTS,FAIR_FAVOR,FAIR_COIN_BASE,FAIR_COIN_RANK,banalityFee,courtFines,BANAL_FEE,BANAL_JOY,COURT_FINE,COURT_UNEASE,refugeAt,REFUGE_R,REFUGE_LOOT,bishopVisit,bishopVerdict,PORTICO_CAP,isSchoolB,schoolCapOf,BISHOP_EVERY,BISHOP_FIRST,acceptOffer,refuseOffer,acceptRequest,refuseRequest,favorExchange,reqText,staffed,dioNeed,CLERIC_BLD,PRIEST_COST,FAVOR_SHOP,REQ_POOL,MONK_FAVOR,FEST_ALE,SAC,faithInfo,curiaRate,faithTarget,FAV_BASE,FAITH_MIN,EXTRA_NAMES,OWN_VIA,paintNoCut,under,berriesRipe,berryRipeAt,capOf,PET_LIFE,petitionTick,acceptPetition,refusePetition,arriveFamily,famText,newPetition,MT,CT,CEN,dowse,soilOf,soilF,soilName,AQ_FIND_R,AQ_COST,TL,hpOf,surgeonOpen,HEAL_R,HEAL_CER,HEAL_HOME,FRATIO,raidPower,weaponsWanted,WEAPON_PER_POST,startHouseWork,mergeTick,trySpawnDense,owns,PROJ,BRANCHES,PROJ_NAMES,RANK_NAMES,projectState,buyProject,regnoInfo,msgCount,peekMsg,takeMsg,TOWER_R,TOWER_DPS,SIEGE_HOLD,lotOutline,claimLane,SAVE_FMT,exportState,importState,SHAPE_NAME,diagVal,setEdict,addCemetery,AGEY,YEARL,setZone,ZONED,SC,ROTD,dimsOf,entranceOf,inHouse,UPC,SEASONS,SEASON_DAYS,canDemolish,N,CS,W,BT,PATH,ROADT,S,GN,TYPES,TRADE,CAPS,LVNAME,MAXLV,QUAL5,WELL_R,CHURCH_R,SCHOOL_R,HEAL_R,DAY,STORE_CAP,BUFCAP,SAPLING_T,SCHOOL_CAP,EDUREQ,EDU_BLD,IMM_LIT,HIRE_COST,canWorkAt,eduBld,hireEducated,hireNeeded,hooks,init,step,canPlace,afford,place,demolishAt,removeBuilding,paintDistrict,paintRoad,ROAD_STONE,setWant,stats,roleText,attrLabel,hash,cx2w,cy2w,
   reg,DIS,TRADENAME,TRAITS,needsOf,commuteOf,COMMUTE_OK,NEEDS,NEED_LOW,skLevel,SKNAME,XPL,SKMAX,fuelNeed,dateStr,
   WS,PROD,FUN,OUTCAP,PLANK_CAP,SHELFCAP,MERC,costOf,siteReady,FEST,callFest,cancelFest,
   TOWNS,ROUTE_IDS,TGN,T_KEEP,T_TARGET,VISIT_CAP,CARAVAN_GAP,COINS0,BUY_SHARE,WAGE_JOB,EDU_JOBS,CITY_RANK,WAGE_OWE_CAP,wageJob,wageOf,wagePayer,TAX_TABLE,TAX_WEEK,TAX_POUCH,WAGE,WAGE_SEC,SILVER_GOLD,TAX_MARGIN,MSELL,MSELL_KEEP,MSELL_LIM,taxOf,joyOf,TAX_RATES,TAX_JOY,setTaxRate,taxForecast,ledgerTick,money,taxActive,taxStats,taxDue,taxRefuses,merceryTakes,merceryBuy,merceryBuyer,jobless,kingJob,cityMakes,unlockRoute,setTradeOpt,tradeStatus,surplusOf,demandOf,needAll,
@@ -5828,6 +5838,25 @@ const BUILD={
       for(const c of (b.work.cells||[])){const px=Sim.cx2w(c%N)-fx,pz=Sim.cy2w((c/N)|0)-fz;for(const[dx,dz]of[[-.25,-.25],[.25,.25]])bx(g,.05,.45,.05,MAT.timber,px+dx,.22,pz+dz);bx(g,.5,.03,.03,MAT.timber,px,.34,pz-.25).rotation.y=.8;}
       const nw2=Math.min(5,b.got.wood),dxw2=Sim.cx2w(b.door%N)-fx,dzw2=Sim.cy2w((b.door/N)|0)-fz;
       for(let k=0;k<nw2;k++)bx(g,.5,.08,.1,MAT.timber,dxw2+.5,.06+Math.floor(k/3)*.1,dzw2+(k%3)*.14);
+    }
+    { // v121: fusione di due case: cantiere dell'ala nuova (muri che salgono, materiali accatastati) e, a fine lavori, l'ala resta come parte della casa
+      const wp=r=>({x:Sim.cx2w(r.x)+(r.w-1)*CS/2-fx,z:Sim.cy2w(r.y)+(r.h-1)*CS/2-fz,W:r.w*CS,D:r.h*CS});
+      if(b.work&&b.work.kind==='merge'&&b.work.wing){
+        const q=wp(b.work.wing),pr=Math.max(0,Math.min(1,b.prog||0)),H2=1.5;
+        bx(g,q.W,.12,q.D,MAT.stoneD,q.x,.06,q.z);
+        for(const[sx,sz]of[[-1,-1],[1,-1],[-1,1],[1,1]])bx(g,.07,H2+.2,.07,MAT.timber,q.x+sx*(q.W/2-.04),.12+(H2+.2)/2,q.z+sz*(q.D/2-.04));
+        const wh=Math.max(.05,pr*H2);bx(g,q.W-.14,wh,q.D-.14,MAT.cream,q.x,.12+wh/2,q.z);
+        for(let k=1;k<=3;k++)if(pr*3>=k-.2)bx(g,q.W+.04,.05,.05,MAT.timber,q.x,.12+k*H2/3,q.z-q.D/2);
+        if(pr>.8)gab(g,q.W>=q.D?q.W:q.D,q.W>=q.D?q.D:q.W,.5,MAT.tile,.12+H2,q.x,q.z,q.W>=q.D?0:Math.PI/2);
+        const nw=Math.min(6,b.got.wood|0),ns=Math.min(6,b.got.stone|0);
+        for(let k=0;k<nw;k++)bx(g,.5,.08,.1,MAT.timber,q.x+q.W/2+.45,.06+Math.floor(k/3)*.1,q.z-.2+(k%3)*.14);
+        for(let k=0;k<ns;k++)bx(g,.2,.14,.2,MAT.stoneD,q.x-q.W/2-.4+(k%3)*.18,.07+Math.floor(k/3)*.14,q.z+.1);
+      }
+      for(const r of (b.wing||[])){const q=wp(r),H2=1.5;
+        bx(g,q.W,.12,q.D,MAT.stoneD,q.x,.06,q.z);bx(g,q.W-.14,H2,q.D-.14,MAT.cream,q.x,.12+H2/2,q.z);
+        gab(g,q.W>=q.D?q.W:q.D,q.W>=q.D?q.D:q.W,.5,MAT.tile,.12+H2,q.x,q.z,q.W>=q.D?0:Math.PI/2);
+        for(const sx of[-.28,.28])bx(g,.2,.26,.04,MAT.glass,q.x+sx*q.W*.5,.12+H2*.6,q.z+q.D/2-.06);
+      }
     }
     if(b.work&&b.work.kind==='up'){ // v56: impalcatura attorno alla casa mentre i costruttori lavorano: più traverse con l'avanzare dei lavori, e il materiale consegnato accatastato
       const hxw=b.hw*CS/2+.14,hzw=b.hh*CS/2+.14,pr=b.prog||0;
@@ -7284,7 +7313,7 @@ function refreshSel(){
     const rows=b.members.map(id=>{const v=VM(id);return v?`<div><span class="lk" data-v="${v.id}">${esc(v.name)}</span>${v.id===b.head?' ★':''} (${v.age|0} anni${v.schooled?', istruito':''}${v.ill?', malato':''}): ${esc(Sim.roleText(v))}</div>`:'';}).join('');
     const need=b.level>=Sim.MAXLV?'':('Per migliorare: '+Math.min(3,b.level)+(b.level>1?' tipi':' tipo')+' di cibo, acqua, legna'+(b.level>=2?', chiesa':'')+(b.level>=3?', scuola vicina':'')+(b.level>=4?', zona di qualità ottima (attrattiva 3 o più)':'')+(()=>{const u=Sim.UPC[b.level+1];return u?`, materiali (legno ${u.wood}${u.stone?`, pietra ${u.stone}`:''})`:'';})()+` (${Math.min(25,b.up)}/25)`);
     const shopTxt=b.craft?'Fabbro: lavora il ferro del magazzino e consuma legna.':b.bake?'Panettiere: cuoce il pane con farina e legna.':b.weave?'Tessitore: trasforma la lana in tessuto.':b.tailor?'Sarto: cuce abiti con il tessuto.':(b.pure?'Giardino fisso: non diventerà mai una bottega.':(b.crop==='wood'||b.level<3?(b.crop==='wood'?'Giardino della legna: non diventa una bottega.':'Da livello 3 il giardino può diventare bottega: fabbro (serve una miniera) o tessitore (serve un ovile); da livello 4 sarto o panettiere (serve un mulino).'):'Può ancora diventare bottega salendo di livello o quando ci sono miniera, ovile o mulino.'));
-    const wk=b.work?`<div><b>Lavori in corso</b>: ${b.work.kind==='up'?'ampliamento della casa':b.work.kind==='garden'?'nuovo giardino':'ampliamento del giardino'} · materiali ${(b.got.wood||0)+(b.got.stone||0)}/${((b.cost||{}).wood||0)+((b.cost||{}).stone||0)} · avanzamento ${Math.round((b.prog||0)*100)}%</div>`:(b.gfull===false?'<div>Orto piccolo: dal livello 2 potrà farsi un giardino recintato (serve legna e un costruttore).</div>':'');
+    const wk=b.work?`<div><b>Lavori in corso</b>: ${b.work.kind==='merge'?'nuova ala per unire due case':b.work.kind==='up'?'ampliamento della casa':b.work.kind==='garden'?'nuovo giardino':'ampliamento del giardino'} · materiali ${(b.got.wood||0)+(b.got.stone||0)}/${((b.cost||{}).wood||0)+((b.cost||{}).stone||0)} · avanzamento ${Math.round((b.prog||0)*100)}%</div>`:(b.gfull===false?'<div>Orto piccolo: dal livello 2 potrà farsi un giardino recintato (serve legna e un costruttore).</div>':'');
         list=wk+rows+`<div>${shopTxt}</div><div>Felicità <b>${b.well}</b>/100</div><div class="wbar"><i style="width:${b.well}%"></i></div>${needsHtml(b)}${taxHtml(b)}<div>Legna da ardere: ${gd.firewood}/${fn} ${gd.firewood>=fn?'(scorta sufficiente)':'(scorta scarsa)'}</div>`+(S.edicts&&S.edicts.noUpgrade?'<div>Editto in vigore: le case non migliorano.</div>':'')+`${b.ext&&b.ext.length?`<div>Giardino ampliato di ${b.ext.length} celle, verso la strada.</div>`:''}<div>Attività secondaria: ${b.side==='fish'?'pesca (casa vicino all\'acqua)':b.side==='hunt'?'caccia (casa vicino a un bosco tranquillo)':'nessuna'}. ${b.crop==='wood'?'Niente orto né galline: la famiglia va nel bosco a raccogliere la legna e quella in più la baratta al mercato con il cibo.':'Non produce legna: la compra al mercato.'}</div><div>Attrattiva della zona: ${Sim.attrLabel(b.attr)} (${b.attr.toFixed(1)})</div>`+
       `<div class="flags"><span class="${fl.foodUp?'ok':'no'}">Cibo ${b.level}+</span><span class="${fl.water?'ok':'no'}">Acqua</span><span class="${fl.church?'ok':'no'}">Chiesa</span>${b.level>=3?`<span class="${fl.school?'ok':'no'}">Scuola</span>`:''}${b.level>=4?`<span class="${fl.quality?'ok':'no'}">Zona</span>`:''}<span class="${fl.attr?'ok':'no'}">Quiete</span><span class="${fl.heat?'ok':'no'}">Caldo</span><span class="${fl.fuel?'ok':'warn'}">Legna</span><span class="${fl.mat?'ok':'no'}">Materiali</span></div>`+
       `<div>Scorte: ortaggi ${gd.veg} · uova ${gd.eggs} · grano ${gd.grain} · pesce ${gd.fish} · carne ${gd.meat} · selvaggina ${gd.game|0} · bacche ${gd.berries|0} · pane ${gd.bread}</div><div>Legna ${gd.firewood} · ferro ${gd.iron} · farina ${gd.flour} · attrezzi ${gd.tools}</div><div>Lana ${gd.wool} · tessuto ${gd.cloth} · abiti ${gd.clothes}</div>`+(need?`<div>${need}</div>`:'<div>Livello massimo raggiunto.</div>');

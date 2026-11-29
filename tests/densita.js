@@ -24,10 +24,19 @@ const hungry=dn.filter(h=>h.hungry>=60).length,starved=S.deathsBy.hunger|0;
 console.log('dense affamate',hungry,'morti per fame',starved);
 // fusione: forza la ricerca più volte (la scelta naturale è casuale) e verifica coerenza
 const before=rs.length;let merged=0;for(let k=0;k<30;k++){if(Sim.mergeTick())merged++;}
+// v121: la fusione è un cantiere: ala nuova + giardino unico dopo i lavori dei costruttori
+const mw=[...Sim.buildings().values()].filter(h=>h.work&&h.work.kind==='merge');
+console.log('cantieri di fusione avviati',mw.length);
+for(const h of mw)if(!h.work.wing||h.work.cells===undefined){bad++;console.log('lavoro di fusione senza ala');}
+for(let i=0;i<40*Sim.DAY/0.2&&[...Sim.buildings().values()].some(h=>h.work&&h.work.kind==='merge');i++){Sim.step(0.2);if(i%10===0){S.stock.wood=Math.max(S.stock.wood,400);S.stock.stone=Math.max(S.stock.stone,200);}}
+const doneM=mw.filter(h=>Sim.buildings().get(h.id)===h&&!h.work);
+console.log('fusioni completate',doneM.length,'su',mw.length);
+for(const h of doneM){if(!h.wing||!h.wing.length||!(h.merged>=1)){bad++;console.log('fusione senza ala/merged');}
+  const base=h.level<=3?[3,4,5][h.level-1]:5;if(Sim.capOf(h)<base+Sim.MERGE_CAP){bad++;console.log('capienza non aumentata');}}
 const after=[...Sim.buildings().values()].filter(h=>h.type==='house'&&!h.dens);
 console.log('fusioni forzate',merged,'case residenziali',before,'->',after.length);
 for(const h of after){for(const i of h.ext){if(Sim.grids.occ[i]!==h.id){bad++;console.log('cella ext non occupata');break;}}}
-if(!(rs.reduce((a,h)=>a+(h.merged|0),0)+merged>=1)){console.log('nota: nessuna fusione in questa prova (dipende dal caso)');}
+if(false){console.log('nota: nessuna fusione in questa prova (dipende dal caso)');}
 if(dn.length<3){bad++;console.log('poche case dense');}
 if(touch<1){bad++;console.log('nessuna casa addossata');}
 if(small>0){bad++;console.log('orti piccoli a rango 4');}

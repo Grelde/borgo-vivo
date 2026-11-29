@@ -638,6 +638,25 @@ const BUILD={
       const nw2=Math.min(5,b.got.wood),dxw2=Sim.cx2w(b.door%N)-fx,dzw2=Sim.cy2w((b.door/N)|0)-fz;
       for(let k=0;k<nw2;k++)bx(g,.5,.08,.1,MAT.timber,dxw2+.5,.06+Math.floor(k/3)*.1,dzw2+(k%3)*.14);
     }
+    { // v121: fusione di due case: cantiere dell'ala nuova (muri che salgono, materiali accatastati) e, a fine lavori, l'ala resta come parte della casa
+      const wp=r=>({x:Sim.cx2w(r.x)+(r.w-1)*CS/2-fx,z:Sim.cy2w(r.y)+(r.h-1)*CS/2-fz,W:r.w*CS,D:r.h*CS});
+      if(b.work&&b.work.kind==='merge'&&b.work.wing){
+        const q=wp(b.work.wing),pr=Math.max(0,Math.min(1,b.prog||0)),H2=1.5;
+        bx(g,q.W,.12,q.D,MAT.stoneD,q.x,.06,q.z);
+        for(const[sx,sz]of[[-1,-1],[1,-1],[-1,1],[1,1]])bx(g,.07,H2+.2,.07,MAT.timber,q.x+sx*(q.W/2-.04),.12+(H2+.2)/2,q.z+sz*(q.D/2-.04));
+        const wh=Math.max(.05,pr*H2);bx(g,q.W-.14,wh,q.D-.14,MAT.cream,q.x,.12+wh/2,q.z);
+        for(let k=1;k<=3;k++)if(pr*3>=k-.2)bx(g,q.W+.04,.05,.05,MAT.timber,q.x,.12+k*H2/3,q.z-q.D/2);
+        if(pr>.8)gab(g,q.W>=q.D?q.W:q.D,q.W>=q.D?q.D:q.W,.5,MAT.tile,.12+H2,q.x,q.z,q.W>=q.D?0:Math.PI/2);
+        const nw=Math.min(6,b.got.wood|0),ns=Math.min(6,b.got.stone|0);
+        for(let k=0;k<nw;k++)bx(g,.5,.08,.1,MAT.timber,q.x+q.W/2+.45,.06+Math.floor(k/3)*.1,q.z-.2+(k%3)*.14);
+        for(let k=0;k<ns;k++)bx(g,.2,.14,.2,MAT.stoneD,q.x-q.W/2-.4+(k%3)*.18,.07+Math.floor(k/3)*.14,q.z+.1);
+      }
+      for(const r of (b.wing||[])){const q=wp(r),H2=1.5;
+        bx(g,q.W,.12,q.D,MAT.stoneD,q.x,.06,q.z);bx(g,q.W-.14,H2,q.D-.14,MAT.cream,q.x,.12+H2/2,q.z);
+        gab(g,q.W>=q.D?q.W:q.D,q.W>=q.D?q.D:q.W,.5,MAT.tile,.12+H2,q.x,q.z,q.W>=q.D?0:Math.PI/2);
+        for(const sx of[-.28,.28])bx(g,.2,.26,.04,MAT.glass,q.x+sx*q.W*.5,.12+H2*.6,q.z+q.D/2-.06);
+      }
+    }
     if(b.work&&b.work.kind==='up'){ // v56: impalcatura attorno alla casa mentre i costruttori lavorano: più traverse con l'avanzare dei lavori, e il materiale consegnato accatastato
       const hxw=b.hw*CS/2+.14,hzw=b.hh*CS/2+.14,pr=b.prog||0;
       for(const sx of[-1,1])for(const sz of[-1,1])bx(g,.07,1.5,.07,MAT.timber,hx+sx*hxw,.75,hz+sz*hzw);
@@ -2093,7 +2112,7 @@ function refreshSel(){
     const rows=b.members.map(id=>{const v=VM(id);return v?`<div><span class="lk" data-v="${v.id}">${esc(v.name)}</span>${v.id===b.head?' ★':''} (${v.age|0} anni${v.schooled?', istruito':''}${v.ill?', malato':''}): ${esc(Sim.roleText(v))}</div>`:'';}).join('');
     const need=b.level>=Sim.MAXLV?'':('Per migliorare: '+Math.min(3,b.level)+(b.level>1?' tipi':' tipo')+' di cibo, acqua, legna'+(b.level>=2?', chiesa':'')+(b.level>=3?', scuola vicina':'')+(b.level>=4?', zona di qualità ottima (attrattiva 3 o più)':'')+(()=>{const u=Sim.UPC[b.level+1];return u?`, materiali (legno ${u.wood}${u.stone?`, pietra ${u.stone}`:''})`:'';})()+` (${Math.min(25,b.up)}/25)`);
     const shopTxt=b.craft?'Fabbro: lavora il ferro del magazzino e consuma legna.':b.bake?'Panettiere: cuoce il pane con farina e legna.':b.weave?'Tessitore: trasforma la lana in tessuto.':b.tailor?'Sarto: cuce abiti con il tessuto.':(b.pure?'Giardino fisso: non diventerà mai una bottega.':(b.crop==='wood'||b.level<3?(b.crop==='wood'?'Giardino della legna: non diventa una bottega.':'Da livello 3 il giardino può diventare bottega: fabbro (serve una miniera) o tessitore (serve un ovile); da livello 4 sarto o panettiere (serve un mulino).'):'Può ancora diventare bottega salendo di livello o quando ci sono miniera, ovile o mulino.'));
-    const wk=b.work?`<div><b>Lavori in corso</b>: ${b.work.kind==='up'?'ampliamento della casa':b.work.kind==='garden'?'nuovo giardino':'ampliamento del giardino'} · materiali ${(b.got.wood||0)+(b.got.stone||0)}/${((b.cost||{}).wood||0)+((b.cost||{}).stone||0)} · avanzamento ${Math.round((b.prog||0)*100)}%</div>`:(b.gfull===false?'<div>Orto piccolo: dal livello 2 potrà farsi un giardino recintato (serve legna e un costruttore).</div>':'');
+    const wk=b.work?`<div><b>Lavori in corso</b>: ${b.work.kind==='merge'?'nuova ala per unire due case':b.work.kind==='up'?'ampliamento della casa':b.work.kind==='garden'?'nuovo giardino':'ampliamento del giardino'} · materiali ${(b.got.wood||0)+(b.got.stone||0)}/${((b.cost||{}).wood||0)+((b.cost||{}).stone||0)} · avanzamento ${Math.round((b.prog||0)*100)}%</div>`:(b.gfull===false?'<div>Orto piccolo: dal livello 2 potrà farsi un giardino recintato (serve legna e un costruttore).</div>':'');
         list=wk+rows+`<div>${shopTxt}</div><div>Felicità <b>${b.well}</b>/100</div><div class="wbar"><i style="width:${b.well}%"></i></div>${needsHtml(b)}${taxHtml(b)}<div>Legna da ardere: ${gd.firewood}/${fn} ${gd.firewood>=fn?'(scorta sufficiente)':'(scorta scarsa)'}</div>`+(S.edicts&&S.edicts.noUpgrade?'<div>Editto in vigore: le case non migliorano.</div>':'')+`${b.ext&&b.ext.length?`<div>Giardino ampliato di ${b.ext.length} celle, verso la strada.</div>`:''}<div>Attività secondaria: ${b.side==='fish'?'pesca (casa vicino all\'acqua)':b.side==='hunt'?'caccia (casa vicino a un bosco tranquillo)':'nessuna'}. ${b.crop==='wood'?'Niente orto né galline: la famiglia va nel bosco a raccogliere la legna e quella in più la baratta al mercato con il cibo.':'Non produce legna: la compra al mercato.'}</div><div>Attrattiva della zona: ${Sim.attrLabel(b.attr)} (${b.attr.toFixed(1)})</div>`+
       `<div class="flags"><span class="${fl.foodUp?'ok':'no'}">Cibo ${b.level}+</span><span class="${fl.water?'ok':'no'}">Acqua</span><span class="${fl.church?'ok':'no'}">Chiesa</span>${b.level>=3?`<span class="${fl.school?'ok':'no'}">Scuola</span>`:''}${b.level>=4?`<span class="${fl.quality?'ok':'no'}">Zona</span>`:''}<span class="${fl.attr?'ok':'no'}">Quiete</span><span class="${fl.heat?'ok':'no'}">Caldo</span><span class="${fl.fuel?'ok':'warn'}">Legna</span><span class="${fl.mat?'ok':'no'}">Materiali</span></div>`+
       `<div>Scorte: ortaggi ${gd.veg} · uova ${gd.eggs} · grano ${gd.grain} · pesce ${gd.fish} · carne ${gd.meat} · selvaggina ${gd.game|0} · bacche ${gd.berries|0} · pane ${gd.bread}</div><div>Legna ${gd.firewood} · ferro ${gd.iron} · farina ${gd.flour} · attrezzi ${gd.tools}</div><div>Lana ${gd.wool} · tessuto ${gd.cloth} · abiti ${gd.clothes}</div>`+(need?`<div>${need}</div>`:'<div>Livello massimo raggiunto.</div>');
