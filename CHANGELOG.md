@@ -1,5 +1,11 @@
 # Changelog
 
+## v112.1 – 2026-11-29
+Ritocco grafico: nei giardini si vedono finalmente pescatori, cacciatori e raccoglitori di bacche.
+- Prima gli attrezzi comparivano solo per la specializzazione assegnata alla nascita della casa (`side`): le bacche non erano mai assegnate e la pesca/caccia solo a poche case. Ora vale l'attività **svolta**: ogni casa che ha pescato, cacciato o raccolto bacche (pesce, selvaggina o bacche nella dispensa) la mostra da quel momento (`b.act`, la casa si ridisegna al cambio). Pesca: rete appesa, pesce ad essiccare e cesto. Caccia: pelli tese, selvaggina appesa, arco. Bacche: cespugli carichi e cesto colmo.
+- Ogni attività ha il suo angolo, in una cella del giardino lontana dalla porta e dagli altri attrezzi, a scala maggiore (0,8).
+- Non verificato in un browser WebGL (qui non c'è Three.js); smoke con attività forzate su tutte le case senza errori.
+
 ## v112 – 2026-11-29
 Funzione nuova: menu di costruzione con disegni e sottocategorie.
 - **Disegni:** ogni voce del menu (edifici, zone, strada, strumenti: 82 in tutto) ha accanto al nome un piccolo disegno SVG (casa, spiga, incudine, pane, torre…) col colore della categoria; le zone usano il loro colore. I disegni stanno in `ICG`/`ICMAP` in `render.js`: per una voce nuova basta aggiungere `id → disegno` in `ICMAP` (se manca, compare la casetta).

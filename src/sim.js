@@ -3050,6 +3050,7 @@ function houseTick(b){
   if(b.heatDay!==S.day){b.heatDay=S.day;
     // v27: un giardino normale può diventare bottega anche dopo, appena ha il livello e la filiera (miniera, ovile, mulino)
     if(b.level>=3&&!b.pure&&!b.dens&&b.crop!=='wood'&&Math.random()<0.25){const had=b.craft||b.bake||b.weave||b.tailor;if(!had){chooseTier(b,true);if(b.craft||b.bake||b.weave||b.tailor){hooks.upgraded(b);}}}
+    {const bits=(b.side==='fish'||b.goods.fish>0?1:0)|(b.side==='hunt'||b.goods.game>0?2:0)|(b.goods.berries>0?4:0);if(!b.dens&&(bits|(b.act|0))!==(b.act|0)){b.act=(b.act|0)|bits;hooks.regarden(b);}} // v112.1: pesca/caccia/bacche già svolte restano visibili nel giardino
     if(b.dens){ // v61: se in famiglia nessuno ha fatto la spesa (tutti al lavoro), un carrettiere del magazzino porta una razione: 2 pezzi a persona per tipo di cibo, fino a 3 tipi; e 2 legni se servono
       const fc=TYPES.reduce((a2,t2)=>a2+b.goods[t2],0);
       if(fc<b.members.length*6){const ks=TYPES.filter(t2=>Math.floor(S.stock[t2]||0)>=2).sort((a2,c2)=>b.ate[a2]-b.ate[c2]).slice(0,3);for(const k of ks){const q=Math.min(Math.floor(S.stock[k]),Math.max(2,Math.ceil(b.members.length*2)),12-b.goods[k]);if(q>0){S.stock[k]-=q;b.goods[k]+=q;S.fetched=(S.fetched|0)+q;}}}
