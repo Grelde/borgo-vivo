@@ -1340,7 +1340,7 @@ function animSetup(e){
   const A=mkAnim(e.body);fn(e.body,A,b);A.R.visible=false;e.an=A;
 }
 // chi sta lavorando davvero, calcolato una volta per fotogramma da actTick (frame2)
-const WORKST=new Set(['shop','mill','tax','chop','mine','plant','till','graze']);
+const WORKST=new Set(['shop','mill','tax']); // il lavoro fuori dall'edificio (bosco, cava, campo, riva) si anima sull'abitante: workScene
 // edifici di presidio: non hanno un ciclo di lavoro, l'addetto sta al suo posto (fermo o in attesa) e questo conta come lavoro
 const POSTS=new Set(['store','granary','inn','taxoffice','school','infirmary','chapel','church','parish','abbey','cathedral']);
 let actW=new Set(),drawC=[],pplC=[];
@@ -1387,8 +1387,7 @@ function animHorse(A,x0,x1,z){const h=new THREE.Group(),m=MAT.horse;
     x+=dir*.5*dt;if((dir>0&&x>=x1)||(dir<0&&x<=x0)){x=Math.max(x0,Math.min(x1,x));dir=-dir;w=2.5;}
     h.position.x=x;h.rotation.y=dir>0?0:Math.PI;hd.position.y=.9;
     const s=Math.sin(T*7);legs[0].rotation.z=legs[3].rotation.z=s*.5;legs[1].rotation.z=legs[2].rotation.z=-s*.5;h.position.y=Math.abs(s)*.03;});}
-ANIM.wood=function(g,A){cyl(A.R,.3,.34,.4,8,MAT.log,2.2,.2,-.6);A.fig(2.2,.15,Math.PI,FCL.bro,{tool:'axe',pose:'swing'});A.sparks(2.2,.5,-.6,{col:0xd2b45a,gap:1.2,n:4,vy:1,sp:.8});};
-ANIM.quarry=function(g,A){animHoist(A,A.pk(-.6,1.0,1.0),A.pk(-.6,1.7,1.0),-.6,2.3,.8,.5,1.1);A.fig(-.5,1.7,Math.PI,FCL.gri,{tool:'pick',pose:'swing',ph:.3});A.sparks(-.5,.85,1.3,{col:0xcfcfc8,gap:.9,n:4,vy:.8,sp:1});};
+// legna, cava: si lavora fuori (workScene), nell'edificio non si anima nulla
 ANIM.store=function(g,A,b){
   if(b.center){const f=A.pivot(A.pk(.28,1.8,1.9),0,1.8,1.9);A.sway(f,'y',.4,3);A.walk(-.5,2.4,FCL.ocr,[[-.5,2.4],[.7,2.4]],.5,1.2,{load:ldSack});}
   else A.walk(-.8,2.3,FCL.ocr,[[-.8,2.3],[.8,2.3]],.5,1.2,{load:ldBox});};
@@ -1413,24 +1412,20 @@ ANIM.well=function(g,A){
   const bk=A.pk(0,1.02,0),rp=A.pk(0,1.3,0);
   if(bk)A.fx((dt,T,on)=>{const y=on?.75+.3*Math.sin(T*.9):1.02,len=Math.max(.1,1.55-(y+.07));bk.position.y=y;if(rp){rp.scale.y=len/.5;rp.position.y=1.55-len/2;}});};
 ANIM.stall=function(g,A){A.fig(0,-.62,0,FCL.ocr,{pose:'offer',ph:(g.id|0)%5});};
-ANIM.mine=function(g,A){
-  const cart=A.pk(1.0,.2,-.2),disc=A.pk(1.0,.38,-.2);
-  const F=A.walk(.9,.45,FCL.gri,[[.9,.45],[1.8,.45]],.35,1.5,{go:'carry',stop:'swing',tool:'pick'});
-  A.fx(()=>{const dx=F.g.position.x-.9;if(cart)cart.position.x=1.0+dx;if(disc)disc.position.x=1.0+dx;});
-  A.flick(A.pk(-.95,1.35,-.15)||(()=>{const m=bx(A.R,.12,.16,.12,MAT.fire,-.95,1.35,-.15);return m;})());};
+ANIM.mine=function(g,A){ // si scava altrove (workScene): all'ingresso resta la lanterna accesa
+  const lan=bx(A.R,.12,.16,.12,MAT.fire,-.95,1.35,-.15);A.fx((dt,T)=>{lan.scale.set(1,1+.2*Math.sin(T*13)+.1*Math.sin(T*23),1);});};
 ANIM.forester=function(g,A){
   for(let k=0;k<4;k++)A.sway(A.pk(1.0+k*.28,.35,.9+(k%2)*.3),'z',.1,1.6,k);
-  A.fig(1.2,1.75,Math.PI,FCL.ver,{tool:'spade',pose:'dig'});};
+};
 ANIM.granary=function(g,A){A.walk(-1.0,2.1,FCL.ocr,[[-1.0,2.1],[1.2,2.1]],.5,1.5,{load:ldSack});animHen(A,-1.3,1.9,.5,0);animHen(A,-.9,2.0,2,1.3);};
 ANIM.mill=function(g,A){A.walk(0,1.7,FCL.bia,[[0,1.7],[1.1,1.9]],.45,1.5,{load:ldFlour});};
 ANIM.inn=function(g,A){
   A.sway(A.pivot(A.pk(.45,1.7,1.3),.2,1.7,1.3),'y',.35,2);
   A.smoke(-2.0,3.4,-.5);A.fig(-.3,1.75,0,FCL.ros,{tool:'broom',pose:'scrub'});};
 ANIM.sheepfold=function(g,A){
-  [[.7,.3,.5],[-.3,.9,2],[1.0,-.6,1],[.1,.2,3],[-1.1,.3,.2]].forEach(([px,pz,r],k)=>{const h=A.pk(px+Math.cos(r)*.3,.38,pz-Math.sin(r)*.3);if(h)A.fx((dt,T)=>{h.position.y=.38-.12*Math.max(0,Math.sin(T*1.3+k*1.7));});});
-  A.fig(1.8,1.6,0,FCL.ver,{tool:'stick',pose:'idle'});};
+  [[.7,.3,.5],[-.3,.9,2],[1.0,-.6,1],[.1,.2,3],[-1.1,.3,.2]].forEach(([px,pz,r],k)=>{const h=A.pk(px+Math.cos(r)*.3,.38,pz-Math.sin(r)*.3);if(h)A.fx((dt,T)=>{h.position.y=.38-.12*Math.max(0,Math.sin(T*1.3+k*1.7));});});};
 ANIM.farm=function(g,A){
-  A.fig(-.9,2.0,Math.PI,FCL.ocr,{tool:'spade',pose:'dig'});animHen(A,.6,1.9,1,0);animHen(A,1.0,2.1,3,1);
+  animHen(A,.6,1.9,1,0);animHen(A,1.0,2.1,3,1);
   const v=new THREE.Group();bx(v,.5,.04,.04,MAT.iron,0,0,0);bx(v,.14,.14,.03,MAT.iron,-.25,0,0);v.position.set(1.35,2.8,-1.0);A.R.add(v);A.fx((dt,T)=>{v.rotation.y=.8*Math.sin(T*.7)+.5*Math.sin(T*1.9);});};
 const ldIron=F=>bx(F.t,.4,.1,.2,MAT.iron,0,.5,.22);
 ANIM.carpenter=function(g,A){A.fig(-.8,1.95,Math.PI,FCL.bro,{tool:'plane',pose:'plane'});A.emit(-.8,.75,1.45,{sq:1,col:0xe8dcb8,vy:.8,sp:.6,g:3,life:.7,op:1,gap:.4,n:5});};
@@ -1515,14 +1510,12 @@ ANIM.dyehouse=function(g,A){
   A.fig(1.4,1.65,Math.PI,FCL.vio,{tool:'stick',pose:'stir'});A.smoke(-.2,2.0,-1.3);
   [-1.7,-1.3,-.9,-.5].forEach((x,k)=>A.sway(A.pivot(A.pk(x,.9,1.0),x,1.25,1.0),'x',.12,1.4,k));};
 ANIM.tailor=function(g,A){A.fig(1.3,1.7,Math.PI,FCL.blu,{pose:'push'});};
-ANIM.fisher=function(g,A){
+ANIM.fisher=function(g,A){ // si pesca sulla riva (workScene): qui la barca dondola, il pesce asciuga e volano i gabbiani
   const P=A.adopt([A.pk(-1.0,.14,1.4),A.pk(-1.0,.3,1.4),A.pk(-1.0,.85,1.4)],-1.0,.14,1.4);
   A.fx((dt,T)=>{P.rotation.z=.05*Math.sin(T*1.4);P.position.y=.14+.02*Math.sin(T*2);});
-  A.fig(0,0,0,FCL.blu,{par:P,y:.3,sc:.65,tool:'stick',pose:'offer'});
   [1.05,1.3,1.55,1.8].forEach((x,k)=>A.sway(A.pivot(A.pk(x,1.0,.5),x,1.2,.5),'x',.15,1.6,k));
   A.birds(0,3.5,1.0,2.3,2,0xe8e8e8);};
-ANIM.hunter=function(g,A){
-  const tg=A.adopt([A.pk(-1.4,.7,1.1),A.pk(-1.4,.7,1.14)],-1.4,.7,1.1);animShoot(A,-1.4,2.8,-1.4,1.1,Math.PI,FCL.ver,tg);
+ANIM.hunter=function(g,A){ // si caccia nel bosco (workScene): qui le pelli e la carne ondeggiano
   [1.1,1.7].forEach((x,k)=>A.sway(A.pivot(A.pk(x,k?.95:.9,.9),x,1.3,.9),'x',.08,1.3,k));};
 ANIM.tavern=function(g,A){
   A.sway(A.adopt([A.pk(1.75,1.4,1.55),A.pk(1.75,1.4,1.59)],1.75,1.7,1.55),'z',.2,2);
@@ -1573,6 +1566,52 @@ ANIM.barracks=function(g,A){
   A.sway(A.pivot(A.pk(2.05,2.5,1.5),1.7,2.5,1.5),'y',.35,3);
   A.fig(-1.4,2.85,Math.PI,FCL.gri,{tool:'hammer',pose:'swing'});A.fig(-.7,2.85,Math.PI,FCL.blu,{tool:'hammer',pose:'swing',ph:.5});
   A.walk(.5,2.6,FCL.gri,[[.5,2.6],[1.5,2.6]],.35,2.5,{go:'idle',tool:'stick'});};
+// ---- lavoro fuori dall'edificio: la scena è sull'abitante, dove lavora davvero (albero, roccia, campo, riva, bosco) ----
+// Taglialegna e famiglie nel bosco: ascia e schegge. Cava e miniera: piccone e scintille. Guardaboschi e campi: vanga.
+// Pescatore sulla riva: canna e galleggiante. Cacciatore nel bosco: arco e freccia. L'abitante si volta verso il bersaglio.
+function offKind(v){
+  const s=v.state;
+  if(s==='chop')return 'chop';if(s==='mine')return 'mine';if(s==='plant')return 'plant';if(s==='till')return 'till';
+  if(s==='shop'&&v.job&&!v.inside){const jb=Sim.buildings().get(v.job);if(jb&&jb.type==='fisher')return 'fish';if(jb&&jb.type==='hunter')return 'hunt';}
+  return null;
+}
+function workAngle(v,k){
+  if(k==='fish'){const cx=v.cell%N,cy=(v.cell/N)|0;for(const [dx,dy] of [[1,0],[-1,0],[0,1],[0,-1]])if(water[(cy+dy)*N+cx+dx]===1)return Math.atan2(dx,dy);return v.fa||0;}
+  if(k==='hunt')return (v.id*2.399)%6.283;
+  if(v.target>=0){const [tx,tz]=cellW(v.target);if(Math.hypot(tx-v.x,tz-v.z)>.05)return Math.atan2(tx-v.x,tz-v.z);}
+  return v.fa||0;
+}
+function mkWork(m,k){
+  const A=mkAnim(m.gp),col=fmat(0x7a5a3a);
+  const arm=sx=>{const a=new THREE.Group();a.position.set(sx*.22,.56,.04);bx(a,.08,.34,.08,col,0,-.17,0);sph(a,.05,FSK,0,-.36,0);A.R.add(a);return a;};
+  const F={aL:arm(-1),aR:arm(1),t:{rotation:{x:0}},g:{position:{y:0}}};
+  const show=on=>{F.aL.visible=F.aR.visible=on;};
+  if(k==='chop'||k==='mine'||k==='plant'||k==='till'){
+    figTool(F,k==='chop'?'axe':k==='mine'?'pick':'spade');const P=k==='plant'||k==='till'?POSE.dig:POSE.swing;
+    A.fx((dt,T,on)=>{show(on);if(on)P(F,T,0);});
+    if(k==='chop')A.emit(0,.25,.6,{sq:1,col:0xd2b45a,vy:1,sp:.8,g:4,life:.6,op:1,gap:.9,n:4});
+    if(k==='mine')A.sparks(0,.3,.6,{col:0xcfcfc8,gap:.8,n:4,vy:.8});
+    if(k==='till')A.emit(0,.15,.55,{sq:1,col:0x8a6a3c,vy:.6,sp:.6,g:3,life:.5,op:.9,gap:1.1,n:3});
+  }else if(k==='fish'){
+    figTool(F,'stick');const bob=sph(A.R,.05,MAT.red,0,.06,1.5);
+    A.fx((dt,T,on)=>{show(on);bob.visible=on;if(!on)return;const c=T%6;F.aR.rotation.x=-1.25+(c<.6?-.6*Math.sin(c/.6*Math.PI):.06*Math.sin(T*1.3));F.aL.rotation.x=-.5;bob.position.y=.06+.025*Math.sin(T*2.2);});
+  }else{
+    figTool(F,'bow');const ar=bx(A.R,.02,.02,.5,MAT.timber,0,.85,.5);let t0=0;
+    A.fx((dt,T,on)=>{show(on);ar.visible=false;if(!on)return;t0+=dt;const c=t0%3.2;F.aR.rotation.x=-1.5;F.aL.rotation.x=-1.5-(c<1.2?.4*sm01(c/1.2):0);
+      if(c>=1.2&&c<1.55){ar.visible=true;ar.position.z=.5+(c-1.2)/.35*3;}});
+  }
+  return {A,k,cool:0,key:'',ang:0};
+}
+function workScene(v,m,dt){
+  const k=offKind(v);let w=m.wk;
+  if(!k){if(w&&w.cool>0){w.cool-=dt;for(const f of w.A.L)f(dt,clock,false);if(w.cool<=0)w.A.R.visible=false;}return;}
+  if(Math.hypot(v.x-cam.x,v.z-cam.z)>60+cam.dist*1.5)return;
+  if(!w||w.k!==k){if(w)m.gp.remove(w.A.R);w=m.wk=mkWork(m,k);}
+  w.cool=3;w.A.R.visible=true;
+  const key=v.cell+':'+v.target;if(w.key!==key){w.key=key;w.ang=workAngle(v,k);}
+  m.gp.rotation.y=w.ang;
+  for(const f of w.A.L)f(dt,clock,true);
+}
 // @@ANIM-FINE
 const ents=new Map(),pickables=[];
 function mountBody(e){
@@ -3313,6 +3352,7 @@ function frame2(now){
   for(const v of Sim.villagers().concat(Sim.guests())){
     const m=vms.get(v.id);if(!m)continue;
     m.gp.visible=!v.inside&&!hiddenIn(v);m.gp.position.set(v.x,v.moving?Math.abs(Math.sin(clock*11+v.id))*0.07:0,v.z);m.gp.rotation.y=v.fa;
+    if(!v.guest&&!v.mil)workScene(v,m,dt);
     if(v.age!==undefined&&!v.guest){const k=0.8*(0.62+0.38*Math.min(1,v.age/14));if(m.k!==k){m.k=k;m.gp.scale.setScalar(k);}}
     if(v.mil&&m.hpb)m.hpb.scale.x=.55*Math.max(.03,v.hp/v.mhp);
     if(!v.guest){const ill=!!v.ill;if(m.ill!==ill){m.ill=ill;m.body.material=ill?MAT.sick:m.mat;}}

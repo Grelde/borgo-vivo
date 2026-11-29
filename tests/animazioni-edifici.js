@@ -28,12 +28,12 @@ global.performance=require('perf_hooks').performance;
 global.ResizeObserver=class{observe(){}};
 process.on('uncaughtException',e=>{console.log('ERRORE',e.stack);process.exit(1)});
 const fs=require('fs');
-eval(fs.readFileSync(__dirname+'/../dist/all.js','utf8').replace('requestAnimationFrame(frame);\n})();','global.__mount=mountBody;global.__tick=(e,dt)=>{clock+=dt;animTick(e,dt);};global.__ANIM=ANIM;global.__BUILD=BUILD;global.__CS=CS;global.__setAct=(ids,draw,ppl)=>{actW=new Set(ids);drawC=draw;pplC=ppl;};\n})();')+';global.Sim=Sim;');
+eval(fs.readFileSync(__dirname+'/../dist/all.js','utf8').replace('requestAnimationFrame(frame);\n})();','global.__mount=mountBody;global.__tick=(e,dt)=>{clock+=dt;animTick(e,dt);};global.__ANIM=ANIM;global.__BUILD=BUILD;global.__CS=CS;global.__setAct=(ids,draw,ppl)=>{actW=new Set(ids);drawC=draw;pplC=ppl;};global.__work=(v,m,dt)=>{clock+=dt;workScene(v,m,dt);};global.__cw=cellW;global.__camset=(x,z)=>{cam.x=x;cam.z=z;};\n})();')+';global.Sim=Sim;');
 
 let fails=0;const ok=(c,m)=>{console.log((c?'  ok ':'  ERRORE ')+m);if(!c)fails++;};
 const S=Sim.S,ANIM=global.__ANIM,BUILD=global.__BUILD;
 const types=Object.keys(Sim.BT||{});
-const skip=new Set(['house','tent']);
+const skip=new Set(['house','tent','wood','quarry']); // legna e cava: si lavora fuori, la scena è sull'abitante
 
 // 1) copertura: ogni edificio del giocatore ha modello e animazione
 const senza=types.filter(t=>!skip.has(t)&&!ANIM[t]);
@@ -103,6 +103,33 @@ const figs=e=>e.an.R.children.filter(isFig);
  const st=mkEnt('stall','done');global.__setAct([],[],[ctr(st.b)]);for(let i=0;i<20;i++)global.__tick(st,.05);
  ok(figs(st).every(o=>!o.visible),'banco: abitanti vicini ma nessun mercante al banco → nessuna figurina');
  global.__setAct([st.b.id],[],[]);for(let i=0;i<20;i++)global.__tick(st,.05);ok(figs(st).some(o=>o.visible),'banco: il mercante è al banco → figurina in vista');}
+// 3c) lavori fuori sede: nell'edificio nessuna figurina, la scena è sull'abitante dove lavora
+for(const t of ['wood','quarry','mine','forester','fisher','hunter','farm','sheepfold']){
+ if(!Sim.BT[t])continue;S.ph='work';const e=mkEnt(t,'done');global.__setAct([e.b.id],[ctr(e.b)],[ctr(e.b)]);
+ for(let i=0;i<40;i++)global.__tick(e,.05);
+ let vis=0;e.body.traverse(o=>{if(isFig(o)&&o.visible)vis++;});
+ ok(vis===0,t+': nessuna figurina nell\'edificio (si lavora fuori)');}
+ok(!ANIM.wood&&!ANIM.quarry,'legna e cava non hanno animazione nell\'edificio');
+{const mkV=(state,extra)=>Object.assign({id:5,x:global.__cw(96*192+96)[0],z:global.__cw(96*192+96)[1],cell:96*192+96,target:96*192+97,state,fa:0,inside:false,moving:false},extra||{});
+ const mm=()=>({gp:new Group()});global.__camset(...global.__cw(96*192+96));
+ for(const [st,name] of [['chop','taglio'],['mine','miniera/cava'],['plant','semina'],['till','aratura']]){
+  const m=mm(),v=mkV(st);const r0=[];
+  for(let i=0;i<60;i++){global.__work(v,m,.05);if(i===5)m.wk.A.R.traverse(o=>r0.push(o.rotation.x));}
+  const r1=[];m.wk.A.R.traverse(o=>r1.push(o.rotation.x));
+  ok(m.wk&&m.wk.A.R.visible,name+': l\'abitante ha la scena di lavoro');
+  ok(r0.some((x,i)=>Math.abs(x-r1[i])>1e-6),name+': le braccia si muovono');
+  ok(r1.every(Number.isFinite),name+': nessun valore non valido');
+  ok(Math.abs(m.gp.rotation.y-Math.PI/2)<.2,name+': si volta verso il bersaglio');
+  v.state='idle';for(let i=0;i<30;i++)global.__work(v,m,.05);ok(m.wk.A.R.visible,name+': subito dopo la fine resta un attimo');
+  for(let i=0;i<80;i++)global.__work(v,m,.05);ok(!m.wk.A.R.visible,name+': finito il lavoro la scena sparisce');}
+ {const m=mm(),v=mkV('chop');global.__work(v,m,.05);ok(Math.abs(m.gp.rotation.y-Math.PI/2)<.2,'taglio: si volta verso l\'albero');}
+ const bs=Sim.buildings();
+ for(const [t,name] of [['fisher','pesca'],['hunter','caccia']]){bs.set(777,{type:t});
+  const m=mm(),v=mkV('shop',{job:777});for(let i=0;i<60;i++)global.__work(v,m,.05);
+  ok(m.wk&&m.wk.A.R.visible,name+': scena sull\'abitante');
+  const m2=mm(),v2=mkV('shop',{job:777,inside:true});global.__work(v2,m2,.05);ok(!m2.wk,name+': dentro l\'edificio nessuna scena');bs.delete(777);}
+ const far=mm(),vf=mkV('chop');global.__camset(5000,5000);global.__work(vf,far,.05);ok(!far.wk,'lontano dalla camera: nessuna scena');global.__camset(...global.__cw(96*192+96));
+ const mg=mm(),vg=mkV('chop',{guest:true});global.__work(vg,mg,.05);}
 // 4) le case (organiche) non hanno animazioni
 ok(!ANIM.house&&!ANIM.tent,'le case e le tende non hanno animazioni');
 console.log(fails?'FALLITI '+fails:'ANIMAZIONI_OK edifici animati '+mosse);

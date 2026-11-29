@@ -1,5 +1,12 @@
 # Changelog
 
+## v114.3 – 2026-11-29
+Ritocco alle animazioni (v114): i lavori che raccolgono materiale fuori dall'edificio si animano dove si lavora, non all'edificio.
+- **Sull'abitante:** taglio (ascia e schegge), cava e miniera (piccone e scintille), semina e aratura (vanga e zolle), pesca (canna e galleggiante, rivolto verso l'acqua), caccia (arco e freccia, nel bosco). L'abitante si volta verso l'albero, la roccia o la pianta e la scena sparisce circa 3 s dopo la fine del lavoro. Solo vicino alla camera.
+- **Nell'edificio:** tolte le figurine di capanna del taglialegna, cava, miniera, guardaboschi, campo e ovile. Restano solo gli elementi fissi: lanterna della miniera, arbusti, pecore, galline, barca, pesci, gabbiani e pelli appese.
+- Test: `tests/animazioni-edifici.js` verifica che questi edifici non abbiano figurine e che le scene di lavoro sull'abitante si muovano, si orientino e spariscano.
+- **Non verificato** in un browser WebGL (aspetto delle scene). `tests/workshops-render.js` fallisce già senza queste modifiche.
+
 ## v114.2 – 2026-11-29
 Correzione: i posti di lavoro non si riempivano dopo la demolizione di un edificio.
 - **Posti oltre il terzo:** l'assegnazione dei lavori faceva al massimo 3 passaggi, quindi nessun edificio superava i 3 addetti. Un Magazzino da 6 posti restava a 3/6 anche con abitanti liberi e i posti «vuoti» (15 occupati su 18) non si riempivano mai. Ora i passaggi arrivano fino al numero di posti voluti più alto.
