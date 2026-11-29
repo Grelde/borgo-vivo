@@ -1,5 +1,11 @@
 # Changelog
 
+## v131 – 2026-11-29
+Filiera nuova: Zecca (monete d'argento).
+- **Zecca** (Commercio, titolo 5, dopo l'ufficio delle tasse): il monetiere batte **3 monete** da 1 barra di ferro + 1 carbone, ma **al giorno non più di 12 monete**: affianca tasse e commercio senza far gonfiare la moneta. Le monete vanno nelle casse del Centro Cittadino (`S.minted` ne tiene il conto).
+- Modello 3D con incudine e cassa ferrata, scheda e icona. Test: `tests/zecca.js` (210 monete in 20 giorni, sempre sotto il tetto).
+- Non verificato in un browser WebGL (modello 3D e scheda). Il bilancio economico non è stato ritarato: se la zecca rende troppo, si abbassa `MINT_DAY`.
+
 ## v130 – 2026-11-29
 Filiera nuova: Tegolaio (tetti di tegole).
 - **Tegolaio** (Legno e pietra, titolo 5, dopo la fornace dei mattoni): 2 argille + 1 carbone (o 3 legni) → 4 **tegole**.
