@@ -2014,6 +2014,14 @@ windmill:'<path class="a" d="M12 28 14 14h4l2 14Z"/><path class="s" d="M16 14 6 
 silo:'<path class="a" d="M8 28V12c0-5 16-5 16 0v16Z"/><path class="s" d="M8 17h16M8 22h16"/>',
 cursor:'<path class="a" d="M8 4 8 24 13 19 17 28 20 27 16 18 23 18Z"/>',
 hand:'<path class="a" d="M10 16V8h3v7V5h3v9V6h3v9V9h3v13l-4 5h-7l-5-8Z"/>'};
+ICG.log='<ellipse class="a" cx="16" cy="9" rx="10" ry="4"/><path class="a" d="M6 9v12c0 2 4.5 4 10 4s10-2 10-4V9"/><path class="s" d="M12 9c1-1 7-1 8 0"/>';
+ICG.ingot='<path class="a" d="M3 22 8 10h16l5 12Z"/><path class="s" d="M8 10l-2 12M24 10l2 12"/>';
+ICG.smile='<circle class="a" cx="16" cy="16" r="12"/><circle cx="11.5" cy="13" r="1.5" fill="#f0e2b0"/><circle cx="20.5" cy="13" r="1.5" fill="#f0e2b0"/><path class="s" d="M10 19c3 4 9 4 12 0"/>';
+ICG.sun='<circle class="a" cx="16" cy="16" r="6"/><path class="s" d="M16 3v4M16 25v4M3 16h4M25 16h4M7 7l3 3M22 22l3 3M25 7l-3 3M10 22l-3 3"/>';
+ICG.people='<circle class="a" cx="11" cy="10" r="4"/><path class="a" d="M3 27c0-7 4-10 8-10s8 3 8 10Z"/><circle class="a" cx="22" cy="12" r="3.2"/><path class="a" d="M20 27c0-5 1-8 4-8s5 3 5 8Z"/>';
+ICG.coin='<circle class="a" cx="16" cy="16" r="12"/><circle class="s" cx="16" cy="16" r="8"/><path class="s" d="M16 11v10M13 14h6M13 18h6"/>';
+ICG.skull='<path class="a" d="M6 14c0-6 4-10 10-10s10 4 10 10c0 3-2 5-4 6v6H10v-6c-2-1-4-3-4-6Z"/><circle cx="12" cy="14" r="2.4" fill="#2b2118"/><circle cx="20" cy="14" r="2.4" fill="#2b2118"/>';
+ICG.swap='<path class="s" d="M5 11h20M20 6l5 5-5 5M27 21H7M12 16l-5 5 5 5"/>';
 const ICMAP={select:'cursor',pan:'hand',demolish:'hammer',d1:'house',d2:'wheat',d3:'stall',d4:'tree',d5:'sheep',d6:'houses',nocut:'treeno',cutok:'axe',undistrict:'x',road:'road',
 wood:'axe',quarry:'rocks',forester:'tree',mine:'pick',granary:'silo',mill:'windmill',
 potter:'pot',claypit:'pot',glassworks:'glass',carpenter:'hammer',sawmill:'saw',shipyard:'ship',apiary:'hive',chandler:'candle',soapery:'soap',fullery:'tub',cooper:'barrel',wheelwright:'wheel',mason:'bricks',brickworks:'bricks',limekiln:'flame',saltworks:'salt',butcher:'meat',smokehouse:'smoke',dairy:'cheese',brewery:'mug',winery:'barrel',tannery:'hide',cobbler:'shoe',smithy:'anvil',bakery:'loaf',sheepfold:'sheep',charcoal:'flame',smelter:'flame',retting:'wheat',ropewalk:'rope',dyehouse:'drop',weaver:'cloth',tailor:'needle',fisher:'fish',hunter:'bow',mercery:'cloth',
@@ -2021,6 +2029,9 @@ store:'chest',well:'well',dowse:'dowse',school:'book',infirmary:'cross',surgeon:
 chapel:'chapel',church:'church',parish:'church',abbey:'abbey',cathedral:'cathedral',plaza:'fountain',flowers:'flowers',statue:'statue',swing:'swing',washhouse:'tub',games:'dice',carousel:'carousel',
 watchtower:'tower',barracks:'swords',armory:'shield',bowyer:'bow',stable:'horseshoe'};
 const ICTINT={tools:'#b9c4cf',zone:'#d6ad4e',prod:'#8fbf6a',shop:'#d9a05b',serv:'#6fb0d6',sacred:'#d8cdf0',deco:'#e49ac0',fun:'#f0c05a',def:'#c9694f'};
+// v113: la barra delle risorse in alto: un disegno per ogni voce
+const CHIPIC={rWood:['log','#9a6a37'],rStone:['rocks','#9c9c94'],rIron:['ingot','#7b8089'],rPlanks:['bricks','#d2b45a'],rGrain:['wheat','#d6b24e'],rFood:['loaf','#7fae4e'],rFire:['flame','#d9773f'],rPop:['people','#e3b84a'],rSick:['skull','#a8c07a'],rFaith:['chapel','#d8cdf0'],rWell:['smile','#f0c05a'],rJobs:['hammer','#d9a05b'],rCoins:['coin','#d6ad4e'],rBarter:['swap','#e0773f'],rDay:['sun','#f0c05a']};
+for(const id in CHIPIC){const b=$(id),chip=b&&b.parentNode;if(!chip||!chip.insertBefore)continue;const [g,col]=CHIPIC[id];const d=document.createElement('span');d.innerHTML=`<svg class="ic" viewBox="0 0 32 32" aria-hidden="true" style="--ic:${col}">${ICG[g]}</svg>`;const sv=d.firstChild;if(sv)chip.insertBefore(sv,chip.firstChild);}
 function toolIcon(t,cat){const g=ICG[ICMAP[t.id]]||ICG.house;const col=t.col!==undefined?'#'+t.col.toString(16).padStart(6,'0'):ICTINT[cat]||ICTINT.shop;
   return `<svg class="ic" viewBox="0 0 32 32" aria-hidden="true" style="--ic:${col}">${g}</svg>`;}
 const catBtns={};
@@ -3028,11 +3039,26 @@ function popFood(st){
   h+=`<p style="opacity:.75;font-size:12px">La farina diventa pane al forno. Le conserve (carne e pesce sotto sale) durano a lungo. Il cibo nelle case è la dispensa delle famiglie (${c.nh} case).</p>`;
   return h;
 }
+// v113: scheda Risorse: tutte le scorte dei Magazzini e Granai a categorie (le stesse dell'elenco di Magazzino e Granaio); le merci nuove di STKNAME compaiono da sole
+function popRes(st){
+  const S2=Sim.S;let h='';const cap=Sim.stats();
+  const seen=new Set();
+  for(const [n,ks] of STK_GROUPS){
+    const rows=ks.filter(k=>STKNAME[k]&&((S2.stock[k]||0)>0||['wood','stone','iron','planks','clay','bricks','bars'].includes(k)));
+    if(!rows.length)continue;let tot=0;let body='';
+    for(const k of rows){seen.add(k);const v=Math.floor(S2.stock[k]||0);tot+=v;body+=popRow(`<span style="opacity:${v?1:.45}">${STKNAME[k]}</span>`,`<span style="opacity:${v?1:.45}">${v}</span>`);}
+    h+=`<h4>${n} · ${tot}</h4>`+body;
+  }
+  const rest=Object.keys(S2.stock).filter(k=>!seen.has(k)&&STKNAME[k]&&!STK_GROUPS.some(g=>g[1].includes(k))&&(S2.stock[k]||0)>0);
+  if(rest.length){h+='<h4>Altro</h4>';for(const k of rest)h+=popRow(STKNAME[k],Math.floor(S2.stock[k]));}
+  h+=`<p style="opacity:.75;font-size:12px">Sono le scorte nei Magazzini e nei Granai. Il cibo nelle case si vede nella scheda Cibo.</p>`;
+  return h;
+}
 function renderPop(st){
   if(!popOpen)return;
   st=st||Sim.stats();
   document.querySelectorAll('#pop .popTabs .btn').forEach(b=>b.classList.toggle('on',b.dataset.tab===popTab));
-  const h=popTab==='joy'?popJoy(st):popTab==='food'?popFood(st):popPeople(st);
+  const h=popTab==='joy'?popJoy(st):popTab==='food'?popFood(st):popTab==='res'?popRes(st):popPeople(st);
   if(h===popHtml)return;
   // conserva la posizione di scorrimento quando il contenuto si aggiorna
   const box=$('popBox'),body=$('popBody'),ql=e=>e.querySelector?e.querySelector('.popList'):null,bs=box.scrollTop,ol=ql(body),ls=ol?ol.scrollTop:0;
@@ -3050,7 +3076,7 @@ $('pop').addEventListener('click',ev=>{
 $('popClose').addEventListener('click',closePop);
 // Esc chiude prima la scheda dell'abitante, se aperta (capture: gira prima dell'altro gestore)
 addEventListener('keydown',ev=>{if(ev.key==='Escape'&&popOpen&&$('card').hidden)closePop();},true);
-for(const [id,tab] of [['chipPop','pop'],['chipJoy','joy'],['chipFood','food']]){
+for(const [id,tab] of [['chipPop','pop'],['chipJoy','joy'],['chipFood','food'],['chipRes','res']]){
   const el=$(id);
   el.addEventListener('click',()=>openPop(tab));
   el.addEventListener('keydown',ev=>{if(ev.key==='Enter'||ev.key===' '){ev.preventDefault();ev.stopPropagation();openPop(tab);}});

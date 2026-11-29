@@ -123,3 +123,5 @@ Le botteghe che trasformano materie prime hanno una dispensa (`b.sup`): l'addett
 - Editti `banalities` (canone di mulino e forno: `banalityFee`, `BANAL_FEE`, `BANAL_JOY`) e `court` (multe e gogna: `courtFines`, `COURT_FINE`, `COURT_UNEASE`), con `govDayTick` chiamato da `taxDayTick`; effetti sulla contentezza in `joyOf`. Test: `tests/governo.js`.
 
 Menu di costruzione (v112): `TOOLS` (voci), `CATS` (categorie, con `subs` per le sottocategorie, es. Botteghe), `CATOF/SUBOF`, disegni `ICG`/`ICMAP`/`toolIcon` in `render.js`; CSS `.ic` e `#subs` in `head.html`. Voce nuova = `TOOLS` + categoria in `CATS` + disegno in `ICMAP`.
+
+Barra delle risorse (v118): gruppi `.rg` in `head.html` (id dei contatori invariati), disegni `CHIPIC` e scheda `popRes` (tab `res` del pannello `#pop`, aperta da `chipRes`) in `render.js`. Voce nuova nella barra = chip in un gruppo + riga in `CHIPIC` + aggiornamento in `updateHUD`; merce nuova nella scheda = `STKNAME` + `STK_GROUPS`.

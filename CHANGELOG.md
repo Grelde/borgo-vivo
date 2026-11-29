@@ -1,5 +1,11 @@
 # Changelog
 
+## v118 – 2026-11-29
+Funzione nuova: barra delle risorse a gruppi con disegni e scheda Risorse.
+- **Barra in alto:** le 15 voci di testo sono ora in quattro gruppi con un'etichetta: **Risorse** (Legno, Pietra, Ferro, Assi), **Dispensa** (Grano·Farina, Cibo, Legna case), **Popolo** (Abitanti, Malati, Fede, Felicità, Al lavoro), **Paese** (Cassa, Baratti, Giorno). Ogni voce ha un disegno (`CHIPIC` in `render.js`, stessa serie di disegni del menu di costruzione). Gli id dei contatori non cambiano.
+- **Scheda Risorse:** cliccando «Risorse ▾» si apre il pannello (nuova scheda «Risorse», accanto ad Abitanti, Felicità e Cibo) con tutte le scorte di Magazzini e Granai divise nelle stesse categorie dell'elenco di Magazzino e Granaio (Materiali, Metalli, Tessuti, Cibo, Altro). Le merci nuove aggiunte a `STKNAME`/`STK_GROUPS` compaiono da sole, senza allungare la barra.
+- Test: nuovo `tests/barra-risorse.js` (DOM vero in Chromium: gruppi, disegni, id, scheda Risorse; `--shot file.png` salva l'immagine). Non verificato nel gioco completo in un browser WebGL né su schermo stretto/tocco.
+
 ## v117 – 2026-11-29
 Funzione nuova: Maglio idraulico e Altoforno (ferro ad acqua).
 - **Maglio idraulico** (ramo Legno, titolo 6, dopo la fucina): sulla riva di lago o fiume, 1 posto. Con un addetto muove i magli ad acqua della fucina vicina (`hammerNear`): il fabbro ricava il **doppio di attrezzi** da ogni barra (10 invece di 5) o ferro (6 invece di 3).

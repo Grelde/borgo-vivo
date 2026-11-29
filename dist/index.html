@@ -32,6 +32,13 @@ body{margin:0;background:var(--ink);color:var(--parch);font:16px/1.35 var(--seri
 .stats{display:flex;flex-wrap:wrap;gap:4px 12px;padding:7px 12px}
 .chip{display:inline-flex;align-items:center;gap:5px;color:var(--parch2);font-size:14px}
 .chip[hidden]{display:none}
+.rg{display:inline-flex;align-items:center;gap:4px 12px;flex-wrap:wrap;padding-left:12px;border-left:1px solid var(--line)}
+.rg:first-child{padding-left:0;border-left:0}
+.rgh{font:700 10px/1 var(--disp);letter-spacing:.12em;text-transform:uppercase;color:var(--gold);opacity:.85;white-space:nowrap}
+.rgh.clk{cursor:pointer;border-radius:4px;padding:3px 5px;margin:-3px -5px;border:1px solid transparent}
+.rgh.clk:hover,.rgh.clk:focus-visible{border-color:var(--gold);outline:none;background:rgba(214,173,78,.1)}
+.chip .ic{width:22px;height:22px;padding:1px;border-radius:5px;background:rgba(0,0,0,.28)}
+.chip.alert .ic{border-color:var(--blood)}
 .chip b{color:var(--parch);font-variant-numeric:tabular-nums;font-weight:700;min-width:1.5ch}
 .chip.alert b{color:var(--blood)}
 .need{display:flex;justify-content:space-between;font-size:12px;opacity:.9;padding:1px 0}
@@ -267,6 +274,7 @@ body{--sb:env(safe-area-inset-bottom,0px);--sl:env(safe-area-inset-left,0px);--s
 @media (pointer:coarse),(max-width:640px){
   #top{top:calc(6px + var(--st));left:calc(8px + var(--sl));right:calc(8px + var(--sr));gap:6px}
   .brand{display:none}
+  .rg{flex:none;flex-wrap:nowrap}
   .stats{flex:1 1 100%;flex-wrap:nowrap;overflow-x:auto;gap:14px;padding:6px 10px;scrollbar-width:none;min-width:0}
   .stats::-webkit-scrollbar{display:none}
   .chip{white-space:nowrap;font-size:13px;flex:none}
@@ -360,23 +368,12 @@ body{--sb:env(safe-area-inset-bottom,0px);--sl:env(safe-area-inset-left,0px);--s
 <div id="app">
   <canvas id="cv" tabindex="0" aria-label="Mappa del borgo"></canvas>
   <div id="top">
-    <div class="panel brand">Borgo Vivo <small id="ver" title="Versione del gioco">v117</small></div>
-    <div class="panel stats">
-      <span class="chip" title="Legno nei magazzini"><i class="sw w"></i>Legno <b id="rWood">0</b></span>
-      <span class="chip" title="Pietra nei magazzini"><i class="sw s"></i>Pietra <b id="rStone">0</b></span>
-      <span class="chip" title="Ferro nei magazzini"><i class="sw" style="background:#55575c"></i>Ferro <b id="rIron">0</b></span>
-      <span class="chip" title="Assi di legno prodotte dalla falegnameria: servono a molti cantieri"><i class="sw p"></i>Assi <b id="rPlanks">0</b></span>
-      <span class="chip clk" id="chipCoins" role="button" tabindex="0" title="Cassa del paese in monete d'oro e d'argento (1 oro = 10 argento). Clicca per aprire il registro delle rotte commerciali."><i class="sw" style="background:#d6ad4e"></i>Cassa <b id="rCoins">0</b></span>
-      <span class="chip" title="Grano nei granai · farina nei mulini"><i class="sw" style="background:#d6b24e"></i>Grano·Farina <b id="rGrain">0</b></span>
-      <span class="chip clk" id="chipFood" role="button" tabindex="0" title="Pane, pesce, carne e selvaggina nei Granai (il cibo nelle case non si conta) · clicca per vedere che cibi abbiamo"><i class="sw f"></i>Cibo <b id="rFood">0</b></span>
-      <span class="chip" title="Legna da ardere nelle case · fabbisogno di tutte le case"><i class="sw w"></i>Legna case <b id="rFire">0</b></span>
-      <span class="chip clk" id="chipPop" role="button" tabindex="0" title="Abitanti / posti nelle case · clicca per i dettagli"><span>Abitanti</span> <b id="rPop">0</b></span>
-      <span class="chip" id="chipSick" title="Abitanti malati (☣ = epidemia in corso)">Malati <b id="rSick">0</b></span>
-      <span class="chip clk" id="chipFaith" role="button" tabindex="0" hidden title="Fede degli abitanti e Favori della Curia. Più Fede e più edifici sacri: più Favori. Si spendono nel ramo «Chiesa e Curia» dell'albero. Clicca per aprirlo.">Fede <b id="rFaith">0</b></span>
-      <span class="chip clk" id="chipJoy" role="button" tabindex="0" title="Felicità media degli abitanti: cibo, casa, acqua e chiesa (dal livello 2). Chi resta molto infelice se ne va. Clicca per i dettagli.">Felicità <b id="rWell">0</b></span>
-      <span class="chip" title="Abitanti con un mestiere fuori casa / posti disponibili">Al lavoro <b id="rJobs">0</b></span>
-      <span class="chip" title="Scambi conclusi al mercato">Baratti <b id="rBarter">0</b></span>
-      <span class="chip" title="Un'annata dura quattro stagioni (24 giorni). Gli abitanti invecchiano di un anno ogni 2,4 giorni: in un'annata passano 10 anni di vita.">Giorno <b id="rDay">1</b></span>
+    <div class="panel brand">Borgo Vivo <small id="ver" title="Versione del gioco">v118</small></div>
+        <div class="panel stats">
+      <div class="rg" ><span class="rgh clk" id="chipRes" role="button" tabindex="0" title="Materiali e scorte: clicca per la scheda Risorse (materiali, metalli, tessuti, cibo)">Risorse ▾</span><span class="chip" title="Legno nei magazzini">Legno <b id="rWood">0</b></span><span class="chip" title="Pietra nei magazzini">Pietra <b id="rStone">0</b></span><span class="chip" title="Ferro nei magazzini">Ferro <b id="rIron">0</b></span><span class="chip" title="Assi di legno prodotte dalla falegnameria: servono a molti cantieri">Assi <b id="rPlanks">0</b></span></div>
+      <div class="rg" ><span class=rgh>Dispensa</span><span class="chip" title="Grano nei granai · farina nei mulini">Grano·Farina <b id="rGrain">0</b></span><span class="chip clk" id="chipFood" role="button" tabindex="0" title="Pane, pesce, carne e selvaggina nei Granai (il cibo nelle case non si conta) · clicca per vedere che cibi abbiamo">Cibo <b id="rFood">0</b></span><span class="chip" title="Legna da ardere nelle case · fabbisogno di tutte le case">Legna case <b id="rFire">0</b></span></div>
+      <div class="rg" ><span class=rgh>Popolo</span><span class="chip clk" id="chipPop" role="button" tabindex="0" title="Abitanti / posti nelle case · clicca per i dettagli"><span>Abitanti</span> <b id="rPop">0</b></span><span class="chip" id="chipSick" title="Abitanti malati (☣ = epidemia in corso)">Malati <b id="rSick">0</b></span><span class="chip clk" id="chipFaith" role="button" tabindex="0" hidden title="Fede degli abitanti e Favori della Curia. Più Fede e più edifici sacri: più Favori. Si spendono nel ramo «Chiesa e Curia» dell'albero. Clicca per aprirlo.">Fede <b id="rFaith">0</b></span><span class="chip clk" id="chipJoy" role="button" tabindex="0" title="Felicità media degli abitanti: cibo, casa, acqua e chiesa (dal livello 2). Chi resta molto infelice se ne va. Clicca per i dettagli.">Felicità <b id="rWell">0</b></span><span class="chip" title="Abitanti con un mestiere fuori casa / posti disponibili">Al lavoro <b id="rJobs">0</b></span></div>
+      <div class="rg" ><span class=rgh>Paese</span><span class="chip clk" id="chipCoins" role="button" tabindex="0" title="Cassa del paese in monete d'oro e d'argento (1 oro = 10 argento). Clicca per aprire il registro delle rotte commerciali.">Cassa <b id="rCoins">0</b></span><span class="chip" title="Scambi conclusi al mercato">Baratti <b id="rBarter">0</b></span><span class="chip" title="Un'annata dura quattro stagioni (24 giorni). Gli abitanti invecchiano di un anno ogni 2,4 giorni: in un'annata passano 10 anni di vita.">Giorno <b id="rDay">1</b></span></div>
     </div>
     <div class="panel speed" id="speed">
       <button class="btn sm" data-s="0">Pausa</button>
@@ -409,7 +406,7 @@ body{--sb:env(safe-area-inset-bottom,0px);--sl:env(safe-area-inset-left,0px);--s
     <div class="cardBox"><div id="cardBody"></div><div class="acts"><button class="btn" id="cardHome" type="button">Vai alla casa</button><button class="btn" id="cardClose" type="button">Chiudi</button></div></div>
   </div>
   <div id="pop" hidden role="dialog" aria-label="Dettagli popolazione">
-    <div class="cardBox" id="popBox"><h2>Il Borgo e la sua gente</h2><div class="popTabs"><button class="btn" type="button" data-tab="pop">Abitanti</button><button class="btn" type="button" data-tab="joy">Felicità</button><button class="btn" type="button" data-tab="food">Cibo</button></div><div id="popBody"></div><div class="acts"><button class="btn" id="popClose" type="button">Chiudi</button></div></div>
+    <div class="cardBox" id="popBox"><h2>Il Borgo e la sua gente</h2><div class="popTabs"><button class="btn" type="button" data-tab="pop">Abitanti</button><button class="btn" type="button" data-tab="joy">Felicità</button><button class="btn" type="button" data-tab="food">Cibo</button><button class="btn" type="button" data-tab="res">Risorse</button></div><div id="popBody"></div><div class="acts"><button class="btn" id="popClose" type="button">Chiudi</button></div></div>
   </div>
   <div id="layers" class="panel" hidden aria-label="Layer della mappa">
     <h3>Layer della mappa</h3>
@@ -7153,6 +7150,14 @@ windmill:'<path class="a" d="M12 28 14 14h4l2 14Z"/><path class="s" d="M16 14 6 
 silo:'<path class="a" d="M8 28V12c0-5 16-5 16 0v16Z"/><path class="s" d="M8 17h16M8 22h16"/>',
 cursor:'<path class="a" d="M8 4 8 24 13 19 17 28 20 27 16 18 23 18Z"/>',
 hand:'<path class="a" d="M10 16V8h3v7V5h3v9V6h3v9V9h3v13l-4 5h-7l-5-8Z"/>'};
+ICG.log='<ellipse class="a" cx="16" cy="9" rx="10" ry="4"/><path class="a" d="M6 9v12c0 2 4.5 4 10 4s10-2 10-4V9"/><path class="s" d="M12 9c1-1 7-1 8 0"/>';
+ICG.ingot='<path class="a" d="M3 22 8 10h16l5 12Z"/><path class="s" d="M8 10l-2 12M24 10l2 12"/>';
+ICG.smile='<circle class="a" cx="16" cy="16" r="12"/><circle cx="11.5" cy="13" r="1.5" fill="#f0e2b0"/><circle cx="20.5" cy="13" r="1.5" fill="#f0e2b0"/><path class="s" d="M10 19c3 4 9 4 12 0"/>';
+ICG.sun='<circle class="a" cx="16" cy="16" r="6"/><path class="s" d="M16 3v4M16 25v4M3 16h4M25 16h4M7 7l3 3M22 22l3 3M25 7l-3 3M10 22l-3 3"/>';
+ICG.people='<circle class="a" cx="11" cy="10" r="4"/><path class="a" d="M3 27c0-7 4-10 8-10s8 3 8 10Z"/><circle class="a" cx="22" cy="12" r="3.2"/><path class="a" d="M20 27c0-5 1-8 4-8s5 3 5 8Z"/>';
+ICG.coin='<circle class="a" cx="16" cy="16" r="12"/><circle class="s" cx="16" cy="16" r="8"/><path class="s" d="M16 11v10M13 14h6M13 18h6"/>';
+ICG.skull='<path class="a" d="M6 14c0-6 4-10 10-10s10 4 10 10c0 3-2 5-4 6v6H10v-6c-2-1-4-3-4-6Z"/><circle cx="12" cy="14" r="2.4" fill="#2b2118"/><circle cx="20" cy="14" r="2.4" fill="#2b2118"/>';
+ICG.swap='<path class="s" d="M5 11h20M20 6l5 5-5 5M27 21H7M12 16l-5 5 5 5"/>';
 const ICMAP={select:'cursor',pan:'hand',demolish:'hammer',d1:'house',d2:'wheat',d3:'stall',d4:'tree',d5:'sheep',d6:'houses',nocut:'treeno',cutok:'axe',undistrict:'x',road:'road',
 wood:'axe',quarry:'rocks',forester:'tree',mine:'pick',granary:'silo',mill:'windmill',
 potter:'pot',claypit:'pot',glassworks:'glass',carpenter:'hammer',sawmill:'saw',shipyard:'ship',apiary:'hive',chandler:'candle',soapery:'soap',fullery:'tub',cooper:'barrel',wheelwright:'wheel',mason:'bricks',brickworks:'bricks',limekiln:'flame',saltworks:'salt',butcher:'meat',smokehouse:'smoke',dairy:'cheese',brewery:'mug',winery:'barrel',tannery:'hide',cobbler:'shoe',smithy:'anvil',bakery:'loaf',sheepfold:'sheep',charcoal:'flame',smelter:'flame',retting:'wheat',ropewalk:'rope',dyehouse:'drop',weaver:'cloth',tailor:'needle',fisher:'fish',hunter:'bow',mercery:'cloth',
@@ -7160,6 +7165,9 @@ store:'chest',well:'well',dowse:'dowse',school:'book',infirmary:'cross',surgeon:
 chapel:'chapel',church:'church',parish:'church',abbey:'abbey',cathedral:'cathedral',plaza:'fountain',flowers:'flowers',statue:'statue',swing:'swing',washhouse:'tub',games:'dice',carousel:'carousel',
 watchtower:'tower',barracks:'swords',armory:'shield',bowyer:'bow',stable:'horseshoe'};
 const ICTINT={tools:'#b9c4cf',zone:'#d6ad4e',prod:'#8fbf6a',shop:'#d9a05b',serv:'#6fb0d6',sacred:'#d8cdf0',deco:'#e49ac0',fun:'#f0c05a',def:'#c9694f'};
+// v113: la barra delle risorse in alto: un disegno per ogni voce
+const CHIPIC={rWood:['log','#9a6a37'],rStone:['rocks','#9c9c94'],rIron:['ingot','#7b8089'],rPlanks:['bricks','#d2b45a'],rGrain:['wheat','#d6b24e'],rFood:['loaf','#7fae4e'],rFire:['flame','#d9773f'],rPop:['people','#e3b84a'],rSick:['skull','#a8c07a'],rFaith:['chapel','#d8cdf0'],rWell:['smile','#f0c05a'],rJobs:['hammer','#d9a05b'],rCoins:['coin','#d6ad4e'],rBarter:['swap','#e0773f'],rDay:['sun','#f0c05a']};
+for(const id in CHIPIC){const b=$(id),chip=b&&b.parentNode;if(!chip||!chip.insertBefore)continue;const [g,col]=CHIPIC[id];const d=document.createElement('span');d.innerHTML=`<svg class="ic" viewBox="0 0 32 32" aria-hidden="true" style="--ic:${col}">${ICG[g]}</svg>`;const sv=d.firstChild;if(sv)chip.insertBefore(sv,chip.firstChild);}
 function toolIcon(t,cat){const g=ICG[ICMAP[t.id]]||ICG.house;const col=t.col!==undefined?'#'+t.col.toString(16).padStart(6,'0'):ICTINT[cat]||ICTINT.shop;
   return `<svg class="ic" viewBox="0 0 32 32" aria-hidden="true" style="--ic:${col}">${g}</svg>`;}
 const catBtns={};
@@ -8167,11 +8175,26 @@ function popFood(st){
   h+=`<p style="opacity:.75;font-size:12px">La farina diventa pane al forno. Le conserve (carne e pesce sotto sale) durano a lungo. Il cibo nelle case è la dispensa delle famiglie (${c.nh} case).</p>`;
   return h;
 }
+// v113: scheda Risorse: tutte le scorte dei Magazzini e Granai a categorie (le stesse dell'elenco di Magazzino e Granaio); le merci nuove di STKNAME compaiono da sole
+function popRes(st){
+  const S2=Sim.S;let h='';const cap=Sim.stats();
+  const seen=new Set();
+  for(const [n,ks] of STK_GROUPS){
+    const rows=ks.filter(k=>STKNAME[k]&&((S2.stock[k]||0)>0||['wood','stone','iron','planks','clay','bricks','bars'].includes(k)));
+    if(!rows.length)continue;let tot=0;let body='';
+    for(const k of rows){seen.add(k);const v=Math.floor(S2.stock[k]||0);tot+=v;body+=popRow(`<span style="opacity:${v?1:.45}">${STKNAME[k]}</span>`,`<span style="opacity:${v?1:.45}">${v}</span>`);}
+    h+=`<h4>${n} · ${tot}</h4>`+body;
+  }
+  const rest=Object.keys(S2.stock).filter(k=>!seen.has(k)&&STKNAME[k]&&!STK_GROUPS.some(g=>g[1].includes(k))&&(S2.stock[k]||0)>0);
+  if(rest.length){h+='<h4>Altro</h4>';for(const k of rest)h+=popRow(STKNAME[k],Math.floor(S2.stock[k]));}
+  h+=`<p style="opacity:.75;font-size:12px">Sono le scorte nei Magazzini e nei Granai. Il cibo nelle case si vede nella scheda Cibo.</p>`;
+  return h;
+}
 function renderPop(st){
   if(!popOpen)return;
   st=st||Sim.stats();
   document.querySelectorAll('#pop .popTabs .btn').forEach(b=>b.classList.toggle('on',b.dataset.tab===popTab));
-  const h=popTab==='joy'?popJoy(st):popTab==='food'?popFood(st):popPeople(st);
+  const h=popTab==='joy'?popJoy(st):popTab==='food'?popFood(st):popTab==='res'?popRes(st):popPeople(st);
   if(h===popHtml)return;
   // conserva la posizione di scorrimento quando il contenuto si aggiorna
   const box=$('popBox'),body=$('popBody'),ql=e=>e.querySelector?e.querySelector('.popList'):null,bs=box.scrollTop,ol=ql(body),ls=ol?ol.scrollTop:0;
@@ -8189,7 +8212,7 @@ $('pop').addEventListener('click',ev=>{
 $('popClose').addEventListener('click',closePop);
 // Esc chiude prima la scheda dell'abitante, se aperta (capture: gira prima dell'altro gestore)
 addEventListener('keydown',ev=>{if(ev.key==='Escape'&&popOpen&&$('card').hidden)closePop();},true);
-for(const [id,tab] of [['chipPop','pop'],['chipJoy','joy'],['chipFood','food']]){
+for(const [id,tab] of [['chipPop','pop'],['chipJoy','joy'],['chipFood','food'],['chipRes','res']]){
   const el=$(id);
   el.addEventListener('click',()=>openPop(tab));
   el.addEventListener('keydown',ev=>{if(ev.key==='Enter'||ev.key===' '){ev.preventDefault();ev.stopPropagation();openPop(tab);}});
