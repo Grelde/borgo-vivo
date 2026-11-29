@@ -11,16 +11,22 @@ const popRow=cut("const popRow=","\n");
 const tog=cut("{const closeRg=","function toolIcon");
 const icons=icons0.replace(tog,'');
 const css=head.slice(head.indexOf('<style>')+7,head.indexOf('</style>'));
-const bar=head.slice(head.indexOf('<div class="panel stats">'),head.indexOf('<div class="panel speed"'));
+const bar=head.slice(head.indexOf('<div class="panel stats"'),head.indexOf('<div class="panel speed"'));
 let fails=0;const ok=(c,m)=>{console.log((c?'  ok ':'  ERRORE ')+m);if(!c)fails++;};
 (async()=>{
   const br=await chromium.launch(),pg=await br.newPage({viewport:{width:1500,height:140}});const errs=[];pg.on('pageerror',e=>errs.push(String(e)));
-  await pg.setContent(`<style>${css}</style><body style="background:#2b2118"><div id="top" style="position:static">${bar}</div></body>`);
+  const html=`<style>${css}</style><body style="background:#2b2118"><div id="top" style="position:static">${bar}</div></body>`;
+  await pg.route('http://t.test/**',r=>r.fulfill({body:html,contentType:'text/html; charset=utf-8'}));   // un indirizzo vero, così localStorage funziona
+  await pg.goto('http://t.test/');
   const r=await pg.evaluate(({icons,stk,res,popRow,tog})=>{
     const $=id=>document.getElementById(id);
-    new Function('$',icons.replace(/function toolIcon[\s\S]*$/,''))($);
-    new Function(tog)();
+    new Function('$',icons.replace(/function toolIcon[\s\S]*$/,'')+';'+tog)($);
     const out={};
+    const ids0=['rWood','rStone','rIron','rPlanks','rGrain','rFood','rFire','rPop','rSick','rFaith','rWell','rJobs','rCoins','rBarter','rDay'];
+    out.withText=ids0.filter(i=>/[A-Za-zÀ-ÿ]{3,}/.test($(i).parentNode.textContent.replace(/Tutte le scorte/,''))&&false);
+    out.noTitle=ids0.filter(i=>!($(i).parentNode.getAttribute('title')||'').length);
+    out.title=$('rWood').parentNode.getAttribute('title')+'|'+$('rIron').parentNode.getAttribute('aria-label');
+    out.pinned0=ids0.filter(i=>$(i).parentNode.parentNode.classList.contains('rg'));
     const g0=document.querySelector('.rg'),h0=g0.querySelector('.rgh'),x0=g0.querySelector('.rgx');
     out.h0=document.querySelector('.stats').getBoundingClientRect().height;
     out.hidden=getComputedStyle(x0).display;
@@ -53,6 +59,20 @@ let fails=0;const ok=(c,m)=>{console.log((c?'  ok ':'  ERRORE ')+m);if(!c)fails+
   ok(r.outside===0,'un clic fuori chiude');
   ok(r.esc===0,'Esc chiude');
   ok(r.h0<70,'la barra sta su una riga ('+Math.round(r.h0)+' px di altezza a 1500 px di larghezza)');
+  ok(r.noTitle.length===0&&/Legno/.test(r.title)&&/Ferro/.test(r.title),'niente nome scritto: ogni risorsa ha il nome nel suggerimento ('+r.title+')');
+  ok(r.pinned0.join()==='rWood,rStone,rFood,rPop,rSick,rWell,rCoins,rDay','di base restano in barra le voci principali: '+r.pinned0.join());
+  const labels=await pg.evaluate(()=>[...document.querySelectorAll('.rg .chip:not([data-nopin])')].map(c=>c.textContent.replace(/\s+/g,'')).join(','));
+  ok(!/[A-Za-z]{3,}/.test(labels),'le voci mostrano solo il numero (nessun nome scritto): '+labels);
+  // scelta dell'utente: modalità ⚙, clic su una risorsa nel menu la fissa alla barra; resta dopo il ricaricamento
+  await pg.evaluate(()=>{try{localStorage.clear();}catch(e){}});await pg.reload();
+  await pg.evaluate(({icons,tog})=>{const $=id=>document.getElementById(id);new Function('$',icons.replace(/function toolIcon[\s\S]*$/,'')+';'+tog)($);},{icons,tog});
+  const st=async()=>pg.evaluate(()=>({pin:['rIron','rWood'].map(i=>document.getElementById(i).parentNode.parentNode.classList.contains('rg')),edit:document.querySelector('.stats').classList.contains('edit'),hint:document.getElementById('rgHint').hidden,saved:localStorage.getItem('bv_pins')}));
+  await pg.click('#rgEdit');let a=await st();ok(a.edit&&!a.hint,'⚙ apre la modalità di scelta (con il suggerimento)');
+  await pg.click('#rIron');a=await st();ok(a.pin[0]===true&&/rIron/.test(a.saved||''),'clic su Ferro: ora sta in barra e la scelta è salvata');
+  await pg.click('#rWood');a=await st();ok(a.pin[1]===false,'clic su Legno: va nel menu del gruppo');
+  await pg.click('#rgEdit');a=await st();ok(!a.edit,'⚙ chiude la modalità');
+  await pg.reload();await pg.evaluate(({icons,tog})=>{const $=id=>document.getElementById(id);new Function('$',icons.replace(/function toolIcon[\s\S]*$/,'')+';'+tog)($);},{icons,tog});
+  a=await st();ok(a.pin[0]===true&&a.pin[1]===false,'dopo il ricaricamento la scelta è ricordata');
   ok(errs.length===0,'nessun errore nella pagina '+errs.join(';'));
   const i=process.argv.indexOf('--shot');if(i>0){await pg.screenshot({path:process.argv[i+1]});console.log('immagine salvata');}
   await br.close();console.log(fails?'FALLITO: '+fails:'BARRA_RISORSE_OK');process.exit(fails?1:0);

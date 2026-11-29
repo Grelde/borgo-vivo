@@ -1,5 +1,12 @@
 # Changelog
 
+## v148 – 2026-11-29
+Ritocco dell'interfaccia: barra delle risorse personalizzabile e solo con disegni.
+- **Niente nomi scritti:** ogni risorsa mostra solo il disegno e il numero; il nome (con la spiegazione) compare passando il mouse sopra, ed è anche il nome accessibile per i lettori di schermo.
+- **Sceglie l'utente:** il pulsante ⚙ in fondo alla barra apre la modalità di scelta: tutte le risorse dei gruppi sono visibili e un clic su una risorsa la fissa alla barra (contorno dorato) o la sposta nel menu a tendina del gruppo (▾). Un secondo clic su ⚙ chiude. La scelta si ricorda (`localStorage` `bv_pins`) e si può cambiare quando si vuole; di base restano in barra Legno, Pietra, Cibo, Abitanti, Malati, Felicità, Cassa, Giorno.
+- Le botteghe nuove dei menu (maniscalco) sono messe nella sottocategoria Metalli e hanno il loro disegno.
+- Test: `tests/barra-risorse.js` verifica nomi solo nel suggerimento, scelta con ⚙, salvataggio e ripristino dopo il ricaricamento (DOM vero in Chromium). Non verificato nel gioco completo in un browser WebGL né su schermo stretto/tocco.
+
 ## v147 – 2026-11-29
 Funzione nuova: presidio di un lato (controllo diretto dei guerrieri della Caserma).
 - **Scelta del lato:** nella scheda di ogni Caserma, «Presidio»: Centro (come prima), Nord, Est, Sud o Ovest (`b.post`). Si può cambiare in ogni momento; più Caserme possono presidiare lati diversi.
