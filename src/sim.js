@@ -2861,9 +2861,10 @@ function trySpawnHouse(){
       let crop=wood?'wood':veg<eggs?'veg':eggs<veg?'eggs':(hash(cd.x,cd.y)<.5?'veg':'eggs');
       // attività secondaria (indipendente dal giardino): pesca vicino all'acqua, caccia vicino a un bosco tranquillo; altrimenti nessuna
       const r=hash(cd.x*5,cd.y*3),r2=hash(cd.x*13,cd.y*5);let side='none';
-      if(fishOK(cd.x,cd.y))side='fish';
+      if(wood){/* v173: la casa della legna ha solo la sua specializzazione (nessuna pesca/caccia/bacche) */}
+      else if(fishOK(cd.x,cd.y))side='fish';
       else if(huntOK(cd.x,cd.y)&&r<0.7)side='hunt';
-      else if(!wood&&r2<0.3&&berrySpot(cd.dr,36)>=0)side='berry'; // v122: circa il 30% delle altre case si specializza nella raccolta di bacche (se ci sono cespugli vicini)
+      else if(r2<0.3&&berrySpot(cd.dr,36)>=0)side='berry'; // v122: circa il 30% delle altre case si specializza nella raccolta di bacche (se ci sono cespugli vicini)
       // circa il 35% dei giardini di cibo è "puro": non diventa mai allevamento né bottega (il giardino della legna è già fisso)
       const pt=(nh-nw+1)*0.35;
       const pure=!wood&&(np<pt-0.5||(np<pt+0.5&&hash(cd.x*3,cd.y*7)<0.5));

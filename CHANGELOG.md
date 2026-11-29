@@ -11,6 +11,7 @@ Magazzino e Granaio ripensati: non più 45 righe di casella e numero.
 - Test: `tests/magazzino-gruppi.js`; adattati `barra-risorse` e `pannelli`.
 - Non verificato in un browser con WebGL (solo Chromium headless sul pannello).
 - Ritocco scheda casa: il giardino di una casa specializzata in pesca/caccia/bacche è descritto come tale (non più «legna da ardere») e non diventa bottega.
+- Correzione: una casa con giardino della legna non ha più anche pesca/caccia/bacche (le due specializzazioni sono esclusive); per i vecchi salvataggi vince la legna anche nella grafica.
 
 ## v171 – 2026-11-29
 Libro del Borgo: guida in gioco con ricerca («come si fanno le conserve?»).

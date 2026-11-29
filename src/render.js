@@ -571,7 +571,7 @@ function shopProps(g,b){
   }
 }
 // v122: giardino di specializzazione (pesca, caccia, bacche): al posto del disegno generico (aiuole, galline, legna...) si vede solo l'attività
-const specOf=b=>(!b.dens&&(b.side==='fish'||b.side==='hunt'||b.side==='berry'))?b.side:null;
+const specOf=b=>(!b.dens&&b.crop!=='wood'&&(b.side==='fish'||b.side==='hunt'||b.side==='berry'))?b.side:null;
 function specBlock(g,b,kind){
   const a=new THREE.Group();a.position.set(-.1,0,-.45);a.scale.setScalar(1);sideProps(a,b,kind);g.add(a);
   const c2=new THREE.Group();c2.position.set(.15,0,.5);c2.rotation.y=Math.PI;c2.scale.setScalar(.85);sideProps(c2,b,kind);g.add(c2);
