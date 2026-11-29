@@ -1,5 +1,10 @@
 # Changelog
 
+## v119 – 2026-11-29
+Cambio di regole: le monete si conservano solo nel Centro Cittadino.
+- Vale solo la cassa del Centro (`S.coins`): la scheda della casa non mostra più la «Cassa della famiglia» e la scheda degli esattori non mostra più la «borsa». Gli stipendi continuano a passare dalle famiglie (pagano cibo e tasse), ma quelle somme non sono monete del borgo.
+- Non cambiano formule né salvataggi.
+
 ## v118 – 2026-11-29
 Funzione nuova: barra delle risorse a gruppi con disegni e scheda Risorse.
 - **Barra in alto:** le 15 voci di testo sono ora in quattro gruppi con un'etichetta: **Risorse** (Legno, Pietra, Ferro, Assi), **Dispensa** (Grano·Farina, Cibo, Legna case), **Popolo** (Abitanti, Malati, Fede, Felicità, Al lavoro), **Paese** (Cassa, Baratti, Giorno). Ogni voce ha un disegno (`CHIPIC` in `render.js`, stessa serie di disegni del menu di costruzione). Gli id dei contatori non cambiano.

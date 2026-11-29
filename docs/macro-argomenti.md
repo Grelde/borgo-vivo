@@ -1,4 +1,4 @@
-# Borgo Vivo — macro argomenti (stato a v99)
+# Borgo Vivo — macro argomenti (stato a v119)
 
 Prototipo: city builder medievale, un solo file HTML (Three.js). Sorgente di riferimento: il repository GitHub `Grelde/borgo-vivo` (`src/`, build con `./build.sh`, gioco in `index.html`). I documenti `claude/borgo-vivo-v*.html` nel Progetto sono solo istantanee. La v21 unisce la linea "popolazione" (malattie, eredità, editti, scheda, legna per casa) con la linea "giardini puri" (35% di giardini che non diventano mai allevamento/bottega; solo le case col giardino della legna la raccolgono, le altre la comprano al mercato).
 
@@ -125,3 +125,6 @@ Le botteghe che trasformano materie prime hanno una dispensa (`b.sup`): l'addett
 Menu di costruzione (v112): `TOOLS` (voci), `CATS` (categorie, con `subs` per le sottocategorie, es. Botteghe), `CATOF/SUBOF`, disegni `ICG`/`ICMAP`/`toolIcon` in `render.js`; CSS `.ic` e `#subs` in `head.html`. Voce nuova = `TOOLS` + categoria in `CATS` + disegno in `ICMAP`.
 
 Barra delle risorse (v118): gruppi `.rg` in `head.html` (id dei contatori invariati), disegni `CHIPIC` e scheda `popRes` (tab `res` del pannello `#pop`, aperta da `chipRes`) in `render.js`. Voce nuova nella barra = chip in un gruppo + riga in `CHIPIC` + aggiornamento in `updateHUD`; merce nuova nella scheda = `STKNAME` + `STK_GROUPS`.
+
+## Monete (v119)
+Solo la cassa del Centro Cittadino conta come monete del borgo; casse delle famiglie e borse non si mostrano.

@@ -2155,7 +2155,7 @@ function refreshSel(){
   else if(b.type==='taxoffice'){
     const w=Sim.villagers().filter(v=>v.job===b.id),ts=Sim.taxStats();
     info=`Esattori: ${w.length}/${b.want} · case da visitare ora: ${ts.due}/${ts.houses} · incassato qui: ${Sim.money(b.collected|0)} (${b.visits|0} visite)`;
-    list=w.map((v,i)=>`<div>Esattore ${i+1}: ${esc(Sim.roleText(v))}${v.pouch?` · in borsa ${Sim.money(v.pouch)}`:''}</div>`).join('')
+    list=w.map((v,i)=>`<div>Esattore ${i+1}: ${esc(Sim.roleText(v))}</div>`).join('')
       +`<div>Ogni casa ha un contatore di ${Sim.TAX_WEEK} giorni. A zero l'esattore la visita, incassa la tassa (livello 1: 1 arg, livello 2: 3, livello 3: 5, livello 4: 10, livello 5: 20 a settimana) e porta il gruzzolo all'ufficio, che lo versa nella cassa del paese.</div>`
       +`<div>Tasse dovute in una settimana: ${Sim.money(ts.weekly)} · riscosse in tutto: ${Sim.money(ts.tax)} · mancate per cassa vuota: ${Sim.money(ts.short)}.</div>`
       +(w.length===0?'<div>Nessun esattore: servono abitanti liberi. Senza esattore non si pagano tasse.</div>':'');
@@ -2383,7 +2383,7 @@ function taxHtml(b){
   const tx=Sim.taxOf(b.level),left=Number.isFinite(b.taxT)?b.taxT:Sim.TAX_WEEK;
   const st=!Sim.taxActive()?'nessun ufficio delle tasse aperto':(left>0?`prossima visita dell'esattore fra ${Math.ceil(left)} giorni`:'in attesa dell\'esattore');
   const lt=b.lastTax?` · ultima: ${Sim.money(b.lastTax.pay)} su ${Sim.money(b.lastTax.due)}`:'';
-  return `<div>Cassa della famiglia: <b>${Sim.money(b.cash|0)}</b> · tassa: ${Sim.money(tx)} a settimana (${st})${lt}</div>`+((b.owed|0)>0&&Sim.wagePayer()==='town'?`<div>La cassa del paese le deve ${Sim.money(b.owed)} di stipendi: la famiglia è scontenta.</div>`:'')+(b.noUp?'<div>La famiglia non vuole migliorare la casa: la tassa sarebbe troppo alta.</div>':'');
+  return `<div>Tassa: ${Sim.money(tx)} a settimana (${st})${lt}</div>`+((b.owed|0)>0&&Sim.wagePayer()==='town'?`<div>La cassa del paese le deve ${Sim.money(b.owed)} di stipendi: la famiglia è scontenta.</div>`:'')+(b.noUp?'<div>La famiglia non vuole migliorare la casa: la tassa sarebbe troppo alta.</div>':'');
 }
 function openTrade(v){$('trade').hidden=!v;$('tradeBtn').classList.toggle('on',!!v);if(v)renderTrade(true);}
 $('tradeBtn').addEventListener('click',()=>openTrade($('trade').hidden));
