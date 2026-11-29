@@ -42,7 +42,7 @@ let fails=0;const ok=(c,m)=>{console.log((c?'  ok ':'  ERRORE ')+m);if(!c)fails+
     // scheda Risorse
     const S2={stock:{wood:12,stone:3,iron:0,planks:5,clay:0,bricks:2,bars:1,cloth:4,bread:6,meat:2,game:1,glass:2}};
     const Sim={S:S2,stats:()=>({})};
-    const f=new Function('Sim',stk+';'+popRow+';'+res+';return popRes;');
+    const f=new Function('Sim','const ICG={};'+stk+';'+popRow+';'+res+';return popRes;');
     out.res=f(Sim)({});
     return out;
   },{icons,stk,res,popRow,tog});

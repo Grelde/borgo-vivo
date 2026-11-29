@@ -2648,48 +2648,96 @@ function refreshSel(){
 function selB(){return sel&&Sim.buildings().get(sel);}
 // v36: pannello di accettazione e massimali di Magazzino e Granaio (le righe si creano una volta per edificio, poi si aggiornano solo i numeri)
 const STKNAME={weapons:'Armi',armor:'Armature',wood:'Legno',stone:'Pietra',iron:'Ferro',planks:'Assi',tools:'Attrezzi',cloth:'Tessuto',clothes:'Abiti',rope:'Corde',charcoal:'Carbone',bars:'Barre di ferro',clay:'Argilla',bricks:'Mattoni',lime:'Calce',salt:'Sale',hides:'Pelli',leather:'Cuoio',shoes:'Scarpe',barrels:'Botti',pitch:'Pece',wax:'Cera',potash:'Potassa',pots:'Stoviglie',glass:'Vetro',horses:'Cavalli',tallow:'Sego',soap:'Sapone',oil:'Olio',manure:'Concime',alum:'Allume',tiles:'Tegole',bells:'Campane',hshoes:'Ferri da cavallo',altars:'Altari e lapidi',stakes:'Pali',beams:'Travi maestre',mortar:'Malta',slabs:'Lastre',pipes:'Condotte',ice:'Ghiaccio',nets:'Reti da pesca',sweets:'Dolci',carvings:'Sculture in pietra',stained:'Vetrate istoriate',tapestries:'Arazzi',nails:'Chiodi',baskets:'Ceste',saddles:'Selle',furs:'Pellicce',codices:'Codici miniati',clock:'Orologio',fruit:'Frutta',preserves:'Conserve di frutta',butter:'Burro',aged:'Formaggio stagionato',spirits:'Acquavite',paper:'Carta',parchment:'Pergamena',candles:'Candele',honey:'Miele',mead:'Idromele',boats:'Barche',barges:'Chiatte',carts:'Carri',cured:'Conserve',cheese:'Formaggio',beer:'Birra',wine:'Vino',grain:'Grano',flour:'Farina',bread:'Pane',fish:'Pesce',meat:'Carne'};
-// v85: l'elenco delle merci di Magazzino e Granaio è diviso in gruppi che si comprimono ed espandono (lo stato si ricorda tra una selezione e l'altra)
-const STK_GROUPS=[['Materiali da costruzione',['wood','stone','planks','clay','bricks','lime','salt']],['Metalli e armi',['iron','bars','tools','weapons','armor']],['Tessuti, pelli e corde',['cloth','clothes','rope','hides','leather','shoes']],['Cibo',['grain','flour','bread','fish','meat','game','cured','cheese','beer','wine']]];
-const stkClosed={};
+// v172: il pannello di Magazzino e Granaio ripensato: merci a riquadri con disegno (non più 70 righe di casella e numero), gruppi chiusi di base con riepilogo,
+// filtro (tutte / con scorte / accettate), azioni «tutte/nessuna» per gruppo e una sola barra di modifica (accettazione e massimale) per la merce toccata
+const STK_GROUPS=[
+['Materiali da costruzione',['wood','stone','planks','beams','stakes','clay','bricks','tiles','lime','mortar','slabs','pipes','nails']],
+['Metalli e armi',['iron','bars','tools','weapons','armor','hshoes','bells','clock']],
+['Tessuti, pelli e corde',['cloth','clothes','rope','hides','leather','shoes','furs','tapestries','saddles','nets','baskets']],
+['Cibo',['grain','flour','bread','fish','meat','game','cured','cheese','aged','butter','fruit','preserves','honey','sweets','oil','salt']],
+['Bevande',['beer','wine','spirits','mead']],
+['Vasellame e prodotti',['pots','glass','soap','candles','wax','tallow','pitch','potash','alum','manure','ice','charcoal']],
+['Carta e arte sacra',['paper','parchment','codices','stained','carvings','altars']],
+['Trasporti e animali',['horses','barrels','boats','barges','carts']]];
+ICG.planks='<rect class="a" x="3" y="6" width="26" height="5"/><rect class="a" x="3" y="13" width="26" height="5"/><rect class="a" x="3" y="20" width="26" height="5"/>';
+ICG.sack='<path class="a" d="M11 6h10l-2 4c6 3 8 9 7 15H6c-1-6 1-12 7-15Z"/><path class="s" d="M11 10h10"/>';
+ICG.roof='<path class="a" d="M3 22 16 8l13 14Z"/><path class="s" d="M8 22l8-9 8 9M12 22l4-5 4 5"/>';
+ICG.bell='<path class="a" d="M8 24c0-8 2-15 8-15s8 7 8 15Z"/><path class="s" d="M5 24h22M16 5v4"/><circle class="a" cx="16" cy="27" r="2"/>';
+ICG.nail='<path class="a" d="M10 5h12v4H10Z"/><path class="s" d="M16 9v19"/>';
+ICG.basket='<path class="a" d="M5 14h22l-3 13H8Z"/><path class="s" d="M9 14c0-8 14-8 14 0M10 19h12M9 23h14"/>';
+ICG.clock='<circle class="a" cx="16" cy="16" r="12"/><path class="s" d="M16 8v8l5 3"/>';
+ICG.net='<path class="s" d="M4 8h24M4 16h24M4 24h24M8 4v24M16 4v24M24 4v24"/>';
+ICG.ice='<path class="a" d="M16 3l11 8v10l-11 8-11-8V11Z"/><path class="s" d="M16 3v26M5 11l22 10M27 11 5 21"/>';
+ICG.pipe='<path class="a" d="M4 12h24v8H4Z"/><path class="s" d="M9 12v8M23 12v8"/>';
+ICG.apple='<path class="a" d="M16 9c-6-4-13 1-10 9 2 6 6 9 10 7 4 2 8-1 10-7 3-8-4-13-10-9Z"/><path class="s" d="M16 9c0-3 1-5 4-6"/>';
+ICG.cart='<path class="a" d="M4 8h18v11H4Z"/><circle class="a" cx="9" cy="24" r="3"/><circle class="a" cx="19" cy="24" r="3"/><path class="s" d="M22 12h6"/>';
+ICG.scroll='<path class="a" d="M7 6h18v18c0 3-3 3-5 3H9c-3 0-3-3-3-5V8"/><path class="s" d="M11 11h10M11 15h10M11 19h6"/>';
+ICG.horse='<path class="a" d="M5 25c0-9 3-14 9-16l3-4 2 4c5 1 8 5 8 10v6h-4v-5l-3-2-4 3v4h-4v-4l-3 4Z"/>';
+ICG.wax='<path class="a" d="M9 10h14l-2 16H11Z"/><path class="s" d="M9 15h14"/>';
+ICG.honey='<path class="a" d="M16 4 26 10v12L16 28 6 22V10Z"/><path class="s" d="M6 16h20M11 7l10 18"/>';
+const GOODIC={charcoal:'flame',wood:'log',stone:'rocks',planks:'planks',beams:'planks',stakes:'nail',clay:'pot',bricks:'bricks',tiles:'roof',lime:'sack',mortar:'bricks',slabs:'rocks',pipes:'pipe',nails:'nail',
+iron:'ingot',bars:'ingot',tools:'hammer',weapons:'swords',armor:'shield',hshoes:'horseshoe',bells:'bell',clock:'clock',
+cloth:'cloth',clothes:'needle',rope:'rope',hides:'hide',leather:'hide',shoes:'shoe',furs:'hide',tapestries:'cloth',saddles:'horseshoe',nets:'net',baskets:'basket',
+grain:'wheat',flour:'sack',bread:'loaf',fish:'fish',meat:'meat',game:'bow',cured:'smoke',cheese:'cheese',aged:'cheese',butter:'cheese',fruit:'apple',preserves:'pot',honey:'honey',sweets:'apple',oil:'drop',salt:'salt',
+beer:'mug',wine:'barrel',spirits:'glass',mead:'mug',pots:'pot',glass:'glass',soap:'soap',candles:'candle',wax:'wax',tallow:'candle',pitch:'drop',potash:'sack',alum:'salt',manure:'sack',ice:'ice',
+paper:'scroll',parchment:'scroll',codices:'book',stained:'glass',carvings:'statue',altars:'chapel',horses:'horse',barrels:'barrel',boats:'ship',barges:'ship',carts:'cart'};
+const goodIcon=k=>`<svg class="ic" viewBox="0 0 32 32" aria-hidden="true">${ICG[GOODIC[k]]||ICG.chest}</svg>`;
+const stkClosed={};       // gruppi aperti: di base tutti chiusi (stkClosed[n]===false = aperto)
+let stkFilter='all',stkSel=null,stkCfgFor=null;
 function stkGroupOf(k){for(const [n,ks] of STK_GROUPS)if(ks.includes(k))return n;return 'Altro';}
-let stkCfgFor=null;
 function updStoreCfg(b){
   const box=$('selStore');
   if(!b){box.hidden=true;stkCfgFor=null;return;}
   box.hidden=false;
   const si=Sim.storeInfo(b);
   if(stkCfgFor!==b.id){
-    stkCfgFor=b.id;
-    const row=p=>`<div class="sr" data-r="${p.k}"><label><input type="checkbox" data-k="${p.k}" ${p.on?'checked':''}>${STKNAME[p.k]}</label><span class="held"></span><input type="number" min="0" max="${si.total}" step="50" data-m="${p.k}" value="${p.max}" aria-label="Massimale ${STKNAME[p.k]}"></div>`;
-    const gn=[...STK_GROUPS.map(g=>g[0]),'Altro'];let h=`<div class="sh">Cosa accettare</div>`;
+    stkCfgFor=b.id;stkSel=null;
+    const tile=p=>`<div class="gt" data-r="${p.k}" role="button" tabindex="0" title="${STKNAME[p.k]}"><input type="checkbox" class="tk" data-k="${p.k}" aria-label="Accetta ${STKNAME[p.k]}" ${p.on?'checked':''}>${goodIcon(p.k)}<b class="held">0</b><span class="gn">${STKNAME[p.k]}</span><i class="gbar"></i></div>`;
+    const gn=[...STK_GROUPS.map(g=>g[0]),'Altro'];
+    let h=`<div class="sh">Scorte e cosa accettare</div><div class="cap"><i id="stkCap"></i><span id="stkCapT"></span></div>`;
+    h+=`<div class="flt" role="group" aria-label="Mostra"><button type="button" class="btn sm" data-f="all">Tutte</button><button type="button" class="btn sm" data-f="stock">Con scorte</button><button type="button" class="btn sm" data-f="on">Accettate</button></div>`;
     for(const n of gn){const ps=si.pol.filter(p=>stkGroupOf(p.k)===n);if(!ps.length)continue;
-      h+=`<div class="sg" data-g="${n}"><button type="button" class="sgh" data-gh="${n}" aria-expanded="${!stkClosed[n]}"><span class="car">${stkClosed[n]?'▸':'▾'}</span> ${n} <span class="sgn"></span></button><div class="sgb" ${stkClosed[n]?'hidden':''}>${ps.map(row).join('')}</div></div>`;}
-    box.innerHTML=h+`<div class="sn" id="stkNote"></div>`;
+      const open=stkClosed[n]===false;
+      h+=`<div class="sg" data-g="${n}"><button type="button" class="sgh" data-gh="${n}" aria-expanded="${open}"><span class="car">${open?'▾':'▸'}</span> ${n} <span class="sgn"></span></button><div class="sgb" ${open?'':'hidden'}><div class="sga"><button type="button" class="lnk" data-ga="all">accetta tutte</button><button type="button" class="lnk" data-ga="none">nessuna</button></div><div class="gg">${ps.map(tile).join('')}</div></div></div>`;}
+    h+=`<div class="edit" id="stkEdit" hidden><b id="stkEdN"></b><label><input type="checkbox" id="stkEdOn"> accettata</label><span class="mx">massimale <button type="button" class="btn sm" id="stkMm" aria-label="Meno">−</button><input type="number" id="stkEdM" min="0" max="${si.total}" step="50"><button type="button" class="btn sm" id="stkMp" aria-label="Più">+</button></span></div><div class="hintx" id="stkHint">Tocca una merce per cambiarne il massimale; la casella in alto a sinistra la accetta o la esclude.</div><div class="sn" id="stkNote"></div>`;
+    box.innerHTML=h;
   }
+  for(const f of box.querySelectorAll('[data-f]'))f.classList.toggle('on',f.getAttribute('data-f')===stkFilter);
   for(const p of si.pol){
-    const row=box.querySelector(`[data-r="${p.k}"]`);if(!row)continue;
-    const cb=row.querySelector('input[type=checkbox]'),nm=row.querySelector('input[type=number]');
-    if(document.activeElement!==cb)cb.checked=p.on;
-    if(document.activeElement!==nm)nm.value=p.max;
-    row.classList.toggle('off',!p.on);
-    row.querySelector('.held').textContent=p.held;
-    row.style.setProperty('--f',(p.max>0?Math.min(100,Math.round(p.held/p.max*100)):0)+'%');
+    const t=box.querySelector(`[data-r="${p.k}"]`);if(!t)continue;
+    const cb=t.querySelector('.tk');if(document.activeElement!==cb)cb.checked=p.on;
+    t.classList.toggle('off',!p.on);t.classList.toggle('sel',stkSel===p.k);t.classList.toggle('empty',!p.held);
+    t.querySelector('.held').textContent=p.held;
+    t.style.setProperty('--f',(p.max>0?Math.min(100,Math.round(p.held/p.max*100)):0)+'%');
+    t.title=`${STKNAME[p.k]}: ${p.held} in scorta, massimale ${p.max}${p.on?'':' (non accettata)'}`;
+    t.hidden=stkFilter==='stock'?!p.held:stkFilter==='on'?!p.on:false;
   }
-  for(const g of box.querySelectorAll('.sg')){let n=0;for(const r of g.querySelectorAll('.sr'))n+=+(r.querySelector('.held').textContent)||0;const c=g.querySelector('.sgn');if(c)c.textContent=n?`(${n})`:'';}
+  for(const g of box.querySelectorAll('.sg')){let held=0,on=0,n=0,vis=0;for(const t of g.querySelectorAll('.gt')){n++;held+=+(t.querySelector('.held').textContent)||0;if(t.querySelector('.tk').checked)on++;if(!t.hidden)vis++;}
+    const c=g.querySelector('.sgn');if(c)c.textContent=`${on}/${n} accettate${held?' · '+held+' in scorta':''}`;g.hidden=!vis;}
+  const cap=$('stkCap');if(cap){cap.style.width=Math.min(100,Math.round(si.tot*100/Math.max(1,si.total)))+'%';$('stkCapT').textContent=`Posto: ${si.tot}/${si.total}`;}
+  const ed=$('stkEdit'),pol=stkSel&&si.pol.find(p=>p.k===stkSel);
+  ed.hidden=!pol;$('stkHint').hidden=!!pol;
+  if(pol){$('stkEdN').textContent=`${STKNAME[pol.k]} · ${pol.held} in scorta`;if(document.activeElement!==$('stkEdOn'))$('stkEdOn').checked=pol.on;if(document.activeElement!==$('stkEdM'))$('stkEdM').value=pol.max;}
   const ex=Sim.S.extra||{},exl=Object.keys(ex).filter(k=>ex[k]>0).map(k=>STKNAME[k]+' '+ex[k]);
-  $('stkNote').textContent=`In tutto ${si.tot}/${si.total}: il posto è condiviso fra le merci accettate, ogni massimale limita la singola merce. Conta solo ciò che è nei Granai, nei Magazzini e nel Centro.`+(exl.length?` Senza posto (non conta): ${exl.join(', ')}.`:'');
+  $('stkNote').textContent=`Il posto è condiviso fra le merci accettate; ogni massimale limita la singola merce. Conta solo ciò che è nei Granai, nei Magazzini e nel Centro.`+(exl.length?` Senza posto (non conta): ${exl.join(', ')}.`:'');
 }
 $('selStore').addEventListener('click',ev=>{
-  const h=ev.target&&ev.target.closest&&ev.target.closest('[data-gh]');if(!h)return;
-  const n=h.getAttribute('data-gh'),g=h.parentNode,body=g&&g.querySelector('.sgb');if(!body)return;
-  stkClosed[n]=!stkClosed[n];body.hidden=!!stkClosed[n];h.setAttribute('aria-expanded',String(!stkClosed[n]));
-  const car=h.querySelector('.car');if(car)car.textContent=stkClosed[n]?'▸':'▾';
+  const T=ev.target&&ev.target.closest?ev.target:null;if(!T)return;
+  const gh=T.closest('[data-gh]');
+  if(gh){const n=gh.getAttribute('data-gh'),g=gh.parentNode,body=g&&g.querySelector('.sgb');if(!body)return;
+    const open=body.hidden;stkClosed[n]=!open;body.hidden=!open;gh.setAttribute('aria-expanded',String(open));const car=gh.querySelector('.car');if(car)car.textContent=open?'▾':'▸';return;}
+  const f=T.closest('[data-f]');if(f){stkFilter=f.getAttribute('data-f');refreshSel();return;}
+  const ga=T.closest('[data-ga]');if(ga){const g=ga.closest('.sg');if(g&&sel){for(const t of g.querySelectorAll('.gt'))Sim.setPolicy(sel,t.getAttribute('data-r'),{on:ga.getAttribute('data-ga')==='all'});refreshSel();}return;}
+  if(T.closest('.tk'))return;                       // la casella ha il suo evento «change»
+  const t=T.closest('.gt');if(t){stkSel=stkSel===t.getAttribute('data-r')?null:t.getAttribute('data-r');refreshSel();return;}
+  if(T.closest('#stkMm')||T.closest('#stkMp')){const b=selB(),i=$('stkEdM');if(!b||!stkSel)return;const v=Math.max(0,(+i.value||0)+(T.closest('#stkMp')?50:-50));Sim.setPolicy(sel,stkSel,{max:v});refreshSel();}
 });
+$('selStore').addEventListener('keydown',ev=>{if((ev.key==='Enter'||ev.key===' ')&&ev.target&&ev.target.classList&&ev.target.classList.contains('gt')){ev.preventDefault();ev.target.click();}});
 $('selStore').addEventListener('change',ev=>{
   const t=ev.target;if(!sel||!t||!t.getAttribute)return;
-  const k=t.getAttribute('data-k'),m=t.getAttribute('data-m');
-  if(k)Sim.setPolicy(sel,k,{on:t.checked});
-  else if(m)Sim.setPolicy(sel,m,{max:t.value});
+  if(t.id==='stkEdOn'){if(stkSel)Sim.setPolicy(sel,stkSel,{on:t.checked});}
+  else if(t.id==='stkEdM'){if(stkSel)Sim.setPolicy(sel,stkSel,{max:t.value});}
+  else{const k=t.getAttribute('data-k');if(k)Sim.setPolicy(sel,k,{on:t.checked});}
   refreshSel();
 });
 $('selCem').addEventListener('click',()=>{const b=selB();if(!b||!Sim.SAC[b.type])return;const res=Sim.addCemetery(b.id);toast(res.ok?'Cantiere del cimitero avviato accanto alla chiesa.':(res.msg||'Non c\'è spazio per il cimitero'));refreshSel();});

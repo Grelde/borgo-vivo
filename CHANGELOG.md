@@ -1,5 +1,16 @@
 # Changelog
 
+## v172 – 2026-11-29
+Magazzino e Granaio ripensati: non più 45 righe di casella e numero.
+- Le merci sono **riquadri con disegno**, tre per riga, raggruppati in **8 categorie** (materiali da costruzione, metalli e armi, tessuti e corde, cibo, bevande, vasellame e prodotti, carta e arte sacra, trasporti e animali); ciò che non è in elenco finisce in «Altro».
+- I gruppi sono **chiusi di base**, con un riepilogo («3/5 accettate · 17 in scorta»); si aprono con un clic.
+- In cima: barra del **posto occupato** e filtro **Tutte / Con scorte / Accettate**.
+- Per ogni gruppo: **accetta tutte / nessuna**.
+- Un solo pannello di modifica per la merce toccata: accetta, massimale con −/+ 50 o numero.
+- I comandi di Lavoratori, Zona di lavoro, Favori e Demolisci stanno **sopra** l'elenco, non più in fondo; la scheda scorre se è lunga.
+- Test: `tests/magazzino-gruppi.js`; adattati `barra-risorse` e `pannelli`.
+- Non verificato in un browser con WebGL (solo Chromium headless sul pannello).
+
 ## v171 – 2026-11-29
 Libro del Borgo: guida in gioco con ricerca («come si fanno le conserve?»).
 - Nuovo bottone **📖** nella barra: apre il **Libro del Borgo**, con un campo di ricerca che accetta anche frasi intere, singolare e plurale, maiuscole e accenti indifferenti.

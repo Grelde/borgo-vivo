@@ -240,17 +240,38 @@ body{margin:0;background:var(--ink);color:var(--parch);font:16px/1.35 var(--seri
 #selStore{display:flex;flex-direction:column;gap:5px;margin:0 0 10px;font-size:14px;color:var(--parch2)}
 #selStore[hidden]{display:none}
 #selStore .sh{font:700 12px/1.2 var(--disp);letter-spacing:.06em;text-transform:uppercase;color:var(--gold)}
-#selStore .sgh{width:100%;text-align:left;background:rgba(0,0,0,.22);color:var(--gold);border:1px solid var(--line);border-radius:4px;padding:4px 6px;margin-top:4px;font:700 12px/1.2 var(--disp);letter-spacing:.04em;cursor:pointer}
-#selStore .sgh .sgn{font-weight:400;opacity:.8;margin-left:4px}
-#selStore .sgb{display:flex;flex-direction:column;gap:4px;padding:4px 0 2px}
-#selStore .sgb[hidden]{display:none}
-#selStore .sr{display:flex;align-items:center;gap:6px}
-#selStore .sr label{flex:1;display:flex;align-items:center;gap:6px;cursor:pointer}
-#selStore .sr input[type=checkbox]{width:18px;height:18px;margin:0;accent-color:var(--gold)}
-#selStore .sr .held{min-width:42px;text-align:right;font-variant-numeric:tabular-nums}
-#selStore .sr input[type=number]{width:70px;box-sizing:border-box;background:rgba(0,0,0,.28);color:var(--parch);border:1px solid var(--line);border-radius:4px;padding:3px 4px;font:inherit;-webkit-user-select:text;user-select:text}
-#selStore .sr.off{opacity:.55}
-#selStore .sr{background:linear-gradient(90deg,rgba(212,175,55,.30) var(--f,0%),transparent var(--f,0%));border-radius:4px;padding:1px 3px}
+#selStore .cap{position:relative;height:16px;border:1px solid var(--line);border-radius:4px;background:rgba(0,0,0,.3);overflow:hidden}
+#selStore .cap i{position:absolute;left:0;top:0;bottom:0;background:linear-gradient(90deg,#6f8f45,#c9a24a);opacity:.7}
+#selStore .cap span{position:relative;display:block;text-align:center;font-size:11px;line-height:14px;color:var(--parch)}
+#selStore .flt{display:flex;gap:4px}#selStore .flt .btn{flex:1;padding:3px 4px;font-size:12px;line-height:1.2;min-height:0;height:auto}
+#selStore .flt .btn.on{background:rgba(214,173,78,.25);border-color:var(--gold)}
+#selStore .sg[hidden]{display:none}
+#selStore .sgh{width:100%;text-align:left;background:rgba(0,0,0,.22);color:var(--gold);border:1px solid var(--line);border-radius:4px;padding:5px 7px;margin-top:2px;font:700 12px/1.25 var(--disp);letter-spacing:.04em;cursor:pointer}
+#selStore .sgh .sgn{display:block;font-weight:400;font-size:11px;letter-spacing:0;color:var(--parch2);opacity:.85;margin-left:14px}
+#selStore .sgb{padding:4px 0 2px}#selStore .sgb[hidden]{display:none}
+#selStore .sga{display:flex;justify-content:flex-end;gap:12px;margin-bottom:4px}
+#selStore .lnk{background:none;border:0;color:var(--gold);font-size:12px;text-decoration:underline;cursor:pointer;padding:0}
+#selStore .gg{display:grid;grid-template-columns:repeat(3,1fr);gap:5px}
+#selStore .gt{position:relative;display:grid;grid-template-columns:26px 1fr;grid-template-rows:auto auto;column-gap:5px;align-items:center;padding:5px 5px 7px;border:1px solid var(--line);border-radius:6px;background:rgba(0,0,0,.25);cursor:pointer;min-width:0;overflow:hidden}
+#selStore .gt[hidden]{display:none}
+#selStore .gt .ic{width:26px;height:26px;grid-row:1/3;padding:1px;border:0;background:none}
+#selStore .gt .held{font-variant-numeric:tabular-nums;text-align:right;color:var(--parch);font-size:14px}
+#selStore .gt .gn{font-size:11px;line-height:1.1;color:var(--parch2);white-space:nowrap;overflow:hidden;text-overflow:ellipsis;padding-right:15px}
+#selStore .gt .tk{position:absolute;right:3px;bottom:5px;width:13px;height:13px;margin:0;accent-color:var(--gold);opacity:.9}
+#selStore .gt .gbar{position:absolute;left:0;bottom:0;height:3px;width:var(--f,0%);background:#8fbf6a}
+#selStore .gt.empty .held{opacity:.4}
+#selStore .gt.off{opacity:.5;border-style:dashed}
+#selStore .gt.sel{border-color:var(--gold);box-shadow:0 0 0 1px var(--gold) inset;background:rgba(214,173,78,.14)}
+#selStore .edit{display:flex;flex-wrap:wrap;align-items:center;gap:6px 12px;border:1px solid var(--gold);border-radius:6px;padding:6px 8px;background:rgba(214,173,78,.1)}
+#selStore .edit b{flex:1 1 100%;color:var(--parch);font-size:13px}
+#selStore .edit[hidden],#selStore .hintx[hidden]{display:none}
+#selStore .edit label{display:flex;align-items:center;gap:6px;font-size:13px}
+#selStore .edit input[type=checkbox]{width:18px;height:18px;margin:0;accent-color:var(--gold)}
+#selStore .edit .mx{display:flex;align-items:center;gap:4px;font-size:13px}
+#selStore .edit input[type=number]{width:64px;text-align:right}
+#selStore .hintx{font-size:12px;opacity:.75}
+#sel{max-height:calc(100vh - 170px);overflow-y:auto}
+#selStore .edit input[type=number]{box-sizing:border-box;background:rgba(0,0,0,.28);color:var(--parch);border:1px solid var(--line);border-radius:4px;padding:3px 5px;font:inherit}
 #selStore .sn{font-size:12.5px;color:var(--muted)}
 #selList .lk{color:var(--gold);cursor:pointer;text-decoration:underline;text-decoration-color:rgba(214,173,78,.4)}
 .flags{display:flex;flex-wrap:wrap;gap:5px;margin:4px 0}
@@ -492,13 +513,13 @@ body{--sb:env(safe-area-inset-bottom,0px);--sl:env(safe-area-inset-left,0px);--s
     <h3 id="selName"></h3>
     <p id="selInfo"></p>
     <div id="selList"></div>
-    <div id="selStore" hidden></div>
     <div class="jobs" id="selJobs"><span>Lavoratori</span><button class="btn sm" id="wMinus" aria-label="Meno lavoratori">−</button><b id="wCount">0</b><button class="btn sm" id="wPlus" aria-label="Più lavoratori">+</button></div>
     <div class="jobs" id="selZone" hidden><span>Zona di lavoro</span><button class="btn sm" id="zSet">Scegli sulla mappa</button><button class="btn sm" id="zMinus" aria-label="Zona più piccola">−</button><b id="zR">0</b><button class="btn sm" id="zPlus" aria-label="Zona più grande">+</button><button class="btn sm" id="zReset" title="Torna alla zona attorno all'edificio">↺</button></div>
     <div class="jobs" id="selFav" hidden><span>Favori <b id="favN">0</b></span><button class="btn sm" type="button" data-fav="wood" title="1 Favore: 10 legno">→ legno</button><button class="btn sm" type="button" data-fav="stone" title="1 Favore: 8 pietra">→ pietra</button><button class="btn sm" type="button" data-fav="planks" title="1 Favore: 2 assi">→ assi</button></div>
     <button class="btn" id="selCem" hidden>Costruisci il Cimitero (legno 6, pietra 10)</button>
     <button class="btn" id="selFest" hidden>Indici la festa di paese</button>
     <button class="btn" id="selHire" hidden>Assumi un istruito da fuori</button>
+    <div id="selStore" hidden></div>
     <button class="btn danger" id="selDemo">Demolisci</button>
   </div>
   <div id="hint"></div>

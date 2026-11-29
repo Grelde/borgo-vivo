@@ -49,7 +49,7 @@ let fails=0;const ok=(c,m)=>{console.log((c?'  ok ':'  ERRORE ')+m);if(!c)fails+
       jobList:[{type:'wood',name:'Taglialegna',n:2,want:4,workers:4,active:3},{type:'farm',name:'Campo',n:3,want:6,workers:5,active:4}]};
     const Sim={S:{stock:st.stock,season:1},stats:()=>st,money:v=>v+' d',SEASONS:['Primavera','Estate','Autunno','Inverno'],SEASON_DAYS:6,buildings:()=>new Map()};
     const PHN={work:'lavoro'};
-    const f=new Function('Sim','PHN','document',stkb.replace(/const STKNAME=/,'const STKNAME=')+';'+popRow+';'+foodb+';'+resb+';'+det+';return {renderGroupDetails,popJobs,popLand};');
+    const f=new Function('Sim','PHN','document','const ICG={};'+stkb.replace(/const STKNAME=/,'const STKNAME=')+';'+popRow+';'+foodb+';'+resb+';'+det+';return {renderGroupDetails,popJobs,popLand};');
     const api=f(Sim,PHN,document);
     const out={};
     for(const g of document.querySelectorAll('.rg')){const rgh=g.querySelector('.rgh');out[rgh.textContent.trim()]=!!g.querySelector('.rgd');}
