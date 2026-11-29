@@ -1,5 +1,12 @@
 # Changelog
 
+## v154 – 2026-11-29
+Filiera del cibo: Pasticceria (dolci).
+- **Pasticceria** (Campi, titolo 5, dopo il forno): il pasticcere cuoce **3 dolci da 2 farine + 1 miele** (massimo 30, nei Granai).
+- I dolci si mangiano **prima di ogni altra scorta** e **saziano 20 invece di 15**; con dolci per un decimo degli abitanti le case hanno **+2 di Contentezza**.
+- Modello 3D con banco di vassoi e forno a cupola, scheda e icona. Test: `tests/pasticceria.js`.
+- Non verificato in un browser WebGL (modello 3D e scheda).
+
 ## v153 – 2026-11-29
 Filiera della pietra: Scalpellino (sculture).
 - **Scalpellino** (Legno, titolo 4, dopo il muratore): scolpisce **1 scultura da 3 pietre + 1 attrezzo** (massimo 10, durano).
