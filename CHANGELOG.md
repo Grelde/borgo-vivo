@@ -1,5 +1,12 @@
 # Changelog
 
+## v162 – 2026-11-29
+Filiera dell'acqua: Noria (irrigazione).
+- **Noria** (Campi, titolo 5, dopo il mulino; sull'acqua): una ruota idraulica con una persona che la tiene in ordine **irriga i campi entro 24 celle**: ogni raccolto rende **un terzo di grano in più**. Col gelo si ferma.
+- Non produce merci e non si consuma nulla: serve l'addetto.
+- Modello 3D con grande ruota di legno e secchielli, scheda e icona. Test: `tests/noria.js`.
+- Non verificato in un browser WebGL (modello 3D e scheda).
+
 ## v161 – 2026-11-29
 Filiera dell'acqua: Ghiacciaia (ghiaccio).
 - **Ghiacciaia** (Campi, titolo 5, dopo l'affumicatoio): il ghiacciaiolo taglia **3 blocchi di ghiaccio a ciclo** (massimo 20) **solo quando il lago gela**. D'estate il ghiaccio si scioglie (1 ogni 10 abitanti al giorno).
