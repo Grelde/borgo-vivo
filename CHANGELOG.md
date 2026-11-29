@@ -6,6 +6,7 @@ Filiera dei metalli: Chiodaio (chiodi).
 - Con chiodi per metà degli abitanti **gli edifici si logorano fino al 20% in meno** (si somma al tetto di tegole).
 - Modello 3D con incudine e chiodi appesi, scheda e icona. Test: `tests/chiodaio.js`.
 - Non verificato in un browser WebGL (modello 3D e scheda).
+- Correzione (v150.1): un apice di troppo nell'elenco della palette Botteghe impediva l'avvio del gioco; sistemato (smoke-render ora eseguito prima del push).
 
 ## v149 – 2026-11-29
 Grafica delle filiere approvate.
