@@ -12,6 +12,7 @@ Magazzino e Granaio ripensati: non più 45 righe di casella e numero.
 - Non verificato in un browser con WebGL (solo Chromium headless sul pannello).
 - Ritocco scheda casa: il giardino di una casa specializzata in pesca/caccia/bacche è descritto come tale (non più «legna da ardere») e non diventa bottega.
 - Correzione: una casa con giardino della legna non ha più anche pesca/caccia/bacche (le due specializzazioni sono esclusive); per i vecchi salvataggi vince la legna anche nella grafica.
+- Correzione cloud (v172.3): la tabella `saves` non aveva i permessi per gli utenti autenticati (`permission denied`, 42501), quindi dopo l'accesso il pannello diceva «Cloud non raggiungibile». Concesso `grant select, insert, update, delete on public.saves to authenticated` in Supabase (RLS invariata, nessun permesso ad `anon`) e aggiunto allo script in `docs/cloud-supabase.md`. Il gioco ora distingue «permessi negati» da «rete assente». Test: `tests/cloud-render.js`; `tests/cloud-render.js` e `tests/save-render.js` erano già rossi su main (il DOM finto non aveva `getAttribute`, usato da `renderGroupDetails`; l'avviso del seme copriva quelli del cloud): sistemati.
 - Bilanciamento: dal Borgo fortificato le nuove case hanno il giardino grande solo se c'è spazio; altrimenti nascono piccole, con un orto di 4 celle (che potrà crescere coi lavori).
 
 ## v171 – 2026-11-29

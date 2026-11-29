@@ -439,7 +439,7 @@ body{--sb:env(safe-area-inset-bottom,0px);--sl:env(safe-area-inset-left,0px);--s
 <div id="app">
   <canvas id="cv" tabindex="0" aria-label="Mappa del borgo"></canvas>
   <div id="top">
-    <div class="panel brand">Borgo Vivo <small id="ver" title="Versione del gioco">v172.2</small></div>
+    <div class="panel brand">Borgo Vivo <small id="ver" title="Versione del gioco">v172.3</small></div>
             <div class="panel stats" id="statsBar">
       <div class="rg"><span class="rgh clk" role="button" tabindex="0" aria-expanded="false" title="Clicca per vedere anche il resto di questo gruppo">Risorse ▾</span><span class="chip" title="Legno nei magazzini">Legno <b id="rWood">0</b></span><span class="chip" title="Pietra nei magazzini">Pietra <b id="rStone">0</b></span><span class="rgx"><span class="chip" title="Ferro nei magazzini">Ferro <b id="rIron">0</b></span><span class="chip" title="Assi di legno prodotte dalla falegnameria: servono a molti cantieri">Assi <b id="rPlanks">0</b></span><span class="chip clk" id="chipRes" data-nopin="1" role="button" tabindex="0" title="La scheda con tutte le scorte: materiali, metalli, tessuti, cibo">Tutte le scorte ›</span><div class="rgd" data-d="res"></div></span></div>
       <div class="rg"><span class="rgh clk" role="button" tabindex="0" aria-expanded="false" title="Clicca per vedere anche il resto di questo gruppo">Dispensa ▾</span><span class="chip clk" id="chipFood" role="button" tabindex="0" title="Pane, pesce, carne e selvaggina nei Granai (il cibo nelle case non si conta) · clicca per vedere che cibi abbiamo">Cibo <b id="rFood">0</b></span><span class="rgx"><span class="chip" title="Grano nei granai · farina nei mulini">Grano·Farina <b id="rGrain">0</b></span><span class="chip" title="Legna da ardere nelle case · fabbisogno di tutte le case">Legna case <b id="rFire">0</b></span><div class="rgd" data-d="food"></div></span></div>
@@ -9699,6 +9699,9 @@ if(document.addEventListener)document.addEventListener('visibilitychange',()=>{i
 // Il file salvato è lo stesso di makeSave(), compresso con gzip e messo in base64 nella colonna `data`; `meta` resta in chiaro per l'elenco.
 const CLOUD_URL='https://ltswvimiiureqfcaacvz.supabase.co',CLOUD_KEY='sb_publishable_vAU2M_m0JpHKbvV_PbeyUg_2HVIWTdF',CLOUD_SITE='https://grelde.github.io/borgo-vivo/',CLOUD_EVERY=300000,CLOUD_MAX=3000000,SEEN_PFX='borgovivo.cloud.';
 let cloud=null,cloudUser=null,cloudRows=null,cloudQ=Promise.resolve(),cloudLastT=-1,cloudAt=-1e9,cloudHold=false,cloudFromLink=false,cloudState='';
+// v172.3: «permesso negato» dal database (42501, 401/403) non è un problema di rete: si dice in modo diverso
+const cloudDenied=e=>!!e&&(e.code==='42501'||e.status===401||e.status===403||/permission denied/i.test(e.message||''));
+const cloudErrMsg=(e,tail)=>cloudDenied(e)?'Il cloud ha rifiutato l\'accesso ai salvataggi (permessi del database): '+tail:'Cloud non raggiungibile: '+tail;
 function cloudQueue(f){const p=cloudQ.then(f);cloudQ=p.catch(()=>{});return p;} // le operazioni di scrittura vanno una alla volta
 function cloudClient(){
   if(cloud)return cloud;
@@ -9786,7 +9789,7 @@ async function cloudPushManual(k,w){
       if(!askOk('Nel cloud, nel posto '+(k==='auto'?'automatico':k)+', c\'è una partita diversa:\n'+theirs+'\n\nQuesta è la partita che stai salvando:\n'+cloudDesc(w.meta,w.at)+'\n\nSovrascrivere quella del cloud?')){toast('Il cloud non è stato toccato: la partita è salvata solo su questo dispositivo.');return;}
       r=await cloudQueue(()=>cloudPushSlot(k,w,true));
     }
-  }catch(e){console.error(e);toast('Cloud non raggiungibile: la partita è salvata su questo dispositivo.',true);return;}
+  }catch(e){console.error(e);toast(cloudErrMsg(e,'la partita è salvata su questo dispositivo.'),true);return;}
   if(r.st==='ok'){toast(k==='auto'?'Partita salvata anche nel cloud.':'Partita salvata anche nel cloud (posto '+k+').');if(k==='auto'){cloudHold=false;cloudLastT=S.t;}}
   else if(r.st==='newer')toast('Nel cloud c\'è un salvataggio di una versione più recente del gioco: ricarica la pagina (Ctrl+F5) e riprova.',true);
   else if(r.st==='big')toast('Il salvataggio è troppo grande per il cloud ('+r.kb+' KB): è rimasto solo su questo dispositivo.',true);
@@ -9798,14 +9801,15 @@ function cloudRefresh(){
   if(!c||!cloudUser){cloudRows=null;renderSaves();return Promise.resolve();}
   return cloudQueue(async()=>{
     const r=await c.from('saves').select('slot,at_ms,ver,fmt,map_size,meta').eq('user_id',cloudUser.id);
-    cloudRows=r.error?null:(r.data||[]);cloudState=r.error?'err':'';
-  }).catch(e=>{console.error(e);cloudRows=null;cloudState='err';}).then(()=>renderSaves());
+    if(r.error)console.error(r.error);
+    cloudRows=r.error?null:(r.data||[]);cloudState=r.error?(cloudDenied(r.error)?'denied':'err'):'';
+  }).catch(e=>{console.error(e);cloudRows=null;cloudState=cloudDenied(e)?'denied':'err';}).then(()=>renderSaves());
 }
 async function cloudPull(k){
   const c=cloudClient();if(!c||!cloudUser)return;
   let row;
   try{const r=await c.from('saves').select('slot,at_ms,fmt,data').eq('user_id',cloudUser.id).eq('slot',k).maybeSingle();if(r.error)throw r.error;row=r.data;}
-  catch(e){console.error(e);toast('Cloud non raggiungibile: riprova tra poco.',true);return;}
+  catch(e){console.error(e);toast(cloudErrMsg(e,'riprova tra poco.'),true);return;}
   if(!row){toast('Salvataggio non trovato nel cloud.',true);cloudRefresh();return;}
   if((row.fmt|0)>Sim.SAVE_FMT){toast('Questo salvataggio è di una versione più recente del gioco: ricarica la pagina (Ctrl+F5) e riprova.',true);return;}
   if(started&&!askOk('Caricare questo salvataggio dal cloud? La partita in corso andrà persa se non l\'hai salvata.'))return;
@@ -9853,7 +9857,7 @@ function renderCloud(){
   }
   acc.innerHTML='Accesso eseguito come <b>'+esc(cloudUser.email||'')+'</b>.'+(cloudHold?' <b>Attenzione:</b> il salvataggio automatico nel cloud è fermo perché lì c\'è una partita diversa: scegli sotto quale tenere (Carica dal cloud, oppure «Salva ora nel cloud» per sostituirla).':'');
   showLogin(false);on.hidden=false;$('svNow').disabled=!started;
-  if(cloudRows===null){list.innerHTML='<p class="sub">'+(cloudState==='err'?'Cloud non raggiungibile.':'Carico i salvataggi del cloud…')+'</p>';return;}
+  if(cloudRows===null){list.innerHTML='<p class="sub">'+(cloudState==='denied'?'Il cloud ha rifiutato l\'accesso ai salvataggi (permessi del database). La partita resta salvata su questo dispositivo.':cloudState==='err'?'Cloud non raggiungibile.':'Carico i salvataggi del cloud…')+'</p>';return;}
   list.innerHTML=SAVE_SLOTS.map(k=>{
     const r=cloudRows.find(x=>x&&x.slot===k),name=k==='auto'?'Cloud · automatico':'Cloud · posto '+k,newer=!!r&&(r.fmt|0)>Sim.SAVE_FMT;
     const btns=r?`<button class="btn" type="button" data-cl="load" data-k="${k}"${newer?' disabled':''}>Carica</button><button class="btn danger" type="button" data-cl="del" data-k="${k}">Elimina</button>`:'';

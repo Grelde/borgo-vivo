@@ -41,7 +41,12 @@ create policy "saves_update_own" on public.saves
   with check (user_id = (select auth.uid()));
 create policy "saves_delete_own" on public.saves
   for delete to authenticated using (user_id = (select auth.uid()));
+
+-- indispensabile: nei progetti Supabase recenti le tabelle nuove non danno permessi ai ruoli dell'API.
+-- Senza questa riga ogni lettura risponde «permission denied for table saves» (42501). Solo agli utenti autenticati, non ad anon.
+grant select, insert, update, delete on public.saves to authenticated;
 ```
+Il `grant` è stato aggiunto il 2026-11-30 (v172.3): mancava nello script originale e il gioco mostrava «Cloud non raggiungibile» pur con l'accesso riuscito. Controllo: `select grantee, privilege_type from information_schema.role_table_grants where table_name = 'saves';` deve mostrare SELECT, INSERT, UPDATE, DELETE per `authenticated` e nessun SELECT per `anon`.
 Colonne: `at_ms` = data del salvataggio (millisecondi, è anche la «versione» per il controllo dei conflitti), `fmt` = `SAVE_FMT` del file, `map_size` = lato della mappa in tile, `meta` = anteprima per l'elenco (data di gioco, abitanti, titolo), `data` = il file di `makeSave()` compresso con gzip in base64.
 
 ## Come funziona la sincronizzazione

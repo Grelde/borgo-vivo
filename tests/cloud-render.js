@@ -5,7 +5,7 @@
 const mk=()=>new Proxy(function(){},{get:(t,k)=>{if(k===Symbol.toPrimitive)return()=>0;if(k==='length')return 0;if(k==='then')return undefined;return mk();},apply:()=>mk(),construct:()=>mk(),set:()=>true});
 global.THREE=new Proxy({},{get:(t,k)=>mk()});
 const els={};
-function mkEl(id){const e={id,hidden:false,style:{},classList:{toggle(){},add(){},remove(){}},dataset:{s:'1'},h:{},appendChild(){},addEventListener(t,f){(e.h[t]=e.h[t]||[]).push(f);},querySelector:()=>null,querySelectorAll:()=>[],setPointerCapture(){},focus(){},innerHTML:'',textContent:'',value:'',disabled:false,clientWidth:900,clientHeight:600,getBoundingClientRect:()=>({left:0,top:0,width:900,height:600}),lastChild:{textContent:''},getContext:()=>mk()};return e;}
+function mkEl(id){const e={id,hidden:false,style:{},classList:{toggle(){},add(){},remove(){}},dataset:{s:'1'},h:{},appendChild(){},addEventListener(t,f){(e.h[t]=e.h[t]||[]).push(f);},querySelector:()=>null,querySelectorAll:()=>[],getAttribute:()=>null,setAttribute(){},removeAttribute(){},hasAttribute:()=>false,closest:()=>null,contains:()=>false,setPointerCapture(){},focus(){},innerHTML:'',textContent:'',value:'',disabled:false,clientWidth:900,clientHeight:600,getBoundingClientRect:()=>({left:0,top:0,width:900,height:600}),lastChild:{textContent:''},getContext:()=>mk()};return e;}
 const el=(id)=>els[id]||(els[id]=mkEl(id));
 global.document={getElementById:el,createElement:()=>mkEl('x'+Math.random()),querySelectorAll:()=>[el('b1')],readyState:'loading'};
 global.window={innerWidth:900,devicePixelRatio:1,matchMedia:()=>({matches:false})};
@@ -43,6 +43,7 @@ function query(){
   };
   function run(){
     if(fake.fail==='throw')throw new Error('rete assente');
+    if(fake.fail==='denied')return {data:null,error:{code:'42501',details:null,hint:'Grant the required privileges',message:'permission denied for table saves'}};
     if(fake.fail)return {data:null,error:{message:'guasto',code:'XX000'}};
     const match=r=>r.user_id===fake.uid&&q.f.every(f=>f(r));
     if(q.op==='select'){fake.reads++;const rows=fake.table.filter(match).map(r=>pick(r,q.cols));return {data:q.single?(rows[0]||null):rows,error:null};}
@@ -70,7 +71,8 @@ let fails=0;const ok=(c,m)=>{console.log((c?'  ok ':'  ERRORE ')+m);if(!c)fails+
 const T=global.__t,S=Sim.S,sleep=ms=>new Promise(r=>setTimeout(r,ms));
 // storico degli avvisi: un avviso arrivato subito dopo (per esempio quello del seme della valle) non deve nascondere quello che si controlla
 const toasts=[];{const t=el('toast');let v='';Object.defineProperty(t,'textContent',{get:()=>v,set:x=>{v=String(x);toasts.push(v);}});}
-const toastTxt=()=>String(el('toast').textContent);
+const SEED_TOAST=/^Valle n\. \d+/;   // avviso del seme della valle: arriva dopo begin() e non riguarda il cloud
+const toastTxt=()=>{for(let i=toasts.length-1;i>=0;i--)if(!SEED_TOAST.test(toasts[i]))return toasts[i];return '';};
 const toastSince=(n,re)=>toasts.slice(n).some(x=>re.test(x));
 const row=k=>fake.table.find(r=>r.user_id==='u1'&&r.slot===k);
 const run=t=>{for(let i=0;i<t;i+=0.05)Sim.step(0.05);};
@@ -197,6 +199,14 @@ T.saveTo('3');await sleep(200);
 ok(/Cloud non raggiungibile/.test(toastTxt())&&!!T.readSlot('3'),'senza rete la partita resta salvata sul dispositivo e c\'è l\'avviso');
 await T.cloudPull('1');ok(/non raggiungibile/.test(toastTxt()),'anche il caricamento avvisa');
 fake.fail=null;
+// v172.3: permessi negati dal database (42501) non è «rete assente»
+fake.fail='denied';await T.cloudRefresh();
+ok(/rifiutato/.test(el('svCloudList').innerHTML)&&!/non raggiungibile/.test(el('svCloudList').innerHTML),'permessi negati: l\'elenco lo dice ("'+el('svCloudList').innerHTML.replace(/<[^>]+>/g,'').slice(0,70)+'…")');
+const nTd=toasts.length;await sleep(5);T.saveTo('3');await sleep(200);
+ok(toastSince(nTd,/rifiutato.*salvata su questo dispositivo/)&&!!T.readSlot('3'),'salvando: avviso «rifiutato», la partita resta sul dispositivo');
+await T.cloudPull('1');ok(/rifiutato/.test(toastTxt()),'caricando: stesso avviso');
+fake.fail=null;await T.cloudRefresh();
+ok(Array.isArray(T.cloud().rows)&&!/rifiutato/.test(el('svCloudList').innerHTML),'con i permessi di nuovo a posto l\'elenco torna normale');
 fake.table=fake.table.filter(r=>r.slot!=='3');for(const k of ['1','2','3','auto'])store.delete('borgovivo.cloud.u1.'+k);
 
 console.log('12) eliminare');
@@ -249,7 +259,7 @@ ok(/Accesso non riuscito: Accesso annullato/.test(toastTxt())&&!sess.has('bv_clo
 
 console.log('14) nessun errore imprevisto');
 await sleep(300);
-const real=errs.filter(e=>!/guasto|rete assente|over_email_send_rate_limit|chiave duplicata|regola di accesso|XX000|base64|InvalidCharacterError|The string to be decoded/.test(e));
+const real=errs.filter(e=>!/permission denied|guasto|rete assente|over_email_send_rate_limit|chiave duplicata|regola di accesso|XX000|base64|InvalidCharacterError|The string to be decoded/.test(e));
 ok(real.length===0,'nessun errore ('+real.length+')'+(real[0]?'\n'+real[0].slice(0,400):''));
 console.log(fails?'\nFALLITI: '+fails:'\nCLOUD_RENDER_OK');process.exit(fails?1:0);
 })();
