@@ -9,6 +9,7 @@ City builder medievale in un unico file HTML (Three.js). Disegni i quartieri e g
 - `build.sh` – unisce tutto in `index.html` (il gioco completo, pronto per GitHub Pages)
 - `tests/` – test di simulazione e smoke test del rendering
 - `docs/macro-argomenti.md` – mappa del progetto per argomenti
+- `docs/cloud-supabase.md` – account e salvataggi nel cloud: tabella, regole di accesso, impostazioni, limiti
 - `CHANGELOG.md` – cosa cambia a ogni versione
 - `VERSION` – numero della versione corrente
 - `scripts/stato.sh` – controllo dello stato Git da fare all'inizio di ogni sessione
@@ -22,6 +23,7 @@ node tests/life-school-edicts.js # nascite, scuola, cimitero, editti (lento)
 node tests/specialization.js     # specializzazioni delle case
 node tests/save.js               # salvataggio: ciclo esporta/importa e salvataggi rovinati (lento)
 node tests/save-render.js        # salvataggio lato interfaccia (richiede ./build.sh)
+node tests/cloud-render.js       # account e salvataggi nel cloud, con un client Supabase finto (richiede ./build.sh)
 node tests/population.js         # malattie, eredità, editti (lento)
 node tests/legna.js              # legna e giardini puri (lento)
 node tests/commercio.js          # merceria, rotte e carovane (lento)

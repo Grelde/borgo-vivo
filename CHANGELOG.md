@@ -1,5 +1,14 @@
 # Changelog
 
+## v133 – 2026-11-29
+Funzione nuova: account e salvataggi nel cloud (la stessa partita da qualunque dispositivo o browser).
+- **Account con link via email** (senza password) su Supabase, server in Irlanda (UE), piano gratuito. Nel pannello 💾 Salvataggi, sezione «Account e cloud»: scrivi l'email, ricevi il link, entri. Il gioco resta giocabile senza account e senza rete: il salvataggio sul dispositivo è sempre la copia di sicurezza.
+- **Cloud:** i posti automatico, 1, 2 e 3 si copiano nella tabella `saves` (una riga per utente e posto, compressa con gzip: circa 15 KB per una città giovane). Salvando nei posti 1-3 con l'account attivo la partita va anche nel cloud; l'automatico ci va al massimo ogni 5 minuti se la partita è avanzata, e subito quando la scheda va in secondo piano o si chiude.
+- **Conflitti:** ogni dispositivo ricorda l'ultima versione del cloud che ha scritto o scaricato. Se nel cloud c'è altro, il gioco mostra le due partite e chiede prima di sovrascrivere; l'automatico si ferma (avviso e pannello) finché non scegli. Un salvataggio di un formato più recente del gioco non viene mai toccato. Elenco del cloud con Carica ed Elimina, e «Elimina i miei salvataggi dal cloud».
+- Libreria `supabase-js` 2.119.2 da jsdelivr (senza controllo di integrità SRI); se non si carica il cloud si spegne e il resto funziona. Nel codice c'è solo la chiave pubblica, protetta dalle regole di accesso della tabella (SQL e impostazioni in `docs/cloud-supabase.md`). I tasti nella casella dell'email non comandano il gioco.
+- Limiti noti: il servizio email incluso invia 2 email all'ora per tutto il progetto (per più giocatori serve un SMTP proprio o l'accesso con Google); non c'è ancora l'eliminazione dell'account, solo dei salvataggi; il progetto gratuito va in pausa dopo una settimana senza attività.
+- Test: `tests/cloud-render.js` (client Supabase finto in memoria). Non verificato con il vero Supabase né in un browser: invio dell'email, ritorno dal link e salvataggio reale vanno provati su https://grelde.github.io/borgo-vivo/ dopo la pubblicazione.
+
 ## v132 – 2026-11-29
 Filiera nuova: Fonderia di campane.
 - **Fonderia di campane** (Legno e pietra, titolo 6, dopo l'altoforno): il campanaro fonde **1 campana** da 4 barre di ferro + 2 carbone (lavora piano). Al massimo **3 campane** in tutto il paese, per sempre.

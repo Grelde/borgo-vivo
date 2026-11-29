@@ -93,6 +93,13 @@ body{margin:0;background:var(--ink);color:var(--parch);font:16px/1.35 var(--seri
 .svC .btn.danger{background:#8c2f23;color:#fff0cc}
 .svC .btn:disabled{opacity:.45;cursor:default}
 .svF{display:flex;gap:8px;justify-content:center;flex-wrap:wrap;margin-top:10px}
+.svF .btn.danger{background:#8c2f23;color:#fff0cc}
+.svF .btn:disabled{opacity:.45;cursor:default}
+.svH{margin:16px 0 2px;font-family:Georgia,'Times New Roman',serif;font-size:17px;color:#4a2f12;border-bottom:1px solid rgba(90,60,25,.35);padding-bottom:2px}
+#svAcc p.d{margin:6px 0;font-size:13px;line-height:1.4}
+#svAcc [hidden]{display:none}
+#svEmail{flex:1 1 200px;min-width:0;padding:8px 10px;font:16px Georgia,serif;color:#3a2812;background:rgba(255,250,232,.85);border:1px solid #6b4a2b;border-radius:4px}
+#svCloudList .sub{margin:8px 0}
 @media (max-width:560px){.svC{grid-template-columns:1fr}.svB{justify-content:flex-start}.svC .btn,.svF .btn{min-height:44px}}
 
 .trTop{display:flex;flex-wrap:wrap;gap:8px;align-items:center;justify-content:space-between;margin:2px 0 8px}
@@ -391,7 +398,7 @@ body{--sb:env(safe-area-inset-bottom,0px);--sl:env(safe-area-inset-left,0px);--s
     <div class="edBox"><h2>Editti del Borgo</h2><p class="sub">La tua parola è legge: emana un editto, o ritiralo quando vuoi.</p><div id="edList"></div><button class="btn x" id="edClose" type="button">Chiudi</button></div>
   </div>
   <div id="saves" hidden role="dialog" aria-label="Salvataggi">
-    <div class="edBox"><h2>Salvataggi</h2><p class="sub">Il borgo si salva da solo ogni minuto e quando chiudi la pagina. Qui puoi tenere anche salvataggi tuoi, o portare la partita su un altro dispositivo con un file.</p><div id="svList"></div><div class="svF"><button class="btn" id="svExport" type="button">Esporta in un file</button><button class="btn" id="svImport" type="button">Importa da un file</button></div><button class="btn x" id="svClose" type="button">Chiudi</button></div>
+    <div class="edBox"><h2>Salvataggi</h2><p class="sub">Il borgo si salva da solo ogni minuto e quando chiudi la pagina. Qui puoi tenere anche salvataggi tuoi, o portare la partita su un altro dispositivo con un file o con un account.</p><h3 class="svH">Su questo dispositivo</h3><div id="svList"></div><div class="svF"><button class="btn" id="svExport" type="button">Esporta in un file</button><button class="btn" id="svImport" type="button">Importa da un file</button></div><h3 class="svH">Account e cloud</h3><div id="svAcc"><p class="d" id="svAccTxt"></p><div class="svF" id="svAccForm"><input id="svEmail" type="email" inputmode="email" autocomplete="email" placeholder="la tua email" maxlength="200"><button class="btn" id="svSend" type="button">Invia link di accesso</button></div><div class="svF" id="svAccOn" hidden><button class="btn" id="svNow" type="button">Salva ora nel cloud</button><button class="btn" id="svOut" type="button">Esci</button><button class="btn danger" id="svWipe" type="button">Elimina i miei salvataggi dal cloud</button></div></div><div id="svCloudList"></div><button class="btn x" id="svClose" type="button">Chiudi</button></div>
   </div>
   <div id="trade" hidden role="dialog" aria-label="Rotte commerciali">
     <div class="edBox"><h2>Rotte commerciali</h2><p class="sub">Quattro città vicine mandano carovane alla Merceria: apri le rotte con i denari.</p><div id="trList"></div><button class="btn x" id="trClose" type="button">Chiudi</button></div>
@@ -457,4 +464,5 @@ body{--sb:env(safe-area-inset-bottom,0px);--sl:env(safe-area-inset-left,0px);--s
   <div id="modal" hidden><div class="panel box"><h2 id="mTitle"></h2><p id="mText"></p><button class="btn" id="mBtn">Continua</button></div></div>
 </div>
 <script src="https://cdnjs.cloudflare.com/ajax/libs/three.js/r128/three.min.js"></script>
+<script src="https://cdn.jsdelivr.net/npm/@supabase/supabase-js@2.119.2/dist/umd/supabase.js" defer></script>
 <script>

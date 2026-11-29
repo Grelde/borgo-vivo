@@ -97,6 +97,13 @@ body{margin:0;background:var(--ink);color:var(--parch);font:16px/1.35 var(--seri
 .svC .btn.danger{background:#8c2f23;color:#fff0cc}
 .svC .btn:disabled{opacity:.45;cursor:default}
 .svF{display:flex;gap:8px;justify-content:center;flex-wrap:wrap;margin-top:10px}
+.svF .btn.danger{background:#8c2f23;color:#fff0cc}
+.svF .btn:disabled{opacity:.45;cursor:default}
+.svH{margin:16px 0 2px;font-family:Georgia,'Times New Roman',serif;font-size:17px;color:#4a2f12;border-bottom:1px solid rgba(90,60,25,.35);padding-bottom:2px}
+#svAcc p.d{margin:6px 0;font-size:13px;line-height:1.4}
+#svAcc [hidden]{display:none}
+#svEmail{flex:1 1 200px;min-width:0;padding:8px 10px;font:16px Georgia,serif;color:#3a2812;background:rgba(255,250,232,.85);border:1px solid #6b4a2b;border-radius:4px}
+#svCloudList .sub{margin:8px 0}
 @media (max-width:560px){.svC{grid-template-columns:1fr}.svB{justify-content:flex-start}.svC .btn,.svF .btn{min-height:44px}}
 
 .trTop{display:flex;flex-wrap:wrap;gap:8px;align-items:center;justify-content:space-between;margin:2px 0 8px}
@@ -372,7 +379,7 @@ body{--sb:env(safe-area-inset-bottom,0px);--sl:env(safe-area-inset-left,0px);--s
 <div id="app">
   <canvas id="cv" tabindex="0" aria-label="Mappa del borgo"></canvas>
   <div id="top">
-    <div class="panel brand">Borgo Vivo <small id="ver" title="Versione del gioco">v132</small></div>
+    <div class="panel brand">Borgo Vivo <small id="ver" title="Versione del gioco">v133</small></div>
             <div class="panel stats">
       <div class="rg"><span class="rgh clk" role="button" tabindex="0" aria-expanded="false" title="Clicca per vedere anche il resto di questo gruppo">Risorse ▾</span><span class="chip" title="Legno nei magazzini">Legno <b id="rWood">0</b></span><span class="chip" title="Pietra nei magazzini">Pietra <b id="rStone">0</b></span><span class="rgx"><span class="chip" title="Ferro nei magazzini">Ferro <b id="rIron">0</b></span><span class="chip" title="Assi di legno prodotte dalla falegnameria: servono a molti cantieri">Assi <b id="rPlanks">0</b></span><span class="chip clk" id="chipRes" role="button" tabindex="0" title="La scheda con tutte le scorte: materiali, metalli, tessuti, cibo">Tutte le scorte ›</span></span></div>
       <div class="rg"><span class="rgh clk" role="button" tabindex="0" aria-expanded="false" title="Clicca per vedere anche il resto di questo gruppo">Dispensa ▾</span><span class="chip clk" id="chipFood" role="button" tabindex="0" title="Pane, pesce, carne e selvaggina nei Granai (il cibo nelle case non si conta) · clicca per vedere che cibi abbiamo">Cibo <b id="rFood">0</b></span><span class="rgx"><span class="chip" title="Grano nei granai · farina nei mulini">Grano·Farina <b id="rGrain">0</b></span><span class="chip" title="Legna da ardere nelle case · fabbisogno di tutte le case">Legna case <b id="rFire">0</b></span></span></div>
@@ -395,7 +402,7 @@ body{--sb:env(safe-area-inset-bottom,0px);--sl:env(safe-area-inset-left,0px);--s
     <div class="edBox"><h2>Editti del Borgo</h2><p class="sub">La tua parola è legge: emana un editto, o ritiralo quando vuoi.</p><div id="edList"></div><button class="btn x" id="edClose" type="button">Chiudi</button></div>
   </div>
   <div id="saves" hidden role="dialog" aria-label="Salvataggi">
-    <div class="edBox"><h2>Salvataggi</h2><p class="sub">Il borgo si salva da solo ogni minuto e quando chiudi la pagina. Qui puoi tenere anche salvataggi tuoi, o portare la partita su un altro dispositivo con un file.</p><div id="svList"></div><div class="svF"><button class="btn" id="svExport" type="button">Esporta in un file</button><button class="btn" id="svImport" type="button">Importa da un file</button></div><button class="btn x" id="svClose" type="button">Chiudi</button></div>
+    <div class="edBox"><h2>Salvataggi</h2><p class="sub">Il borgo si salva da solo ogni minuto e quando chiudi la pagina. Qui puoi tenere anche salvataggi tuoi, o portare la partita su un altro dispositivo con un file o con un account.</p><h3 class="svH">Su questo dispositivo</h3><div id="svList"></div><div class="svF"><button class="btn" id="svExport" type="button">Esporta in un file</button><button class="btn" id="svImport" type="button">Importa da un file</button></div><h3 class="svH">Account e cloud</h3><div id="svAcc"><p class="d" id="svAccTxt"></p><div class="svF" id="svAccForm"><input id="svEmail" type="email" inputmode="email" autocomplete="email" placeholder="la tua email" maxlength="200"><button class="btn" id="svSend" type="button">Invia link di accesso</button></div><div class="svF" id="svAccOn" hidden><button class="btn" id="svNow" type="button">Salva ora nel cloud</button><button class="btn" id="svOut" type="button">Esci</button><button class="btn danger" id="svWipe" type="button">Elimina i miei salvataggi dal cloud</button></div></div><div id="svCloudList"></div><button class="btn x" id="svClose" type="button">Chiudi</button></div>
   </div>
   <div id="trade" hidden role="dialog" aria-label="Rotte commerciali">
     <div class="edBox"><h2>Rotte commerciali</h2><p class="sub">Quattro città vicine mandano carovane alla Merceria: apri le rotte con i denari.</p><div id="trList"></div><button class="btn x" id="trClose" type="button">Chiudi</button></div>
@@ -461,6 +468,7 @@ body{--sb:env(safe-area-inset-bottom,0px);--sl:env(safe-area-inset-left,0px);--s
   <div id="modal" hidden><div class="panel box"><h2 id="mTitle"></h2><p id="mText"></p><button class="btn" id="mBtn">Continua</button></div></div>
 </div>
 <script src="https://cdnjs.cloudflare.com/ajax/libs/three.js/r128/three.min.js"></script>
+<script src="https://cdn.jsdelivr.net/npm/@supabase/supabase-js@2.119.2/dist/umd/supabase.js" defer></script>
 <script>
 const Sim=(function(){
 'use strict';
@@ -8734,12 +8742,13 @@ function renderSaves(){
     return `<div class="svC${w?'':' empty'}"><div><b>${name}</b><span class="d">${w?saveInfo(w):'Vuoto'}</span></div><div class="svB">${btns}</div></div>`;
   }).join('');
   $('svExport').disabled=!started;
+  renderCloud();
 }
 function openSaves(v){$('saves').hidden=!v;$('saveBtn').classList.toggle('on',!!v);if(v)renderSaves();}
 function saveTo(k){
   if(!started)return;
   if(readSlot(k)&&!askOk('Sovrascrivere il salvataggio nel posto '+k+'?'))return;
-  if(writeSlot(k))toast('Partita salvata nel posto '+k+'.');
+  if(writeSlot(k)){toast('Partita salvata nel posto '+k+'.');if(cloudUser)cloudPushManual(k,readSlot(k));}
   renderSaves();
 }
 function quickSave(){if(started)saveTo('1');}
@@ -8783,9 +8792,212 @@ $('svList').addEventListener('click',e=>{
   else if(a==='del'&&askOk('Eliminare il salvataggio nel posto '+k+'?')){try{localStorage.removeItem(SAVE_PFX+k);}catch(err){}renderSaves();}
 });
 // salvataggio automatico: ogni minuto, quando la scheda va in secondo piano e quando la pagina si chiude
-function autoSave(){if(started)writeSlot('auto',true);}
-addEventListener('pagehide',autoSave);
-if(document.addEventListener)document.addEventListener('visibilitychange',()=>{if(document.visibilityState==='hidden')autoSave();});
+// v133: con l'account, il salvataggio automatico va anche nel cloud (al massimo ogni 5 minuti, e subito quando la scheda va in secondo piano o si chiude)
+function autoSave(urgent){if(started){writeSlot('auto',true);cloudAuto(!!urgent);}}
+addEventListener('pagehide',()=>autoSave(true));
+if(document.addEventListener)document.addEventListener('visibilitychange',()=>{if(document.visibilityState==='hidden')autoSave(true);});
+
+// ---------- salvataggi nel cloud (v133) ----------
+// Account con link via email (Supabase, server in Irlanda, piano gratuito) e copia nel cloud dei posti 'auto', 1, 2, 3: la stessa partita da qualunque dispositivo o browser.
+// La chiave pubblica è fatta per stare nella pagina: i dati sono protetti dalle regole di accesso della tabella `saves` (ognuno vede e scrive solo le proprie righe).
+// Il gioco funziona uguale senza account e senza rete: il salvataggio sul dispositivo resta sempre la copia di sicurezza.
+// Ogni riga ha `at_ms` (data del salvataggio): si aggiorna solo se è ancora quella che questo dispositivo ha visto per ultima; altrimenti c'è un conflitto e decide il giocatore.
+// Il file salvato è lo stesso di makeSave(), compresso con gzip e messo in base64 nella colonna `data`; `meta` resta in chiaro per l'elenco.
+const CLOUD_URL='https://ltswvimiiureqfcaacvz.supabase.co',CLOUD_KEY='sb_publishable_vAU2M_m0JpHKbvV_PbeyUg_2HVIWTdF',CLOUD_SITE='https://grelde.github.io/borgo-vivo/',CLOUD_EVERY=300000,CLOUD_MAX=3000000,SEEN_PFX='borgovivo.cloud.';
+let cloud=null,cloudUser=null,cloudRows=null,cloudQ=Promise.resolve(),cloudLastT=-1,cloudAt=-1e9,cloudHold=false,cloudFromLink=false,cloudState='';
+function cloudQueue(f){const p=cloudQ.then(f);cloudQ=p.catch(()=>{});return p;} // le operazioni di scrittura vanno una alla volta
+function cloudClient(){
+  if(cloud)return cloud;
+  try{
+    const sb=typeof supabase!=='undefined'?supabase:null;
+    if(!sb||typeof sb.createClient!=='function'||typeof CompressionStream==='undefined'||typeof DecompressionStream==='undefined'||typeof Response==='undefined')return null;
+    cloud=sb.createClient(CLOUD_URL,CLOUD_KEY,{auth:{persistSession:true,autoRefreshToken:true,detectSessionInUrl:true}});
+  }catch(e){console.error(e);cloud=null;}
+  return cloud;
+}
+const cloudB64={enc(u){let s='';for(let i=0;i<u.length;i+=0x8000)s+=String.fromCharCode.apply(null,u.subarray(i,i+0x8000));return btoa(s);},dec(t){const s=atob(t),u=new Uint8Array(s.length);for(let i=0;i<s.length;i++)u[i]=s.charCodeAt(i);return u;}};
+async function cloudPack(w){
+  const out=await new Response(new Blob([new TextEncoder().encode(JSON.stringify(w))]).stream().pipeThrough(new CompressionStream('gzip'))).arrayBuffer();
+  return cloudB64.enc(new Uint8Array(out));
+}
+async function cloudUnpack(t){
+  return JSON.parse(await new Response(new Blob([cloudB64.dec(t)]).stream().pipeThrough(new DecompressionStream('gzip'))).text());
+}
+// ultima versione del salvataggio cloud che QUESTO dispositivo ha scritto o scaricato (per posto e per utente)
+const seenKey=k=>SEEN_PFX+(cloudUser?cloudUser.id:'x')+'.'+k;
+function cloudSeen(k){try{const v=localStorage.getItem(seenKey(k));return v===null?null:+v;}catch(e){return null;}}
+function cloudSetSeen(k,v){try{if(v===null)localStorage.removeItem(seenKey(k));else localStorage.setItem(seenKey(k),String(v));}catch(e){}}
+function cloudDesc(m,at){const mm=m||{},d=new Date(at),when=isNaN(d)?'':d.toLocaleString('it-IT',{day:'numeric',month:'short',hour:'2-digit',minute:'2-digit'});return (mm.date||'')+' · '+(mm.pop|0)+' abitanti · salvato '+when;}
+async function cloudRemote(c,k){
+  const r=await c.from('saves').select('slot,at_ms,fmt,meta').eq('user_id',cloudUser.id).eq('slot',k).maybeSingle();
+  if(r.error)throw r.error;
+  return r.data||null;
+}
+// Scrive il posto k nel cloud. Risultati: ok · conflict (nel cloud c'è un'altra partita; remote la descrive) · newer (nel cloud c'è un formato più recente del gioco: non si tocca) · big · off.
+// force = il giocatore ha confermato di sovrascrivere la partita del cloud.
+async function cloudPushSlot(k,w,force){
+  const c=cloudClient();if(!c||!cloudUser)return {st:'off'};
+  const row={user_id:cloudUser.id,slot:k,at_ms:w.at,ver:String(w.ver||''),fmt:((w.sim&&w.sim.fmt)|0),map_size:Math.round(((w.sim&&w.sim.n)||0)/Sim.SC),meta:w.meta||{},data:await cloudPack(w),updated_at:new Date().toISOString()};
+  if(row.data.length>CLOUD_MAX)return {st:'big',kb:Math.round(row.data.length/1024)};
+  const {user_id,slot,...upd}=row;
+  for(let tries=0;tries<2;tries++){
+    let wrote=false;
+    if(force){
+      const rem=await cloudRemote(c,k);
+      if(rem&&(rem.fmt|0)>Sim.SAVE_FMT)return {st:'newer',remote:rem};
+      if(rem){const r=await c.from('saves').update(upd).eq('user_id',user_id).eq('slot',k).eq('at_ms',rem.at_ms).select('slot');if(r.error)throw r.error;wrote=!!(r.data&&r.data.length);}
+      else{const r=await c.from('saves').insert(row);if(r.error&&r.error.code!=='23505')throw r.error;wrote=!r.error;}
+    }else if(cloudSeen(k)===null){
+      const r=await c.from('saves').insert(row);   // 23505 = nel cloud il posto è già occupato
+      if(r.error&&r.error.code!=='23505')throw r.error;
+      wrote=!r.error;
+    }else{
+      const r=await c.from('saves').update(upd).eq('user_id',user_id).eq('slot',k).eq('at_ms',cloudSeen(k)).lte('fmt',Sim.SAVE_FMT).select('slot');
+      if(r.error)throw r.error;
+      wrote=!!(r.data&&r.data.length);
+    }
+    if(wrote){cloudSetSeen(k,w.at);return {st:'ok'};}
+    const rem=await cloudRemote(c,k);
+    if(!rem){cloudSetSeen(k,null);continue;}                                  // la riga non c'è più: si riprova come nuova
+    if((rem.fmt|0)>Sim.SAVE_FMT)return {st:'newer',remote:rem};
+    if(rem.at_ms===w.at){cloudSetSeen(k,w.at);return {st:'ok'};}              // è già la stessa partita
+    if(force)continue;                                                        // qualcuno ha scritto nel frattempo: si rilegge e si riprova
+    return {st:'conflict',remote:rem};
+  }
+  return {st:'conflict',remote:null};
+}
+// salvataggio automatico nel cloud: solo se la partita è andata avanti, al massimo ogni 5 minuti (urgent = scheda che si chiude o va in secondo piano)
+function cloudAuto(urgent){
+  if(!started||!cloudUser||cloudHold||!cloudClient())return;
+  const now=performance.now();
+  if(S.t===cloudLastT)return;
+  if(!urgent&&now-cloudAt<CLOUD_EVERY)return;
+  cloudAt=now;
+  const w=makeSave(),t=S.t;
+  cloudQueue(async()=>{
+    const r=await cloudPushSlot('auto',w,false);
+    if(r.st==='ok')cloudLastT=t;
+    else if(r.st==='conflict'){cloudHold=true;toast('Nel cloud c\'è una partita diversa dal salvataggio automatico di questo dispositivo: apri 💾 Salvataggi e scegli quale tenere.',true);renderSaves();}
+    else if(r.st==='newer'){cloudHold=true;toast('Nel cloud ci sono salvataggi di una versione più recente del gioco: ricarica la pagina (Ctrl+F5).',true);renderSaves();}
+  }).catch(e=>console.error(e));
+}
+// salvataggio voluto dal giocatore (posto 1-3 o «Salva ora nel cloud»): con un conflitto mostra le due partite e chiede
+async function cloudPushManual(k,w){
+  if(!w||!cloudUser||!cloudClient())return;
+  let r;
+  try{
+    r=await cloudQueue(()=>cloudPushSlot(k,w,false));
+    if(r.st==='conflict'){
+      const theirs=r.remote?cloudDesc(r.remote.meta,r.remote.at_ms):'(non leggibile)';
+      if(!askOk('Nel cloud, nel posto '+(k==='auto'?'automatico':k)+', c\'è una partita diversa:\n'+theirs+'\n\nQuesta è la partita che stai salvando:\n'+cloudDesc(w.meta,w.at)+'\n\nSovrascrivere quella del cloud?')){toast('Il cloud non è stato toccato: la partita è salvata solo su questo dispositivo.');return;}
+      r=await cloudQueue(()=>cloudPushSlot(k,w,true));
+    }
+  }catch(e){console.error(e);toast('Cloud non raggiungibile: la partita è salvata su questo dispositivo.',true);return;}
+  if(r.st==='ok'){toast(k==='auto'?'Partita salvata anche nel cloud.':'Partita salvata anche nel cloud (posto '+k+').');if(k==='auto'){cloudHold=false;cloudLastT=S.t;}}
+  else if(r.st==='newer')toast('Nel cloud c\'è un salvataggio di una versione più recente del gioco: ricarica la pagina (Ctrl+F5) e riprova.',true);
+  else if(r.st==='big')toast('Il salvataggio è troppo grande per il cloud ('+r.kb+' KB): è rimasto solo su questo dispositivo.',true);
+  else if(r.st==='conflict')toast('Il salvataggio nel cloud è cambiato mentre lo scrivevi: riprova.',true);
+  cloudRefresh();
+}
+function cloudRefresh(){
+  const c=cloudClient();
+  if(!c||!cloudUser){cloudRows=null;renderSaves();return Promise.resolve();}
+  return cloudQueue(async()=>{
+    const r=await c.from('saves').select('slot,at_ms,ver,fmt,map_size,meta').eq('user_id',cloudUser.id);
+    cloudRows=r.error?null:(r.data||[]);cloudState=r.error?'err':'';
+  }).catch(e=>{console.error(e);cloudRows=null;cloudState='err';}).then(()=>renderSaves());
+}
+async function cloudPull(k){
+  const c=cloudClient();if(!c||!cloudUser)return;
+  let row;
+  try{const r=await c.from('saves').select('slot,at_ms,fmt,data').eq('user_id',cloudUser.id).eq('slot',k).maybeSingle();if(r.error)throw r.error;row=r.data;}
+  catch(e){console.error(e);toast('Cloud non raggiungibile: riprova tra poco.',true);return;}
+  if(!row){toast('Salvataggio non trovato nel cloud.',true);cloudRefresh();return;}
+  if((row.fmt|0)>Sim.SAVE_FMT){toast('Questo salvataggio è di una versione più recente del gioco: ricarica la pagina (Ctrl+F5) e riprova.',true);return;}
+  if(started&&!askOk('Caricare questo salvataggio dal cloud? La partita in corso andrà persa se non l\'hai salvata.'))return;
+  let w;try{w=await cloudUnpack(row.data);}catch(e){console.error(e);toast('Il salvataggio nel cloud è rovinato.',true);return;}
+  const sameMap=((w&&w.sim&&w.sim.n)||192)===Sim.N;
+  try{
+    applySave(w);   // controlla tutto prima di toccare la partita; se la mappa è di un'altra misura chiede di ricaricare il gioco
+    if(sameMap){toast('Partita caricata dal cloud.');cloudSetSeen(k,row.at_ms);cloudLastT=S.t;if(k==='auto')cloudHold=false;}
+  }catch(e){console.error(e);toast(e.message||'Caricamento non riuscito.',true);}
+}
+async function cloudDel(k){
+  if(!cloudUser||!cloudClient()||!askOk('Eliminare dal cloud il salvataggio del posto '+(k==='auto'?'automatico':k)+'?'))return;
+  try{await cloudQueue(async()=>{const r=await cloud.from('saves').delete().eq('user_id',cloudUser.id).eq('slot',k);if(r.error)throw r.error;});cloudSetSeen(k,null);toast('Eliminato dal cloud.');}
+  catch(e){console.error(e);toast('Eliminazione non riuscita.',true);}
+  cloudRefresh();
+}
+async function cloudDelAll(){
+  if(!cloudUser||!cloudClient()||!askOk('Eliminare dal cloud TUTTI i tuoi salvataggi? Quelli su questo dispositivo restano. Non si può annullare.'))return;
+  try{await cloudQueue(async()=>{const r=await cloud.from('saves').delete().eq('user_id',cloudUser.id);if(r.error)throw r.error;});for(const k of SAVE_SLOTS)cloudSetSeen(k,null);cloudHold=false;toast('Salvataggi del cloud eliminati.');}
+  catch(e){console.error(e);toast('Eliminazione non riuscita.',true);}
+  cloudRefresh();
+}
+async function cloudSignIn(){
+  const c=cloudClient();if(!c)return;
+  const em=String($('svEmail').value||'').trim();
+  if(!/^[^\s@]+@[^\s@]+\.[^\s@]+$/.test(em)){toast('Scrivi un indirizzo email valido.',true);return;}
+  $('svSend').disabled=true;
+  try{
+    const r=await c.auth.signInWithOtp({email:em,options:{emailRedirectTo:CLOUD_SITE}});
+    if(r.error)throw r.error;
+    cloudState='sent:'+em;toast('Link inviato a '+em+': aprilo da questo dispositivo o da un altro.');
+  }catch(e){
+    console.error(e);
+    toast(e&&(e.status===429||/rate/i.test(e.code||''))?'Troppe richieste di accesso: aspetta qualche minuto e riprova (il servizio gratuito invia pochissime email all\'ora).':'Invio del link non riuscito: controlla la rete e riprova.',true);
+  }
+  $('svSend').disabled=false;renderCloud();
+}
+function renderCloud(){
+  const c=cloudClient(),acc=$('svAccTxt'),form=$('svAccForm'),on=$('svAccOn'),list=$('svCloudList');
+  if(!c){acc.textContent='Il cloud non è disponibile ora (sei offline o il browser è troppo vecchio). I salvataggi su questo dispositivo funzionano come sempre.';form.hidden=true;on.hidden=true;list.innerHTML='';return;}
+  if(!cloudUser){
+    acc.innerHTML=(cloudState.startsWith('sent:')?`Ti ho scritto a <b>${esc(cloudState.slice(5))}</b>: apri il link nell'email per entrare. `:'')+'Con un account riprendi la partita da qualunque dispositivo o browser: scrivi la tua email e ricevi un link di accesso, senza password. L\'email e le partite sono conservate su un server in Irlanda (UE) e puoi eliminarle da qui.';
+    form.hidden=false;on.hidden=true;list.innerHTML='';return;
+  }
+  acc.innerHTML='Accesso eseguito come <b>'+esc(cloudUser.email||'')+'</b>.'+(cloudHold?' <b>Attenzione:</b> il salvataggio automatico nel cloud è fermo perché lì c\'è una partita diversa: scegli sotto quale tenere (Carica dal cloud, oppure «Salva ora nel cloud» per sostituirla).':'');
+  form.hidden=true;on.hidden=false;$('svNow').disabled=!started;
+  if(cloudRows===null){list.innerHTML='<p class="sub">'+(cloudState==='err'?'Cloud non raggiungibile.':'Carico i salvataggi del cloud…')+'</p>';return;}
+  list.innerHTML=SAVE_SLOTS.map(k=>{
+    const r=cloudRows.find(x=>x&&x.slot===k),name=k==='auto'?'Cloud · automatico':'Cloud · posto '+k,newer=!!r&&(r.fmt|0)>Sim.SAVE_FMT;
+    const btns=r?`<button class="btn" type="button" data-cl="load" data-k="${k}"${newer?' disabled':''}>Carica</button><button class="btn danger" type="button" data-cl="del" data-k="${k}">Elimina</button>`:'';
+    return `<div class="svC${r?'':' empty'}"><div><b>${name}</b><span class="d">${r?saveInfo({meta:r.meta,at:r.at_ms})+(newer?'<br>di una versione più recente del gioco: ricarica la pagina':''):'Vuoto'}</span></div><div class="svB">${btns}</div></div>`;
+  }).join('');
+}
+function cloudInit(){
+  try{
+    if(typeof location!=='undefined'){
+      const h=(location.hash||'')+(location.search||'');
+      cloudFromLink=/access_token=|error_code=/.test(h);
+      if(/error_code=otp_expired|error=access_denied/.test(h))toast('Il link è scaduto o è già stato usato: chiedine uno nuovo dal pannello Salvataggi.',true);
+    }
+  }catch(e){}
+  const c=cloudClient();
+  if(!c){renderCloud();return;}
+  c.auth.onAuthStateChange((ev,session)=>{
+    const u=(session&&session.user)||null,was=cloudUser;
+    cloudUser=u;
+    if(!u){cloudRows=null;cloudHold=false;}
+    setTimeout(()=>{   // dentro la funzione di ascolto non si chiamano altri metodi di Supabase
+      if(u&&(!was||was.id!==u.id)){
+        cloudRefresh();
+        if(ev==='SIGNED_IN'&&cloudFromLink){cloudFromLink=false;openSaves(true);toast('Accesso eseguito: ora puoi salvare e caricare dal cloud.');}
+      }else renderSaves();
+    },0);
+  });
+}
+$('svSend').addEventListener('click',cloudSignIn);
+// nella casella dell'email i tasti non devono comandare il gioco (scorciatoie, telecamera)
+for(const t of ['keydown','keyup'])$('svEmail').addEventListener(t,e=>{e.stopPropagation();if(t==='keydown'&&e.key==='Enter')cloudSignIn();});
+$('svOut').addEventListener('click',()=>{const c=cloudClient();if(c)c.auth.signOut().catch(e=>console.error(e));});
+$('svNow').addEventListener('click',()=>{if(started)cloudPushManual('auto',makeSave());});
+$('svWipe').addEventListener('click',cloudDelAll);
+$('svCloudList').addEventListener('click',e=>{
+  const b=e.target.closest&&e.target.closest('[data-cl]');if(!b||b.disabled)return;
+  if(b.dataset.cl==='load')cloudPull(b.dataset.k);else if(b.dataset.cl==='del')cloudDel(b.dataset.k);
+});
+if(document.readyState==='complete')cloudInit();else addEventListener('load',cloudInit);
 let sIdx=0,curDiff='normale';
 // v80: dimensione della mappa a scelta (grande 128×128, normale 64×64): le griglie hanno la misura fissa, quindi si salva la scelta e si ricarica la pagina
 function setMapSize(mt){try{localStorage.setItem('bv_mt',String(mt));sessionStorage.setItem('bv_menu','1');}catch(e){toast('Il browser non permette di salvare la scelta: la mappa non cambia.',true);return;}location.reload();}
@@ -8840,7 +9052,7 @@ function frame(now){requestAnimationFrame(frame);try{frame2(now);}catch(e){conso
 function frame2(now){
   const dt=Math.min(0.1,(now-last)/1000);last=now;clock+=dt;
   if(started&&speed>0){let rem=dt*speed;while(rem>0){const d=Math.min(0.05,rem);Sim.step(d);rem-=d;}}
-  if(started&&now-lastAuto>60000){lastAuto=now;writeSlot('auto',true);}
+  if(started&&now-lastAuto>60000){lastAuto=now;autoSave(false);}
   updateCam(dt);
   if(treesDirty)rebuildTrees();if(rocksDirty)rebuildRocks();if(sapsDirty)rebuildSaps();
   syncSpoils();
