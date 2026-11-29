@@ -1,5 +1,12 @@
 # Changelog
 
+## v129 – 2026-11-29
+Filiera nuova: Allumiera e mordente.
+- **Allumiera** (Tessile e cuoio, titolo 6, dopo la tintoria): 3 pietre + 1 carbone (o 3 legni) → 2 **allume**.
+- **Mordente:** la tintoria che trova allume nelle scorte ne usa 1 per ciclo e tinge **2 pezze invece di 1**; senza allume lavora come prima (non si blocca).
+- L'allume si vende ai mercanti (Rocca Alta 12, Porto Fiorito 11, Campomaggio 10); se ne tengono sempre 4. Modello 3D, scheda e icona. Test: `tests/allume.js`.
+- Non verificato in un browser WebGL (modello 3D e scheda).
+
 ## v128 – 2026-11-29
 Nuovo edificio: Bottega dell'erborista, il medico dei primi livelli (solo malattie).
 - **Bottega dell'erborista** (Vita, titolo 2, dopo il pozzo): non serve la scuola. Entro 32 celle dalla bottega, con il suo erborista al lavoro: rischio di ammalarsi -20%, guarigione +40% più rapida, rischio di morte -30%; senza ospizio frena anche un po' il contagio (-15%).
