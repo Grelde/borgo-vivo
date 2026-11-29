@@ -1,5 +1,12 @@
 # Changelog
 
+## v137 – 2026-11-29
+Filiera del cibo: Conservificio (conserve di frutta e miele).
+- **Conservificio** (Campi, titolo 6, dopo frutteto e apiario): il confettiere cuoce **3 conserve** da 2 frutta + 1 miele (marmellate e frutta candita, massimo 40). Le conserve **non marciscono**: nutrono tutto l'anno, anche d'inverno.
+- Si mangiano subito dopo la frutta fresca e prima di salumi e formaggi; i mercanti le pagano bene (Rocca Alta 8, Porto Fiorito 7, Campomaggio 7), se ne tengono sempre 10.
+- Modello 3D con paiolo e scaffale di vasi, scheda e icona. Test: `tests/conserve.js`.
+- Non verificato in un browser WebGL (modello 3D e scheda).
+
 ## v136 – 2026-11-29
 Filiera del cibo: Frutteto.
 - **Frutteto** (Campi, titolo 4, dopo il granaio): il frutticoltore raccoglie **frutta fresca**: 1 per ciclo in primavera, **3 in estate e autunno**, niente d'inverno. La frutta va nei Granai (massimo 40) e le famiglie senza cibo in casa la mangiano **prima delle conserve**.
