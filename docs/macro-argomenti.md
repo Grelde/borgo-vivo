@@ -174,3 +174,4 @@ Lastricatore (v166): `paver` (4 pietre → 3 `slabs`, SLAB_CAP 30, durevoli); `s
 Malteria (v167): `mortarworks` (2 calce + 2 pietre → 3 `mortar`, MORTAR_CAP 20); `mortarApplies(type)` (stock ≥ MORTAR_PER e costo pietra ≥ MORTAR_MIN); `costOf(type,use)` toglie MORTAR_SAVE di pietra e, da `place`, consuma MORTAR_PER. Albero: Legno 5 dopo `limekiln`.
 Travi maestre (v168): `beammaker` (6 assi + 2 chiodi → 1 `beams`, BEAM_CAP 10); `startHouseWork` per kind 'up' consuma 1 trave e porta il tempo a BEAM_TIME. Albero: Legno 6 dopo `wheelwright`.
 Palificatore (v169): `palisader` (3 legni → 2 `stakes`, STAKE_CAP 30, durevoli); `raidPower` dv + floor(pali/STAKE_PER)×STAKE_DEF. Albero: Legno 5 dopo `forester`.
+Lapicida (v170): `gravecarver` (3 pietre + 1 attrezzo → 1 `altars`, ALTAR_CAP 6, durevoli); `curiaRate` ×(1+ALTAR_FAVOR×n); bisogno di chiesa decade ÷(1+ALTAR_HOLD×altarCover()). Albero: Chiesa 6 dopo `chapel`.
