@@ -1,5 +1,12 @@
 # Changelog
 
+## v167 – 2026-11-29
+Filiera della pietra: Malteria (malta).
+- **Malteria** (Legno, titolo 5, dopo il calcinaio): l'impastatore prepara **3 malte da 2 calce + 2 pietre** (massimo 20, nel Magazzino).
+- Ogni **nuovo cantiere** di un edificio che chiede almeno 8 pietre usa **2 malte** (se ci sono) e **costa il 15% di pietra in meno**.
+- Modello 3D con vasca di malta, sacchi di calce e badile, scheda e icona. Test: `tests/malteria.js`.
+- Non verificato in un browser WebGL (modello 3D e scheda).
+
 ## v166 – 2026-11-29
 Filiera della pietra: Lastricatore (lastre).
 - **Lastricatore** (Legno, titolo 4, dopo il muratore): taglia **3 lastre da 4 pietre** (massimo 30, nel Magazzino, durano).
