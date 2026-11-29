@@ -155,3 +155,4 @@ Grafica (v149): case `tiled` → tetto MAT.tile (houseLevel, hook regarden da ti
 Chiodaio (v150): `nailery` (1 barra + 1 carbone → 6 `nails`, NAIL_CAP 60); `nailCover()` (chiodi / abitanti×NAIL_COVER); `nailTick` consuma 1 ogni NAIL_PER abitanti; `maintTick` logorio ×(1−NAIL_REP×copertura). Albero: Legno 4 dopo `smithy`.
 Arazziere (v151): `tapestry` (4 tessuti + 1 corda → 1 `tapestries`, TAP_CAP 8, durevoli); `tapCover()` (arazzi / (abitanti/TAP_POP)); `joyOf` +TAP_JOY nelle case di livello ≥3. Albero: Tessuti 6 dopo `dyehouse`.
 Vetrario (v152): `stainedglass` (3 vetri + 1 carbone → 1 `stained`, STAIN_CAP 6, durevoli); `curiaRate` ×(1+STAIN_FAVOR×n); `joyOf` chiesa +STAIN_JOY×(n/STAIN_CAP). Albero: Chiesa 6 dopo `abbey`.
+Scalpellino (v153): `stonecarver` (3 pietre + 1 attrezzo → 1 `carvings`, CARVE_CAP 10, durevoli); `visitCap` +floor(sculture/CARVE_PER). Albero: Legno 4 dopo `mason`.

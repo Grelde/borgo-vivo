@@ -1,5 +1,12 @@
 # Changelog
 
+## v153 – 2026-11-29
+Filiera della pietra: Scalpellino (sculture).
+- **Scalpellino** (Legno, titolo 4, dopo il muratore): scolpisce **1 scultura da 3 pietre + 1 attrezzo** (massimo 10, durano).
+- Ogni **3 sculture** i mercanti in visita trattano **un pezzo in più per merce** (fino a +3).
+- Modello 3D con blocchi, statuetta e capitello, scheda e icona. Test: `tests/scalpellino.js`.
+- Non verificato in un browser WebGL (modello 3D e scheda).
+
 ## v152 – 2026-11-29
 Filiera della Chiesa e del vetro: Vetrario (vetrate istoriate).
 - **Vetrario** (Chiesa, titolo 6, dopo l'abbazia): assembla **1 vetrata istoriata da 3 vetri + 1 carbone** (massimo 6, durano; lavora piano).
