@@ -1,11 +1,13 @@
 # Changelog
 
-## v156 – 2026-11-29
+## v157 – 2026-11-29
 Funzione nuova: lavoro in barra, gruppi espandibili con i dettagli, pannelli spostabili.
 - **Lavoro:** la barra ha ora «Posti di lavoro» (occupati/posti richiesti dagli edifici) e «All'opera» (chi sta lavorando davvero in questo momento / chi ha un posto: non conta chi dorme, mangia, è malato o sta andando al lavoro). `stats()` espone `working` e `jobList` (per mestiere: edifici, posti, addetti, all'opera; esclusi i posti dei cittadini-proprietari `sur`). Stati di riposo in `REST_ST` (`sim.js`).
 - **Gruppi espandibili:** aprendo un gruppo della barra (▾) sotto le voci compare una scheda con più informazioni, che si aggiorna a ogni tick finché è aperta: **Risorse** (scorte per categoria), **Dispensa** (i cibi del borgo), **Popolo** (posti, occupati, all'opera, liberi, elenco per mestiere con barra di riempimento, abitanti/bambini/malati/affamati), **Paese** (cassa, baratti, aiuti, stagione e giorno).
 - **Pannelli spostabili:** i pannelli «Terra Murata» (obiettivi), Layer, scheda dell'edificio e la finestra del Borgo si trascinano dal titolo; doppio clic sul titolo = posizione originale; la posizione si ricorda (`localStorage` `bv_panelpos`), resta dentro lo schermo se si ridimensiona, e un bottone dentro il titolo non avvia il trascinamento. I suggerimenti (tooltip) delle risorse restano quelli del browser, quindi non spostabili: se intendevi quelli, dimmelo.
 - Test: nuovi `tests/lavoro.js` (borgo vero: all'opera ≤ assegnati ≤ abitanti, coerenza per mestiere, di notte meno gente al lavoro) e `tests/pannelli.js` (DOM vero in Chromium: trascinamento, ripristino, memoria, dettagli dei gruppi). Non verificato nel gioco completo in un browser WebGL né con il tocco.
+
+## v156 – 2026-11-29
 Funzione nuova: si vede cosa tengono Magazzini e Granai.
 - **Nel cortile** di ogni Magazzino e Granaio (non del Centro) compaiono fino a 8 cumuli: tronchi, blocchi di pietra, barre, assi, sacchi, casse di pane/pesce/carne, rotoli di stoffa. Più merce rispetto al massimale = cumulo più grande (da 1 a 6 pezzi); si aggiornano ogni 0,8 s e solo vicino alla telecamera.
 - **Nel pannello** ogni riga di merce ha una barra dorata che si riempie col contenuto (merce / massimale).

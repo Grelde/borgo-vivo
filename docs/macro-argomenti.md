@@ -160,4 +160,5 @@ Pasticceria (v154): `pastry` (2 farine + 1 miele → 3 `sweets`, SWEET_CAP 30, G
 
 ## Contenuto dei magazzini (v156)
 Cumuli nel cortile di Magazzini e Granai e barre di riempimento nel pannello.
+
 Lavoro e pannelli (v157): `stats().working/jobList`, `REST_ST` in `sim.js`; chip `rWork`, dettagli dei gruppi (`popJobs`, `popLand`, `renderGroupDetails`, `.rgd`) e pannelli spostabili (blocco «pannelli spostabili», `bv_panelpos`) in `render.js`.
