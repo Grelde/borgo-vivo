@@ -1,5 +1,12 @@
 # Changelog
 
+## v145 – 2026-11-29
+Filiera della Chiesa: Miniatore (codici miniati).
+- **Miniatore** (Chiesa, titolo 6, dopo lo scriptorium): orna **1 codice da 2 pergamene + 1 cera + 1 allume** (massimo 6, durano; lavora piano).
+- Ogni codice dà **+8% ai Favori** della Curia e **+2% alla velocità della scuola**.
+- Modello 3D con leggio e codice aperto, scheda e icona. Test: `tests/miniatore.js`.
+- Non verificato in un browser WebGL (modello 3D e scheda).
+
 ## v144 – 2026-11-29
 Funzione nuova: accesso con Google per i salvataggi nel cloud.
 - Nel pannello 💾 Salvataggi, sezione «Account e cloud», c'è **«Entra con Google»** accanto al link via email. Non spedisce email, quindi non conta nel limite di 2 email all'ora del servizio incluso in Supabase.
