@@ -1318,7 +1318,7 @@ function tileTick(){
   let n=0;
   for(const h of buildings.values()){
     if(n>=TILE_PER_DAY||S.stock.tiles<TILE_ROOF)break;
-    if(h.type==='house'&&h.state==='done'&&!h.tiled&&h.members.length){S.stock.tiles-=TILE_ROOF;h.tiled=true;n++;S.tiledTot=(S.tiledTot|0)+1;}
+    if(h.type==='house'&&h.state==='done'&&!h.tiled&&h.members.length){S.stock.tiles-=TILE_ROOF;h.tiled=true;n++;hooks.regarden(h);S.tiledTot=(S.tiledTot|0)+1;}
   }
 }
 function glassTick(){

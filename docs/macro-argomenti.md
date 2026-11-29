@@ -151,3 +151,4 @@ Sellaio (v142): `saddlery` (2 cuoio + 1 asse → 1 `saddles`, SADDLE_CAP 6, dure
 Pellicciaio (v143): `furrier` (2 pelli + 1 sale → 1 `furs`, FUR_CAP 30); `furCover()` (pellicce / abitanti×FUR_COVER); `furTick` consuma solo d'inverno; `p1` malattie invernali ×(1−FUR_COLD×furCover). Albero: Tessuti 6 dopo `tannery`.
 Miniatore (v145): `illuminator` (2 pergamene + 1 cera + 1 allume → 1 `codices`, CODEX_CAP 6, durevoli); `curiaRate` ×(1+CODEX_FAVOR×codici); scuola ('learn') ×(1+CODEX_EDU×codici). Albero: Chiesa 6 dopo `c_scriptorium`.
 Orologiaio (v146): `clockmaker` (8 barre + 2 carboni, serve ≥1 campana non consumata → `clock` 1); `workRate` ×(1+CLOCK_WORK) con l'orologio. Albero: Legno 6 dopo `bellfoundry`.
+Grafica (v149): case `tiled` → tetto MAT.tile (houseLevel, hook regarden da tileTick); `belfryFx` (campana se bells≥1, quadrante se clock) su chapel/church/parish/abbey; watchtower: campana nella lanterna e quadrante; `animHorse`: sella se saddles≥1.

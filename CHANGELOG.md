@@ -1,5 +1,13 @@
 # Changelog
 
+## v149 – 2026-11-29
+Grafica delle filiere approvate.
+- **Tetti di tegole:** le case che ricevono le tegole dal tegolaio cambiano subito il tetto (da paglia a coppi rossi).
+- **Campane:** con almeno una campana fusa compaiono, e dondolano piano, nell'apertura del campanile di cappella, chiesa, pieve e abbazia e nella lanterna della torre di guardia.
+- **Orologio:** con l'orologio costruito appare il quadrante sul campanile e sulla torre di guardia.
+- **Selle:** i cavalli della scuderia portano la sella appena c'è una sella in magazzino.
+- Non verificato in un browser WebGL (qui Three.js non si carica): posizioni e proporzioni di campane, quadranti e selle da controllare a occhio.
+
 ## v148 – 2026-11-29
 Ritocco dell'interfaccia: barra delle risorse personalizzabile e solo con disegni.
 - **Niente nomi scritti:** ogni risorsa mostra solo il disegno e il numero; il nome (con la spiegazione) compare passando il mouse sopra, ed è anche il nome accessibile per i lettori di schermo.

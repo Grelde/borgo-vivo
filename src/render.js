@@ -355,6 +355,10 @@ function cellW(c){return [Sim.cx2w(c%N),Sim.cy2w((c/N)|0)];}
 function gab(g,w,d,rise,mat,y,x,z,ry){const s2=new THREE.Group();gable(s2,w,d,rise,mat,0);s2.position.set(x||0,y,z||0);s2.rotation.y=ry||0;g.add(s2);return s2;}
 function chim(g,x,y,z,hh){hh=hh||.6;bx(g,.22,hh,.22,MAT.stoneD,x,y,z);bx(g,.3,.05,.3,MAT.stone,x,y+hh/2,z);}
 function houseLevel(g,b){
+  if(b.tiled){const th=MAT.thatch;MAT.thatch=MAT.tile;try{return houseLevel0(g,b);}finally{MAT.thatch=th;}}
+  return houseLevel0(g,b);
+}
+function houseLevel0(g,b){
   const lv=b.level,v=(b.variant|0)%4;
   if(lv===1){
     if(v===0){bx(g,1.25,.75,1.15,MAT.wattle,0,.375,0);cone(g,1.1,.9,4,MAT.thatch,0,1.2,0,Math.PI/4);bx(g,.28,.5,.06,MAT.door,0,.25,.59);}
@@ -1581,8 +1585,9 @@ function animHoist(A,m,rope,x,top,y0,amp,sp,rl){if(!m)return;A.fx((dt,T,on)=>{co
 function animHorse(A,x0,x1,z){const h=new THREE.Group(),m=MAT.horse;
   bx(h,.7,.36,.28,m,0,.55,0);bx(h,.14,.4,.14,m,.4,.72,0).rotation.z=-.5;const hd=bx(h,.26,.13,.13,m,.58,.9,0);bx(h,.3,.05,.05,MAT.logD,-.42,.6,0).rotation.z=.6;
   const legs=[];for(const [lx,lz] of[[.28,.1],[.28,-.1],[-.28,.1],[-.28,-.1]]){const l=new THREE.Group();l.position.set(lx,.4,lz);bx(l,.08,.4,.08,m,0,-.2,0);h.add(l);legs.push(l);}
+  const sad=new THREE.Group();bx(sad,.3,.07,.26,MAT.red,0,.76,0);bx(sad,.06,.1,.26,MAT.door,-.14,.8,0);bx(sad,.06,.1,.26,MAT.door,.14,.8,0);h.add(sad);
   h.position.set(x0,0,z);A.R.add(h);let x=x0,dir=1,w=1;
-  A.fx((dt,T,on)=>{h.visible=on;if(!on)return;
+  A.fx((dt,T,on)=>{h.visible=on;sad.visible=(S.stock.saddles|0)>=1;if(!on)return;
     if(w>0){w-=dt;hd.position.y=.7;for(const l of legs)l.rotation.z=0;return;}
     x+=dir*.5*dt;if((dir>0&&x>=x1)||(dir<0&&x<=x0)){x=Math.max(x0,Math.min(x1,x));dir=-dir;w=2.5;}
     h.position.x=x;h.rotation.y=dir>0?0:Math.PI;hd.position.y=.9;
@@ -1592,10 +1597,15 @@ ANIM.store=function(g,A,b){
   if(b.center){const f=A.pivot(A.pk(.28,1.8,1.9),0,1.8,1.9);A.sway(f,'y',.4,3);A.walk(-.5,2.4,FCL.ocr,[[-.5,2.4],[.7,2.4]],.5,1.2,{load:ldSack});}
   else A.walk(-.8,2.3,FCL.ocr,[[-.8,2.3],[.8,2.3]],.5,1.2,{load:ldBox});};
 function animDoves(A,cx,cy,cz,r,n){A.birds(cx,cy,cz,r,n,0xf2ede0);}
-ANIM.chapel=function(g,A){A.fig(.9,2.1,0,FCL.nero,{tool:'broom',pose:'scrub'});animDoves(A,0,4.3,-1.1,1.5,2);};
-ANIM.church=function(g,A){A.fig(-1.0,3.5,0,FCL.nero,{tool:'broom',pose:'scrub'});animDoves(A,0,7.6,-2.4,2.2,3);};
-ANIM.parish=function(g,A){A.fig(1.0,3.9,0,FCL.nero,{tool:'broom',pose:'scrub'});animDoves(A,-2.7,8.7,2.2,2.4,3);};
-ANIM.abbey=function(g,A){A.walk(-1.8,4.6,FCL.bro,[[-1.8,4.6],[1.8,4.6]],.35,2,{go:'carry',sc:.8});animDoves(A,0,10.4,-1.6,3,3);};
+// v149: campane e orologio sui campanili. La campana (fonderia) compare in un'apertura laterale del campanile, il quadrante dell'orologio (orologiaio) sulla facciata.
+function belfryFx(A,x,z,hw,yBell,yDial,s){s=s||1;
+  const op=bx(A.R,.34*s,.5*s,.05,MAT.door,x+hw+.02,yBell,z);const bell=new THREE.Group();cone(bell,.17*s,.3*s,10,MAT.gold,0,0,0);sph(bell,.04*s,MAT.gold,0,-.17*s,0);bell.position.set(x+hw+.07,yBell-.02,z);A.R.add(bell);
+  const dial=new THREE.Group();cyl(dial,.3*s,.3*s,.05,16,MAT.gold,0,0,0,Math.PI/2,0);cyl(dial,.24*s,.24*s,.06,16,MAT.plaster,0,0,0,Math.PI/2,0);bx(dial,.03*s,.2*s,.03,MAT.iron,0,.07*s,.04);bx(dial,.14*s,.03*s,.03,MAT.iron,.05*s,0,.04);dial.position.set(x,yDial,z+hw+.03);A.R.add(dial);
+  A.fx((dt,T)=>{const hb=(S.stock.bells|0)>=1;op.visible=bell.visible=hb;if(hb)bell.rotation.z=Math.sin(T*1.7)*.12;dial.visible=!!S.stock.clock;});}
+ANIM.chapel=function(g,A){belfryFx(A,0,-1.1,.45,2.9,3.4,.7);A.fig(.9,2.1,0,FCL.nero,{tool:'broom',pose:'scrub'});animDoves(A,0,4.3,-1.1,1.5,2);};
+ANIM.church=function(g,A){belfryFx(A,0,-2.4,.9,3.9,4.2);A.fig(-1.0,3.5,0,FCL.nero,{tool:'broom',pose:'scrub'});animDoves(A,0,7.6,-2.4,2.2,3);};
+ANIM.parish=function(g,A){belfryFx(A,-2.7,2.2,1.0,3.4,3.0);A.fig(1.0,3.9,0,FCL.nero,{tool:'broom',pose:'scrub'});animDoves(A,-2.7,8.7,2.2,2.4,3);};
+ANIM.abbey=function(g,A){belfryFx(A,0,-1.6,1.1,5.4,5.9);A.walk(-1.8,4.6,FCL.bro,[[-1.8,4.6],[1.8,4.6]],.35,2,{go:'carry',sc:.8});animDoves(A,0,10.4,-1.6,3,3);};
 ANIM.cathedral=function(g,A){A.walk(-2,9.6,FCL.nero,[[-2,9.6],[2,9.6]],.4,2.5,{go:'carry'});animDoves(A,0,15.7,-3.2,3,3);animDoves(A,-3,16.4,7.4,1.8,2);animDoves(A,3,16.4,7.4,1.8,2);};
 ANIM.school=function(g,A){
   A.sway(A.pk(1.5,.8,1.7),'y',.35,3);
@@ -1761,6 +1771,10 @@ ANIM.carousel=function(g,A){
     const F=i%3===0?A.fig(x,z,-a+Math.PI/2,i?FCL.blu:FCL.ros,{par:ride,y:y+.2,sc:.5,pose:'carry'}):null;
     if(hs)A.fx((dt,T,on)=>{const h=y+(on?.12*Math.sin(T*3+i):0);hs.position.y=h;if(F)F.g.position.y=h+.2;});}};
 ANIM.watchtower=function(g,A){
+  {const bell=new THREE.Group();cone(bell,.2,.34,10,MAT.gold,0,0,0);sph(bell,.045,MAT.gold,0,-.2,0);bell.position.set(0,5.0,0);A.R.add(bell);
+   const dial=new THREE.Group();cyl(dial,.28,.28,.05,16,MAT.gold,0,0,0,Math.PI/2,0);cyl(dial,.22,.22,.06,16,MAT.plaster,0,0,0,Math.PI/2,0);bx(dial,.03,.18,.03,MAT.iron,0,.06,.04);bx(dial,.12,.03,.03,MAT.iron,.04,0,.04);dial.position.set(0,3.5,.78);A.R.add(dial);
+   A.fx((dt,T)=>{const hb=(S.stock.bells|0)>=1;bell.visible=hb;if(hb)bell.rotation.z=Math.sin(T*1.3)*.1;dial.visible=!!S.stock.clock;});}
+
   A.sway(A.pivot(A.pk(1.2,6.6,.9),.9,6.6,.9),'y',.35,3);
   A.walk(-.9,1.6,FCL.gri,[[-.9,1.6],[.9,1.6]],.35,2.5,{go:'idle',tool:'stick'});};
 ANIM.barracks=function(g,A){
