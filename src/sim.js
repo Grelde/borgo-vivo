@@ -1912,7 +1912,7 @@ function startErrand(v,h){
     if(!kind&&wantHunt){tgt=treeTarget(h.cell,48,true);if(tgt>=0)kind='hunt';}
   }
   // v96: in estate e in autunno le famiglie con un giardino vanno a raccogliere le bacche nel sottobosco: finiscono negli ortaggi di casa
-  if(!kind&&!h.dens&&berriesRipe()&&!S.frozen&&h.goods.berries<8&&S.t>=(h.berryTry||0)&&Math.random()<0.45){
+  if(!kind&&!h.dens&&berriesRipe()&&!S.frozen&&h.goods.berries<8&&S.t>=(h.berryTry||0)&&Math.random()<(h.side==='berry'?0.8:0.45)){
     tgt=berrySpot(h.cell,36);if(tgt>=0)kind='berry';else h.berryTry=S.t+30;
   }
   if(!kind)return false;
@@ -2800,9 +2800,10 @@ function trySpawnHouse(){
       const wood=mk>0&&nh>=2&&nw<Math.ceil((nh+1)*0.12)&&woodOK(cd.x,cd.y); // v81: la legna da ardere si raccoglie solo vicino a un bosco
       let crop=wood?'wood':veg<eggs?'veg':eggs<veg?'eggs':(hash(cd.x,cd.y)<.5?'veg':'eggs');
       // attività secondaria (indipendente dal giardino): pesca vicino all'acqua, caccia vicino a un bosco tranquillo; altrimenti nessuna
-      const r=hash(cd.x*5,cd.y*3);let side='none';
+      const r=hash(cd.x*5,cd.y*3),r2=hash(cd.x*13,cd.y*5);let side='none';
       if(fishOK(cd.x,cd.y))side='fish';
       else if(huntOK(cd.x,cd.y)&&r<0.7)side='hunt';
+      else if(!wood&&r2<0.3&&berrySpot(cd.dr,36)>=0)side='berry'; // v122: circa il 30% delle altre case si specializza nella raccolta di bacche (se ci sono cespugli vicini)
       // circa il 35% dei giardini di cibo è "puro": non diventa mai allevamento né bottega (il giardino della legna è già fisso)
       const pt=(nh-nw+1)*0.35;
       const pure=!wood&&(np<pt-0.5||(np<pt+0.5&&hash(cd.x*3,cd.y*7)<0.5));
@@ -3280,7 +3281,6 @@ function houseTick(b){
   if(b.heatDay!==S.day){b.heatDay=S.day;
     // v27: un giardino normale può diventare bottega anche dopo, appena ha il livello e la filiera (miniera, ovile, mulino)
     if(b.level>=3&&!b.pure&&!b.dens&&b.crop!=='wood'&&Math.random()<0.25){const had=b.craft||b.bake||b.weave||b.tailor;if(!had){chooseTier(b,true);if(b.craft||b.bake||b.weave||b.tailor){hooks.upgraded(b);}}}
-    {const bits=(b.side==='fish'||b.goods.fish>0?1:0)|(b.side==='hunt'||b.goods.game>0?2:0)|(b.goods.berries>0?4:0);if(!b.dens&&(bits|(b.act|0))!==(b.act|0)){b.act=(b.act|0)|bits;hooks.regarden(b);}} // v112.1: pesca/caccia/bacche già svolte restano visibili nel giardino
     if(b.dens){ // v61: se in famiglia nessuno ha fatto la spesa (tutti al lavoro), un carrettiere del magazzino porta una razione: 2 pezzi a persona per tipo di cibo, fino a 3 tipi; e 2 legni se servono
       const fc=TYPES.reduce((a2,t2)=>a2+b.goods[t2],0);
       if(fc<b.members.length*6){const ks=TYPES.filter(t2=>Math.floor(S.stock[t2]||0)>=2).sort((a2,c2)=>b.ate[a2]-b.ate[c2]).slice(0,3);for(const k of ks){const q=Math.min(Math.floor(S.stock[k]),Math.max(2,Math.ceil(b.members.length*2)),12-b.goods[k]);if(q>0){S.stock[k]-=q;b.goods[k]+=q;S.fetched=(S.fetched|0)+q;}}}

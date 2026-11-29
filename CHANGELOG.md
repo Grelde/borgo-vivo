@@ -1,5 +1,12 @@
 # Changelog
 
+## v160 – 2026-11-29
+Funzione nuova: giardini di specializzazione (pesca, caccia, bacche) con grafica solo specialistica.
+- **Grafica:** le case con `side` pesca/caccia/bacche non disegnano più il giardino generico (aiuole, galline, fiori): il blocco principale mostra solo reti e graticci, pelli e selvaggina, o cespugli carichi; ogni cella aggiuntiva ha un piccolo elemento dell'attività. Rimossi i props d'angolo di v112.1.
+- **Bacche:** circa il 30% delle case non di legna con cespugli vicini nasce specializzato nelle bacche; escono a raccogliere con probabilità 0,8.
+- Documentazione: nuovo `docs/giardini.md` con tutti i tipi di giardino.
+- Non verificato in un browser WebGL (solo smoke test).
+
 ## v159 – 2026-11-29
 Filiera dell'acqua: Reteiaio (reti da pesca).
 - **Reteiaio** (Campi, titolo 4, dopo il pescatore): annoda **2 reti da pesca da 2 corde** (massimo 30, nel Magazzino). Le reti si consumano (0,4 al giorno per capanna di pescatori, non col gelo).

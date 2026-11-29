@@ -570,7 +570,17 @@ function shopProps(g,b){
     shopSign(g,.8,.9,MAT.red);
   }
 }
+// v122: giardino di specializzazione (pesca, caccia, bacche): al posto del disegno generico (aiuole, galline, legna...) si vede solo l'attività
+const specOf=b=>(!b.dens&&(b.side==='fish'||b.side==='hunt'||b.side==='berry'))?b.side:null;
+function specBlock(g,b,kind){
+  const a=new THREE.Group();a.position.set(-.1,0,-.45);a.scale.setScalar(1);sideProps(a,b,kind);g.add(a);
+  const c2=new THREE.Group();c2.position.set(.15,0,.5);c2.rotation.y=Math.PI;c2.scale.setScalar(.85);sideProps(c2,b,kind);g.add(c2);
+}
+function specCell(e,kind,c,b){
+  const q=new THREE.Group(),r=(c*7+b.id)%4;q.rotation.y=r*Math.PI/2;q.scale.setScalar(.38);q.position.set(-.05,0,0);sideProps(q,b,kind);e.add(q);
+}
 function garden(g,b){
+  {const sp=specOf(b);if(sp){specBlock(g,b,sp);return;}}
   if(b.pure){
     const fl=[MAT.flower1,MAT.flower2,MAT.flower3];
     for(let k=0;k<7;k++){sph(g,.075,fl[(k+b.id)%3],-.78+k*.26,.13,-.8,1,1,1);sph(g,.075,fl[(k+b.id+1)%3],-.84,.13,-.55+k*.2,1,1,1);sph(g,.075,fl[(k+b.id+2)%3],.84,.13,-.55+k*.2,1,1,1);}
@@ -679,19 +689,9 @@ const BUILD={
     const fm=b.pure?MAT.cream:MAT.timber;
     if(b.gfull!==false)fenceLoops(g,OL,fx,fz,fm);
     shopProps(gg,b);
-    { // v112.1: attività della casa: pesca, caccia, bacche (specializzazione assegnata alla nascita oppure già svolta: b.act). Ogni attività ha il suo angolo di giardino, lontano dalla porta e dagli altri attrezzi
-      const act=(b.act|0)|(b.side==='fish'?1:0)|(b.side==='hunt'?2:0)|(b.side==='berry'?4:0),kinds=[[1,'fish'],[2,'hunt'],[4,'berry']].filter(k=>act&k[0]).map(k=>k[1]);
-      if(kinds.length&&!b.dens){
-        const dc=b.door%N,dr=(b.door/N)|0,cs2=b.gcells.concat(b.ext||[]).slice().sort((a,c)=>Math.hypot(c%N-dc,((c/N)|0)-dr)-Math.hypot(a%N-dc,((a/N)|0)-dr)),used2=[];
-        for(const kd of kinds){
-          let pick=cs2.find(c=>used2.every(u=>Math.hypot(c%N-u%N,((c/N)|0)-((u/N)|0))>=2))||cs2.find(c=>!used2.includes(c));
-          if(pick==null)break;used2.push(pick);
-          const sg=new THREE.Group();sg.position.set(Sim.cx2w(pick%N)-fx-.05,0,Sim.cy2w((pick/N)|0)-fz);sg.rotation.y=rotY;sg.scale.setScalar(.8);sideProps(sg,b,kd);g.add(sg);
-        }
-      }
-    }
-    for(const c of extra){const e2=new THREE.Group();e2.position.set(Sim.cx2w(c%N)-fx,0,Sim.cy2w((c/N)|0)-fz);{const ct=OL.cut.get(c);if(ct){e2.position.x-=Math.sign(ct[0])*CS*.2;e2.position.z-=Math.sign(ct[1])*CS*.2;}}if(b.pure){const q=(c*7+b.id)%5;if(q===0){cyl(e2,.04,.06,.4,6,MAT.timber,0,.2,0);sph(e2,.22,MAT.leaf2,0,.55,0,1,.9,1);}else if(q<3)sph(e2,.15,MAT.leaf2,0,.14,0,1.2,.8,1.2);}else if(b.crop==='herd'){sph(e2,.12,MAT.wool,0,.2,0,1.2,.9,1);}else if(b.crop==='eggs'){sph(e2,.12,MAT.hen,0,.18,0,1,.9,1.3);sph(e2,.06,MAT.henR,0,.3,.08);}else if(b.crop==='wood'){cyl(e2,.09,.09,.5,7,MAT.log,-.1,.1,0,0,Math.PI/2);cyl(e2,.09,.09,.5,7,MAT.logD,.1,.1,.05,0,Math.PI/2);cyl(e2,.09,.09,.5,7,MAT.log,0,.26,.02,0,Math.PI/2);}else{for(const rz of[-.15,.15]){bx(e2,.5,.1,.14,MAT.soil,0,.05,rz);for(let k=-1;k<=1;k++){const m=(k+(rz>0?1:0)+b.id+c)%3===0?MAT.carrot:(k%2?MAT.leaf:MAT.leaf2);sph(e2,.09,m,k*.18,.18,rz,1,1.1,1);}}}
-      if(b.pure){const fl=[MAT.flower1,MAT.flower2,MAT.flower3];sph(e2,.07,fl[(c+b.id)%3],-.24,.13,-.24);sph(e2,.07,fl[(c+b.id+1)%3],.24,.13,.24);}g.add(e2);}
+    const sp=specOf(b);
+    for(const c of extra){const e2=new THREE.Group();e2.position.set(Sim.cx2w(c%N)-fx,0,Sim.cy2w((c/N)|0)-fz);{const ct=OL.cut.get(c);if(ct){e2.position.x-=Math.sign(ct[0])*CS*.2;e2.position.z-=Math.sign(ct[1])*CS*.2;}}if(sp)specCell(e2,sp,c,b);else if(b.pure){const q=(c*7+b.id)%5;if(q===0){cyl(e2,.04,.06,.4,6,MAT.timber,0,.2,0);sph(e2,.22,MAT.leaf2,0,.55,0,1,.9,1);}else if(q<3)sph(e2,.15,MAT.leaf2,0,.14,0,1.2,.8,1.2);}else if(b.crop==='herd'){sph(e2,.12,MAT.wool,0,.2,0,1.2,.9,1);}else if(b.crop==='eggs'){sph(e2,.12,MAT.hen,0,.18,0,1,.9,1.3);sph(e2,.06,MAT.henR,0,.3,.08);}else if(b.crop==='wood'){cyl(e2,.09,.09,.5,7,MAT.log,-.1,.1,0,0,Math.PI/2);cyl(e2,.09,.09,.5,7,MAT.logD,.1,.1,.05,0,Math.PI/2);cyl(e2,.09,.09,.5,7,MAT.log,0,.26,.02,0,Math.PI/2);}else{for(const rz of[-.15,.15]){bx(e2,.5,.1,.14,MAT.soil,0,.05,rz);for(let k=-1;k<=1;k++){const m=(k+(rz>0?1:0)+b.id+c)%3===0?MAT.carrot:(k%2?MAT.leaf:MAT.leaf2);sph(e2,.09,m,k*.18,.18,rz,1,1.1,1);}}}
+      if(b.pure&&!sp){const fl=[MAT.flower1,MAT.flower2,MAT.flower3];sph(e2,.07,fl[(c+b.id)%3],-.24,.13,-.24);sph(e2,.07,fl[(c+b.id+1)%3],.24,.13,.24);}g.add(e2);}
     g.add(gg);return g;},
   wood(b){const g=new THREE.Group();
     bx(g,3,1.3,2.6,MAT.log,-.2,.65,-.2);gable(g,3.2,2.6,1.0,MAT.thatch,1.3);g.children[g.children.length-1].position.x+=-.2;g.children[g.children.length-2].position.x+=-.2;
