@@ -27,7 +27,7 @@ const town=seed=>{
 // aspetta la notte e la prima banda di briganti; ritorna quando ci sono briganti in campo
 const waitBand=(max=Sim.DAY*3)=>{let t=0;while(!mil('raid').length&&t<max){Sim.step(0.2);t+=0.2;}return mil('raid').length>0;};
 // aspetta che ogni scontro già in corso finisca (il borgo di prova può avere una banda in arrivo) e che la caserma sia di nuovo al completo
-const calm=(b,k=2)=>{let g=0;while((mil().length||Sim.villagers().some(v=>v.state==='war')||b.workers.length<k)&&g++<9000)Sim.step(0.2);S.raid.next=Sim.DAY*400;};
+const calm=(b,k=2)=>{let g=0;while((mil().length||Sim.villagers().some(v=>v.state==='war')||b.workers.length<k)&&g++<9000)Sim.step(0.2);S.raid.next=Sim.DAY*400;for(const id of b.workers){const v=Sim.villagers().find(x=>x.id===id);if(v){v.hp=100;v.ill=null;}}}; // a fine calma i guerrieri sono in forze (un'incursione precedente può averli feriti)
 
 console.log('1) costanti e titolo');
 ok(Sim.MIL_LV[0]===1&&Sim.MIL_LV[1]>1&&Sim.MIL_LV[2]>Sim.MIL_LV[1],'la forza cresce col grado: '+Sim.MIL_LV.join(' · '));

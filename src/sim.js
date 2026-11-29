@@ -549,7 +549,7 @@ function init(sd,mode,diff,opt){
   buildings.clear();stCache=null;villagers=[];vmap.clear();reg.clear();resv.clear();plantResv.clear();nextId=1;guests.length=0;
   S.t=0;S.horseT=0;S.horseHungry=0;S.glassT=0;S.potT=0;S.potAcc=0;S.soapT=0;S.soapAcc=0;S.writeT=0;S.writeAcc=0;S.candleT=0;S.candleAcc=0;S.cartTrips=0;S.fishN=0;S.boatWear=0;S.bargeTrips=0;S.wtype={spear:0,sword:0,bow:0};S.festA=[];S.fests=0;festSeq=0;S.edicts=EDICT0();S.births=0;S.deaths=0;S.buried=0;S.unburied=0;S.extra={};S.wh={wood:0,stone:0,iron:0};S.xf={wood:0,stone:0,iron:0};S.stock={wood:30,stone:10,iron:0,grain:0,flour:0,planks:0,tools:0,cloth:0,clothes:0,bread:0,fish:0,meat:0,game:0,rope:0,charcoal:0,bars:0,weapons:0,clay:0,bricks:0,lime:0,salt:0,cured:0,cheese:0,beer:0,wine:0,hides:0,leather:0,shoes:0,barrels:0,carts:0,pitch:0,boats:0,barges:0,wax:0,candles:0,honey:0,mead:0,potash:0,tallow:0,soap:0,pots:0,glass:0,horses:0,paper:0,parchment:0,oil:0,manure:0,spirits:0,alum:0,tiles:0,bells:0,hshoes:0,armor:0,fruit:0,preserves:0,butter:0};S.inflight={wood:0,stone:0,iron:0};S.grow=0;S.left=0;S.att={joy:0,unemp:0,a:0,bonus:0};S.pet=[];S.petNext=0;S.petSeq=0;S.petOk=0;S.petNo=0;S.petLate=0;S.arrivedFam=0;S.barters=0;S.helps=0;S.visits=0;S.settled=0;S.season=0;S.year=1;S.frozen=false;acc.a1=0;acc.a05=0;acc.farm=0;acc.attr=99;for(const k in told)delete told[k];
   S.deathsBy={age:0,cold:0,hunger:0,ill:0};S.plague={on:false,since:0,dead:0};S.inherits=0;S.cured=0;S.sickTot=0;S.moves=0;S.made={};S.delivered=0;S.coins=COINS0;S.fin=mkFin();S.taxDay=-1;S.taxRate='normal';S.ledger={snap:null,rows:[]};S.routes=mkRoutes();S.tradeOpt={sell:true,buy:true};S.tlog=[];S.trade={sold:0,bought:0,visits:0};
-  S.story=!!(opt&&opt.story);S.rank=0;S.proj={};S.edp=1;S.chv=1;S.faith=0;S.favors=0;S.favM=0;S.msgs=[];S.raid=raid0();S.wolf=wolf0();S.war=war0();S.rk=0;S.dio=dio0();
+  S.story=!!(opt&&opt.story);S.rank=0;S.proj={};S.edp=1;S.chv=1;S.faith=0;S.favors=0;S.favM=0;S.msgs=[];S.raid=raid0();S.wolf=wolf0();S.war=war0();S.rk=0;S.aid=aid0();S.fame=0;S.dio=dio0();
   let okT=false,att=0;const base=(sd||7)|0;
   for(;att<48&&!okT;att++){genTerrain(S.mode,base,att);okT=terrainOK(S.mode);}
   S.seed=base;S.mapTries=att;S.mapOK=okT;
@@ -2164,6 +2164,7 @@ function updV(v,dt){
       if(moveV(v,dt))onArrive(v);break;
     case 'tax':v.moving=false;v.timer-=dt;if(v.timer<=0)taxCollectAt(v);break;
     case 'war':{v.moving=false;if(!guests.some(x=>x.id===v.fid&&x.hp>0)){v.inside=false;v.state='idle';v.fid=0;}break;}
+    case 'away':{v.moving=false;if(!aidHas(v.id)){v.inside=false;v.state='idle';}break;} // v139: in missione per un paese vicino
     case 'fest':{v.moving=false;v.timer-=dt;const fb=buildings.get(v.festB);if(v.timer<=0||!fb||!fb.fest||fb.fest.st!=='on')v.state='idle';break;}
     case 'chop':case 'mine':case 'till':
       v.timer-=dt*workRate(v);if(v.timer<=0)endGather(v);break;
@@ -2826,6 +2827,7 @@ const NEEDS={water:{days:0.8,n:'Acqua'},food:{days:1.0,n:'Cibo'},rest:{days:0.75
 const NEED_LOW=20,BEDTIME=65,NK=Object.keys(NEEDS),REST_REC=100/(0.4*DAY);
 const LIFEST=new Set(['toHomeLife','sleep','eat','toWell','draw','toChurch','pray','toPlaza','chat','toStoreSleep','wait','idle']);
 function needsTick(v,hasPlaza){
+  if(v.state==='away')return; // v139: in missione i bisogni sono a carico del paese che aiuta
   const n=v.n,h=v.home&&buildings.get(v.home),sl=v.state==='sleep',c=80/DAY*v.nv;
   const act=(v.state==='chop'||v.state==='mine'||v.state==='till'||v.state==='build')?1.3:1;
   const circ=S.ph==='night'?2.2:S.ph==='evening'?1.5:S.ph==='meal'?1:0.8; // di notte si è più stanchi
@@ -3645,7 +3647,7 @@ function regnoTick(){
       S.war.phase='warn';S.war.at=S.t+3*DAY;S.msgs.push({k:'war'});
     }
   }
-  raidTick();wolfTick();spoilsTick();warTick();deployTick();
+  raidTick();wolfTick();spoilsTick();warTick();deployTick();aidTick();
   if(S.aqRule&&S.t>25)tell('aq0','Acqua: sotto il Centro Cittadino passa una falda già nota (zone azzurre sulla mappa del suolo, tasto L). Per scavare altri pozzi cerca le falde con il Rabdomante'+dwHint()+'.');
 }
 // progetti del Re
@@ -3856,7 +3858,7 @@ function surgeonFor(v){
 }
 function healTick(){
   for(const v of villagers){
-    const h=hpOf(v);if(h>=100||v.state==='war')continue;
+    const h=hpOf(v);if(h>=100||v.state==='war'||v.state==='away')continue;
     const sg=surgeonFor(v),sp=!!sg&&S.stock.spirits>=1,r=sg?HEAL_CER*(sp?SPIRIT_HEAL:1):HEAL_HOME,nh=Math.min(100,h+r);
     if(sg)sg.healed=(sg.healed||0)+(nh-h);
     if(sp){S.spirAcc=(S.spirAcc||0)+(nh-h);if(S.spirAcc>=SPIRIT_HP){S.spirAcc-=SPIRIT_HP;S.stock.spirits--;}}
@@ -3902,6 +3904,7 @@ function lootDeliver(v,c){
   S.raid.recovered+=c.q;
 }
 function milGone(g,why){
+  if(g.exp){endGuest(g);return;} // v139: figura in uscita per una missione, nessun effetto sull'abitante
   if(g.side==='raid'){
     const R=S.raid,bd=R.bands[g.band];
     if(why==='dead')dropLoot(g);
@@ -3974,6 +3977,7 @@ function updMil(g,dt){
         else{g.state='mSiege';g.moving=false;}
       }
       break;}
+    case 'mOut':if(moveV(g,dt))endGuest(g);break; // v139: solo la figura che esce dal borgo, l'abitante è già in missione
     case 'mSiege':g.moving=false;break;
     case 'mFlee':if(moveV(g,dt))milGone(g,'fled');break;
     case 'mHunt':{
@@ -4011,21 +4015,132 @@ function deployTick(){
   // 1) i guerrieri della caserma escono tutti (di giorno e di notte)
   for(const b of buildings.values()){
     if(b.type!=='barracks'||b.state!=='done')continue;
-    for(const id of b.workers){const v=vmap.get(id);if(!v||v.state==='war'||v.ill||v.child||hpOf(v)<WOUND_WAR)continue;sendFighter(v,b.id,'warrior',pow);}
+    for(const id of b.workers){const v=vmap.get(id);if(!v||v.state==='war'||v.state==='away'||v.ill||v.child||hpOf(v)<WOUND_WAR)continue;sendFighter(v,b.id,'warrior',pow);}
   }
   // 2) i cittadini vengono chiamati solo se i difensori in campo non bastano (forza dei nemici: un predone = 1, un soldato del Re = 3) e solo quelli vicini al nemico
   let E=0;for(const e of en)E+=e.kind==='royal'?3:e.kind==='wolf'?FRATIO.wolf:1;
-  let D=0,cit=0;for(const g of guests)if(g.mil&&g.side==='mine'&&g.hp>0){D+=g.str||FRATIO[g.kind]||1;if(g.kind==='citizen')cit++;}
+  let D=0,cit=0;for(const g of guests)if(g.mil&&g.side==='mine'&&g.hp>0&&!g.exp){D+=g.str||FRATIO[g.kind]||1;if(g.kind==='citizen')cit++;}
   let adults=0;for(const v of villagers)if(!v.child)adults++;
   const cap=Math.min(DRAFT_MAX,Math.floor(adults*DRAFT_SHARE)),left=hostile?cap-(R.drafted|0):cap,refuge=refugeBuildings();
   for(let k=0;k<3&&D<E&&cit<cap&&k<left;k++){
     let best=null,bd=DRAFT_R*CS;
     for(const v of villagers){
-      if(v.child||v.ill||v.state==='war'||!v.home||hpOf(v)<WOUND_CIT||refuge.some(b=>cellDist(b.cell,v.cell)<=REFUGE_R))continue;
+      if(v.child||v.ill||v.state==='war'||v.state==='away'||!v.home||hpOf(v)<WOUND_CIT||refuge.some(b=>cellDist(b.cell,v.cell)<=REFUGE_R))continue;
       for(const e of en){const d=Math.hypot(e.x-v.x,e.z-v.z);if(d<bd){bd=d;best=v;}}
     }
     if(!best)break;
     sendFighter(best,best.home,'citizen',pow);D+=FRATIO.citizen;cit++;if(hostile)R.drafted=(R.drafted|0)+1;
+  }
+}
+// v139: soccorso ai paesi vicini. Dal titolo 4 un paese con la rotta aperta chiede aiuto contro i briganti: se accetti, i guerrieri della Caserma escono dal borgo (le figure camminano fino al bordo, dal lato di quel paese),
+// restano via 2-3 giorni e tornano con la ricompensa (denari oppure fama nel Regno), feriti, o non tornano. Il successo dipende da grado, armi e armature. Intanto il borgo è meno difeso: gli assenti non scendono in campo.
+// La fama (`S.fame`, massimo FAME_MAX) richiama più famiglie (+1% per punto, al più +30%). I bisogni degli assenti sono a carico del paese che aiutano.
+const AID_RANK=4,AID_LIFE=DAY*2,AID_GAP=[5,9],AID_BASE=1.6,AID_DIFF=[0.8,1,1.3],AID_DIFF_N=['facile','media','dura'],FAME_MAX=100;
+const aid0=()=>({seq:0,next:0,calls:[],away:[],done:0,won:0,lost:0,fell:0,coins:0});
+const fameBonus=()=>Math.min(0.3,Math.max(0,S.fame|0)*0.01);
+const aidHas=id=>!!(S.aid&&S.aid.away.some(m=>m.recs.some(r=>r.vid===id)));
+const aidBusy=()=>enemiesOf('raid').length>0||enemiesOf('wolf').length>0||enemiesOf('royal').length>0||S.war.phase==='warn'||S.war.phase==='fight';
+const recStr=r=>(FRATIO[r.kind]||1)*MIL_LV[r.lv]*(r.armor?ARMOR_HP:1);
+// guerrieri della Caserma in forze: non feriti gravi, non malati, non già in battaglia o in missione
+function aidWarriors(){
+  const r=[];
+  for(const b of buildings.values()){
+    if(b.type!=='barracks'||b.state!=='done')continue;
+    for(const id of b.workers){const v=vmap.get(id);if(v&&v.state!=='war'&&v.state!=='away'&&!v.ill&&!v.child&&hpOf(v)>=WOUND_WAR)r.push({v,b});}
+  }
+  return r;
+}
+// una figura militare 'mine' con grado, armi e armatura di un guerriero (per la missione, in uscita o al rientro)
+function fighterFor(v,rec,cell,path,state,hpf){
+  const g=newMil('mine',rec.kind,cell,path,0,1),lm=MIL_LV[rec.lv]*(rec.armor?ARMOR_HP:1);
+  g.lv=rec.lv;g.armor=rec.armor;g.armed=rec.armed;g.mhp*=lm;g.dps*=MIL_LV[rec.lv];g.str=recStr(rec);
+  g.home=rec.home;g.vid=v.id;g.hp=g.mhp*hpf;g.state=state;
+  return g;
+}
+function aidCall(){
+  const A=S.aid,towns=S.routes.filter(r=>r.open&&TOWNS[r.id]).map(r=>r.id),w=aidWarriors();
+  if(!towns.length||!w.length||aidBusy())return null;
+  const town=towns[(Math.random()*towns.length)|0],need=Math.min(w.length,1+(S.rank>=5?1:0)+(S.rank>=6?1:0)),di=(Math.random()*3)|0,days=2+((Math.random()*2)|0);
+  const fameRew=Math.random()<0.5;
+  const c={id:++A.seq,town,need,days,dif:di,diff:+(need*AID_BASE*AID_DIFF[di]).toFixed(2),coins:fameRew?0:Math.round((20+10*need*days)*AID_DIFF[di]),fame:fameRew?2+di+need:0,exp:S.t+AID_LIFE};
+  A.calls.push(c);return c;
+}
+function aidText(c){
+  return TOWNS[c.town].name+' chiede '+(c.need===1?'1 guerriero':c.need+' guerrieri')+' per '+c.days+' giorni (impresa '+AID_DIFF_N[c.dif]+'). Ricompensa: '+(c.coins?c.coins+' monete':c.fame+' di fama nel Regno')+'.';
+}
+function aidStatus(){
+  const A=S.aid||aid0(),n=A.away.reduce((a,m)=>a+m.recs.length,0);
+  return (n?' In missione: '+n+(n===1?' guerriero.':' guerrieri.'):'')+((S.fame|0)>0?' Fama nel Regno: '+(S.fame|0)+' (+'+Math.round(fameBonus()*100)+'% famiglie in arrivo).':'');
+}
+function aidTick(){
+  const A=S.aid;if(!A)return;
+  for(const c of A.calls.slice())if(S.t>=c.exp){A.calls=A.calls.filter(x=>x!==c);hooks.toast(TOWNS[c.town].name+' non ha avuto risposta e ha cercato aiuto altrove.');}
+  for(const m of A.away.slice())if(S.t>=m.ret)aidReturn(m);
+  if((S.story?S.rank:0)<AID_RANK||A.calls.length>=1)return;
+  const gap=()=>DAY*(AID_GAP[0]+Math.random()*(AID_GAP[1]-AID_GAP[0]));
+  if(!A.next){A.next=S.t+gap();return;}
+  if(S.t<A.next)return;
+  const c=aidCall();
+  if(!c){A.next=S.t+DAY*0.5;return;}
+  A.next=S.t+gap();
+  tell('aid1','Un paese vicino chiede aiuto (riquadro in alto a sinistra): se mandi dei guerrieri escono dal borgo per qualche giorno e tornano con una ricompensa. Con più grado, armi e armature rischiano meno, ma finché sono via il borgo è meno difeso.');
+  hooks.toast('Un messo di '+TOWNS[c.town].name+' chiede aiuto.');
+}
+function aidDepart(v,b,town){
+  const job=v.job;abortTask(v);release(v.id);v.job=job;
+  const armed=(S.stock.weapons||0)>=1;if(armed)S.stock.weapons--;
+  const armor=(S.stock.armor|0)>=1;if(armor)S.stock.armor--;
+  const rec={vid:v.id,home:b.id,kind:armed?'armed':'warrior',armed,armor,lv:milRank(v)};
+  const ex=edgeCell(town),path=ex>=0?astar(v.cell,ex,0):null;
+  v.state='away';v.inside=true;v.moving=false;v.fid=0;
+  if(path){const g=fighterFor(v,rec,v.cell,path,'mOut',hpOf(v)/100);g.exp=1;g.x=v.x;g.z=v.z;guests.push(g);hooks.villager(g);}
+  return rec;
+}
+function acceptAid(id){
+  const A=S.aid,c=A&&A.calls.find(x=>x.id===id);
+  if(!c)return {ok:false,msg:'La richiesta di aiuto è scaduta.'};
+  if(aidBusy())return {ok:false,msg:'Il borgo è sotto attacco: i guerrieri non possono partire adesso.'};
+  const w=aidWarriors();
+  if(w.length<c.need)return {ok:false,msg:'Servono '+c.need+' guerrieri in forze (ne hai '+w.length+'): assumine in Caserma o aspetta che guariscano.'};
+  w.sort((a,b)=>aidStr(b.v)-aidStr(a.v)); // partono i più forti, con armi e armature
+  A.calls=A.calls.filter(x=>x!==c);
+  const recs=w.slice(0,c.need).map(x=>aidDepart(x.v,x.b,c.town));
+  A.away.push({id:c.id,town:c.town,ret:S.t+c.days*DAY,diff:c.diff,coins:c.coins,fame:c.fame,recs});
+  return {ok:true,msg:(c.need===1?'Un guerriero parte':c.need+' guerrieri partono')+' per '+TOWNS[c.town].name+': tornano fra '+c.days+' giorni.'};
+}
+const aidStr=v=>(milRank(v)+1)*10+((S.stock.weapons||0)>=1?1:0)+Math.max(0,hpOf(v))/1000;
+function refuseAid(id){
+  const A=S.aid,c=A&&A.calls.find(x=>x.id===id);
+  if(!c)return {ok:false,msg:'La richiesta di aiuto è scaduta.'};
+  A.calls=A.calls.filter(x=>x!==c);
+  return {ok:true,msg:'Hai rifiutato: '+TOWNS[c.town].name+' cercherà altrove.'};
+}
+// la missione finisce: esito, ricompensa o perdite, e i superstiti rientrano a piedi dal bordo del lato di quel paese
+function aidReturn(m){
+  const A=S.aid;A.away=A.away.filter(x=>x!==m);
+  let str=0;for(const r of m.recs)if(vmap.get(r.vid))str+=recStr(r);
+  const ratio=str/Math.max(0.1,m.diff),win=Math.random()<Math.max(0.1,Math.min(0.97,0.2+0.7*ratio)),T=TOWNS[m.town];
+  const back=[];let fell=0;
+  for(const r of m.recs){
+    const v=vmap.get(r.vid);if(!v)continue;
+    const pDie=win?Math.min(0.15,0.04/Math.max(0.5,ratio)):Math.min(0.6,0.25/Math.max(0.4,ratio));
+    if(Math.random()<pDie){fell++;A.fell++;hooks.toast('Un guerriero non è tornato da '+T.name+': '+v.name+'.');killV(v,'raid');continue;}
+    const hpf=Math.random()<(win?0.3:0.8)?(win?0.55+Math.random()*0.35:0.3+Math.random()*0.3):1;
+    back.push({v,r,hpf});
+  }
+  A.done++;
+  if(win){
+    A.won++;A.coins+=m.coins;S.coins+=m.coins;S.fame=Math.min(FAME_MAX,(S.fame|0)+m.fame);
+    hooks.toast('Missione riuscita a '+T.name+': '+(m.coins?m.coins+' monete in cassa':'la fama del borgo cresce di '+m.fame)+(fell?' ('+fell+(fell===1?' caduto)':' caduti)'):'.'));
+  }else{
+    A.lost++;S.fame=Math.max(0,(S.fame|0)-1);
+    hooks.toast('Missione fallita a '+T.name+': nessuna ricompensa'+(fell?' e '+fell+(fell===1?' caduto.':' caduti.'):'.'));
+  }
+  for(const {v,r,hpf} of back){
+    const ex=edgeCell(m.town),b=buildings.get(r.home),cell=ex>=0?ex:v.cell;
+    const g=fighterFor(v,r,cell,[],'mHome',hpf);
+    if(!b){const o=[...buildings.values()].find(x=>x.type==='barracks'&&x.state==='done');if(o)g.home=o.id;}
+    guests.push(g);hooks.villager(g);goHomeMil(g); // se non c'è più una Caserma o la strada, milGone lo rimette comunque in paese e restituisce armi e armatura
   }
 }
 // combattimento: le torri tirano sul nemico più vicino entro TOWER_R celle; i difensori vengono alle mani con chi hanno a 1,7 passi (ognuno col proprio danno al secondo)
@@ -4090,6 +4205,7 @@ function regnoNormalize(){
   S.raid=Object.assign(raid0(),S.raid||{});S.raid.bands=Object.assign({},S.raid.bands);S.raid.spoils=Array.isArray(S.raid.spoils)?S.raid.spoils.map(q=>Object.assign({},q,{res:Object.assign({wood:0,stone:0,coins:0},q.res)})):[];
   S.wolf=Object.assign(wolf0(),S.wolf||{});S.wolf.bands=Object.assign({},S.wolf.bands);
   S.war=Object.assign(war0(),S.war||{});S.rk=S.rk|0;
+  S.aid=Object.assign(aid0(),S.aid||{});S.aid.calls=Array.isArray(S.aid.calls)?S.aid.calls:[];S.aid.away=Array.isArray(S.aid.away)?S.aid.away:[];S.fame=Math.max(0,Math.min(FAME_MAX,+S.fame||0)); // v139
   // salvataggi precedenti alla v87: gli editti erano tutti disponibili. Restano tuoi quelli in vigore e quelli dei titoli già raggiunti; gli altri vanno comprati nell'albero.
   // (e il Rabdomante e il bosco protetto, che prima erano sempre disponibili)
   S.faith=Math.max(0,Math.min(100,+S.faith||0));S.favors=Math.max(0,S.favors|0);S.favM=Math.max(0,Math.min(0.999,+S.favM||0));
@@ -4204,7 +4320,7 @@ const taxActive=()=>{for(const o of buildings.values())if(taxOpen(o))return true
 const taxDue=h=>h.type==='house'&&h.state==='done'&&(Number.isFinite(h.taxT)?h.taxT:TAX_WEEK)<=0;
 function wageTick(v){
   const jb=v.job&&buildings.get(v.job);
-  if(!jb||jb.state!=='done'||jb.owner||!v.home||v.child||v.ill||v.state==='war'||LIFEST.has(v.state))return;
+  if(!jb||jb.state!=='done'||jb.owner||!v.home||v.child||v.ill||v.state==='war'||v.state==='away'||LIFEST.has(v.state))return;
   v.wsec=(v.wsec|0)+1;
 }
 let taxAct=false;
@@ -4366,7 +4482,7 @@ function arriveNewcomer(pk,lit){
 // Arrivano anche se non ci sono case libere: chi non trova posto si accampa in una tenda (tentTick) e, se la casa non arriva, prima o poi se ne va.
 // Più il paese è felice e ha lavoro (S.att.a), più spesso arrivano. Se nessuno risponde entro PET_LIFE la famiglia riparte.
 const PET_LIFE=DAY*3,PET_MAX=2,PET_MINPOP=8;
-function petitionRate(){return Math.max(0.25,Math.min(2,0.4+S.att.a*1.6));}
+function petitionRate(){return Math.max(0.25,Math.min(2,0.4+S.att.a*1.6))*(1+fameBonus());} // v139: la fama nel Regno richiama famiglie
 function newPetition(){
   const ad=Math.random()<0.6?2:1,kids=Math.random()<0.25?0:1+((Math.random()*3)|0);
   const p={id:(S.petSeq=(S.petSeq|0)+1),fam:pick(FAMS),ad,kids:Math.min(kids,5-ad),t:S.t,exp:S.t+PET_LIFE};
@@ -4703,6 +4819,7 @@ function roleText(v){
   if(v.ill&&(v.state==='sleep'||v.state==='eat'||v.state==='wait'||v.state==='idle'))return 'Malato ('+DIS[v.ill.k].n.toLowerCase()+'): a letto';
   switch(v.state){
     case 'war':return 'Combatte contro i nemici';
+    case 'away':return 'In missione: aiuta un paese vicino';
     case 'sleep':return 'Riposa a casa';
     case 'eat':return 'Mangia a casa';
     case 'toHomeLife':return v.newc?'Sta arrivando in paese, in cerca di casa e lavoro':v.ill?'Torna a casa, malato':v.next==='eat'?'Torna a casa per il pasto':'Torna a casa';
@@ -4872,13 +4989,13 @@ function importState(d){
   for(const g of guests)hooks.villager(g);
   hooks.trees();hooks.rocks();hooks.saps();hooks.ground();
 }
-return {MERGE_COST,capOf,MERGE_CAP,LV_JOY,FAIR_GUESTS,FAIR_FAVOR,FAIR_COIN_BASE,FAIR_COIN_RANK,banalityFee,courtFines,BANAL_FEE,BANAL_JOY,COURT_FINE,COURT_UNEASE,refugeAt,REFUGE_R,REFUGE_LOOT,bishopVisit,bishopVerdict,PORTICO_CAP,isSchoolB,schoolCapOf,BISHOP_EVERY,BISHOP_FIRST,acceptOffer,refuseOffer,acceptRequest,refuseRequest,favorExchange,reqText,staffed,dioNeed,CLERIC_BLD,PRIEST_COST,FAVOR_SHOP,REQ_POOL,MONK_FAVOR,FEST_ALE,SAC,faithInfo,curiaRate,faithTarget,FAV_BASE,FAITH_MIN,EXTRA_NAMES,OWN_VIA,paintNoCut,under,berriesRipe,berryRipeAt,capOf,PET_LIFE,petitionTick,acceptPetition,refusePetition,arriveFamily,famText,newPetition,MT,CT,CEN,dowse,soilOf,soilF,soilName,AQ_FIND_R,AQ_COST,TL,hpOf,surgeonOpen,HEAL_R,HEAL_CER,HEAL_HOME,FRATIO,raidPower,weaponsWanted,WEAPON_PER_POST,MIL_LV,MIL_NAMES,MIL_AT,milRank,ARMOR_HP,ARMOR_PER_POST,armorWanted,startHouseWork,mergeTick,trySpawnDense,owns,PROJ,BRANCHES,PROJ_NAMES,RANK_NAMES,projectState,buyProject,regnoInfo,msgCount,peekMsg,takeMsg,TOWER_R,TOWER_DPS,SIEGE_HOLD,lotOutline,claimLane,SAVE_FMT,exportState,importState,SHAPE_NAME,diagVal,setEdict,addCemetery,AGEY,YEARL,setZone,ZONED,SC,ROTD,dimsOf,entranceOf,inHouse,UPC,SEASONS,SEASON_DAYS,canDemolish,N,CS,W,BT,PATH,ROADT,S,GN,TYPES,TRADE,CAPS,LVNAME,MAXLV,QUAL5,WELL_R,CHURCH_R,SCHOOL_R,HEAL_R,DAY,STORE_CAP,BUFCAP,SAPLING_T,SCHOOL_CAP,EDUREQ,EDU_BLD,IMM_LIT,HIRE_COST,canWorkAt,eduBld,hireEducated,hireNeeded,hooks,init,step,canPlace,afford,place,demolishAt,removeBuilding,paintDistrict,paintRoad,ROAD_STONE,setWant,stats,roleText,attrLabel,hash,cx2w,cy2w,
+return {MERGE_COST,capOf,MERGE_CAP,LV_JOY,FAIR_GUESTS,FAIR_FAVOR,FAIR_COIN_BASE,FAIR_COIN_RANK,banalityFee,courtFines,BANAL_FEE,BANAL_JOY,COURT_FINE,COURT_UNEASE,refugeAt,REFUGE_R,REFUGE_LOOT,bishopVisit,bishopVerdict,PORTICO_CAP,isSchoolB,schoolCapOf,BISHOP_EVERY,BISHOP_FIRST,acceptOffer,refuseOffer,acceptRequest,refuseRequest,favorExchange,reqText,staffed,dioNeed,CLERIC_BLD,PRIEST_COST,FAVOR_SHOP,REQ_POOL,MONK_FAVOR,FEST_ALE,SAC,faithInfo,curiaRate,faithTarget,FAV_BASE,FAITH_MIN,EXTRA_NAMES,OWN_VIA,paintNoCut,under,berriesRipe,berryRipeAt,capOf,PET_LIFE,petitionTick,acceptPetition,refusePetition,arriveFamily,famText,newPetition,MT,CT,CEN,dowse,soilOf,soilF,soilName,AQ_FIND_R,AQ_COST,TL,hpOf,surgeonOpen,HEAL_R,HEAL_CER,HEAL_HOME,FRATIO,raidPower,weaponsWanted,WEAPON_PER_POST,MIL_LV,MIL_NAMES,MIL_AT,milRank,ARMOR_HP,ARMOR_PER_POST,armorWanted,acceptAid,refuseAid,aidText,aidStatus,fameBonus,AID_RANK,AID_LIFE,AID_BASE,FAME_MAX,startHouseWork,mergeTick,trySpawnDense,owns,PROJ,BRANCHES,PROJ_NAMES,RANK_NAMES,projectState,buyProject,regnoInfo,msgCount,peekMsg,takeMsg,TOWER_R,TOWER_DPS,SIEGE_HOLD,lotOutline,claimLane,SAVE_FMT,exportState,importState,SHAPE_NAME,diagVal,setEdict,addCemetery,AGEY,YEARL,setZone,ZONED,SC,ROTD,dimsOf,entranceOf,inHouse,UPC,SEASONS,SEASON_DAYS,canDemolish,N,CS,W,BT,PATH,ROADT,S,GN,TYPES,TRADE,CAPS,LVNAME,MAXLV,QUAL5,WELL_R,CHURCH_R,SCHOOL_R,HEAL_R,DAY,STORE_CAP,BUFCAP,SAPLING_T,SCHOOL_CAP,EDUREQ,EDU_BLD,IMM_LIT,HIRE_COST,canWorkAt,eduBld,hireEducated,hireNeeded,hooks,init,step,canPlace,afford,place,demolishAt,removeBuilding,paintDistrict,paintRoad,ROAD_STONE,setWant,stats,roleText,attrLabel,hash,cx2w,cy2w,
   reg,DIS,TRADENAME,TRAITS,needsOf,commuteOf,COMMUTE_OK,NEEDS,NEED_LOW,skLevel,SKNAME,XPL,SKMAX,fuelNeed,dateStr,
   WS,PROD,FUN,OUTCAP,PLANK_CAP,SHELFCAP,MERC,costOf,siteReady,FEST,callFest,cancelFest,
   TOWNS,routeCostTxt,tradeHubs,ROUTE_IDS,TGN,T_KEEP,T_TARGET,VISIT_CAP,CARAVAN_GAP,COINS0,BUY_SHARE,WAGE_JOB,EDU_JOBS,CITY_RANK,WAGE_OWE_CAP,wageJob,wageOf,wagePayer,TAX_TABLE,TAX_WEEK,TAX_POUCH,WAGE,WAGE_SEC,SILVER_GOLD,TAX_MARGIN,MSELL,MSELL_KEEP,MSELL_LIM,taxOf,joyOf,CENTER_WEEK,CENTER_SHARE,centerCollect,TAX_RATES,TAX_JOY,setTaxRate,taxForecast,ledgerTick,money,taxActive,taxStats,taxDue,taxRefuses,merceryTakes,merceryBuy,merceryBuyer,jobless,kingJob,cityMakes,unlockRoute,setTradeOpt,tradeStatus,surplusOf,demandOf,needAll,
   setFarmCrop,fibreCrop,sinkOf,CHAR_CAP,BAR_CAP,CLAY_CAP,BRICK_CAP,LIME_CAP,MATS,BAND,HORSE_CAP,HORSE_FEED,HORSE_DEF,GLASS_CAP,GLASS_PER_DAY,GLASS_JOY,POT_CAP,POT_PER,POT_COVER,POT_JOY,potCover,POTASH_CAP,TALLOW_CAP,SOAP_CAP,SOAP_PER,SOAP_COVER,SOAP_RED,soapCover,BUTTER_CAP,PRES_CAP,FRUIT_CAP,FRUIT_ROT,HSHOE_CAP,HSHOE_SET,HSHOE_DAYS,HSHOE_DEF,shodCover,BELL_CAP,BELL_DEF,BELL_FAVOR,MINT_COINS,MINT_DAY,mintToday,TILE_CAP,TILE_ROOF,TILE_PER_DAY,TILE_DECAY,TILE_COLD,ALUM_CAP,HERB_R,HERB_RISK,HERB_CURE,HERB_MORT,HERB_SPREAD,herbNear,OIL_CAP,SPIRIT_CAP,SPIRIT_KEEP,SPIRIT_HEAL,SPIRIT_HP,MANURE_CAP,MANURE_PER,POND_FISH,PAPER_CAP,PARCH_CAP,WRITE_PER,WRITE_COVER,WRITE_EDU,WRITE_MONK,writeCover,HONEY_CAP,WAX_CAP,CANDLE_CAP,MEAD_CAP,CANDLE_PER,CANDLE_JOY,CANDLE_COVER,candleCover,PITCH_CAP,BOAT_CAP,BARGE_CAP,BOAT_FISH,BOAT_TRIPS,BARGE_VISIT,BARGE_TRIPS,BARREL_CAP,CART_CAP,CART_AUX,CART_TRIPS,haulCap,HIDE_CAP,LEATHER_CAP,SHOE_CAP,shoeCover,SALT_CAP,CURED_CAP,CHEESE_CAP,BEER_CAP,WINE_CAP,MILK_CAP,MEAT_KEEP,FISH_KEEP,GRAIN_KEEP,retInfo,RET_CAP,DIFFS,diffOf,maintStats,condOf,condLabel,maintainable,REPAIR_BELOW,WORN_AT,
   STORE_KEYS,GRAN_KEYS,GRAN_TOTAL,CENTER_CAP,setPolicy,storeInfo,stockRoom,capRes,reconcileStock,extraTotal,festTakeFood,
-  _t:{festFair,govDayTick,loot,dropLoot,spoilsTick,deployTick,newMil,horseTick,glassTick,potTick,funOf,finish,dioTick,makeCleric,dio0,WS,haulCap,fruitTick,tileTick,healTick,soapTick,writeTick,candleTick,boatBonus,visitCap,useCart,wt,BARROW_LOAD,HUTCAP,FOOD_P,MERC_PAY,GRAN_PRICE,FOOD_RES,foodSurplus,gPrice,granaryOpen,joyOf,eatOne,drinkTick,shoeTick,FISH_CYCLE,FAM_FISH_RATE,FAM_FISH_Q,famFishTime,jobNeed,jobSurplus,rebalanceJobs,dutyPass,vacancyOpen,VAC_DAYS,JOBRES,JOB_MARGIN,JOB_DWELL,tradeTick,doTrade,chooseTier,startPlague,fallIll,killV,tick1,addVillager,addBuilding,vmap,buildings:()=>buildings},
+  _t:{aidTick,aidCall,aidWarriors,aidReturn,festFair,govDayTick,loot,dropLoot,spoilsTick,deployTick,newMil,horseTick,glassTick,potTick,funOf,finish,dioTick,makeCleric,dio0,WS,haulCap,fruitTick,tileTick,healTick,soapTick,writeTick,candleTick,boatBonus,visitCap,useCart,wt,BARROW_LOAD,HUTCAP,FOOD_P,MERC_PAY,GRAN_PRICE,FOOD_RES,foodSurplus,gPrice,granaryOpen,joyOf,eatOne,drinkTick,shoeTick,FISH_CYCLE,FAM_FISH_RATE,FAM_FISH_Q,famFishTime,jobNeed,jobSurplus,rebalanceJobs,dutyPass,vacancyOpen,VAC_DAYS,JOBRES,JOB_MARGIN,JOB_DWELL,tradeTick,doTrade,chooseTier,startPlague,fallIll,killV,tick1,addVillager,addBuilding,vmap,buildings:()=>buildings},
   env:{fert,flowS,flowX,flowY,FERT_HIGH,flowSeason,riverInfo,windNow,windAt,flowLabel,windLabel,COMPASS8,WIND_NAME,FLOW_MS},
   grids:{prot,undP,aq,aqK,tree,rock,ore,water,sap,sapT,road,dist,occ,wear,plev,field,door,attr,cen},guests:()=>guests,buildings:()=>buildings,villagers:()=>villagers};
 })();

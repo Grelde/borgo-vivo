@@ -1,5 +1,15 @@
 # Changelog
 
+## v139 – 2026-11-29
+Funzione nuova: soccorso ai paesi vicini (i battaglioni escono dal borgo).
+- **Richieste di aiuto:** dal titolo 4, con una Caserma che ha guerrieri in forze e almeno una rotta aperta, un paese vicino chiede aiuto contro i briganti (riquadro delle petizioni, in alto a sinistra: **Invia** / **Rifiuta**). La richiesta indica quanti guerrieri, per quanti giorni (2-3), la difficoltà (facile, media, dura) e la ricompensa: denari **oppure** fama nel Regno. Una alla volta, ogni 5-9 giorni; scade dopo 2 giorni.
+- **La missione:** partono i guerrieri più forti (grado, arma, armatura: portano con sé arma e armatura). Le figure camminano fino al bordo, dal lato di quel paese, e escono dal borgo; gli abitanti restano «in missione» (`away`, invisibili, bisogni fermi, posto in Caserma conservato) e **non scendono in campo** se arrivano briganti: finché sono via il borgo è meno difeso. Non si parte se il borgo è sotto attacco o la Caserma non ha abbastanza guerrieri in forze.
+- **Il rientro:** a fine missione si tira l'esito (più forza di grado, armi e armature rispetto alla difficoltà = più probabilità, da 10% a 97%). **Successo:** ricompensa (monete in cassa o fama), qualche ferito, rari caduti. **Fallimento:** niente ricompensa, fama −1, più feriti e più caduti. I superstiti tornano a piedi dal bordo alla Caserma con arma e armatura; la missione vale come battaglia superata (esperienza).
+- **Fama nel Regno** (`S.fame`, 0-100): ogni punto richiama più famiglie (+1% di petizioni in arrivo, al più +30%). Si vede nella scheda della Caserma insieme alle missioni in corso.
+- **Salvataggi:** `S.aid` e `S.fame` si salvano; i vecchi salvataggi ripartono senza missioni né fama; un abitante «in missione» senza missione registrata viene liberato.
+- Test: nuovo `tests/spedizioni.js` (47 controlli: richieste e condizioni, rifiuto e accettazione, assenti che non combattono, successo e fallimento con esito forzato, caduti, fama e bonus, salvataggio a metà missione, abitante orfano).
+- Non verificato in un browser WebGL (scheda della richiesta, figure che escono e rientrano dal bordo). Da fare: ordini ai gruppi e presidio di un lato o di una zona; paga dei soldati solo se il bilancio regge; bilanciare ricompense, difficoltà e frequenza giocando; altri effetti della fama (prezzi, titoli); richieste con altri tipi di aiuto (lupi, guerra del Re).
+
 ## v138 – 2026-11-29
 Filiera del cibo: Burrificio (burro).
 - **Burrificio** (Campi, titolo 6, dopo il caseificio): il burraio zangola **2 burro** da 2 latte (degli ovili vicini, in comune con il casaro) + 1 sale. Il burro si tiene (massimo 30).

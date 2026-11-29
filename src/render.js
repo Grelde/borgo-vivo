@@ -2374,7 +2374,7 @@ function refreshSel(){
     list='<div>Accoglie il cibo che non viene dai giardini: grano delle fattorie, farina del mulino, pane del forno, pesce dei pescatori, selvaggina dei cacciatori e carne. Il raccolto dei giardini resta alle case. Il mugnaio ritira il grano.</div>';}
   else if(b.type==='well')info=`Acqua per le case entro ${Sim.WELL_R} celle. Luogo piacevole.`;
   else if(b.type==='watchtower')info=`Arcieri: tirano al nemico più vicino entro ${Sim.TOWER_R} celle (${Sim.TOWER_DPS} colpi al secondo). Predoni uccisi finora: ${S.raid.killed}.`;
-  else if(b.type==='barracks'){const w=Sim.villagers().filter(v=>v.job===b.id);info=`Guerrieri: ${w.length}/${b.want}. Escono quando arrivano i nemici: senza arma valgono quanto un brigante, con un'arma 5/3 (ne usano una ciascuno, torna in magazzino se sopravvivono). Armi nel magazzino: ${S.stock.weapons|0} · armature: ${S.stock.armor|0}. Coi giorni di servizio e le battaglie superate i guerrieri passano da recluta a fante (dopo ${Sim.MIL_AT[1]} giorni) e a veterano (${Sim.MIL_AT[2]}): forza ×${Sim.MIL_LV[1]} e ×${Sim.MIL_LV[2]}; l'armatura dà ${Sim.ARMOR_HP}× punti ferita. Se un guerriero non basta, i cittadini vicini combattono con 1/3 della forza di un brigante e rischiano di morire.`;}
+  else if(b.type==='barracks'){const w=Sim.villagers().filter(v=>v.job===b.id);info=`Guerrieri: ${w.length}/${b.want}. Escono quando arrivano i nemici: senza arma valgono quanto un brigante, con un'arma 5/3 (ne usano una ciascuno, torna in magazzino se sopravvivono). Armi nel magazzino: ${S.stock.weapons|0} · armature: ${S.stock.armor|0}. Coi giorni di servizio e le battaglie superate i guerrieri passano da recluta a fante (dopo ${Sim.MIL_AT[1]} giorni) e a veterano (${Sim.MIL_AT[2]}): forza ×${Sim.MIL_LV[1]} e ×${Sim.MIL_LV[2]}; l'armatura dà ${Sim.ARMOR_HP}× punti ferita. Se un guerriero non basta, i cittadini vicini combattono con 1/3 della forza di un brigante e rischiano di morire.${Sim.aidStatus()}`;}
   else if(Sim.SAC[b.type]){
     const fi=Sim.faithInfo(),w=Sim.villagers().filter(v=>v.job===b.id),D=S.dio||{off:[],req:[]};
     info=`Le case entro ${Sim.SAC[b.type].r} celle possono salire oltre il livello 2. Luogo molto attraente.`+` Fede ${Math.round(fi.faith)}/100 · ${fi.favors} Favori.`+(b.cem?' Il cimitero sorge accanto.':'')+(w.length?'':' Senza un prete l\'edificio è chiuso: non conta per le case, per la preghiera né per le epidemie.');
@@ -3278,25 +3278,27 @@ for(const [id,tab] of [['chipPop','pop'],['chipJoy','joy'],['chipFood','food'],[
 let petSig='';
 function renderPets(){
   const box=$('petBox');if(!box)return;
-  const L=(S.pet||[]),O=(S.dio&&S.dio.off)||[],Q=(S.dio&&S.dio.req)||[];
-  const sig=L.map(p=>p.id).join(',')+'|'+O.map(o=>o.id).join(',')+'|'+Q.map(q=>q.id).join(',');
+  const L=(S.pet||[]),O=(S.dio&&S.dio.off)||[],Q=(S.dio&&S.dio.req)||[],A=(S.aid&&S.aid.calls)||[];
+  const sig=L.map(p=>p.id).join(',')+'|'+O.map(o=>o.id).join(',')+'|'+Q.map(q=>q.id).join(',')+'|'+A.map(c=>c.id).join(',');
   if(sig!==petSig){
     petSig=sig;
-    box.hidden=!(L.length||O.length||Q.length);
+    box.hidden=!(L.length||O.length||Q.length||A.length);
     box.innerHTML=L.map(p=>`<div class="pet" data-pid="${p.id}"><b>Famiglia ${p.fam}</b><div class="pt">${Sim.famText(p)} chiedono di fermarsi in paese<span class="pl"></span></div><div class="pb"><button class="btn" type="button" data-pa="1">Accetta</button><button class="btn" type="button" data-pa="0">Rifiuta</button></div></div>`).join('')
       +O.map(o=>`<div class="pet dio" data-oid="${o.id}"><b>La Diocesi manda ${o.kind==='priest'?'un prete':'un monaco'}</b><div class="pt">Istruito, per ${esc(BT[(Sim.buildings().get(o.ch)||{type:'church'}).type].name.toLowerCase())} · costa ${Sim.money(o.cost)}<span class="pl"></span></div><div class="pb"><button class="btn" type="button" data-oa="1">Accetta</button><button class="btn" type="button" data-oa="0">Rifiuta</button></div></div>`).join('')
-      +Q.map(q=>`<div class="pet dio" data-qid="${q.id}"><b>Un messo di ${esc(q.from)}</b><div class="pt">${esc(Sim.reqText(q))} Ricompensa: ${q.fav} Favore<span class="pl"></span></div><div class="pb"><button class="btn" type="button" data-qa="1">Aiuta</button><button class="btn" type="button" data-qa="0">Rifiuta</button></div></div>`).join('');
+      +Q.map(q=>`<div class="pet dio" data-qid="${q.id}"><b>Un messo di ${esc(q.from)}</b><div class="pt">${esc(Sim.reqText(q))} Ricompensa: ${q.fav} Favore<span class="pl"></span></div><div class="pb"><button class="btn" type="button" data-qa="1">Aiuta</button><button class="btn" type="button" data-qa="0">Rifiuta</button></div></div>`).join('')
+      +A.map(c=>`<div class="pet dio" data-yid="${c.id}"><b>Un paese vicino chiede aiuto</b><div class="pt">${esc(Sim.aidText(c))}<span class="pl"></span></div><div class="pb"><button class="btn" type="button" data-ya="1">Invia</button><button class="btn" type="button" data-ya="0">Rifiuta</button></div></div>`).join('');
   }
   for(const el of box.querySelectorAll('.pet')){
-    const p=L.find(x=>x.id===+el.getAttribute('data-pid'))||O.find(x=>x.id===+el.getAttribute('data-oid'))||Q.find(x=>x.id===+el.getAttribute('data-qid'));const sp=el.querySelector('.pl');
+    const p=L.find(x=>x.id===+el.getAttribute('data-pid'))||O.find(x=>x.id===+el.getAttribute('data-oid'))||Q.find(x=>x.id===+el.getAttribute('data-qid'))||A.find(x=>x.id===+el.getAttribute('data-yid'));const sp=el.querySelector('.pl');
     if(p&&sp)sp.textContent=' · restano '+Math.max(0,Math.ceil((p.exp-S.t)/Sim.DAY*10)/10).toFixed(1).replace('.',',')+' giorni';
   }
 }
 if($('petBox'))$('petBox').addEventListener('click',ev=>{
-  const t=ev.target.closest&&ev.target.closest('[data-pa],[data-oa],[data-qa]');if(!t)return;
+  const t=ev.target.closest&&ev.target.closest('[data-pa],[data-oa],[data-qa],[data-ya]');if(!t)return;
   const el=t.closest('.pet');let r;
   if(t.hasAttribute('data-pa')){const id=+el.getAttribute('data-pid');r=t.getAttribute('data-pa')==='1'?Sim.acceptPetition(id):Sim.refusePetition(id);}
   else if(t.hasAttribute('data-oa')){const id=+el.getAttribute('data-oid');r=t.getAttribute('data-oa')==='1'?Sim.acceptOffer(id):Sim.refuseOffer(id);}
+  else if(t.hasAttribute('data-ya')){const id=+el.getAttribute('data-yid');r=t.getAttribute('data-ya')==='1'?Sim.acceptAid(id):Sim.refuseAid(id);}
   else{const id=+el.getAttribute('data-qid');r=t.getAttribute('data-qa')==='1'?Sim.acceptRequest(id):Sim.refuseRequest(id);}
   toast(r.msg,!r.ok);petSig='';renderPets();
 });
