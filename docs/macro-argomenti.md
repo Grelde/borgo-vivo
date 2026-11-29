@@ -153,3 +153,4 @@ Miniatore (v145): `illuminator` (2 pergamene + 1 cera + 1 allume → 1 `codices`
 Orologiaio (v146): `clockmaker` (8 barre + 2 carboni, serve ≥1 campana non consumata → `clock` 1); `workRate` ×(1+CLOCK_WORK) con l'orologio. Albero: Legno 6 dopo `bellfoundry`.
 Grafica (v149): case `tiled` → tetto MAT.tile (houseLevel, hook regarden da tileTick); `belfryFx` (campana se bells≥1, quadrante se clock) su chapel/church/parish/abbey; watchtower: campana nella lanterna e quadrante; `animHorse`: sella se saddles≥1.
 Chiodaio (v150): `nailery` (1 barra + 1 carbone → 6 `nails`, NAIL_CAP 60); `nailCover()` (chiodi / abitanti×NAIL_COVER); `nailTick` consuma 1 ogni NAIL_PER abitanti; `maintTick` logorio ×(1−NAIL_REP×copertura). Albero: Legno 4 dopo `smithy`.
+Arazziere (v151): `tapestry` (4 tessuti + 1 corda → 1 `tapestries`, TAP_CAP 8, durevoli); `tapCover()` (arazzi / (abitanti/TAP_POP)); `joyOf` +TAP_JOY nelle case di livello ≥3. Albero: Tessuti 6 dopo `dyehouse`.

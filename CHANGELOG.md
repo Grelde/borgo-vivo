@@ -1,5 +1,12 @@
 # Changelog
 
+## v151 – 2026-11-29
+Filiera dei tessuti: Arazziere (arazzi).
+- **Arazziere** (Tessuti, titolo 6, dopo la tintoria): tesse **1 arazzo da 4 tessuti + 1 corda** (massimo 8, durano; lavora piano).
+- Nelle case di **livello 3 o più** gli arazzi danno fino a **+4 di Contentezza** (con un arazzo ogni 15 abitanti).
+- Modello 3D con telaio e arazzo a righe, scheda e icona. Test: `tests/arazziere.js`.
+- Non verificato in un browser WebGL (modello 3D e scheda).
+
 ## v150 – 2026-11-29
 Filiera dei metalli: Chiodaio (chiodi).
 - **Chiodaio** (Legno, titolo 4, dopo il fabbro): forgia **6 chiodi da 1 barra + 1 carbone** (massimo 60, nel Magazzino). I chiodi si consumano (1 ogni 20 abitanti al giorno).
