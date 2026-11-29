@@ -5,7 +5,7 @@ const fs=require('fs');const {chromium}=require('playwright');
 const src=fs.readFileSync(__dirname+'/../src/render.js','utf8');
 const head=fs.readFileSync(__dirname+'/../src/head.html','utf8');
 const cut=(a,b)=>{const i=src.indexOf(a),j=src.indexOf(b,i);if(i<0||j<0)throw new Error('blocco non trovato '+a);return src.slice(i,j);};
-const icons=cut("const ICG={","const catBtns");
+const icons=cut("const ICG={","const catBtns").replace(/for\(const id in CHIPIC\)[^\n]*\n/,'');
 const cats=cut("const CATS=[","const SUBOF").replace(/^const CATS=/,'var CATS=');
 const toolsSrc=cut("const TOOLS=[","const TOOL=");
 const css=head.slice(head.indexOf('<style>')+7,head.indexOf('</style>'));

@@ -2022,7 +2022,7 @@ ICG.people='<circle class="a" cx="11" cy="10" r="4"/><path class="a" d="M3 27c0-
 ICG.coin='<circle class="a" cx="16" cy="16" r="12"/><circle class="s" cx="16" cy="16" r="8"/><path class="s" d="M16 11v10M13 14h6M13 18h6"/>';
 ICG.skull='<path class="a" d="M6 14c0-6 4-10 10-10s10 4 10 10c0 3-2 5-4 6v6H10v-6c-2-1-4-3-4-6Z"/><circle cx="12" cy="14" r="2.4" fill="#2b2118"/><circle cx="20" cy="14" r="2.4" fill="#2b2118"/>';
 ICG.swap='<path class="s" d="M5 11h20M20 6l5 5-5 5M27 21H7M12 16l-5 5 5 5"/>';
-const ICMAP={select:'cursor',pan:'hand',demolish:'hammer',d1:'house',d2:'wheat',d3:'stall',d4:'tree',d5:'sheep',d6:'houses',nocut:'treeno',cutok:'axe',undistrict:'x',road:'road',
+const ICMAP={spinnery:'rope',hammer:'hammer',blastfurnace:'flame',select:'cursor',pan:'hand',demolish:'hammer',d1:'house',d2:'wheat',d3:'stall',d4:'tree',d5:'sheep',d6:'houses',nocut:'treeno',cutok:'axe',undistrict:'x',road:'road',
 wood:'axe',quarry:'rocks',forester:'tree',mine:'pick',granary:'silo',mill:'windmill',
 potter:'pot',claypit:'pot',glassworks:'glass',carpenter:'hammer',sawmill:'saw',shipyard:'ship',apiary:'hive',chandler:'candle',soapery:'soap',fullery:'tub',cooper:'barrel',wheelwright:'wheel',mason:'bricks',brickworks:'bricks',limekiln:'flame',saltworks:'salt',butcher:'meat',smokehouse:'smoke',dairy:'cheese',brewery:'mug',winery:'barrel',tannery:'hide',cobbler:'shoe',smithy:'anvil',bakery:'loaf',sheepfold:'sheep',charcoal:'flame',smelter:'flame',retting:'wheat',ropewalk:'rope',dyehouse:'drop',weaver:'cloth',tailor:'needle',fisher:'fish',hunter:'bow',mercery:'cloth',
 store:'chest',well:'well',dowse:'dowse',school:'book',infirmary:'cross',surgeon:'cross',inn:'bed',tavern:'mug',hall:'hall',taxoffice:'coins',

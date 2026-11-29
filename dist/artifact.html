@@ -364,7 +364,7 @@ body{--sb:env(safe-area-inset-bottom,0px);--sl:env(safe-area-inset-left,0px);--s
 <div id="app">
   <canvas id="cv" tabindex="0" aria-label="Mappa del borgo"></canvas>
   <div id="top">
-    <div class="panel brand">Borgo Vivo <small id="ver" title="Versione del gioco">v118</small></div>
+    <div class="panel brand">Borgo Vivo <small id="ver" title="Versione del gioco">v118.1</small></div>
         <div class="panel stats">
       <div class="rg" ><span class="rgh clk" id="chipRes" role="button" tabindex="0" title="Materiali e scorte: clicca per la scheda Risorse (materiali, metalli, tessuti, cibo)">Risorse ▾</span><span class="chip" title="Legno nei magazzini">Legno <b id="rWood">0</b></span><span class="chip" title="Pietra nei magazzini">Pietra <b id="rStone">0</b></span><span class="chip" title="Ferro nei magazzini">Ferro <b id="rIron">0</b></span><span class="chip" title="Assi di legno prodotte dalla falegnameria: servono a molti cantieri">Assi <b id="rPlanks">0</b></span></div>
       <div class="rg" ><span class=rgh>Dispensa</span><span class="chip" title="Grano nei granai · farina nei mulini">Grano·Farina <b id="rGrain">0</b></span><span class="chip clk" id="chipFood" role="button" tabindex="0" title="Pane, pesce, carne e selvaggina nei Granai (il cibo nelle case non si conta) · clicca per vedere che cibi abbiamo">Cibo <b id="rFood">0</b></span><span class="chip" title="Legna da ardere nelle case · fabbisogno di tutte le case">Legna case <b id="rFire">0</b></span></div>
@@ -7154,7 +7154,7 @@ ICG.people='<circle class="a" cx="11" cy="10" r="4"/><path class="a" d="M3 27c0-
 ICG.coin='<circle class="a" cx="16" cy="16" r="12"/><circle class="s" cx="16" cy="16" r="8"/><path class="s" d="M16 11v10M13 14h6M13 18h6"/>';
 ICG.skull='<path class="a" d="M6 14c0-6 4-10 10-10s10 4 10 10c0 3-2 5-4 6v6H10v-6c-2-1-4-3-4-6Z"/><circle cx="12" cy="14" r="2.4" fill="#2b2118"/><circle cx="20" cy="14" r="2.4" fill="#2b2118"/>';
 ICG.swap='<path class="s" d="M5 11h20M20 6l5 5-5 5M27 21H7M12 16l-5 5 5 5"/>';
-const ICMAP={select:'cursor',pan:'hand',demolish:'hammer',d1:'house',d2:'wheat',d3:'stall',d4:'tree',d5:'sheep',d6:'houses',nocut:'treeno',cutok:'axe',undistrict:'x',road:'road',
+const ICMAP={spinnery:'rope',hammer:'hammer',blastfurnace:'flame',select:'cursor',pan:'hand',demolish:'hammer',d1:'house',d2:'wheat',d3:'stall',d4:'tree',d5:'sheep',d6:'houses',nocut:'treeno',cutok:'axe',undistrict:'x',road:'road',
 wood:'axe',quarry:'rocks',forester:'tree',mine:'pick',granary:'silo',mill:'windmill',
 potter:'pot',claypit:'pot',glassworks:'glass',carpenter:'hammer',sawmill:'saw',shipyard:'ship',apiary:'hive',chandler:'candle',soapery:'soap',fullery:'tub',cooper:'barrel',wheelwright:'wheel',mason:'bricks',brickworks:'bricks',limekiln:'flame',saltworks:'salt',butcher:'meat',smokehouse:'smoke',dairy:'cheese',brewery:'mug',winery:'barrel',tannery:'hide',cobbler:'shoe',smithy:'anvil',bakery:'loaf',sheepfold:'sheep',charcoal:'flame',smelter:'flame',retting:'wheat',ropewalk:'rope',dyehouse:'drop',weaver:'cloth',tailor:'needle',fisher:'fish',hunter:'bow',mercery:'cloth',
 store:'chest',well:'well',dowse:'dowse',school:'book',infirmary:'cross',surgeon:'cross',inn:'bed',tavern:'mug',hall:'hall',taxoffice:'coins',
