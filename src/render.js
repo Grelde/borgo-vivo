@@ -1117,6 +1117,19 @@ const BUILD={
     for(const x of[.2,.9])bx(g,.5,.35,.5,MAT.timber,x,.2,1.0);for(const x of[.2,.9])bx(g,.12,.7,.12,MAT.log,x,.65,1.0);
     for(const x of[1.9,2.4,2.9]){bx(g,.06,1.0,.06,MAT.timber,x,.5,1.7);bx(g,.4,.7,.04,MAT.plaster,x,.65,1.7);}
     return g;},
+  dovecote(b){const g=new THREE.Group();
+    // torre quadrata di pietra con la cella dei colombi, tetto a falde e piccole aperture
+    bx(g,1.8,2.6,1.8,MAT.stone,0,1.3,0);cone(g,1.5,1.0,4,MAT.tile,0,3.1,0,Math.PI/4);
+    for(let i=0;i<3;i++)bx(g,.18,.18,.06,MAT.door,-.5+i*.5,2.2,.92);bx(g,.5,.8,.06,MAT.door,0,.4,.92);
+    bx(g,1.9,.1,.1,MAT.timber,0,1.6,.95);
+    return g;},
+  fishpond(b){const g=new THREE.Group();
+    // vasca d'acqua con argine di terra e pietre, una piccola chiusa e la capanna dell'addetto
+    bx(g,3.6,.2,2.6,MAT.water||MAT.glass,-.4,.12,.4);
+    for(const[x,z,w,d]of[[-2.2,.4,.3,2.9],[1.4,.4,.3,2.9],[-.4,-1.0,3.9,.3],[-.4,1.8,3.9,.3]])bx(g,w,.4,d,MAT.stone,x,.2,z);
+    bx(g,.1,.5,.4,MAT.timber,1.4,.45,.4);
+    bx(g,1.2,.9,1.0,MAT.plaster,-.2,.45,-1.8);gab(g,1.4,1.2,.6,MAT.thatch,.4,-.2,-1.8);bx(g,.4,.6,.06,MAT.door,-.2,.3,-1.28);
+    return g;},
   windmill(b){const g=new THREE.Group();
     // torre di pietra alta, cappello di paglia e quattro grandi pale che girano al vento
     cyl(g,.9,1.3,3.4,10,MAT.stone,0,1.7,0);cone(g,1.1,1.0,10,MAT.thatch,0,3.9,0,0);
@@ -1945,6 +1958,8 @@ const TOOLS=[
   {id:'dairy',label:'Caseificio',key:'',hint:"Serve un ovile con i pastori vicino: il latte e il sale diventano formaggio. Il formaggio sfama le case come le conserve."},
   {id:'brewery',label:'Birrificio',key:'',hint:"Con il grano in eccedenza (oltre la riserva del mulino) e legna fa 3 birre da 2 grani. La taverna serve un boccale al giorno e rende più contento il vicinato."},
   {id:'apiary',label:'Apiario',key:'',hint:"Dopo l'ovile (Campi, titolo 4). Le arnie danno 2 miele e 1 cera per ciclo (non con il gelo). Il miele è cibo di riserva e il birrificio ne fa idromele."},
+  {id:'dovecote',label:'Colombaia',key:'',hint:"Campi, titolo 4 (dopo l'ovile). I colombi danno 2 concime a ciclo. Ogni 2 raccolti dei campi un contadino sparge 1 concime e porta 1 grano in più."},
+  {id:'fishpond',label:'Peschiera',key:'',hint:"Sulla riva di un lago o di un fiume (Campi, titolo 4, dopo la capanna del pescatore). Allevamento di pesci: 1 pesce a ciclo in ogni stagione, anche col ghiaccio, ma più lento della pesca."},
   {id:'windmill',label:'Mulino a vento',key:'',hint:"Campi, titolo 4 (dopo il mulino). Macina senza acqua: 3 grano → 2 farina (il mulino ad acqua non spreca nulla, ma va sul fiume). Aumenta anche la scorta di farina."},
   {id:'oilpress',label:'Frantoio',key:'',hint:"Campi, titolo 5 (dopo il mulino a vento). Il frantoiano spreme 3 grano in eccedenza (semi di lino e colza dai campi) e ne ricava 2 olio. L'olio alimenta le lampade come le candele: conta per la luce del paese (si consuma 1 ogni 8 abitanti al giorno, dopo le candele)."},
   {id:'papermill',label:'Cartiera',key:'',hint:"Sulla riva di un lago o di un fiume (Tessile e cuoio, titolo 6, dopo il tessitore). Il cartaio pesta gli stracci (1 tessuto) con la ruota ad acqua e ne ricava 3 fogli di carta. I fogli (carta e pergamena) si consumano (1 ogni 15 abitanti al giorno): con fogli per il 20% degli abitanti la scuola insegna fino al 40% più in fretta e lo scriptorium dà il 50% di Favori in più."},
@@ -2004,7 +2019,7 @@ const CATS=[
   {id:'tools',label:'Strumenti',ids:['select','pan','demolish']},
   {id:'zone',label:'Zone e strade',ids:['d1','d2','d3','d4','nocut','cutok','d5','d6','undistrict','road']},
   {id:'prod',label:'Produzione',ids:['wood','quarry','mine','forester','granary','mill']},
-  {id:'shop',label:'Botteghe',subs:[['Cibo',['butcher','smokehouse','dairy','brewery','winery','bakery','fisher','hunter','apiary','sheepfold','windmill','oilpress']],['Legno e pietra',['carpenter','sawmill','shipyard','cooper','wheelwright','mason','claypit','brickworks','limekiln','saltworks','charcoal']],['Metalli',['smithy','hammer','smelter','blastfurnace']],['Tessuti e cuoio',['spinnery','weaver','tailor','retting','ropewalk','dyehouse','fullery','papermill','parchmenter','tannery','cobbler','mercery']],['Vetro e vasi',['potter','glassworks','chandler','soapery']]],ids:['windmill','oilpress','papermill','parchmenter','hammer','blastfurnace','spinnery','potter','glassworks','carpenter','sawmill','shipyard','apiary','chandler','soapery','fullery','cooper','wheelwright','mason','claypit','brickworks','limekiln','saltworks','butcher','smokehouse','dairy','brewery','winery','tannery','cobbler','smithy','bakery','sheepfold','charcoal','smelter','retting','ropewalk','dyehouse','weaver','tailor','fisher','hunter','mercery']},
+  {id:'shop',label:'Botteghe',subs:[['Cibo',['butcher','smokehouse','dairy','brewery','winery','bakery','fisher','hunter','apiary','sheepfold','windmill','oilpress','dovecote','fishpond']],['Legno e pietra',['carpenter','sawmill','shipyard','cooper','wheelwright','mason','claypit','brickworks','limekiln','saltworks','charcoal']],['Metalli',['smithy','hammer','smelter','blastfurnace']],['Tessuti e cuoio',['spinnery','weaver','tailor','retting','ropewalk','dyehouse','fullery','papermill','parchmenter','tannery','cobbler','mercery']],['Vetro e vasi',['potter','glassworks','chandler','soapery']]],ids:['dovecote','fishpond','windmill','oilpress','papermill','parchmenter','hammer','blastfurnace','spinnery','potter','glassworks','carpenter','sawmill','shipyard','apiary','chandler','soapery','fullery','cooper','wheelwright','mason','claypit','brickworks','limekiln','saltworks','butcher','smokehouse','dairy','brewery','winery','tannery','cobbler','smithy','bakery','sheepfold','charcoal','smelter','retting','ropewalk','dyehouse','weaver','tailor','fisher','hunter','mercery']},
   {id:'serv',label:'Servizi',ids:['store','well','dowse','school','infirmary','surgeon','inn','tavern','hall','taxoffice']},
   {id:'sacred',label:'Chiesa',ids:['chapel','church','parish','abbey','cathedral']},
   {id:'deco',label:'Decorazioni',ids:['plaza','flowers','statue']},
@@ -2092,7 +2107,7 @@ ICG.skull='<path class="a" d="M6 14c0-6 4-10 10-10s10 4 10 10c0 3-2 5-4 6v6H10v-
 ICG.swap='<path class="s" d="M5 11h20M20 6l5 5-5 5M27 21H7M12 16l-5 5 5 5"/>';
 const ICMAP={spinnery:'rope',hammer:'hammer',blastfurnace:'flame',select:'cursor',pan:'hand',demolish:'hammer',d1:'house',d2:'wheat',d3:'stall',d4:'tree',d5:'sheep',d6:'houses',nocut:'treeno',cutok:'axe',undistrict:'x',road:'road',
 wood:'axe',quarry:'rocks',forester:'tree',mine:'pick',granary:'silo',mill:'windmill',
-potter:'pot',claypit:'pot',glassworks:'glass',carpenter:'hammer',sawmill:'saw',shipyard:'ship',apiary:'hive',chandler:'candle',soapery:'soap',windmill:'wheat',oilpress:'drop',papermill:'scroll',parchmenter:'scroll',fullery:'tub',cooper:'barrel',wheelwright:'wheel',mason:'bricks',brickworks:'bricks',limekiln:'flame',saltworks:'salt',butcher:'meat',smokehouse:'smoke',dairy:'cheese',brewery:'mug',winery:'barrel',tannery:'hide',cobbler:'shoe',smithy:'anvil',bakery:'loaf',sheepfold:'sheep',charcoal:'flame',smelter:'flame',retting:'wheat',ropewalk:'rope',dyehouse:'drop',weaver:'cloth',tailor:'needle',fisher:'fish',hunter:'bow',mercery:'cloth',
+potter:'pot',claypit:'pot',glassworks:'glass',carpenter:'hammer',sawmill:'saw',shipyard:'ship',apiary:'hive',chandler:'candle',soapery:'soap',dovecote:'wheat',fishpond:'fish',windmill:'wheat',oilpress:'drop',papermill:'scroll',parchmenter:'scroll',fullery:'tub',cooper:'barrel',wheelwright:'wheel',mason:'bricks',brickworks:'bricks',limekiln:'flame',saltworks:'salt',butcher:'meat',smokehouse:'smoke',dairy:'cheese',brewery:'mug',winery:'barrel',tannery:'hide',cobbler:'shoe',smithy:'anvil',bakery:'loaf',sheepfold:'sheep',charcoal:'flame',smelter:'flame',retting:'wheat',ropewalk:'rope',dyehouse:'drop',weaver:'cloth',tailor:'needle',fisher:'fish',hunter:'bow',mercery:'cloth',
 store:'chest',well:'well',dowse:'dowse',school:'book',infirmary:'cross',surgeon:'cross',inn:'bed',tavern:'mug',hall:'hall',taxoffice:'coins',
 chapel:'chapel',church:'church',parish:'church',abbey:'abbey',cathedral:'cathedral',plaza:'fountain',flowers:'flowers',statue:'statue',swing:'swing',washhouse:'tub',games:'dice',carousel:'carousel',
 watchtower:'tower',barracks:'swords',armory:'shield',bowyer:'bow',stable:'horseshoe'};
@@ -2203,6 +2218,8 @@ function refreshSel(){
       glassworks:`Un vetraio fonde 2 pietra + 1 potassa + 1 carbone (o 3 legni) in 2 vetri ogni ${spec.t} s. Vetri ${S.stock.glass|0}/${Sim.GLASS_CAP} · potassa ${S.stock.potash|0}. Case con vetrate: ${[...Sim.buildings().values()].filter(x=>x.glazed).length}.`,
       potter:`Un vasaio cuoce 3 stoviglie con 2 argilla e 1 carbone (o 3 legni) ogni ${spec.t} s. Argilla ${S.stock.clay|0} · stoviglie ${S.stock.pots|0}/${Sim.POT_CAP}. Copertura del paese: ${Math.round(Sim.potCover()*100)}% (benessere fino a +${Sim.POT_JOY}).`,
       fullery:`Un follatore trasforma 1 tessuto + 1 argilla in 1 panno follato ogni ${spec.t} s (il sarto ne ricava 3 abiti invece di 2). Panni pronti ${b.out&&b.out.fulled|0} · argilla ${S.stock.clay|0}.`,
+      dovecote:`I colombi danno 2 concime ogni ${spec.t} s. Concime ${S.stock.manure|0}/${Sim.MANURE_CAP}. Ogni ${Sim.MANURE_PER} raccolti dei campi si sparge 1 concime per +1 grano.`,
+      fishpond:`La peschiera dà ${Sim.POND_FISH} pesce ogni ${spec.t} s in ogni stagione, anche col ghiaccio. Pesce ${S.stock.fish|0}.`,
       windmill:`Il mulino a vento macina 3 grano in 2 farina ogni ${spec.t} s, senza bisogno d'acqua. Grano ${S.stock.grain|0} · farina ${S.stock.flour|0}.`,
       oilpress:`Un frantoiano spreme 3 grano in eccedenza in 2 olio ogni ${spec.t} s. Grano ${S.stock.grain|0} · olio ${S.stock.oil|0}/${Sim.OIL_CAP}. Luce del paese (candele e olio): ${Math.round(Sim.candleCover()*100)}%.`,
       papermill:`Un cartaio fa 3 fogli di carta da 1 tessuto ogni ${spec.t} s. Carta ${S.stock.paper|0}/${Sim.PAPER_CAP} · pergamena ${S.stock.parchment|0}. Copertura del paese: ${Math.round(Sim.writeCover()*100)}% (scuola più rapida, più Favori dallo scriptorium).`,
@@ -2311,7 +2328,7 @@ function refreshSel(){
 }
 function selB(){return sel&&Sim.buildings().get(sel);}
 // v36: pannello di accettazione e massimali di Magazzino e Granaio (le righe si creano una volta per edificio, poi si aggiornano solo i numeri)
-const STKNAME={weapons:'Armi',wood:'Legno',stone:'Pietra',iron:'Ferro',planks:'Assi',tools:'Attrezzi',cloth:'Tessuto',clothes:'Abiti',rope:'Corde',charcoal:'Carbone',bars:'Barre di ferro',clay:'Argilla',bricks:'Mattoni',lime:'Calce',salt:'Sale',hides:'Pelli',leather:'Cuoio',shoes:'Scarpe',barrels:'Botti',pitch:'Pece',wax:'Cera',potash:'Potassa',pots:'Stoviglie',glass:'Vetro',horses:'Cavalli',tallow:'Sego',soap:'Sapone',oil:'Olio',paper:'Carta',parchment:'Pergamena',candles:'Candele',honey:'Miele',mead:'Idromele',boats:'Barche',barges:'Chiatte',carts:'Carri',cured:'Conserve',cheese:'Formaggio',beer:'Birra',wine:'Vino',grain:'Grano',flour:'Farina',bread:'Pane',fish:'Pesce',meat:'Carne'};
+const STKNAME={weapons:'Armi',wood:'Legno',stone:'Pietra',iron:'Ferro',planks:'Assi',tools:'Attrezzi',cloth:'Tessuto',clothes:'Abiti',rope:'Corde',charcoal:'Carbone',bars:'Barre di ferro',clay:'Argilla',bricks:'Mattoni',lime:'Calce',salt:'Sale',hides:'Pelli',leather:'Cuoio',shoes:'Scarpe',barrels:'Botti',pitch:'Pece',wax:'Cera',potash:'Potassa',pots:'Stoviglie',glass:'Vetro',horses:'Cavalli',tallow:'Sego',soap:'Sapone',oil:'Olio',manure:'Concime',paper:'Carta',parchment:'Pergamena',candles:'Candele',honey:'Miele',mead:'Idromele',boats:'Barche',barges:'Chiatte',carts:'Carri',cured:'Conserve',cheese:'Formaggio',beer:'Birra',wine:'Vino',grain:'Grano',flour:'Farina',bread:'Pane',fish:'Pesce',meat:'Carne'};
 // v85: l'elenco delle merci di Magazzino e Granaio è diviso in gruppi che si comprimono ed espandono (lo stato si ricorda tra una selezione e l'altra)
 const STK_GROUPS=[['Materiali da costruzione',['wood','stone','planks','clay','bricks','lime','salt']],['Metalli e armi',['iron','bars','tools','weapons']],['Tessuti, pelli e corde',['cloth','clothes','rope','hides','leather','shoes']],['Cibo',['grain','flour','bread','fish','meat','game','cured','cheese','beer','wine']]];
 const stkClosed={};

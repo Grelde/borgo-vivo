@@ -1,5 +1,12 @@
 # Changelog
 
+## v125 – 2026-11-29
+Filiera nuova: Colombaia, concimazione dei campi e Peschiera.
+- **Colombaia** (Campi, titolo 4, dopo l'ovile): 2 **concime** a ciclo. Ogni 2 raccolti dei campi un contadino sparge 1 concime e porta **1 grano in più**.
+- **Peschiera** (sull'acqua; Campi, titolo 4, dopo la capanna del pescatore): 1 pesce a ciclo in ogni stagione, anche col ghiaccio (più lenta della pesca).
+- Concime nel Magazzino; modelli 3D, schede e icone. Test: `tests/colombaia.js`.
+- Non verificato in un browser WebGL (modelli 3D e schede).
+
 ## v124 – 2026-11-29
 Filiera nuova: Mulino a vento e Frantoio.
 - **Mulino a vento** (Campi, titolo 4, dopo il mulino): macina senza acqua, ma rende meno: 3 grano → 2 farina. Aumenta anche la capienza della farina.
