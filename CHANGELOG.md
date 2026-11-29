@@ -1,5 +1,12 @@
 # Changelog
 
+## v138 – 2026-11-29
+Filiera del cibo: Burrificio (burro).
+- **Burrificio** (Campi, titolo 6, dopo il caseificio): il burraio zangola **2 burro** da 2 latte (degli ovili vicini, in comune con il casaro) + 1 sale. Il burro si tiene (massimo 30).
+- Si mangia dopo frutta e conserve di frutta e **prima di salumi e formaggi**; si vende ai mercanti (Rocca Alta 8, Porto Fiorito 7, Campomaggio 7), se ne tengono sempre 10.
+- Modello 3D con zangola e panetti, scheda e icona. Test: `tests/burro.js`.
+- Non verificato in un browser WebGL (modello 3D e scheda).
+
 ## v137 – 2026-11-29
 Filiera del cibo: Conservificio (conserve di frutta e miele).
 - **Conservificio** (Campi, titolo 6, dopo frutteto e apiario): il confettiere cuoce **3 conserve** da 2 frutta + 1 miele (marmellate e frutta candita, massimo 40). Le conserve **non marciscono**: nutrono tutto l'anno, anche d'inverno.
