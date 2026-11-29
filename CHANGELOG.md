@@ -1,5 +1,12 @@
 # Changelog
 
+## v163 – 2026-11-29
+Filiera dell'acqua: Chiusa e gora.
+- **Chiusa e gora** (Legno, titolo 6, dopo la segheria; sull'acqua): una diga con paratoie e un canale, con un guardachiuse. **Mulino, segheria, follone e cartiera entro 40 celle lavorano il 25% più in fretta**. Col gelo si ferma.
+- Non produce merci e non consuma nulla: serve l'addetto.
+- Modello 3D con diga, paratoie e canale, scheda e icona. Test: `tests/chiusa.js`.
+- Non verificato in un browser WebGL (modello 3D e scheda).
+
 ## v162 – 2026-11-29
 Filiera dell'acqua: Noria (irrigazione).
 - **Noria** (Campi, titolo 5, dopo il mulino; sull'acqua): una ruota idraulica con una persona che la tiene in ordine **irriga i campi entro 24 celle**: ogni raccolto rende **un terzo di grano in più**. Col gelo si ferma.
