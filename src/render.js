@@ -3264,7 +3264,8 @@ const prHint=id=>{const t=TOOL[id];if(t)return t.hint;const e=EDICTS.find(x=>'e_
 const owns=id=>Sim.owns(id);
 // v174: i titoli dipendono anche da felicità, case migliorate, scuola e giorni di buon governo (Sim.RANK_NEEDS): ogni gradino di GUIDE ha i passi dei suoi requisiti, con le stesse soglie.
 const housesFrom=(s,k)=>(s.levels||[]).slice(k).reduce((a,b)=>a+b,0);
-const govStep=r=>[s=>Sim.S.gov>=Sim.GOV_NEED[r],'Il Re vuole vedere che il borgo regge: senza fame, con pochi malati e con la gente contenta. Servono ancora giorni di buon governo.'];
+// v179: è l'ultimo passo di ogni gradino, quindi quando compare gli altri requisiti ci sono e il periodo di prova sta correndo (Sim.S.gov è del titolo in corso).
+const govStep=r=>[s=>Sim.S.gov>=Sim.GOV_NEED[r],'Abbiamo tutto ciò che il Re chiede: ora vuole vedere che il borgo regge, senza fame, con pochi malati e con la gente contenta. Servono ancora giorni di buon governo.'];
 // consigli degli abitanti: il primo passo non ancora fatto è la frase letta nel pannello (GUIDE[titolo])
 const GUIDE=[
   [[s=>(s.built.wood||0)>=1,'Servono legno e pietra, e ne abbiamo poco. Indicaci dove costruire il taglialegna, vicino a un bosco.'],
@@ -3370,12 +3371,13 @@ function refreshGuide(st){
   const g=guideLine(st,inf);
   const needs=inf.needs||[];
   const head=inf.rank<6?`Il Re concederà il titolo di ${inf.nextName} quando:`:(inf.warNeeds&&inf.needs?'Il Re ti dichiarerà guerra quando il borgo avrà:':'');
-  const key=g.t+'|'+head+'|'+needs.map(x=>x.cur+'/'+x.n).join(',');
+  const wait=needs.some(x=>!x.gov&&x.cur<x.n); // v179: finché mancano gli altri requisiti i giorni di buon governo non corrono (voce attenuata)
+  const key=g.t+'|'+head+'|'+wait+'|'+needs.map(x=>x.cur+'/'+x.n).join(',');
   if(key===guideKey)return;guideKey=key;
   const gd=$('guide');gd.textContent=g.t;gd.classList.toggle('war',!!g.war);
   $('goalsH').textContent=head;
   const ul=$('goals');ul.innerHTML='';
-  for(const x of needs){const li=document.createElement('li');li.className=x.cur>=x.n?'done':'';li.innerHTML=`<span>${esc(x.t)}</span><em>${x.cur}/${x.n}</em>`;if(x.h)li.title=x.h;ul.appendChild(li);}
+  for(const x of needs){const li=document.createElement('li');li.className=x.cur>=x.n?'done':(x.gov&&wait?'wait':'');li.innerHTML=`<span>${esc(x.t)}</span><em>${x.cur}/${x.n}</em>`;if(x.h)li.title=x.h;ul.appendChild(li);}
 }
 function showLevel(){guideKey='';refreshGuide(Sim.stats());}
 $('advBtn').addEventListener('click',()=>{setAdvice(!adviceOn);showLevel();});

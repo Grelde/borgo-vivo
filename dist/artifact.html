@@ -84,6 +84,7 @@ body{margin:0;background:var(--ink);color:var(--parch);font:16px/1.35 var(--seri
 #goals{list-style:none;margin:8px 0 0;padding:0;display:flex;flex-direction:column;gap:5px}
 #goals li{display:flex;gap:8px;align-items:baseline;font-size:15px;color:var(--parch)}
 #goals li::before{content:'';flex:none;width:11px;height:11px;border:1.5px solid var(--muted);border-radius:2px;transform:translateY(1px)}
+#goals li.wait{color:var(--muted)}
 #goals li.done{color:var(--moss)}
 #goals li.done::before{background:var(--moss);border-color:var(--moss)}
 #goals em{font-style:normal;color:var(--muted);margin-left:auto;font-variant-numeric:tabular-nums;white-space:nowrap}
@@ -439,7 +440,7 @@ body{--sb:env(safe-area-inset-bottom,0px);--sl:env(safe-area-inset-left,0px);--s
 <div id="app">
   <canvas id="cv" tabindex="0" aria-label="Mappa del borgo"></canvas>
   <div id="top">
-    <div class="panel brand">Borgo Vivo <small id="ver" title="Versione del gioco">v178</small></div>
+    <div class="panel brand">Borgo Vivo <small id="ver" title="Versione del gioco">v179</small></div>
             <div class="panel stats" id="statsBar">
       <div class="rg"><span class="rgh clk" role="button" tabindex="0" aria-expanded="false" title="Clicca per vedere anche il resto di questo gruppo">Risorse ▾</span><span class="chip" title="Legno nei magazzini">Legno <b id="rWood">0</b></span><span class="chip" title="Pietra nei magazzini">Pietra <b id="rStone">0</b></span><span class="rgx"><span class="chip" title="Ferro nei magazzini">Ferro <b id="rIron">0</b></span><span class="chip" title="Assi di legno prodotte dalla falegnameria: servono a molti cantieri">Assi <b id="rPlanks">0</b></span><span class="chip clk" id="chipRes" data-nopin="1" role="button" tabindex="0" title="La scheda con tutte le scorte: materiali, metalli, tessuti, cibo">Tutte le scorte ›</span><div class="rgd" data-d="res"></div></span></div>
       <div class="rg"><span class="rgh clk" role="button" tabindex="0" aria-expanded="false" title="Clicca per vedere anche il resto di questo gruppo">Dispensa ▾</span><span class="chip clk" id="chipFood" role="button" tabindex="0" title="Pane, pesce, carne e selvaggina nei Granai (il cibo nelle case non si conta) · clicca per vedere che cibi abbiamo">Cibo <b id="rFood">0</b></span><span class="rgx"><span class="chip" title="Grano nei granai · farina nei mulini">Grano·Farina <b id="rGrain">0</b></span><span class="chip" title="Legna da ardere nelle case · fabbisogno di tutte le case">Legna case <b id="rFire">0</b></span><div class="rgd" data-d="food"></div></span></div>
@@ -772,7 +773,7 @@ const mkRoutes=()=>ROUTE_IDS.map(id=>({id,open:false,next:0,visits:0,earned:0,sp
 const S={t:0,mode:'lake',extra:{},stock:{wood:30,stone:10,iron:0,grain:0,flour:0,planks:0,tools:0,cloth:0,clothes:0,bread:0,fish:0,meat:0,game:0},inflight:{wood:0,stone:0,iron:0},grow:0,barters:0,helps:0,visits:0,settled:0,season:0,year:1,frozen:false,day:0,f:0.06,ph:'work',wh:{wood:0,stone:0,iron:0},xf:{wood:0,stone:0,iron:0},edicts:EDICT0(),births:0,deaths:0,buried:0,unburied:0,
   deathsBy:{age:0,cold:0,hunger:0,ill:0},plague:{on:false,since:0,dead:0},inherits:0,cured:0,sickTot:0,moves:0,left:0,att:{joy:0,unemp:0,a:0,bonus:0},made:{},delivered:0,
   coins:COINS0,fin:mkFin(),taxDay:-1,taxRate:'normal',ledger:{snap:null,rows:[]},routes:mkRoutes(),tradeOpt:{sell:true,buy:true},tlog:[],trade:{sold:0,bought:0,visits:0},
-  story:false,rank:0,proj:{},msgs:[],raid:{next:0,repelled:0,killed:0,lost:0,stolen:0,bands:{},seq:0},wolf:{next:0,seq:0,arm:0,killed:0,lost:0,eaten:0,bitten:0,dead:0,bands:{}},war:{phase:'none',at:0,wave:0,hold:0,defeats:0,killed:0},rk:0,gov:0,govT:0};
+  story:false,rank:0,proj:{},msgs:[],raid:{next:0,repelled:0,killed:0,lost:0,stolen:0,bands:{},seq:0},wolf:{next:0,seq:0,arm:0,killed:0,lost:0,eaten:0,bitten:0,dead:0,bands:{}},war:{phase:'none',at:0,wave:0,hold:0,defeats:0,killed:0},rk:0,gov:0,govT:0,govV:2};
 const guests=[];const buildings=new Map();let villagers=[];const vmap=new Map();const resv=new Map();const plantResv=new Set();let nextId=1;
 const acc={a1:0,a05:0,farm:0,attr:99};
 const told={};
@@ -1108,7 +1109,7 @@ function init(sd,mode,diff,opt){
   buildings.clear();stCache=null;villagers=[];vmap.clear();reg.clear();resv.clear();plantResv.clear();nextId=1;guests.length=0;
   S.t=0;S.horseT=0;S.basketT=0;S.noriaAcc=0;S.iceT=0;S.iceAcc=0;S.netT=0;S.netAcc=0;S.netFrac=0;S.nailT=0;S.nailAcc=0;S.furT=0;S.furAcc=0;S.basketAcc=0;S.horseHungry=0;S.glassT=0;S.potT=0;S.potAcc=0;S.soapT=0;S.soapAcc=0;S.writeT=0;S.writeAcc=0;S.candleT=0;S.candleAcc=0;S.cartTrips=0;S.fishN=0;S.boatWear=0;S.bargeTrips=0;S.wtype={spear:0,sword:0,bow:0};S.festA=[];S.fests=0;festSeq=0;S.edicts=EDICT0();S.births=0;S.deaths=0;S.buried=0;S.unburied=0;S.extra={};S.wh={wood:0,stone:0,iron:0};S.xf={wood:0,stone:0,iron:0};S.stock={wood:30,stone:10,iron:0,grain:0,flour:0,planks:0,tools:0,cloth:0,clothes:0,bread:0,fish:0,meat:0,game:0,rope:0,charcoal:0,bars:0,weapons:0,clay:0,bricks:0,lime:0,salt:0,cured:0,cheese:0,beer:0,wine:0,hides:0,leather:0,shoes:0,barrels:0,carts:0,pitch:0,boats:0,barges:0,wax:0,candles:0,honey:0,mead:0,potash:0,tallow:0,soap:0,pots:0,glass:0,horses:0,paper:0,parchment:0,oil:0,manure:0,spirits:0,alum:0,tiles:0,bells:0,hshoes:0,armor:0,altars:0,stakes:0,beams:0,mortar:0,slabs:0,pipes:0,ice:0,nets:0,sweets:0,carvings:0,stained:0,tapestries:0,nails:0,fruit:0,preserves:0,butter:0,aged:0,baskets:0,saddles:0,furs:0,codices:0,clock:0};S.inflight={wood:0,stone:0,iron:0};S.grow=0;S.left=0;S.att={joy:0,unemp:0,a:0,bonus:0};S.pet=[];S.petNext=0;S.petSeq=0;S.petOk=0;S.petNo=0;S.petLate=0;S.arrivedFam=0;S.barters=0;S.helps=0;S.visits=0;S.settled=0;S.season=0;S.year=1;S.frozen=false;acc.a1=0;acc.a05=0;acc.farm=0;acc.attr=99;for(const k in told)delete told[k];
   S.deathsBy={age:0,cold:0,hunger:0,ill:0};S.plague={on:false,since:0,dead:0};S.inherits=0;S.cured=0;S.sickTot=0;S.moves=0;S.made={};S.delivered=0;S.coins=COINS0;S.fin=mkFin();S.taxDay=-1;S.taxRate='normal';S.ledger={snap:null,rows:[]};S.routes=mkRoutes();S.tradeOpt={sell:true,buy:true};S.tlog=[];S.trade={sold:0,bought:0,visits:0};
-  S.story=!!(opt&&opt.story);S.rank=0;S.proj={};S.edp=1;S.chv=1;S.faith=0;S.favors=0;S.favM=0;S.msgs=[];S.raid=raid0();S.wolf=wolf0();S.war=war0();S.rk=0;S.gov=0;S.govT=0;S.aid=aid0();S.grace=grace0();S.fame=0;S.dio=dio0();
+  S.story=!!(opt&&opt.story);S.rank=0;S.proj={};S.edp=1;S.chv=1;S.faith=0;S.favors=0;S.favM=0;S.msgs=[];S.raid=raid0();S.wolf=wolf0();S.war=war0();S.rk=0;S.gov=0;S.govT=0;S.govV=2;S.aid=aid0();S.grace=grace0();S.fame=0;S.dio=dio0();
   let okT=false,att=0;const base=(sd||7)|0;
   for(;att<48&&!okT;att++){genTerrain(S.mode,base,att);okT=terrainOK(S.mode);}
   S.seed=base;S.mapTries=att;S.mapOK=okT;
@@ -4472,16 +4473,18 @@ const openRoutes=()=>S.routes.filter(r=>r.open).length;
 // v174: il titolo non dipende più solo da quanti abitanti ci sono e da qualche edificio. Con 113 edifici e tanti sistemi, la popolazione cresce molto più in fretta del resto (3 → 78 abitanti in 7 giorni) e i titoli arrivavano prima che si fosse usato quanto il titolo precedente aveva concesso.
 // Ora il Re guarda anche come sta il borgo (felicità, case migliorate, scuola) e soprattutto da quanto tempo regge: i «giorni di buon governo» (`S.gov`).
 // Un giorno è di buon governo se meno di una casa su dieci ha fame, i malati sono meno del 15% e la felicità media è almeno 45. Si accumula in tempo reale di gioco; una giornata storta ne cancella una buona (GOV_BAD).
-// Il contatore non scende mai sotto i giorni che il titolo già ottenuto richiedeva: il Re non toglie ciò che ha concesso, si perde solo il tempo guadagnato dopo l'ultimo titolo.
 // (Prima misura con un bot: con «nessuna casa con fame» e -2 per giornata storta, in un borgo di 130 abitanti bastava una casa affamata per azzerare il contatore e il titolo restava fermo per 50 giorni; lo stesso con un solo malato di peste.)
-const GOV_NEED=[0,0,3,5,9,14,20]; // giorni di buon governo richiesti per il titolo r (indice = titolo; il Casale non ne chiede, è il primo passo)
-const GOV_WAR=GOV_NEED[6]+5; // la guerra del Re non scoppia subito dopo il titolo di Città: ci vogliono altri 5 giorni di buon governo
+// v179: i giorni contano solo da quando il borgo ha già tutti gli altri requisiti del titolo successivo: prima si costruisce, poi il Re sta a guardare se regge.
+// `S.gov` è quindi il periodo di prova del titolo in corso: sale di un giorno per ogni giorno buono mentre gli altri requisiti sono soddisfatti, scende di un giorno per ogni giorno storto,
+// resta fermo se gli altri requisiti mancano, e si azzera quando il titolo arriva. Il titolo ottenuto non si perde mai (il rango non scende), quindi non serve alcun pavimento.
+const GOV_NEED=[0,0,2,2,2,3,4]; // giorni di buon governo da accumulare, a requisiti soddisfatti, per ottenere il titolo r (indice = titolo; il Casale non ne chiede, è il primo passo)
+const GOV_WAR=4; // idem per la guerra del Re, che non scoppia subito dopo il titolo di Città
+const GOV_OLD=[0,0,3,5,9,14,20]; // v174-v177: giorni cumulati dall'inizio della partita richiesti dal titolo r; serve solo a leggere i salvataggi di quelle versioni
 const GOV_JOY=45,GOV_SICK=0.15,GOV_HUNGER=0.1,GOV_BAD=1,GOV_POP=3;
 // (nessuna condizione sull'epidemia in sé: un solo malato di peste non fa un borgo mal governato; conta quanti sono i malati)
 const govGood=st=>st.pop>=GOV_POP&&st.hungry<=st.houses*GOV_HUNGER&&st.avgJoy>=GOV_JOY&&st.sick<=st.pop*GOV_SICK;
-const govFloor=()=>GOV_NEED[Math.min(6,Math.max(0,S.rank|0))];
-const GOV_HINT='Meno di una casa su dieci ha fame, malati sotto il 15% e felicità media di almeno 45. Un giorno storto ne cancella uno buono, ma non quelli già richiesti dal tuo titolo.';
-const govNd=n=>nd('Giorni di buon governo',Math.floor(S.gov||0),n,GOV_HINT);
+const GOV_HINT='Il periodo di prova parte quando hai tutti gli altri requisiti. Conta un giorno per ogni giorno di buon governo: meno di una casa su dieci ha fame, malati sotto il 15% e felicità media di almeno 45. Un giorno storto ne cancella uno buono.';
+const govNd=n=>Object.assign(nd('Giorni di buon governo',Math.floor(S.gov||0),n,GOV_HINT),{gov:true}); // gov: la voce che conta solo a requisiti soddisfatti
 const housesFrom=(st,k)=>{let n=0;for(let i=k;i<st.levels.length;i++)n+=st.levels[i];return n;}; // case di livello k o più
 // requisiti per il titolo successivo: RANK_NEEDS[r+1] = ciò che il Re vuole vedere per concedere il titolo r+1
 const RANK_NEEDS=[null,
@@ -4493,6 +4496,8 @@ const RANK_NEEDS=[null,
   st=>[nd('Abitanti',st.pop,90),nd('Sala delle feste',st.built.hall||0,1),nd('Piazza',st.built.plaza||0,1),nd('Rotte aperte',openRoutes(),2),nd('Case di livello 3 o più',housesFrom(st,3),8),nd('Felicità media',Math.round(st.avgJoy),60),govNd(GOV_NEED[6])]];
 const WAR_NEEDS=st=>[nd('Abitanti',st.pop,110),nd('Case signorili',st.levels[4]+st.levels[5],3),nd('Rotte aperte',openRoutes(),3),govNd(GOV_WAR)];
 const needsMet=a=>a.every(x=>x.cur>=x.n);
+const othersMet=a=>needsMet(a.filter(x=>!x.gov)); // tutti i requisiti tranne i giorni di buon governo: da quando valgono, parte il periodo di prova
+const nextNeeds=st=>S.rank<6?RANK_NEEDS[S.rank+1](st):WAR_NEEDS(st); // requisiti del prossimo passo: il titolo successivo o, dalla Città, la guerra
 // v88: Fede (0-100) = devozione media di chi vive in case di livello 2 o più (da lì si prega), contando 0 chi non ha un edificio sacro a portata.
 // La Curia concede un Favore ogni tanto: più spesso con la Fede alta (da 20 in su) e con più gradini sacri costruiti.
 const FAV_BASE=0.25,FAITH_MIN=20; // favori al giorno con Fede 100 e un solo gradino
@@ -4522,13 +4527,17 @@ function regnoTick(){
   S.rk=(S.rk|0)+1;
   if(S.rk%4===0){
     // v174: giorni di buon governo. Si contano finché c'è un titolo (o la guerra) da meritare; dt in secondi di gioco, limitato per non regalare giorni dopo una pausa o un caricamento.
+    // v179: salgono solo se gli altri requisiti del passo successivo sono già soddisfatti; un giorno storto li fa scendere comunque; a titolo ottenuto (o guerra dichiarata) si ricomincia da zero.
     const track=S.rank<6||(S.rank===6&&S.war.phase==='none'),dt=Math.max(0,Math.min(20,S.t-(S.govT||S.t)));S.govT=S.t;
     const st=track?stats():null;
-    if(track)S.gov=Math.max(govFloor(),(S.gov||0)+(govGood(st)?dt:-GOV_BAD*dt)/DAY);
+    if(track){
+      if(!govGood(st))S.gov=Math.max(0,(S.gov||0)-GOV_BAD*dt/DAY);
+      else if(othersMet(nextNeeds(st)))S.gov=(S.gov||0)+dt/DAY;
+    }
     if(S.rank<6){
-      if(needsMet(RANK_NEEDS[S.rank+1](st))){S.rank++;S.msgs.push({k:'rank',r:S.rank});if(S.rank===3)S.raid.next=Math.round(DAY*1.5);}
-    }else if(track&&needsMet(WAR_NEEDS(st))){
-      S.war.phase='warn';S.war.at=S.t+3*DAY;S.msgs.push({k:'war'});
+      if(needsMet(nextNeeds(st))){S.rank++;S.gov=0;S.msgs.push({k:'rank',r:S.rank});if(S.rank===3)S.raid.next=Math.round(DAY*1.5);}
+    }else if(track&&needsMet(nextNeeds(st))){
+      S.gov=0;S.war.phase='warn';S.war.at=S.t+3*DAY;S.msgs.push({k:'war'});
     }
   }
   raidTick();wolfTick();spoilsTick();warTick();deployTick();aidTick();
@@ -4559,7 +4568,7 @@ function buyProject(id){
 }
 const msgCount=()=>S.msgs.length,peekMsg=()=>S.msgs[0]||null,takeMsg=()=>S.msgs.shift()||null;
 function regnoInfo(st0){
-  const st=st0||stats(),nx=S.rank<6?RANK_NEEDS[S.rank+1](st):(S.rank===6&&S.war.phase==='none')?WAR_NEEDS(st):null;
+  const st=st0||stats(),nx=(S.rank<6||(S.rank===6&&S.war.phase==='none'))?nextNeeds(st):null;
   return {story:S.story,rank:S.rank,name:RANK_NAMES[S.rank],nextName:S.rank<6?RANK_NAMES[S.rank+1]:S.rank===6?RANK_NAMES[7]:null,needs:nx,warNeeds:S.rank===6,war:S.war,raid:S.raid,raiders:enemiesOf('raid').length,wolves:enemiesOf('wolf').length,wolf:S.wolf,royals:enemiesOf('royal').length};
 }
 // truppe: predoni (side 'raid'), esercito del Re ('royal') e soldati della caserma ('mine') vivono in `guests` con mil:true, così si salvano e si disegnano come i viandanti
@@ -5129,15 +5138,17 @@ function warTick(){
 // salvataggi precedenti alla v48: niente titolo né messi; si parte dal titolo che il borgo merita già, con tutti i progetti relativi e quelli degli edifici già costruiti
 function regnoNormalize(){
   const legacy=S.story===undefined;
-  if(legacy){S.story=true;S.rank=0;S.proj={};S.gov=GOV_NEED[6];} // v174: per calcolare il titolo meritato si suppone un borgo maturo (sotto, il contatore riparte dal titolo trovato)
+  if(legacy){S.story=true;S.rank=0;S.proj={};S.gov=99;S.govV=2;} // v174: per calcolare il titolo meritato si suppone un borgo che regge da sempre (sotto, il periodo di prova riparte da zero)
   S.story=!!S.story;S.rank=Number.isFinite(S.rank)?Math.max(0,Math.min(7,S.rank|0)):0;
   S.proj=(S.proj&&typeof S.proj==='object')?S.proj:{};
   S.msgs=Array.isArray(S.msgs)?S.msgs:[];
   S.raid=Object.assign(raid0(),S.raid||{});S.raid.bands=Object.assign({},S.raid.bands);S.raid.spoils=Array.isArray(S.raid.spoils)?S.raid.spoils.map(q=>Object.assign({},q,{res:Object.assign({wood:0,stone:0,coins:0},q.res)})):[];
   S.wolf=Object.assign(wolf0(),S.wolf||{});S.wolf.bands=Object.assign({},S.wolf.bands);
   S.war=Object.assign(war0(),S.war||{});S.rk=S.rk|0;
-  // v174: un salvataggio precedente non ha i giorni di buon governo: riparte da quelli che il titolo già raggiunto richiede (nessuno perde il titolo; per il prossimo vale il tempo che manca)
-  S.gov=Math.max(govFloor(),Number.isFinite(S.gov)?S.gov:0);S.govT=Number.isFinite(S.govT)?S.govT:0; // govT non si riallinea qui: riesportare uno stato appena importato deve dare lo stesso testo; il primo tick lo allinea senza regalare giorni (dt=0 se govT è 0)
+  // v179: `S.gov` è il periodo di prova del titolo in corso (`S.govV`=2). Nei salvataggi della v174-v177 contava i giorni dall'inizio della partita: quelli già richiesti dal titolo ottenuto (GOV_OLD) sono spesi,
+  // il resto resta come anticipo sul prossimo passo. Un salvataggio precedente alla v174 non ha il contatore e riparte da zero. Nessuno perde il titolo.
+  if(S.govV!==2){S.gov=Math.max(0,(Number.isFinite(S.gov)?S.gov:0)-GOV_OLD[Math.min(6,S.rank)]);S.govV=2;}
+  S.gov=Number.isFinite(S.gov)?Math.max(0,S.gov):0;S.govT=Number.isFinite(S.govT)?S.govT:0; // govT non si riallinea qui: riesportare uno stato appena importato deve dare lo stesso testo; il primo tick lo allinea senza regalare giorni (dt=0 se govT è 0)
   S.aid=Object.assign(aid0(),S.aid||{});S.aid.calls=Array.isArray(S.aid.calls)?S.aid.calls:[];S.aid.away=Array.isArray(S.aid.away)?S.aid.away:[];S.fame=Math.max(0,Math.min(FAME_MAX,+S.fame||0)); // v139
   S.grace=Object.assign(grace0(),S.grace||{}); // v158
   // salvataggi precedenti alla v87: gli editti erano tutti disponibili. Restano tuoi quelli in vigore e quelli dei titoli già raggiunti; gli altri vanno comprati nell'albero.
@@ -5148,7 +5159,7 @@ function regnoNormalize(){
   if(!S.edp){S.edp=1;S.proj.dowse=true;S.proj.nocut=true;for(const p of PROJ)if(p.ed&&(p.rank<=S.rank||(S.edicts&&S.edicts[p.ed])))S.proj[p.id]=true;}
   if(legacy){
     while(S.rank<6&&needsMet(RANK_NEEDS[S.rank+1](stats())))S.rank++;
-    S.gov=GOV_NEED[Math.min(6,S.rank)];
+    S.gov=0;
     for(const p of PROJ)if(p.rank<=S.rank)S.proj[p.id]=true;
     const have={};for(const b of buildings.values())have[b.type]=1;
     for(const p of PROJ)if(have[p.id])S.proj[p.id]=true;
@@ -5930,13 +5941,13 @@ function importState(d){
   for(const g of guests)hooks.villager(g);
   hooks.trees();hooks.rocks();hooks.saps();hooks.ground();
 }
-return {lvNext,isAspirant,jobLvOf,LVNAME,WORKLV,AMEN,LV_OTHER,CETO,LVMAX,LV_XP,LV_FIT,lvOf,lvFit,lvTick,lvLacks,amenOf,lordDayTick,lvHousing,MERGE_COST,capOf,MERGE_CAP,LV_JOY,FAIR_GUESTS,FAIR_FAVOR,FAIR_COIN_BASE,FAIR_COIN_RANK,banalityFee,courtFines,BANAL_FEE,BANAL_JOY,COURT_FINE,COURT_UNEASE,refugeAt,REFUGE_R,REFUGE_LOOT,bishopVisit,bishopVerdict,PORTICO_CAP,isSchoolB,schoolCapOf,BISHOP_EVERY,BISHOP_FIRST,acceptOffer,refuseOffer,acceptRequest,refuseRequest,favorExchange,reqText,staffed,dioNeed,CLERIC_BLD,PRIEST_COST,FAVOR_SHOP,REQ_POOL,MONK_FAVOR,FEST_ALE,SAC,faithInfo,curiaRate,faithTarget,FAV_BASE,FAITH_MIN,EXTRA_NAMES,OWN_VIA,paintNoCut,under,berriesRipe,berryRipeAt,capOf,PET_LIFE,petitionTick,acceptPetition,refusePetition,arriveFamily,famText,newPetition,MT,CT,CEN,dowse,soilOf,soilF,soilName,AQ_FIND_R,AQ_COST,TL,hpOf,surgeonOpen,HEAL_R,HEAL_CER,HEAL_HOME,FRATIO,raidPower,weaponsWanted,WEAPON_PER_POST,MIL_LV,MIL_NAMES,MIL_AT,milRank,ARMOR_HP,ARMOR_PER_POST,armorWanted,acceptAid,refuseAid,askGrace,graceList,GRACE_CD,GRACE_PAY_DAYS,GRACE_RANK,aidText,aidStatus,fameBonus,setPost,postGuard,towerManned,TOWER_POST,POST_BONUS,POST_NAMES,AID_RANK,AID_LIFE,AID_BASE,FAME_MAX,startHouseWork,mergeTick,trySpawnDense,owns,PROJ,BRANCHES,PROJ_NAMES,RANK_NAMES,RANK_NEEDS,WAR_NEEDS,GOV_NEED,GOV_WAR,GOV_JOY,GOV_SICK,GOV_HUNGER,GOV_BAD,GOV_POP,govGood,govFloor,projectState,buyProject,regnoInfo,msgCount,peekMsg,takeMsg,TOWER_R,TOWER_DPS,SIEGE_HOLD,lotOutline,claimLane,SAVE_FMT,exportState,importState,SHAPE_NAME,diagVal,setEdict,addCemetery,AGEY,YEARL,setZone,ZONED,SC,ROTD,dimsOf,entranceOf,inHouse,UPC,SEASONS,SEASON_DAYS,canDemolish,N,CS,W,BT,PATH,ROADT,S,GN,TYPES,TRADE,CAPS,LVNAME,MAXLV,QUAL5,WELL_R,CHURCH_R,SCHOOL_R,HEAL_R,DAY,STORE_CAP,BUFCAP,SAPLING_T,SCHOOL_CAP,EDUREQ,EDU_BLD,IMM_LIT,HIRE_COST,canWorkAt,eduBld,hireEducated,hireNeeded,hooks,init,step,canPlace,afford,place,demolishAt,removeBuilding,paintDistrict,paintRoad,ROAD_STONE,setWant,stats,roleText,attrLabel,hash,cx2w,cy2w,
+return {lvNext,isAspirant,jobLvOf,LVNAME,WORKLV,AMEN,LV_OTHER,CETO,LVMAX,LV_XP,LV_FIT,lvOf,lvFit,lvTick,lvLacks,amenOf,lordDayTick,lvHousing,MERGE_COST,capOf,MERGE_CAP,LV_JOY,FAIR_GUESTS,FAIR_FAVOR,FAIR_COIN_BASE,FAIR_COIN_RANK,banalityFee,courtFines,BANAL_FEE,BANAL_JOY,COURT_FINE,COURT_UNEASE,refugeAt,REFUGE_R,REFUGE_LOOT,bishopVisit,bishopVerdict,PORTICO_CAP,isSchoolB,schoolCapOf,BISHOP_EVERY,BISHOP_FIRST,acceptOffer,refuseOffer,acceptRequest,refuseRequest,favorExchange,reqText,staffed,dioNeed,CLERIC_BLD,PRIEST_COST,FAVOR_SHOP,REQ_POOL,MONK_FAVOR,FEST_ALE,SAC,faithInfo,curiaRate,faithTarget,FAV_BASE,FAITH_MIN,EXTRA_NAMES,OWN_VIA,paintNoCut,under,berriesRipe,berryRipeAt,capOf,PET_LIFE,petitionTick,acceptPetition,refusePetition,arriveFamily,famText,newPetition,MT,CT,CEN,dowse,soilOf,soilF,soilName,AQ_FIND_R,AQ_COST,TL,hpOf,surgeonOpen,HEAL_R,HEAL_CER,HEAL_HOME,FRATIO,raidPower,weaponsWanted,WEAPON_PER_POST,MIL_LV,MIL_NAMES,MIL_AT,milRank,ARMOR_HP,ARMOR_PER_POST,armorWanted,acceptAid,refuseAid,askGrace,graceList,GRACE_CD,GRACE_PAY_DAYS,GRACE_RANK,aidText,aidStatus,fameBonus,setPost,postGuard,towerManned,TOWER_POST,POST_BONUS,POST_NAMES,AID_RANK,AID_LIFE,AID_BASE,FAME_MAX,startHouseWork,mergeTick,trySpawnDense,owns,PROJ,BRANCHES,PROJ_NAMES,RANK_NAMES,RANK_NEEDS,WAR_NEEDS,GOV_NEED,GOV_WAR,GOV_JOY,GOV_SICK,GOV_HUNGER,GOV_BAD,GOV_POP,GOV_OLD,govGood,othersMet,projectState,buyProject,regnoInfo,msgCount,peekMsg,takeMsg,TOWER_R,TOWER_DPS,SIEGE_HOLD,lotOutline,claimLane,SAVE_FMT,exportState,importState,SHAPE_NAME,diagVal,setEdict,addCemetery,AGEY,YEARL,setZone,ZONED,SC,ROTD,dimsOf,entranceOf,inHouse,UPC,SEASONS,SEASON_DAYS,canDemolish,N,CS,W,BT,PATH,ROADT,S,GN,TYPES,TRADE,CAPS,LVNAME,MAXLV,QUAL5,WELL_R,CHURCH_R,SCHOOL_R,HEAL_R,DAY,STORE_CAP,BUFCAP,SAPLING_T,SCHOOL_CAP,EDUREQ,EDU_BLD,IMM_LIT,HIRE_COST,canWorkAt,eduBld,hireEducated,hireNeeded,hooks,init,step,canPlace,afford,place,demolishAt,removeBuilding,paintDistrict,paintRoad,ROAD_STONE,setWant,stats,roleText,attrLabel,hash,cx2w,cy2w,
   reg,DIS,TRADENAME,TRAITS,needsOf,commuteOf,COMMUTE_OK,NEEDS,NEED_LOW,skLevel,SKNAME,XPL,SKMAX,fuelNeed,dateStr,
   WS,PROD,FUN,OUTCAP,PLANK_CAP,SHELFCAP,MERC,costOf,siteReady,FEST,callFest,cancelFest,
   TOWNS,routeCostTxt,tradeHubs,ROUTE_IDS,TGN,T_KEEP,T_TARGET,VISIT_CAP,CARAVAN_GAP,COINS0,BUY_SHARE,WAGE_JOB,EDU_JOBS,CITY_RANK,WAGE_OWE_CAP,wageJob,wageOf,wagePayer,TAX_TABLE,TAX_WEEK,TAX_POUCH,WAGE,WAGE_SEC,SILVER_GOLD,TAX_MARGIN,MSELL,MSELL_KEEP,MSELL_LIM,taxOf,joyOf,CENTER_WEEK,CENTER_SHARE,centerCollect,TAX_RATES,TAX_JOY,setTaxRate,taxForecast,ledgerTick,money,taxActive,taxStats,taxDue,taxRefuses,merceryTakes,merceryBuy,merceryBuyer,jobless,kingJob,cityMakes,unlockRoute,setTradeOpt,tradeStatus,surplusOf,demandOf,needAll,
   setFarmCrop,fibreCrop,sinkOf,CHAR_CAP,BAR_CAP,CLAY_CAP,BRICK_CAP,LIME_CAP,MATS,BAND,HORSE_CAP,HORSE_FEED,HORSE_DEF,GLASS_CAP,GLASS_PER_DAY,GLASS_JOY,POT_CAP,POT_PER,POT_COVER,POT_JOY,potCover,POTASH_CAP,TALLOW_CAP,SOAP_CAP,SOAP_PER,SOAP_COVER,SOAP_RED,soapCover,AGED_CAP,AGED_FOOD,CHEESE_KEEP,BUTTER_CAP,PRES_CAP,FRUIT_CAP,FRUIT_ROT,BASKET_CAP,BASKET_PER,BASKET_COVER,BASKET_ROT,basketCover,CODEX_CAP,CODEX_FAVOR,CODEX_EDU,curiaRate,CLOCK_WORK,workRate,ALTAR_CAP,ALTAR_FAVOR,ALTAR_HOLD,altarCover,STAKE_CAP,STAKE_PER,STAKE_DEF,BEAM_CAP,BEAM_TIME,MORTAR_CAP,MORTAR_PER,MORTAR_MIN,MORTAR_SAVE,mortarApplies,SLAB_CAP,SLAB_FULL,SLAB_SPEED,SLAB_WEAR,slabCover,PIPE_CAP,PIPE_FULL,AQ_REACH,pipeCover,wellReach,WEIR_R,WEIR_SPEED,WEIR_TYPES,NORIA_R,NORIA_YIELD,noriaNear,ICE_CAP,ICE_PER,ICE_COVER,ICE_ROT,ICE_JOY,iceCover,NET_CAP,NET_USE,NET_COVER,NET_FISH,netCover,SWEET_CAP,SWEET_FOOD,SWEET_COVER,SWEET_JOY,sweetCover,CARVE_CAP,CARVE_PER,visitCap,STAIN_CAP,STAIN_FAVOR,STAIN_JOY,TAP_CAP,TAP_POP,TAP_JOY,tapCover,NAIL_CAP,NAIL_PER,NAIL_COVER,NAIL_REP,nailCover,SADDLE_CAP,SADDLE_DEF,FUR_CAP,FUR_PER,FUR_COVER,FUR_COLD,furCover,HSHOE_CAP,HSHOE_SET,HSHOE_DAYS,HSHOE_DEF,shodCover,BELL_CAP,BELL_DEF,BELL_FAVOR,MINT_COINS,MINT_DAY,mintToday,TILE_CAP,TILE_ROOF,TILE_PER_DAY,TILE_DECAY,TILE_COLD,ALUM_CAP,HERB_R,HERB_RISK,HERB_CURE,HERB_MORT,HERB_SPREAD,herbNear,OIL_CAP,SPIRIT_CAP,SPIRIT_KEEP,SPIRIT_HEAL,SPIRIT_HP,MANURE_CAP,MANURE_PER,POND_FISH,PAPER_CAP,PARCH_CAP,WRITE_PER,WRITE_COVER,WRITE_EDU,WRITE_MONK,writeCover,HONEY_CAP,WAX_CAP,CANDLE_CAP,MEAD_CAP,CANDLE_PER,CANDLE_JOY,CANDLE_COVER,candleCover,PITCH_CAP,BOAT_CAP,BARGE_CAP,BOAT_FISH,BOAT_TRIPS,BARGE_VISIT,BARGE_TRIPS,BARREL_CAP,CART_CAP,CART_AUX,CART_TRIPS,haulCap,HIDE_CAP,LEATHER_CAP,SHOE_CAP,shoeCover,SALT_CAP,CURED_CAP,CHEESE_CAP,BEER_CAP,WINE_CAP,MILK_CAP,MEAT_KEEP,FISH_KEEP,GRAIN_KEEP,retInfo,RET_CAP,DIFFS,diffOf,maintStats,condOf,condLabel,maintainable,REPAIR_BELOW,WORN_AT,
   STORE_KEYS,GRAN_KEYS,GRAN_TOTAL,CENTER_CAP,setPolicy,storeInfo,stockRoom,capRes,reconcileStock,extraTotal,festTakeFood,
-  _t:{pickRaidSide,sideOfCell,aidTick,aidCall,aidWarriors,aidReturn,festFair,govDayTick,loot,dropLoot,spoilsTick,deployTick,newMil,horseTick,glassTick,potTick,funOf,finish,dioTick,makeCleric,dio0,WS,haulCap,maintTick,fruitTick,basketTick,startHouseWork,weirMul,noriaBonus,iceTick,netTick,netBonus,nailTick,furTick,tileTick,healTick,soapTick,writeTick,candleTick,boatBonus,visitCap,useCart,wt,BARROW_LOAD,HUTCAP,FOOD_P,MERC_PAY,GRAN_PRICE,FOOD_RES,foodSurplus,gPrice,granaryOpen,joyOf,eatOne,drinkTick,shoeTick,FISH_CYCLE,FAM_FISH_RATE,FAM_FISH_Q,famFishTime,jobNeed,jobSurplus,rebalanceJobs,dutyPass,vacancyOpen,VAC_DAYS,JOBRES,JOB_MARGIN,JOB_DWELL,tradeTick,doTrade,chooseTier,startPlague,fallIll,killV,tick1,addVillager,addBuilding,vmap,buildings:()=>buildings},
+  _t:{regnoTick,pickRaidSide,sideOfCell,aidTick,aidCall,aidWarriors,aidReturn,festFair,govDayTick,loot,dropLoot,spoilsTick,deployTick,newMil,horseTick,glassTick,potTick,funOf,finish,dioTick,makeCleric,dio0,WS,haulCap,maintTick,fruitTick,basketTick,startHouseWork,weirMul,noriaBonus,iceTick,netTick,netBonus,nailTick,furTick,tileTick,healTick,soapTick,writeTick,candleTick,boatBonus,visitCap,useCart,wt,BARROW_LOAD,HUTCAP,FOOD_P,MERC_PAY,GRAN_PRICE,FOOD_RES,foodSurplus,gPrice,granaryOpen,joyOf,eatOne,drinkTick,shoeTick,FISH_CYCLE,FAM_FISH_RATE,FAM_FISH_Q,famFishTime,jobNeed,jobSurplus,rebalanceJobs,dutyPass,vacancyOpen,VAC_DAYS,JOBRES,JOB_MARGIN,JOB_DWELL,tradeTick,doTrade,chooseTier,startPlague,fallIll,killV,tick1,addVillager,addBuilding,vmap,buildings:()=>buildings},
   env:{fert,flowS,flowX,flowY,FERT_HIGH,flowSeason,riverInfo,windNow,windAt,flowLabel,windLabel,COMPASS8,WIND_NAME,FLOW_MS},
   grids:{prot,undP,aq,aqK,tree,rock,ore,water,sap,sapT,road,dist,occ,wear,plev,field,door,attr,cen},guests:()=>guests,buildings:()=>buildings,villagers:()=>villagers};
 })();
@@ -9207,7 +9218,8 @@ const prHint=id=>{const t=TOOL[id];if(t)return t.hint;const e=EDICTS.find(x=>'e_
 const owns=id=>Sim.owns(id);
 // v174: i titoli dipendono anche da felicità, case migliorate, scuola e giorni di buon governo (Sim.RANK_NEEDS): ogni gradino di GUIDE ha i passi dei suoi requisiti, con le stesse soglie.
 const housesFrom=(s,k)=>(s.levels||[]).slice(k).reduce((a,b)=>a+b,0);
-const govStep=r=>[s=>Sim.S.gov>=Sim.GOV_NEED[r],'Il Re vuole vedere che il borgo regge: senza fame, con pochi malati e con la gente contenta. Servono ancora giorni di buon governo.'];
+// v179: è l'ultimo passo di ogni gradino, quindi quando compare gli altri requisiti ci sono e il periodo di prova sta correndo (Sim.S.gov è del titolo in corso).
+const govStep=r=>[s=>Sim.S.gov>=Sim.GOV_NEED[r],'Abbiamo tutto ciò che il Re chiede: ora vuole vedere che il borgo regge, senza fame, con pochi malati e con la gente contenta. Servono ancora giorni di buon governo.'];
 // consigli degli abitanti: il primo passo non ancora fatto è la frase letta nel pannello (GUIDE[titolo])
 const GUIDE=[
   [[s=>(s.built.wood||0)>=1,'Servono legno e pietra, e ne abbiamo poco. Indicaci dove costruire il taglialegna, vicino a un bosco.'],
@@ -9313,12 +9325,13 @@ function refreshGuide(st){
   const g=guideLine(st,inf);
   const needs=inf.needs||[];
   const head=inf.rank<6?`Il Re concederà il titolo di ${inf.nextName} quando:`:(inf.warNeeds&&inf.needs?'Il Re ti dichiarerà guerra quando il borgo avrà:':'');
-  const key=g.t+'|'+head+'|'+needs.map(x=>x.cur+'/'+x.n).join(',');
+  const wait=needs.some(x=>!x.gov&&x.cur<x.n); // v179: finché mancano gli altri requisiti i giorni di buon governo non corrono (voce attenuata)
+  const key=g.t+'|'+head+'|'+wait+'|'+needs.map(x=>x.cur+'/'+x.n).join(',');
   if(key===guideKey)return;guideKey=key;
   const gd=$('guide');gd.textContent=g.t;gd.classList.toggle('war',!!g.war);
   $('goalsH').textContent=head;
   const ul=$('goals');ul.innerHTML='';
-  for(const x of needs){const li=document.createElement('li');li.className=x.cur>=x.n?'done':'';li.innerHTML=`<span>${esc(x.t)}</span><em>${x.cur}/${x.n}</em>`;if(x.h)li.title=x.h;ul.appendChild(li);}
+  for(const x of needs){const li=document.createElement('li');li.className=x.cur>=x.n?'done':(x.gov&&wait?'wait':'');li.innerHTML=`<span>${esc(x.t)}</span><em>${x.cur}/${x.n}</em>`;if(x.h)li.title=x.h;ul.appendChild(li);}
 }
 function showLevel(){guideKey='';refreshGuide(Sim.stats());}
 $('advBtn').addEventListener('click',()=>{setAdvice(!adviceOn);showLevel();});

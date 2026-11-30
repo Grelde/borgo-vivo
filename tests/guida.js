@@ -29,7 +29,7 @@ for(let r=0;r<=7;r++){
   for(const d of [0,2,4,6,8,10,12,14]){S.day=d;S.season=(d/2)%4|0;const l=G.guideLine(st0(),Sim.regnoInfo(st0()));ok(l&&l.t&&l.t.length>10,`titolo ${r}, giorno ${d}: "${l&&l.t}"`);}
 }
 console.log('2) le frasi cambiano con il tempo (rotazione)');
-S.rank=2;S.war.phase='none';for(const p of Sim.PROJ)S.proj[p.id]=true;S.gov=Sim.GOV_NEED[6]; // v174: il borgo «a posto» ha anche felicità e giorni di buon governo
+S.rank=2;S.war.phase='none';for(const p of Sim.PROJ)S.proj[p.id]=true;S.gov=99; // v174: il borgo «a posto» ha anche felicità e giorni di buon governo (v179: periodo di prova già scontato)
 const okTown={...st0(),pop:99,dc:[0,99,99,99,99,99],houses:9,farms:9,built:{wood:1,quarry:1,well:1,church:1,sacred:1,infirmary:1},hungry:0,fireNeed:0,fire:0,sick:0,unhappy:0,sites:0,att:{unemp:0},slots:0,jobs:0,plague:false,capRes:80,cap:999,avgJoy:80,levels:[0,0,9,9,9,9],schooled:20};
 const seen=new Set();for(const d of [0,2,4,6,8,10]){S.day=d;S.season=0;const a=G.adviceLine(okTown,Sim.regnoInfo(st0()));seen.add(a.t);}
 ok(seen.size>=3,'a titolo fermo le frasi ruotano: '+seen.size);
@@ -37,7 +37,7 @@ ok(seen.size>=3,'a titolo fermo le frasi ruotano: '+seen.size);
 S.day=0;S.season=0;
 ok(/contenta/.test(G.adviceLine({...okTown,avgJoy:40},Sim.regnoInfo(st0())).t),'titolo 2: con la gente scontenta il consiglio parla di felicità');
 S.gov=Sim.GOV_NEED[3]-1;ok(/buon governo/.test(G.adviceLine(okTown,Sim.regnoInfo(st0())).t),'titolo 2: senza i giorni di buon governo il consiglio lo dice');
-S.gov=Sim.GOV_NEED[6];
+S.gov=99;
 S.raid.repelled=2;
 S.rank=3;ok(/livello 2/.test(G.adviceLine({...okTown,built:{...okTown.built,watchtower:1},levels:[0,0,3,0,0,0]},Sim.regnoInfo(st0())).t),'titolo 3: con poche case migliorate il consiglio lo dice');
 S.rank=4;ok(/scuola/i.test(G.adviceLine({...okTown,built:{...okTown.built,mercery:1,inn:1,barracks:1,school:0}},Sim.regnoInfo(st0())).t),'titolo 4: senza scuola il consiglio la chiede');
