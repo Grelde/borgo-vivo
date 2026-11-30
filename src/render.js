@@ -3564,9 +3564,10 @@ function villagerNeedsHtml(v){
     return `<div class="need"><span>${Sim.NEEDS[k].n}${low?' · lo cerca':''}</span><b>${m}%</b></div><div class="bar"><i style="width:${m}%${low?';background:var(--blood,#a33)':''}"></i></div>`;
   }).join('');
 }
-function skillHtml(sk){
+function skillHtml(sk,skf,jobType){
   const ks=Object.keys(sk||{}).filter(k=>sk[k]>=1).sort((a,b)=>sk[b]-sk[a]);if(!ks.length)return '';
-  return '<h4>Bravura</h4>'+ks.map(k=>{const l=Sim.skLevel({sk},k),p=Math.round((sk[k]%Sim.XPL)/Sim.XPL*100);return `<div class="need"><span>${Sim.TRADENAME[k]||k}: ${Sim.SKNAME[l]} (livello ${l})</span><b>${l>=Sim.SKMAX?'massimo':p+'%'}</b></div>`;}).join('');
+  return '<h4>Bravura</h4>'+ks.map(k=>{const pts=Math.min(100,sk[k]),l=Sim.skLevel({sk},k),fl=(skf&&skf[k])||0,bonus=Math.round(Sim.SK_BONUS*pts);
+    return `<div class="need"><span>${Sim.TRADENAME[k]||k}: ${Sim.SKNAME[l]}${k===jobType?' · lo esercita':''}${fl?' · non scende sotto '+fl:''}${k===jobType&&bonus?' · +'+bonus+'% di resa':''}</span><b>${Math.round(pts)}/100</b></div><div class="bar"><i style="width:${Math.round(pts)}%"></i></div>`;}).join('');
 }
 // ---------- scheda abitante ----------
 let cardId=null,cardHtml='';
@@ -3587,7 +3588,7 @@ function renderCard(){
   if(!dead&&v.job){const cd=Math.round(Sim.commuteOf(v));h+=`<p>Casa-lavoro: ${cd} celle${cd>Sim.COMMUTE_OK?' <span class="tag bad">troppo lontano: scontento</span>':''}</p>`;}
   if(!dead)h+=villagerNeedsHtml(v);
   if(!dead)h+=cetoHtml(v);
-  h+=skillHtml(dead?r.sk:v.sk);
+  {const jb0=!dead&&v.job&&Sim.buildings().get(v.job);h+=skillHtml(dead?r.sk:v.sk,dead?null:v.skf,jb0?jb0.type:null);}
   h+='<h4>Istruzione</h4>';
   const sch=dead?r.schooled:v.schooled;
   if(!dead&&child){const p=Math.min(100,Math.round(v.edu/3));h+=`<p>${age<6?'Troppo piccolo per la scuola.':'Frequenta la scuola, se c\'è un maestro.'}</p><div class="bar"><i style="width:${p}%"></i></div><p>Apprendimento: ${p}%</p>`;}

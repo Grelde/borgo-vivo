@@ -1,5 +1,16 @@
 # Changelog
 
+## v182 – 2026-11-30
+Funzione nuova: la bravura di ogni abitante è un valore da 0 a 100 per ogni mestiere, che cresce lavorando e cala se non lo si usa, con soglie minime.
+- **Valore per mestiere (`v.sk[tipo]`):** da 0 a 100 punti per ogni tipo di edificio in cui l'abitante ha lavorato. Cresce a ogni secondo di lavoro: da incompetente a maestro in `SK_DAYS` = 48 giorni di lavoro (stesso ritmo di prima). Fasce di 20 punti: Incompetente (0-19), Apprendista (20-39), Esperto (40-59), Provetto (60-79), Maestro (80-100). Cambiando lavoro cresce la bravura del nuovo mestiere e quella del vecchio resta, finché non cala.
+- **Calo:** se un mestiere non viene esercitato per `SK_GRACE` = 6 giorni, perde 20 punti ogni 12 giorni (`SK_DECAY`). **Soglie (`v.skf[tipo]`):** una volta raggiunti 20, 40, 60 o 80 punti non si scende più sotto quella soglia: chi è arrivato a 40 può salire fino a 59 e, se non usa più il mestiere, tornare a 40, mai sotto. Un maestro non scende sotto 80.
+- **Assunti da fuori:** chi arriva da fuori (assunzione di un istruito, religiosi mandati dalla Diocesi) ha già 100 punti nel mestiere (soglia 80).
+- **Resa:** cresce con i punti in modo continuo: fino a +48% a 100 punti (`SK_BONUS`; prima +12% per livello, a gradini). Anche il maestro della scuola insegna meglio con la sua bravura.
+- **Priorità nelle assunzioni (`jobCost`):** quando un edificio cerca addetti sceglie tra gli abitanti liberi (senza lavoro) quello con più punti in quel mestiere: ogni punto pesa `SK_PRIO` = 120 (100 punti valgono più di una distanza molto grande); chi ha già un altro mestiere bravo è meno disposto a cambiare.
+- **Scheda dell'abitante:** per ogni mestiere mostra fascia, punti su 100 con barra, la soglia sotto cui non scende e, per il lavoro attuale, la resa in più.
+- **Salvataggi:** i salvataggi vecchi contano secondi di lavoro: vengono convertiti in punti (12 giorni di lavoro = 25 punti, soglia 20). Eredità del mestiere di famiglia: 25 punti.
+- Test: `node tests/bravura.js` (BRAVURA_OK). **Non verificato in un browser:** la nuova scheda della bravura.
+
 ## v181.1 – 2026-11-30
 Ritocco del commercio: **le merci dei paesi si leggono meglio e i paesi crescono di livello in modo costante.**
 - **Scheda delle rotte:** ogni merce è un gettone con **icona, nome e prezzo**, in ordine di valore (le più pregiate in grassetto e con bordo dorato). «**Ti vende**» (verde) e «**Ti compra**» (oro) sono separati e ogni paese ha il suo **livello ★☆☆☆ … ★★★★**.

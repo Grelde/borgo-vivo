@@ -578,7 +578,7 @@ function init(sd,mode,diff,opt){
   gate.fill(0);gatedSet.clear();
   occ.fill(0);field.fill(0);lastStep.fill(0);wear.fill(0);plev.fill(0);phit.fill(0);pexp.fill(0);attr.fill(0);sapT.fill(0);
   buildings.clear();stCache=null;villagers=[];vmap.clear();reg.clear();resv.clear();plantResv.clear();nextId=1;guests.length=0;
-  S.t=0;S.horseT=0;S.basketT=0;S.noriaAcc=0;S.iceT=0;S.iceAcc=0;S.netT=0;S.netAcc=0;S.netFrac=0;S.nailT=0;S.nailAcc=0;S.furT=0;S.furAcc=0;S.basketAcc=0;S.horseHungry=0;S.glassT=0;S.potT=0;S.potAcc=0;S.soapT=0;S.soapAcc=0;S.writeT=0;S.writeAcc=0;S.candleT=0;S.candleAcc=0;S.cartTrips=0;S.fishN=0;S.boatWear=0;S.bargeTrips=0;S.wtype={spear:0,sword:0,bow:0};S.festA=[];S.fests=0;festSeq=0;S.edicts=EDICT0();S.births=0;S.deaths=0;S.buried=0;S.unburied=0;S.extra={};S.wh={wood:0,stone:0,iron:0};S.xf={wood:0,stone:0,iron:0};S.stock={wood:30,stone:10,iron:0,grain:0,flour:0,planks:0,tools:0,cloth:0,clothes:0,bread:0,fish:0,meat:0,game:0,rope:0,charcoal:0,bars:0,weapons:0,clay:0,bricks:0,lime:0,salt:0,cured:0,cheese:0,beer:0,wine:0,hides:0,leather:0,shoes:0,barrels:0,carts:0,pitch:0,boats:0,barges:0,wax:0,candles:0,honey:0,mead:0,potash:0,tallow:0,soap:0,pots:0,glass:0,horses:0,paper:0,parchment:0,oil:0,manure:0,spirits:0,alum:0,tiles:0,bells:0,hshoes:0,armor:0,altars:0,stakes:0,beams:0,mortar:0,slabs:0,pipes:0,ice:0,nets:0,sweets:0,carvings:0,stained:0,tapestries:0,nails:0,fruit:0,preserves:0,butter:0,aged:0,baskets:0,saddles:0,furs:0,codices:0,clock:0};S.inflight={wood:0,stone:0,iron:0};S.grow=0;S.left=0;S.att={joy:0,unemp:0,a:0,bonus:0};S.pet=[];S.petNext=0;S.petSeq=0;S.petOk=0;S.petNo=0;S.petLate=0;S.arrivedFam=0;S.barters=0;S.helps=0;S.visits=0;S.settled=0;S.season=0;S.year=1;S.frozen=false;acc.a1=0;acc.a05=0;acc.farm=0;acc.attr=99;for(const k in told)delete told[k];
+  S.t=0;S.horseT=0;S.basketT=0;S.noriaAcc=0;S.iceT=0;S.iceAcc=0;S.netT=0;S.netAcc=0;S.netFrac=0;S.nailT=0;S.nailAcc=0;S.furT=0;S.furAcc=0;S.basketAcc=0;S.horseHungry=0;S.glassT=0;S.potT=0;S.potAcc=0;S.soapT=0;S.soapAcc=0;S.writeT=0;S.writeAcc=0;S.candleT=0;S.candleAcc=0;S.cartTrips=0;S.fishN=0;S.boatWear=0;S.bargeTrips=0;S.wtype={spear:0,sword:0,bow:0};S.festA=[];S.fests=0;festSeq=0;S.edicts=EDICT0();S.births=0;S.deaths=0;S.buried=0;S.unburied=0;S.extra={};S.wh={wood:0,stone:0,iron:0};S.xf={wood:0,stone:0,iron:0};S.stock={wood:30,stone:10,iron:0,grain:0,flour:0,planks:0,tools:0,cloth:0,clothes:0,bread:0,fish:0,meat:0,game:0,rope:0,charcoal:0,bars:0,weapons:0,clay:0,bricks:0,lime:0,salt:0,cured:0,cheese:0,beer:0,wine:0,hides:0,leather:0,shoes:0,barrels:0,carts:0,pitch:0,boats:0,barges:0,wax:0,candles:0,honey:0,mead:0,potash:0,tallow:0,soap:0,pots:0,glass:0,horses:0,paper:0,parchment:0,oil:0,manure:0,spirits:0,alum:0,tiles:0,bells:0,hshoes:0,armor:0,altars:0,stakes:0,beams:0,mortar:0,slabs:0,pipes:0,ice:0,nets:0,sweets:0,carvings:0,stained:0,tapestries:0,nails:0,fruit:0,preserves:0,butter:0,aged:0,baskets:0,saddles:0,furs:0,codices:0,clock:0};S.inflight={wood:0,stone:0,iron:0};S.grow=0;S.left=0;S.att={joy:0,unemp:0,a:0,bonus:0};S.skv=2;S.pet=[];S.petNext=0;S.petSeq=0;S.petOk=0;S.petNo=0;S.petLate=0;S.arrivedFam=0;S.barters=0;S.helps=0;S.visits=0;S.settled=0;S.season=0;S.year=1;S.frozen=false;acc.a1=0;acc.a05=0;acc.farm=0;acc.attr=99;for(const k in told)delete told[k];
   S.deathsBy={age:0,cold:0,hunger:0,ill:0};S.plague={on:false,since:0,dead:0};S.inherits=0;S.cured=0;S.sickTot=0;S.moves=0;S.made={};S.delivered=0;S.coins=COINS0;S.fin=mkFin();S.taxDay=-1;S.taxRate='normal';S.ledger={snap:null,rows:[]};S.routes=mkRoutes();S.tradeOpt={sell:true,buy:true};S.tlog=[];S.trade={sold:0,bought:0,visits:0};
   S.story=!!(opt&&opt.story);S.rank=0;S.proj={};S.edp=1;S.chv=1;S.faith=0;S.favors=0;S.favM=0;S.msgs=[];S.raid=raid0();S.wolf=wolf0();S.war=war0();S.rk=0;S.gov=0;S.govT=0;S.govV=2;S.aid=aid0();S.grace=grace0();S.fame=0;S.dio=dio0();
   let okT=false,att=0;const base=(sd||7)|0;
@@ -2401,7 +2401,7 @@ function updV(v,dt){
     }break;
     case 'tend':
       v.moving=false;v.timer-=dt;if(v.timer<=0)v.state='idle';break;
-    case 'learn':{v.moving=false;const sc=v.sch&&buildings.get(v.sch);{const tc=sc&&sc.workers.length?vmap.get(sc.workers[0]):null;v.edu+=dt*(S.edicts.schoolMandatory?1.6:1)*(1+SK_WORK*(tc?skLevel(tc,'school'):0))*(1+WRITE_EDU*writeCover())*(1+CODEX_EDU*Math.min(CODEX_CAP,S.stock.codices|0));}if(!inClass()||!sc||sc.state!=='done'||!sc.workers.length){v.inside=false;v.sd=!(S.edicts.schoolMandatory&&S.ph==='meal');v.sch=null;v.state='idle';}break;}
+    case 'learn':{v.moving=false;const sc=v.sch&&buildings.get(v.sch);{const tc=sc&&sc.workers.length?vmap.get(sc.workers[0]):null;v.edu+=dt*(S.edicts.schoolMandatory?1.6:1)*(tc?skMul(tc,'school'):1)*(1+WRITE_EDU*writeCover())*(1+CODEX_EDU*Math.min(CODEX_CAP,S.stock.codices|0));}if(!inClass()||!sc||sc.state!=='done'||!sc.workers.length){v.inside=false;v.sd=!(S.edicts.schoolMandatory&&S.ph==='meal');v.sch=null;v.state='idle';}break;}
     case 'draw':v.timer-=dt;if(v.timer<=0){v.n.water=100;v.carry='water';goHomeAfter(v);}break;
     case 'chat':v.moving=false;v.timer-=dt;if(v.timer<=0){v.n.social=100;v.state='idle';}break;
     case 'pray':v.timer-=dt;if(v.timer<=0){v.n.church=100;v.prayT=S.t;goHomeAfter(v);}break;
@@ -2499,6 +2499,8 @@ function rebalanceJobs(){
     if(jb&&v.trade!==jb.type){v.trade=jb.type;v.inh=false;logV(v,'Inizia a lavorare come '+TRADENAME[jb.type]+'.');}
   }
 }
+// costo di assegnare l'abitante v all'edificio b (più basso = preferito): distanza, mestiere, istruzione, bravura nel mestiere (v182: i punti pesano SK_PRIO), livello
+function jobCost(v,b){return (v.x-cx2w(b.cell%N))**2+(v.z-cy2w((b.cell/N)|0))**2-(v.trade===b.type?1500:0)-(EDU_JOBS.has(b.type)?(v.schooled?2000:-2000):0)-skPts(v,b.type)*SK_PRIO+(()=>{const d=(WORKLV[b.type]||lvOf(v))-lvOf(v);return d>0?d*700:-d*2200;})()+(v.trade&&v.trade!==b.type?skPts(v,v.trade)*SK_PRIO*0.4:0);}
 function assignJobs(){
   const all=[...buildings.values()].filter(b=>b.state==='done'&&BT[b.type].slots>0);
   const order=all.filter(b=>b.type==='store').concat(all.filter(b=>b.type!=='store'));
@@ -2517,7 +2519,7 @@ function assignJobs(){
     while(b.workers.length<wn&&(isStore||free.length>reserve)){
       const cand=free.filter(v=>(v.state==='idle'||v.state==='sleep'||v.state==='eat'||v.state==='wait')&&!v.carry&&canWorkAt(v,b.type));if(!cand.length)break;
       // chi ha già il mestiere (o lo ha ereditato dalla famiglia) ha la precedenza
-      let best=null,bd=1e9;for(const v of cand){const d=(v.x-cx2w(b.cell%N))**2+(v.z-cy2w((b.cell/N)|0))**2-(v.trade===b.type?1500:0)-(EDU_JOBS.has(b.type)?(v.schooled?2000:-2000):0)-skLevel(v,b.type)*1500+(()=>{const d=(WORKLV[b.type]||lvOf(v))-lvOf(v);return d>0?d*700:-d*2200;})()+(v.trade&&v.trade!==b.type?skLevel(v,v.trade)*1200:0);if(d<bd){bd=d;best=v;}}
+      let best=null,bd=1e9;for(const v of cand){const d=jobCost(v,b);if(d<bd){bd=d;best=v;}}
       setJob(best,b);b.workers.push(best.id);free=free.filter(v=>v!==best);
     }
   }
@@ -3046,10 +3048,22 @@ function joyOf(v){
 }
 // chi sa leggere e scrivere (scuola) lavora meglio (+25%) e a tavola consuma meno cibo (25% dei pasti non toglie nulla dalla scorta)
 const EDU_WORK=1.25,EDU_SAVE=0.25;
-// bravura (v32): ogni ora di lavoro in un edificio dà esperienza in quel mestiere; ogni XPL secondi di lavoro sale un livello (max SKMAX).
-// +12% di resa per livello nel proprio mestiere; chi è bravo in un mestiere è più portato a riprenderlo e meno ad accettarne un altro.
-const XPL=DAY*12,SKMAX=4,SK_WORK=0.12,SKNAME=['Apprendista','Praticante','Esperto','Provetto','Maestro'];
-const skLevel=(v,type)=>Math.min(SKMAX,Math.floor(((v.sk&&v.sk[type])||0)/XPL));
+// bravura (v32, rifatta nella v182): ogni abitante ha, per ogni mestiere (tipo di edificio) in cui ha lavorato, un valore da 0 a 100 (v.sk[tipo]).
+// Cresce con le ore di lavoro: da incompetente a maestro in SK_DAYS giorni di lavoro. Se per SK_GRACE giorni non lo esercita scende piano (SK_DECAY punti al giorno),
+// ma mai sotto l'ultima soglia raggiunta (v.skf[tipo]: 20, 40, 60, 80): chi è arrivato a 40 può salire fino a 59 e poi tornare a 40, non scendere sotto. Gli assunti da fuori partono da 100.
+// La resa cresce con i punti: +SK_BONUS al massimo (continua, non più a gradini). Il livello (0-4) è la fascia di 20 punti: SKNAME.
+const SK_DAYS=48,SK_STEP=20,SK_GRACE=DAY*6,SK_BONUS=0.48,SK_DECAY=20/(12*DAY),SK_UP=100/(SK_DAYS*DAY),SKMAX=4,SK_WORK=SK_BONUS/SKMAX;
+const XPL=SK_STEP; // (nome mantenuto) punti per livello
+const SKNAME=['Incompetente','Apprendista','Esperto','Provetto','Maestro'];
+const skPts=(v,type)=>Math.min(100,Math.max(0,(v.sk&&v.sk[type])||0));
+const skLevel=(v,type)=>Math.min(SKMAX,Math.floor(skPts(v,type)/SK_STEP));
+const skMul=(v,type)=>1+SK_BONUS*skPts(v,type)/100;
+const skFloorOf=pts=>Math.min(SK_STEP*SKMAX,Math.floor(pts/SK_STEP)*SK_STEP);
+function skSet(v,type,pts){ // porta il mestiere almeno a pts (eredità, assunti da fuori) e alza la soglia minima
+  if(!v.sk)v.sk={};if(!v.skf)v.skf={};if(!v.sku)v.sku={};
+  v.sk[type]=Math.max(v.sk[type]||0,Math.min(100,pts));v.skf[type]=Math.max(v.skf[type]||0,skFloorOf(v.sk[type]));v.sku[type]=S.t;
+}
+function skConv(sk){const o={};if(sk)for(const k in sk)o[k]=Math.min(100,(sk[k]||0)/(SK_DAYS*DAY)*100);return o;} // salvataggi vecchi: secondi di lavoro -> punti
 
 // v175: LIVELLI DELL'ABITANTE (ceti). Ogni adulto ha un livello 1-5 (v.lv): Contadino, Artigiano, Mercante, Notabile, Imprenditore.
 // Il livello aggiunge bisogni (AMEN) oltre a quelli base (acqua, cibo, riposo, tetto; chiesa e compagnia dal 2). Ogni luogo di lavoro ha il suo livello (WORKLV):
@@ -3178,12 +3192,26 @@ function lvHousing(b,m){
   S.moves++;tell('lvMove','Un abitante con un lavoro migliore o di rango alto lascia una casa troppo modesta e si trasferisce dove vive gente del suo livello.');
 }
 function skillTick(v){
-  const jb=v.job&&buildings.get(v.job);if(!jb||v.child||v.ill||LIFEST.has(v.state)||v.inside)return;
-  const t=jb.type,before=skLevel(v,t);v.sk[t]=(v.sk[t]||0)+1;
-  const after=skLevel(v,t);
-  if(after>before){logV(v,'Diventa '+SKNAME[after].toLowerCase()+' come '+TRADENAME[t]+' (livello '+after+').');if(after>=SKMAX)tell('master','Un abitante è diventato maestro del suo mestiere: lavora molto meglio e chi ha quel mestiere lo riprende volentieri.');}
+  if(v.child)return;
+  if(!v.sk)v.sk={};if(!v.skf)v.skf={};if(!v.sku)v.sku={};
+  const jb=v.job&&buildings.get(v.job);
+  if(jb&&!v.ill&&!LIFEST.has(v.state)&&!v.inside){  // pratica il mestiere: la bravura sale
+    const t=jb.type,before=skLevel(v,t);
+    v.sk[t]=Math.min(100,(v.sk[t]||0)+SK_UP);v.sku[t]=S.t;
+    const f=skFloorOf(v.sk[t]);if(f>(v.skf[t]||0))v.skf[t]=f;
+    const after=skLevel(v,t);
+    if(after>before){logV(v,'Diventa '+SKNAME[after].toLowerCase()+' come '+TRADENAME[t]+' ('+Math.round(v.sk[t])+' punti su 100).');if(after>=SKMAX)tell('master','Un abitante è diventato maestro del suo mestiere: lavora molto meglio e chi ha quel mestiere lo riprende volentieri.');}
+  }
+  // i mestieri non esercitati da troppo tempo calano, ma non sotto l'ultima soglia raggiunta
+  for(const k in v.sk){
+    if(jb&&jb.type===k)continue;
+    const fl=v.skf[k]||0;if(v.sk[k]<=fl)continue;
+    if(S.t-(v.sku[k]||0)>SK_GRACE)v.sk[k]=Math.max(fl,v.sk[k]-SK_DECAY);
+  }
 }
+const SK_PRIO=120; // v182: peso di un punto di bravura nella scelta di chi lavora in un edificio (100 punti = 12000, come una distanza molto grande)
 const jobSkill=v=>{const jb=v.job&&buildings.get(v.job);return jb?skLevel(v,jb.type):0;};
+const jobMul=v=>{const jb=v.job&&buildings.get(v.job);return jb?skMul(v,jb.type):1;}; // v182: resa continua con i punti
 // ---- bisogni per abitante (v58) ----
 // Ogni abitante ha indicatori 0-100 che calano nel tempo, ciascuno con un proprio decadimento: giorni (di DAY secondi) per scendere da 100 a 20.
 // Sotto NEED_LOW cerca di soddisfare il bisogno; completato, torna a 100. Acqua, cibo e riposo sono quotidiani; chiesa e compagnia hanno ritmi più lunghi.
@@ -3238,7 +3266,7 @@ function doNeed(v,k,h){
 function eduBld(b){if(!b)return 1;if(!b.workers.length)return 0;for(const id of b.workers){const w=vmap.get(id);if(w&&w.schooled)return EDU_BLD;}return 1;}
 const eduMul=v=>{const b=v.job&&buildings.get(v.job),e=b?eduBld(b):0;return e?e:v.schooled?EDU_WORK:1;};
 const hpOf=v=>v.hp===undefined?100:v.hp;
-const workRate=v=>(S.stock.clock?1+CLOCK_WORK:1)*(hpOf(v)<100?0.6+0.4*hpOf(v)/100:1)*(v.trait==='pigro'?0.6:1)*(v.joy<35?0.8:1)*eduMul(v)*(1+SK_WORK*jobSkill(v))*lvFit(v)*(v.job?condF(buildings.get(v.job)):1);
+const workRate=v=>(S.stock.clock?1+CLOCK_WORK:1)*(hpOf(v)<100?0.6+0.4*hpOf(v)/100:1)*(v.trait==='pigro'?0.6:1)*(v.joy<35?0.8:1)*eduMul(v)*jobMul(v)*lvFit(v)*(v.job?condF(buildings.get(v.job)):1);
 function birthTick(b){
   if(S.t<b.birthT)return;
   const bonus=S.edicts.birthBonus;
@@ -3362,7 +3390,7 @@ function lifeTick(){
       v.child=false;v.schooled=v.edu>=300;
       {let pm=1;if(h)for(const id of h.members){const o=vmap.get(id);if(o&&!o.child)pm=Math.max(pm,lvOf(o));}v.lv=Math.max(1,Math.min(3,pm-1));if(v.schooled&&v.lv<3&&Math.random()<0.4)v.lv++;v.lx=0;}
       const ft0=h?famTrade(h):null,ft=ft0&&canWorkAt(v,ft0)?ft0:null;
-      if(ft){v.trade=ft;v.inh=true;S.inherits++;v.sk[ft]=Math.max(v.sk[ft]||0,XPL);}
+      if(ft){v.trade=ft;v.inh=true;S.inherits++;skSet(v,ft,25);}
       logV(v,'Compie 14 anni: '+(v.schooled?'sa leggere e scrivere.':'lascia la scuola senza saper leggere e scrivere.')+(ft?' Eredita il mestiere di famiglia: '+TRADENAME[ft]+'.':''));
       tell('grown','Un bambino è diventato adulto'+(v.schooled?' e sa leggere e scrivere: una persona istruita lavora meglio, consuma meno cibo e fa migliorare la casa più in fretta.':'.')+(ft?' Ha ereditato il mestiere di famiglia.':''));
     }
@@ -5031,8 +5059,8 @@ function hireEducated(bid){
   const v=arriveNewcomer(pk,true);
   if(b.workers.length>=b.want&&b.want<BT[b.type].slots)b.want++;
   if(b.workers.length>=b.want){const oi=b.workers.findLastIndex(id=>{const w=vmap.get(id);return w&&!w.schooled;});if(oi>=0){const id=b.workers.splice(oi,1)[0];release(id);}}
-  setJob(v,b);b.workers.push(v.id);v.hired=true;
-  logV(v,'Assunto da fuori come '+TRADENAME[b.type]+': sa leggere e scrivere.');
+  setJob(v,b);b.workers.push(v.id);v.hired=true;skSet(v,b.type,100);
+  logV(v,'Assunto da fuori come '+TRADENAME[b.type]+': sa leggere e scrivere e conosce il mestiere (bravura 100 su 100).');
   tell('hire','Una persona istruita è stata chiamata da fuori: arriverà a piedi e prenderà subito servizio.');
   return {ok:true,v};
 }
@@ -5158,7 +5186,7 @@ function acceptOffer(id){
   const v=arriveNewcomer(pk,true);
   makeCleric(v,o.kind,'Mandato dalla Diocesi come '+(o.kind==='priest'?'prete':'monaco')+': sa leggere e scrivere.');
   v.hired=true;
-  if(b.workers.length<b.want){setJob(v,b);b.workers.push(v.id);}
+  if(b.workers.length<b.want){setJob(v,b);b.workers.push(v.id);skSet(v,b.type,100);}
   return {ok:true,v,msg:'La Diocesi manda '+v.name+': arriverà a piedi e prenderà servizio.'};
 }
 function refuseOffer(id){
@@ -5448,6 +5476,7 @@ function importState(d){
   // v57: i salvataggi vecchi non hanno mattoni e calce nei cantieri
   for(const b of buildings.values()){if(b.got)for(const k of MATS)b.got[k]=b.got[k]|0;if(b.fly)for(const k of MATS)b.fly[k]=b.fly[k]|0;}
   villagers=vl;vmap.clear();for(const v of vl)vmap.set(v.id,v);
+  if(!(S.skv>=2)){for(const v of vl){v.sk=skConv(v.sk);v.skf={};v.sku={};for(const k in v.sk){v.skf[k]=skFloorOf(v.sk[k]);v.sku[k]=S.t;}}for(const r of reg.values())if(r.sk)r.sk=skConv(r.sk);S.skv=2;} // v182: salvataggi vecchi
   guests.length=0;for(const g of gl)guests.push(g);
   nextId=d.nextId;stCache=null;connCache.clear();connStamp=-1;occStamp++;
   festSeq=0;for(const b of buildings.values())if(b.fest&&b.fest.seq>festSeq)festSeq=b.fest.seq;for(const v of villagers)if(v.festSeq>festSeq)festSeq=v.festSeq;
@@ -5458,7 +5487,7 @@ function importState(d){
   hooks.trees();hooks.rocks();hooks.saps();hooks.ground();
 }
 return {capMax,SEP_GRACE,HOST_GRACE,lvNext,isAspirant,jobLvOf,LVNAME,WORKLV,AMEN,LV_OTHER,CETO,LVMAX,LV_XP,LV_FIT,lvOf,lvFit,lvTick,lvLacks,amenOf,lordDayTick,lvHousing,MERGE_COST,capOf,MERGE_CAP,LV_JOY,FAIR_GUESTS,FAIR_FAVOR,FAIR_COIN_BASE,FAIR_COIN_RANK,banalityFee,courtFines,BANAL_FEE,BANAL_JOY,COURT_FINE,COURT_UNEASE,refugeAt,REFUGE_R,REFUGE_LOOT,bishopVisit,bishopVerdict,PORTICO_CAP,isSchoolB,schoolCapOf,BISHOP_EVERY,BISHOP_FIRST,acceptOffer,refuseOffer,acceptRequest,refuseRequest,favorExchange,reqText,staffed,dioNeed,CLERIC_BLD,PRIEST_COST,FAVOR_SHOP,REQ_POOL,MONK_FAVOR,FEST_ALE,SAC,faithInfo,curiaRate,faithTarget,FAV_BASE,FAITH_MIN,EXTRA_NAMES,OWN_VIA,paintNoCut,under,berriesRipe,berryRipeAt,capOf,PET_LIFE,petitionTick,acceptPetition,refusePetition,arriveFamily,famText,newPetition,MT,CT,CEN,dowse,soilOf,soilF,soilName,AQ_FIND_R,AQ_COST,TL,hpOf,surgeonOpen,HEAL_R,HEAL_CER,HEAL_HOME,FRATIO,raidPower,weaponsWanted,WEAPON_PER_POST,MIL_LV,MIL_NAMES,MIL_AT,milRank,ARMOR_HP,ARMOR_PER_POST,armorWanted,acceptAid,refuseAid,askGrace,graceList,GRACE_CD,GRACE_PAY_DAYS,GRACE_RANK,aidText,aidStatus,fameBonus,setPost,postGuard,towerManned,TOWER_POST,POST_BONUS,POST_NAMES,AID_RANK,AID_LIFE,AID_BASE,FAME_MAX,startHouseWork,mergeTick,trySpawnDense,owns,PROJ,BRANCHES,PROJ_NAMES,RANK_NAMES,RANK_NEEDS,WAR_NEEDS,GOV_NEED,GOV_WAR,GOV_JOY,GOV_SICK,GOV_HUNGER,GOV_BAD,GOV_POP,GOV_OLD,govGood,othersMet,projectState,buyProject,regnoInfo,msgCount,peekMsg,takeMsg,TOWER_R,TOWER_DPS,SIEGE_HOLD,lotOutline,claimLane,SAVE_FMT,exportState,importState,SHAPE_NAME,diagVal,setEdict,addCemetery,AGEY,YEARL,setZone,ZONED,SC,ROTD,dimsOf,entranceOf,inHouse,UPC,SEASONS,SEASON_DAYS,canDemolish,N,CS,W,BT,PATH,ROADT,S,GN,TYPES,TRADE,CAPS,LVNAME,MAXLV,QUAL5,WELL_R,CHURCH_R,SCHOOL_R,HEAL_R,DAY,STORE_CAP,BUFCAP,SAPLING_T,SCHOOL_CAP,EDUREQ,EDU_BLD,IMM_LIT,HIRE_COST,canWorkAt,eduBld,hireEducated,hireNeeded,hooks,init,step,canPlace,afford,place,demolishAt,removeBuilding,paintDistrict,paintRoad,ROAD_STONE,setWant,stats,roleText,attrLabel,hash,cx2w,cy2w,
-  reg,DIS,TRADENAME,TRAITS,needsOf,commuteOf,COMMUTE_OK,NEEDS,NEED_LOW,skLevel,SKNAME,XPL,SKMAX,fuelNeed,dateStr,
+  skillTick,jobCost,reg,DIS,TRADENAME,TRAITS,needsOf,commuteOf,COMMUTE_OK,NEEDS,NEED_LOW,skLevel,skPts,skMul,skSet,skFloorOf,SK_BONUS,SK_GRACE,SK_DECAY,SK_UP,SK_DAYS,SK_STEP,SKNAME,XPL,SKMAX,fuelNeed,dateStr,
   WS,PROD,FUN,OUTCAP,OUTK,workshopInfo,PLANK_CAP,SHELFCAP,MERC,costOf,siteReady,FEST,callFest,cancelFest,
   TOWNS,routeCostTxt,tradeHubs,ROUTE_IDS,TGN,T_KEEP,T_TARGET,VISIT_CAP,CARAVAN_GAP,COINS0,BUY_SHARE,WAGE_JOB,EDU_JOBS,CITY_RANK,WAGE_OWE_CAP,wageJob,wageOf,wagePayer,TAX_TABLE,TAX_WEEK,TAX_POUCH,WAGE,WAGE_SEC,SILVER_GOLD,TAX_MARGIN,MSELL,MSELL_KEEP,MSELL_LIM,taxOf,joyOf,CENTER_WEEK,CENTER_SHARE,centerCollect,TAX_RATES,TAX_JOY,setTaxRate,taxForecast,ledgerTick,money,taxActive,taxStats,taxDue,taxRefuses,merceryTakes,merceryBuy,merceryBuyer,jobless,kingJob,cityMakes,unlockRoute,setTradeOpt,tradeStatus,surplusOf,demandOf,needAll,
   setFarmCrop,fibreCrop,sinkOf,CHAR_CAP,BAR_CAP,CLAY_CAP,BRICK_CAP,LIME_CAP,MATS,BAND,HORSE_CAP,HORSE_FEED,HORSE_DEF,GLASS_CAP,GLASS_PER_DAY,GLASS_JOY,POT_CAP,POT_PER,POT_COVER,POT_JOY,potCover,POTASH_CAP,TALLOW_CAP,SOAP_CAP,SOAP_PER,SOAP_COVER,SOAP_RED,soapCover,AGED_CAP,AGED_FOOD,CHEESE_KEEP,BUTTER_CAP,PRES_CAP,FRUIT_CAP,FRUIT_ROT,BASKET_CAP,BASKET_PER,BASKET_COVER,BASKET_ROT,basketCover,CODEX_CAP,CODEX_FAVOR,CODEX_EDU,curiaRate,CLOCK_WORK,workRate,ALTAR_CAP,ALTAR_FAVOR,ALTAR_HOLD,altarCover,STAKE_CAP,STAKE_PER,STAKE_DEF,BEAM_CAP,BEAM_TIME,MORTAR_CAP,MORTAR_PER,MORTAR_MIN,MORTAR_SAVE,mortarApplies,SLAB_CAP,SLAB_FULL,SLAB_SPEED,SLAB_WEAR,slabCover,PIPE_CAP,PIPE_FULL,AQ_REACH,pipeCover,wellReach,WEIR_R,WEIR_SPEED,WEIR_TYPES,NORIA_R,NORIA_YIELD,noriaNear,ICE_CAP,ICE_PER,ICE_COVER,ICE_ROT,ICE_JOY,iceCover,NET_CAP,NET_USE,NET_COVER,NET_FISH,netCover,SWEET_CAP,SWEET_FOOD,SWEET_COVER,SWEET_JOY,sweetCover,CARVE_CAP,CARVE_PER,visitCap,STAIN_CAP,STAIN_FAVOR,STAIN_JOY,TAP_CAP,TAP_POP,TAP_JOY,tapCover,NAIL_CAP,NAIL_PER,NAIL_COVER,NAIL_REP,nailCover,SADDLE_CAP,SADDLE_DEF,FUR_CAP,FUR_PER,FUR_COVER,FUR_COLD,furCover,HSHOE_CAP,HSHOE_SET,HSHOE_DAYS,HSHOE_DEF,shodCover,BELL_CAP,BELL_DEF,BELL_FAVOR,MINT_COINS,MINT_DAY,mintToday,TILE_CAP,TILE_ROOF,TILE_PER_DAY,TILE_DECAY,TILE_COLD,ALUM_CAP,HERB_R,HERB_RISK,HERB_CURE,HERB_MORT,HERB_SPREAD,herbNear,OIL_CAP,SPIRIT_CAP,SPIRIT_KEEP,SPIRIT_HEAL,SPIRIT_HP,MANURE_CAP,MANURE_PER,POND_FISH,PAPER_CAP,PARCH_CAP,WRITE_PER,WRITE_COVER,WRITE_EDU,WRITE_MONK,writeCover,HONEY_CAP,WAX_CAP,CANDLE_CAP,MEAD_CAP,CANDLE_PER,CANDLE_JOY,CANDLE_COVER,candleCover,PITCH_CAP,BOAT_CAP,BARGE_CAP,BOAT_FISH,BOAT_TRIPS,BARGE_VISIT,BARGE_TRIPS,BARREL_CAP,CART_CAP,CART_AUX,CART_TRIPS,haulCap,HIDE_CAP,LEATHER_CAP,SHOE_CAP,shoeCover,SALT_CAP,CURED_CAP,CHEESE_CAP,BEER_CAP,WINE_CAP,MILK_CAP,MEAT_KEEP,FISH_KEEP,GRAIN_KEEP,retInfo,RET_CAP,DIFFS,diffOf,maintStats,condOf,condLabel,maintainable,REPAIR_BELOW,WORN_AT,
