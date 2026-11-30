@@ -34,5 +34,5 @@ console.log('3) effetti');
 S.stock.pots=0;ok(Sim.potCover()===0,'senza stoviglie copertura 0');
 S.stock.pots=Sim.villagers().length*Sim.POT_COVER+1;ok(Sim.potCover()===1,'con stoviglie per metà degli abitanti copertura piena');
 S.stock.pots=10;S.potT=0;S.potAcc=0;S.t+=Sim.DAY*2;Sim._t.potTick();ok(S.stock.pots<10||Sim.villagers().length<Sim.POT_PER,'le stoviglie si rompono');
-ok(Sim.STORE_KEYS.includes('pots')&&Sim.T_KEEP.pots>0&&Sim.TOWNS.w.buys.pots>0&&Sim.TGN.pots==='stoviglie','merce commerciabile: nome, scorta da tenere, città che comprano');
+ok(Sim.STORE_KEYS.includes('pots')&&Sim.T_KEEP.pots>0&&Sim.TOWNS.e.buys.pots>0&&Sim.TGN.pots==='stoviglie','merce commerciabile: nome, scorta da tenere, città che comprano');
 console.log(fails?'VASAIO_FALLITO '+fails:'VASAIO_OK');process.exit(fails?1:0);

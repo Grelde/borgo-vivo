@@ -222,9 +222,9 @@ const EDICT0=()=>({noUpgrade:false,noImmig:false,birthBonus:false,schoolMandator
 const TAX_WEEK=7,TAX_POUCH=16,WAGE=1,SILVER_GOLD=10; // v64: 1 denaro = 1 moneta d'argento; 10 d'argento = 1 d'oro
 const COINS0=80,VISIT_CAP=6,CARAVAN_GAP=220,TRADE_STAY=8,MAXCARAV=3,BUY_SHARE=0.5; // a ogni visita il merciaio spende al massimo la metà dei denari in cassa (così si può risparmiare per le rotte)
 const TOWNS={
-  w:{id:'w',name:'Valmora',side:'ovest',desc:'Borgo di fondovalle: commercia i materiali più semplici, legno, pietra e assi.',mat:{wood:30,stone:15},sells:{wood:4,stone:5,planks:6},buys:{wood:3,stone:4,planks:5}},
+  w:{id:'w',name:'Valmora',side:'ovest',desc:'Borgo di fondovalle: vende legno e pietra da costruzione, compra assi e vestiti.',mat:{wood:30,stone:15},sells:{wood:4,stone:5},buys:{planks:6,clothes:12}},
   n:{id:'n',name:'Rocca Alta',side:'nord',desc:'Città di montagna con miniere di ferro e fucine.',mat:{wood:60,stone:40,planks:20},sells:{iron:6,tools:9,stone:3,weapons:16,salt:3},buys:{bread:4,meat:4,clothes:14,wood:3,cured:7,beer:5,wine:10,shoes:8,carts:13,spirits:22,alum:12,tiles:5,preserves:8,butter:8,aged:13}},
-  e:{id:'e',name:'Porto Fiorito',side:'est',desc:'Porto sul fiume: assi di legno, pesce e tessuti da lontano.',mat:{stone:80,planks:40,iron:20},sells:{planks:4,fish:2,cloth:5,salt:2},buys:{iron:9,tools:12,stone:4,planks:6,rope:7,bars:15,cured:8,cheese:7,wine:11,leather:8,hides:3,barrels:7,carts:14,pots:6,spirits:24,alum:11,tiles:5,preserves:7,butter:7,aged:12}},
+  e:{id:'e',name:'Porto Fiorito',side:'est',desc:'Porto sul fiume: assi di legno, pesce e tessuti da lontano.',mat:{stone:80,planks:40,iron:20},sells:{planks:4,fish:2,cloth:5,salt:2},buys:{iron:9,tools:12,stone:4,rope:7,bars:15,cured:8,cheese:7,wine:11,leather:8,hides:3,barrels:7,carts:14,pots:6,spirits:24,alum:11,tiles:5,preserves:7,butter:7,aged:12}},
   s:{id:'s',name:'Campomaggio',side:'sud',desc:'Piana fertile con una grande fiera: pane, carne e attrezzi.',cost:500,sells:{bread:2,meat:3,tools:9,weapons:18},buys:{cloth:7,clothes:14,iron:8,planks:6,fish:3,bars:14,beer:5,wine:12,cured:6,shoes:10,leather:7,carts:15,barrels:6,pots:5,spirits:20,alum:10,tiles:5,preserves:7,butter:7,aged:12}}
 };
 const ROUTE_IDS=['w','n','e','s'];

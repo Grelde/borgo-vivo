@@ -1,5 +1,12 @@
 # Changelog
 
+## v179.1 – 2026-11-30
+Ritocco: **nessuna città vende e compra gli stessi beni.**
+- **Valmora** (la prima rotta) ora **vende** legno e pietra da costruzione e **compra** assi e vestiti, i primi beni che si producono. Prima vendeva e comprava legno, pietra e assi.
+- **Porto Fiorito** vende le assi ma non le compra più.
+- Test: `tests/commercio.js` controlla che per nessuna città `sells` e `buys` abbiano beni in comune; `cuoio.js` e `vasaio.js` guardano ora Porto Fiorito e Rocca Alta come compratrici.
+- Non verificato in un browser. `tests/commercio-render.js` fallisce già senza questo ritocco (chiede il titolo di Casale per aprire le rotte): da sistemare a parte.
+
 ## v179 – 2026-11-30
 Regola cambiata: i giorni di buon governo partono da quando il borgo ha già tutti gli altri requisiti del titolo. Prima correvano dall'inizio della partita: arrivati gli altri requisiti il titolo veniva concesso subito e i giorni non erano una vera prova.
 - **Come funziona ora:** `S.gov` è il **periodo di prova del titolo in corso**. Sale di un giorno per ogni giorno di buon governo **solo mentre tutti gli altri requisiti del titolo successivo sono soddisfatti** (`othersMet`); se un giorno è storto scende di un giorno (mai sotto zero); se mancano gli altri requisiti ma il giorno è buono resta fermo. Quando arriva il titolo si azzera e riparte per il successivo (alla Città vale lo stesso per la guerra del Re). Il titolo ottenuto non si perde mai, quindi il «pavimento» della v174 (`govFloor`) non serve più ed è stato tolto.

@@ -59,7 +59,7 @@ const worn=Math.floor(pop/10);ok(S.stock.shoes===Math.max(0,20-worn),'ogni giorn
 S.stock.shoes=0;S.shoeT=0;S.shoeAcc=0;Sim._t.shoeTick();ok(S.stock.shoes===0,'senza scarpe il consumo non va sotto zero');
 console.log('6) commercio, magazzini e salvataggi');
 S.stock.shoes=30;S.stock.leather=20;
-ok(Sim.TOWNS.w.buys.leather>0&&Sim.TOWNS.w.buys.shoes>0&&Sim.TOWNS.e.buys.hides>0&&Sim.TOWNS.s.buys.shoes>0,'le città comprano cuoio, scarpe e pelli');
+ok(Sim.TOWNS.e.buys.leather>0&&Sim.TOWNS.n.buys.shoes>0&&Sim.TOWNS.e.buys.hides>0&&Sim.TOWNS.s.buys.shoes>0,'le città comprano cuoio, scarpe e pelli');
 ok(Sim.surplusOf('shoes')>0&&Sim.surplusOf('leather')>0,'scarpe e cuoio in eccedenza da vendere: '+Sim.surplusOf('shoes')+', '+Sim.surplusOf('leather'));
 const mi=Sim.storeInfo(done('store').find(b=>!b.center));ok(['hides','leather','shoes'].every(k=>mi.keys.includes(k)),'il Magazzino accoglie pelli, cuoio e scarpe');
 S.stock.hides=7;

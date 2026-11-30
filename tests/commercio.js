@@ -30,7 +30,8 @@ ok(Object.keys(Sim.TOWNS).length===4&&Sim.ROUTE_IDS.join('')==='wnes','4 città,
 ok(!Sim.BT.emporium,'nessun edificio nuovo: il commercio passa dalla Merceria');
 // v127: le rotte si aprono con materiali e le carovane arrivano anche al Magazzino
 ok(Sim.TOWNS.w.mat&&Sim.TOWNS.n.mat&&Sim.TOWNS.e.mat&&!Sim.TOWNS.s.mat&&Sim.TOWNS.s.cost>0,'tre rotte con materiali, solo Campomaggio con le monete');
-ok(Object.keys(Sim.TOWNS.w.sells).concat(Object.keys(Sim.TOWNS.w.buys)).every(k=>['wood','stone','planks'].includes(k)),'Valmora commercia solo i materiali più semplici');
+ok(Object.keys(Sim.TOWNS.w.sells).every(k=>['wood','stone'].includes(k))&&Object.keys(Sim.TOWNS.w.buys).every(k=>['planks','clothes'].includes(k)),'Valmora vende materiali da costruzione e compra assi e vestiti');
+for(const t of Object.values(Sim.TOWNS))ok(!Object.keys(t.sells).some(k=>k in t.buys),'nessuna città vende e compra lo stesso bene: '+t.name);
 {const sv={...S.stock};S.stock.wood=0;const u0=Sim.unlockRoute('w');ok(!u0.ok&&/servono/.test(u0.msg),'sblocco rifiutato senza materiali: '+u0.msg);S.stock=sv;}
 {const st=S.story,rk=S.rank;S.story=true;S.rank=0;const u=Sim.unlockRoute('w');ok(!u.ok&&/Casale/.test(u.msg),'prima del titolo di Casale le rotte non si aprono: '+u.msg);S.rank=1;S.stock.wood=Math.max(S.stock.wood,100);S.stock.stone=Math.max(S.stock.stone,60);const u2=Sim.unlockRoute('w');ok(u2.ok,'dal titolo di Casale la prima rotta si apre');S.routes[0].open=false;S.story=st;S.rank=rk;}
 run(2,true);ok(caravans().length===0,'nessuna carovana senza rotte aperte');
@@ -72,12 +73,14 @@ S.routes.forEach(r=>{r.open=true;r.next=1e9;});
 S.edicts.quarantine=false;S.coins=500;
 const mer=done('mercery')[0];
 // vendita dal magazzino: solo sopra la scorta da tenere
-for(const k of ['wood','stone','iron']){S.wh[k]=0;S.xf[k]=0;}
-S.stock.wood=Sim.T_KEEP.wood-10;S.stock.stone=Sim.T_KEEP.stone+30;
+for(const k of ['planks','clothes','iron']){S.wh[k]=0;S.xf[k]=0;}
+S.stock.planks=Sim.T_KEEP.planks-5;
+const e0=Sim._t.doTrade({route:'w'});
+ok(e0&&!e0.sold.some(x=>x.k==='planks'),'sotto la scorta da tenere le assi non si vendono');
+S.stock.planks=Sim.T_KEEP.planks+30;
 const e1=Sim._t.doTrade({route:'w'});
-ok(e1&&!e1.sold.some(x=>x.k==='wood'),'sotto la scorta da tenere il legno non si vende');
-ok(e1.sold.some(x=>x.k==='stone')&&e1.sold.find(x=>x.k==='stone').q<=Sim.VISIT_CAP,'la pietra in eccedenza si vende, al massimo '+Sim.VISIT_CAP+' pezzi per visita');
-ok(S.stock.stone>=Sim.T_KEEP.stone,'la pietra non scende sotto la soglia: '+S.stock.stone);
+ok(e1.sold.some(x=>x.k==='planks')&&e1.sold.find(x=>x.k==='planks').q<=Sim.VISIT_CAP,'le assi in eccedenza si vendono, al massimo '+Sim.VISIT_CAP+' pezzi per visita');
+ok(S.stock.planks>=Sim.T_KEEP.planks,'le assi non scendono sotto la soglia: '+S.stock.planks);
 // vendita dagli scaffali della merceria: pane oltre il fabbisogno delle case
 for(const h of hs())h.goods.bread=5;
 mer.shelf.bread=0;S.stock.bread=40;
@@ -90,6 +93,7 @@ ok(soldBread===Math.min(Sim.VISIT_CAP,Math.max(0,40-keep))&&S.stock.bread===b0-s
 for(const h of hs())h.goods.bread=0;S.stock.bread=10;mer.shelf.bread=500;
 ok(Sim.surplusOf('bread')===0,'con le case a corto di pane non si vende pane');
 // acquisto: ferro mancante da Rocca Alta, fino al fabbisogno e mai oltre
+S.stock.wood=Sim.T_KEEP.wood-10;S.stock.stone=Sim.T_KEEP.stone;S.stock.planks=0;
 S.stock.iron=0;S.coins=500;
 for(const h of hs())h.goods.tools=0;mer.shelf.tools=0;S.stock.tools=0;
 let spentTot=0;for(let k=0;k<6;k++){const c=S.coins;const e=Sim._t.doTrade({route:'n'});spentTot+=c-S.coins;ok(e.earned>=0&&e.spent>=0,'visita '+k+' ok');}
