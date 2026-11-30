@@ -4,6 +4,7 @@
 Ritocco grafico: le merci stanno **dentro** Magazzino e Granaio, non più per terra fuori.
 - Il Magazzino è ora un capannone aperto sul davanti (pavimento, parete di fondo, pareti basse, tettoia sul retro) e il Granaio una piattaforma su palafitte con pareti basse e tetto di paglia: le merci compaiono nella zona interna (Magazzino 8 posti a terra, Granaio 6 sul tavolato), più grandi se più piene.
 - Il Centro Cittadino non cambia. Non verificato in un browser con grafica (niente WebGL qui): posizioni e proporzioni vanno guardate a occhio.
+- Ritocco scheda casa: se gli abitanti superano i posti (nascite e arrivi ammettono fino a +2) compare «sovraffollata (+N, max +2: più malattie)» accanto a «Abitanti».
 
 ## v177 – 2026-11-30
 Regola nuova: il clero dorme nell'edificio sacro in cui serve.
