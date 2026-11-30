@@ -1,5 +1,13 @@
 # Changelog
 
+## v172.6 – 2026-11-29
+Correzione: il menu di costruzione e il Libro mostravano il costo base, non quello vero (un falso «ciclo» assi ↔ Magazzino).
+- **Il difetto:** il menu scriveva per il Magazzino «assi 4», ma finché non esiste un Magazzino le assi si pagano in legno (2 legni per asse): **il primo Magazzino costa 20 legni e 4 pietre, nessuna asse**, anche con la falegnameria già costruita. Il costo vero compariva solo nella barra al piazzamento, quindi sembrava che servissero assi impossibili da produrre (le assi vogliono un Magazzino).
+- **Ora** il menu e il «Costo di costruzione» del Libro del Borgo mostrano il costo reale di quel momento (`Sim.costOf`), per ogni edificio: senza Magazzino (o senza la bottega che le fa) assi, mattoni e calce compaiono come legno e pietra; col Magazzino e la falegnameria tornano le assi. Il menu si aggiorna da solo ogni 0,3 s (`updCosts`).
+- Non cambia: i costi veri pagati, le regole di cantiere, la barra al piazzamento (usava già il costo reale).
+- Test: nuovo `tests/costi-menu.js` (Magazzino senza e con falegnameria, menu e Libro, nessun valore anomalo per nessun edificio).
+- Non verificato in un browser (aspetto dei costi nei bottoni del menu).
+
 ## v172.5 – 2026-11-29
 Correzione: la falegnameria ferma non diceva il motivo vero (il pannello parlava sempre di legno, anche a chi aveva legno e addetti).
 - **Causa riprodotta:** le assi si conservano solo in un **Magazzino completato che le accetti** (il centro cittadino tiene solo legno, pietra, ferro e argilla). Senza, falegnameria e segheria non producono: con 2 addetti e 30 legni in scorta restavano a 0 assi e 0 cicli, ma il pannello diceva «Serve legno nel magazzino».
