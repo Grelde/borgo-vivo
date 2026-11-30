@@ -3241,6 +3241,9 @@ const ZONE_PRJ={d2:'Zona agricola',d3:'Zona di mercato',d4:'Zona forestale',d5:'
 const prName=id=>(Sim.EXTRA_NAMES&&Sim.EXTRA_NAMES[id])||ZONE_PRJ[id]||(BT[id]?BT[id].name:id);
 const prHint=id=>{const t=TOOL[id];if(t)return t.hint;const e=EDICTS.find(x=>'e_'+x.k===id);return e?e.d+' '+e.fx:'';};
 const owns=id=>Sim.owns(id);
+// v174: i titoli dipendono anche da felicità, case migliorate, scuola e giorni di buon governo (Sim.RANK_NEEDS): ogni gradino di GUIDE ha i passi dei suoi requisiti, con le stesse soglie.
+const housesFrom=(s,k)=>(s.levels||[]).slice(k).reduce((a,b)=>a+b,0);
+const govStep=r=>[s=>Sim.S.gov>=Sim.GOV_NEED[r],'Il Re vuole vedere che il borgo regge: senza fame, con pochi malati e con la gente contenta. Servono ancora giorni di buon governo.'];
 // consigli degli abitanti: il primo passo non ancora fatto è la frase letta nel pannello (GUIDE[titolo])
 const GUIDE=[
   [[s=>(s.built.wood||0)>=1,'Servono legno e pietra, e ne abbiamo poco. Indicaci dove costruire il taglialegna, vicino a un bosco.'],
@@ -3250,25 +3253,37 @@ const GUIDE=[
   [[s=>owns('well')&&owns('d3'),'Il messo ci ha lasciato dei progetti: apri i Progetti del Re (🏛️) e compra il pozzo e la zona di mercato.'],
    [s=>(s.built.well||0)>=1,'Costruisci il pozzo: con l\'acqua vicina la gente sta meglio.'],
    [s=>s.dc[3]>=4,'Disegna una zona di mercato: qui le famiglie scambieranno i prodotti dei loro giardini.'],
-   [s=>s.pop>=16,'Più case e più braccia: il borgo deve crescere ancora.']],
+   [s=>s.pop>=16,'Più case e più braccia: il borgo deve crescere ancora.'],
+   govStep(2)],
   [[s=>owns('chapel')&&owns('d2'),'Nuovi progetti dal Re: compra la cappella e la zona agricola (🏛️).'],
    [s=>(s.built.sacred||0)>=1,'Costruisci la cappella: le case di livello più alto ne hanno bisogno, e la gente vuole pregare.'],
    [s=>s.farms>=1,'Disegna una zona agricola: le famiglie vi fonderanno le fattorie.'],
-   [s=>s.pop>=28,'Servono ancora abitanti: cibo, acqua e una chiesa vicina li tengono contenti.']],
+   [s=>s.pop>=30,'Servono ancora abitanti: cibo, acqua e una chiesa vicina li tengono contenti.'],
+   [s=>s.avgJoy>=50,'La gente non è abbastanza contenta (serve una felicità media di 50): acqua, cibo, una chiesa vicina e le case migliori la rendono felice. Il pannello Felicità dice cosa manca.'],
+   govStep(3)],
   [[s=>owns('watchtower'),'Con il titolo di Borgo arrivano i predoni. Compra il progetto della torre di guardia (🏛️).'],
    [s=>(s.built.watchtower||0)>=1,'Costruisci una torre di guardia vicino ai magazzini: i predoni cercano le nostre scorte.'],
    [s=>Sim.S.raid.repelled>=1,'Resisti ai predoni: più torri vicino alle scorte significano meno furti.'],
-   [s=>s.pop>=40,'Il borgo deve crescere ancora.']],
+   [s=>s.pop>=44,'Il borgo deve crescere ancora.'],
+   [s=>housesFrom(s,2)>=6,'Le case devono migliorarsi: almeno 6 di livello 2. Servono pozzo, chiesa vicina, legno e pietra per i costruttori (non fermare l\'avanzamento delle case).'],
+   govStep(4)],
   [[s=>owns('barracks')&&owns('mercery')&&owns('inn'),'Compra la caserma, la merceria e la locanda (🏛️): servono a difendere e a commerciare.'],
    [s=>(s.built.mercery||0)>=1,'Costruisci la Merceria: con lei arrivano le carovane e i denari.'],
    [s=>(s.built.inn||0)>=1,'Costruisci la locanda: i viandanti portano notizie e merci.'],
    [s=>(s.built.barracks||0)>=1,'Costruisci una caserma: i suoi guerrieri escono quando ci sono nemici (con le armi del fabbro valgono di più). I briganti attaccano di notte.'],
-   [s=>s.pop>=60,'Il borgo cresce: ancora un po\' di gente e il Re se ne accorgerà.']],
+   [s=>owns('school')&&(s.built.school||0)>=1,'Compra il progetto della scuola (🏛️) e costruiscila: un borgo che sa leggere e far di conto ha mestieri migliori.'],
+   [s=>s.schooled>=4,'La scuola ha bisogno di bambini e di un maestro istruito: almeno 4 abitanti devono averla frequentata.'],
+   [s=>s.pop>=64,'Il borgo cresce: ancora un po\' di gente e il Re se ne accorgerà.'],
+   [s=>s.avgJoy>=55,'Per diventare Terra murata la gente deve essere più contenta (felicità media 55): feste, vestiti, case migliori e una taverna vicina aiutano.'],
+   govStep(5)],
   [[s=>owns('hall')&&owns('plaza'),'Nuovi progetti, ma ora costano anche denari: commercia con le città e compra la sala delle feste e la piazza (🏛️).'],
    [s=>(s.built.hall||0)>=1,'Costruisci la sala delle feste.'],
    [s=>(s.built.plaza||0)>=1,'Costruisci la piazza con la fontana.'],
    [s=>Sim.S.routes.filter(r=>r.open).length>=2,'Apri almeno due rotte commerciali (💰): servono denari.'],
-   [s=>s.pop>=85,'Ancora un po\' di gente e saremo una Città.']],
+   [s=>s.pop>=90,'Ancora un po\' di gente e saremo una Città.'],
+   [s=>housesFrom(s,3)>=8,'Una Città ha case di pregio: servono almeno 8 case di livello 3, con vetri, arazzi e legna in abbondanza.'],
+   [s=>s.avgJoy>=60,'Per essere una Città la gente deve essere davvero contenta (felicità media 60).'],
+   govStep(6)],
   [[s=>false,'Siamo una Città. Il Re ci osserva con sospetto: più cresciamo, più ci teme. Prepariamo le difese.']],
   [[s=>false,'Sei il Re. La capitale del regno è nata da una carovana di sette carri.']]
 ];
@@ -3339,7 +3354,7 @@ function refreshGuide(st){
   const gd=$('guide');gd.textContent=g.t;gd.classList.toggle('war',!!g.war);
   $('goalsH').textContent=head;
   const ul=$('goals');ul.innerHTML='';
-  for(const x of needs){const li=document.createElement('li');li.className=x.cur>=x.n?'done':'';li.innerHTML=`<span>${esc(x.t)}</span><em>${x.cur}/${x.n}</em>`;ul.appendChild(li);}
+  for(const x of needs){const li=document.createElement('li');li.className=x.cur>=x.n?'done':'';li.innerHTML=`<span>${esc(x.t)}</span><em>${x.cur}/${x.n}</em>`;if(x.h)li.title=x.h;ul.appendChild(li);}
 }
 function showLevel(){guideKey='';refreshGuide(Sim.stats());}
 $('advBtn').addEventListener('click',()=>{setAdvice(!adviceOn);showLevel();});

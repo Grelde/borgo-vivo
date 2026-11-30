@@ -29,6 +29,7 @@ node tests/legna.js              # legna e giardini puri (lento)
 node tests/commercio.js          # merceria, rotte e carovane (lento)
 node tests/commercio-render.js   # grafica del commercio (DOM finto)
 node tests/regno.js              # titoli del Re, progetti, predoni, caserma, guerra, salvataggi
+node tests/avanzamento.js        # requisiti dei titoli: giorni di buon governo, felicità, case migliorate, scuola, salvataggi vecchi
 node tests/difesa.js             # briganti di notte, cittadini/guerrieri/armati (1/3 · 1 · 5/3), armi, morti, salvataggio
 node tests/lupi.js              # branchi di lupi di notte (1/6), morsi, ferite che restano, Cerusico con addetto istruito
 node tests/bottino.js           # il bottino dei briganti caduti sulla via del ritorno viene recuperato dal popolo
