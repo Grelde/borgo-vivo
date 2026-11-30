@@ -1500,8 +1500,19 @@ function milRank(v){const x=(v.svc|0)+MIL_BT*Math.min(MIL_BT_MAX,v.bt|0);return 
 function armorWanted(){const posts=warriorPosts();return posts>0&&(S.stock.armor|0)<posts*ARMOR_PER_POST&&stockRoom('armor')>=1;}
 const armorCan=()=>armorWanted()&&(S.stock.weapons||0)>=warriorPosts()&&S.stock.bars>=ARMOR_BARS&&S.stock.leather>=ARMOR_LEATHER;
 const meadOk=()=>S.stock.honey>=2&&S.stock.mead<MEAD_CAP&&stockRoom('mead')>=2;
+// v172.5: perché falegnameria e segheria stanno ferme. Le assi si tengono solo in un Magazzino completato che le accetti (il centro cittadino tiene solo materie prime):
+// prima il pannello diceva sempre «Serve legno», anche a chi aveva legno e addetti ma nessun Magazzino. Stesse condizioni, stesso ordine di `can`; si valuta nella stessa vista della scorta (withView).
+function plankWhy(per){
+  if(!hasMagazzino())return 'Serve un Magazzino completato: le assi si conservano solo lì (il centro cittadino tiene solo legno, pietra, ferro e argilla)';
+  if(!storages().some(b=>polMax(b,'planks')>0))return 'Nessun Magazzino accetta le assi: nella scheda di un Magazzino tocca il riquadro «Assi» e accettale (con un massimale sopra 0)';
+  if(S.stock.planks>=PLANK_CAP)return 'Le assi sono al massimo ('+PLANK_CAP+'): si riprende quando servono';
+  if(stockRoom('planks')<per)return 'I Magazzini non hanno posto per le assi: sono pieni';
+  if(S.stock.wood<1)return 'Serve legno nel magazzino';
+  if(S.stock.wood<10&&!planksWanted())return 'Nessun cantiere chiede assi e il legno è poco (meno di 10): lo si tiene per i cantieri';
+  return '';
+}
 const WS={
-  carpenter:{t:6,why:'Serve legno nel magazzino (o il magazzino delle assi è pieno)',can:b=>S.stock.wood>=1&&S.stock.planks<PLANK_CAP&&stockRoom('planks')>=2&&(S.stock.wood>=10||planksWanted()),run:b=>{S.stock.wood--;S.stock.planks=Math.min(PLANK_CAP,S.stock.planks+2);}},
+  carpenter:{t:6,why:'Serve legno nel magazzino (o il magazzino delle assi è pieno)',whyNow:b=>plankWhy(2),can:b=>S.stock.wood>=1&&S.stock.planks<PLANK_CAP&&stockRoom('planks')>=2&&(S.stock.wood>=10||planksWanted()),run:b=>{S.stock.wood--;S.stock.planks=Math.min(PLANK_CAP,S.stock.planks+2);}},
   smithy:{t:10,why:'Serve ferro nel magazzino (miniera), meglio se già fuso in barre dalla fonderia, o le scorte di attrezzi sono piene',can:b=>(S.stock.bars>=1||S.stock.iron>=1)&&(b.out.tools<OUTCAP||weaponsWanted()),run:b=>{
     // v62: se c'è una caserma che ha bisogno di armi il fabbro forgia prima quelle (1 barra o 2 ferri per un'arma), direttamente nel magazzino
     if(weaponsWanted()){if(S.stock.bars>=1){S.stock.bars--;S.stock.weapons++;return;}if(S.stock.iron>=2){S.stock.iron-=2;S.stock.weapons++;return;}}
@@ -1574,7 +1585,7 @@ const WS={
   dairy:{t:10,why:'Servono latte (ovile con i pastori vicino) e sale, o il magazzino dei formaggi è pieno',can:b=>!!milkSrc(b)&&S.stock.salt>=1&&S.stock.cheese<CHEESE_CAP&&stockRoom('cheese')>=2,run:b=>{const o=milkSrc(b);if(o){o.milk-=2;S.stock.salt--;S.stock.cheese=Math.min(CHEESE_CAP,S.stock.cheese+2);}}},
   brewery:{t:10,why:'Servono grano in eccedenza nei Granai (oltre alla riserva del mulino) e legna in abbondanza, o il magazzino della birra è pieno',can:b=>(S.stock.grain>=GRAIN_KEEP+2&&S.stock.wood>=20&&S.stock.beer<BEER_CAP&&stockRoom('beer')>=3)||meadOk(),run:b=>{if(meadOk()&&(S.stock.mead<=S.stock.beer||!(S.stock.grain>=GRAIN_KEEP+2&&S.stock.wood>=20))){S.stock.honey-=2;S.stock.mead=Math.min(MEAD_CAP,S.stock.mead+2);return;}S.stock.grain-=2;S.stock.wood--;S.stock.beer=Math.min(BEER_CAP,S.stock.beer+3+barrel());}},
   winery:{t:10,why:'Serve uva: scegli la coltura vigna nel pannello di una fattoria (o il magazzino del vino è pieno)',can:b=>(b.inp.vine|0)>=3&&S.stock.wine<WINE_CAP&&stockRoom('wine')>=2,run:b=>{b.inp.vine-=3;S.stock.wine=Math.min(WINE_CAP,S.stock.wine+2+barrel());}},
-  sawmill:{t:7,why:'Serve legno nel magazzino (o il magazzino delle assi è pieno)',can:b=>S.stock.wood>=1&&S.stock.planks<PLANK_CAP&&stockRoom('planks')>=3&&(S.stock.wood>=10||planksWanted()),run:b=>{S.stock.wood--;S.stock.planks=Math.min(PLANK_CAP,S.stock.planks+3);}},
+  sawmill:{t:7,why:'Serve legno nel magazzino (o il magazzino delle assi è pieno)',whyNow:b=>plankWhy(3),can:b=>S.stock.wood>=1&&S.stock.planks<PLANK_CAP&&stockRoom('planks')>=3&&(S.stock.wood>=10||planksWanted()),run:b=>{S.stock.wood--;S.stock.planks=Math.min(PLANK_CAP,S.stock.planks+3);}},
   cooper:{t:9,why:'Servono assi (non quelle dei cantieri) e ferro (o barre), o il magazzino delle botti è pieno',can:b=>uncommitted('planks')>=2&&(S.stock.iron>=4||S.stock.bars>=1)&&S.stock.barrels<BARREL_CAP&&stockRoom('barrels')>=2,run:b=>{S.stock.planks-=2;if(S.stock.bars>=1)S.stock.bars--;else S.stock.iron--;S.stock.barrels=Math.min(BARREL_CAP,S.stock.barrels+2);}},
   wheelwright:{t:10,why:'Servono assi (non quelle dei cantieri) e ferro (o barre), o il magazzino dei carri è pieno',can:b=>uncommitted('planks')>=3&&(S.stock.iron>=4||S.stock.bars>=1)&&S.stock.carts<CART_CAP&&stockRoom('carts')>=1,run:b=>{S.stock.planks-=3;if(S.stock.bars>=1)S.stock.bars--;else S.stock.iron--;S.stock.carts=Math.min(CART_CAP,S.stock.carts+1);}},
   tannery:{t:11,why:'Servono pelli (cacciatore e macellaio), calce del calcinaio (non quella dei cantieri) e legna in abbondanza, o il magazzino del cuoio è pieno',can:b=>S.stock.hides>=2&&uncommitted('lime')>=1&&S.stock.wood>=20&&S.stock.leather<LEATHER_CAP&&stockRoom('leather')>=2,run:b=>{S.stock.hides-=2;S.stock.lime--;S.stock.wood--;S.stock.leather=Math.min(LEATHER_CAP,S.stock.leather+2);}},
@@ -1727,7 +1738,7 @@ function startShop(v,b){
   if(!hut&&g&&b.out[g]+S.stock[g]>=2&&startDeliver(v,b,g))return;
   if(!hut&&g&&b.out[g]>=STOCKAT&&startStock(v,b,g))return;
   if(!canWS(b)||(hut&&b.out[g]>=HUTCAP)){
-    b.why=hut&&b.out[g]>=HUTCAP?'La capanna è piena: aspetta il granaiolo':(sp.why||'');
+    b.why=hut&&b.out[g]>=HUTCAP?'La capanna è piena: aspetta il granaiolo':((sp.whyNow&&withView(b,()=>sp.whyNow(b),'all'))||sp.why||''); // v172.5: motivo preciso se la bottega lo sa dire
     if(!hut&&g&&b.out[g]+S.stock[g]>=1&&startDeliver(v,b,g))return;
     helpMode(v);return;
   }

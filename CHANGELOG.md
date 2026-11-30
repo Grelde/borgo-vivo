@@ -1,5 +1,14 @@
 # Changelog
 
+## v172.5 – 2026-11-29
+Correzione: la falegnameria ferma non diceva il motivo vero (il pannello parlava sempre di legno, anche a chi aveva legno e addetti).
+- **Causa riprodotta:** le assi si conservano solo in un **Magazzino completato che le accetti** (il centro cittadino tiene solo legno, pietra, ferro e argilla). Senza, falegnameria e segheria non producono: con 2 addetti e 30 legni in scorta restavano a 0 assi e 0 cicli, ma il pannello diceva «Serve legno nel magazzino».
+- **Ora il pannello dice la causa:** nessun Magazzino completato; nessun Magazzino accetta le assi (regola «Assi» spenta o massimale 0); assi al massimo (24); Magazzini senza posto per le assi; legno finito; poco legno (meno di 10) e nessun cantiere che chiede assi.
+- Gli aiuti di falegnameria e segheria dicono già in costruzione che servono a un Magazzino che accetti le assi.
+- Non cambia: le regole di produzione (cicli, costi, scorte); cambia solo il messaggio (`plankWhy`, `WS.*.whyNow`).
+- Test: nuovo `tests/falegname.js` (senza Magazzino la bottega resta ferma e il pannello lo dice; con un Magazzino produce; ogni causa ha il suo motivo; il motivo è vuoto se e solo se la bottega può lavorare, per falegnameria e segheria).
+- Non verificato in un browser (aspetto del messaggio nella scheda della bottega).
+
 ## v172 – 2026-11-29
 Magazzino e Granaio ripensati: non più 45 righe di casella e numero.
 - Le merci sono **riquadri con disegno**, tre per riga, raggruppati in **8 categorie** (materiali da costruzione, metalli e armi, tessuti e corde, cibo, bevande, vasellame e prodotti, carta e arte sacra, trasporti e animali); ciò che non è in elenco finisce in «Altro».
