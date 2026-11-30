@@ -5,7 +5,7 @@ const i=src.indexOf('const YARD_SPOT='),j=src.indexOf('const EDICTS=[');
 if(i<0||j<0)throw new Error('blocco non trovato');
 const block=src.slice(i,j);
 let fails=0;const ok=(c,m)=>{console.log((c?'  ok ':'  ERRORE ')+m);if(!c)fails++;};
-class G{constructor(){this.children=[];this.position={set(){}};this.visible=true;this.parent=null;}add(c){this.children.push(c);c.parent=this;}remove(c){this.children=this.children.filter(x=>x!==c);}}
+class G{constructor(){this.children=[];this.position={set(){}};this.scale={setScalar(){}};this.visible=true;this.parent=null;}add(c){this.children.push(c);c.parent=this;}remove(c){this.children=this.children.filter(x=>x!==c);}}
 let meshes=0;const mk=()=>{meshes++;};
 const MAT=new Proxy({},{get:(t,k)=>({m:k})});
 const fakeSim={storeInfo:()=>({pol:fakeSim.pol})};

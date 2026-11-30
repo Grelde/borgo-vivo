@@ -439,7 +439,7 @@ body{--sb:env(safe-area-inset-bottom,0px);--sl:env(safe-area-inset-left,0px);--s
 <div id="app">
   <canvas id="cv" tabindex="0" aria-label="Mappa del borgo"></canvas>
   <div id="top">
-    <div class="panel brand">Borgo Vivo <small id="ver" title="Versione del gioco">v177.1</small></div>
+    <div class="panel brand">Borgo Vivo <small id="ver" title="Versione del gioco">v177.3</small></div>
             <div class="panel stats" id="statsBar">
       <div class="rg"><span class="rgh clk" role="button" tabindex="0" aria-expanded="false" title="Clicca per vedere anche il resto di questo gruppo">Risorse ▾</span><span class="chip" title="Legno nei magazzini">Legno <b id="rWood">0</b></span><span class="chip" title="Pietra nei magazzini">Pietra <b id="rStone">0</b></span><span class="rgx"><span class="chip" title="Ferro nei magazzini">Ferro <b id="rIron">0</b></span><span class="chip" title="Assi di legno prodotte dalla falegnameria: servono a molti cantieri">Assi <b id="rPlanks">0</b></span><span class="chip clk" id="chipRes" data-nopin="1" role="button" tabindex="0" title="La scheda con tutte le scorte: materiali, metalli, tessuti, cibo">Tutte le scorte ›</span><div class="rgd" data-d="res"></div></span></div>
       <div class="rg"><span class="rgh clk" role="button" tabindex="0" aria-expanded="false" title="Clicca per vedere anche il resto di questo gruppo">Dispensa ▾</span><span class="chip clk" id="chipFood" role="button" tabindex="0" title="Pane, pesce, carne e selvaggina nei Granai (il cibo nelle case non si conta) · clicca per vedere che cibi abbiamo">Cibo <b id="rFood">0</b></span><span class="rgx"><span class="chip" title="Grano nei granai · farina nei mulini">Grano·Farina <b id="rGrain">0</b></span><span class="chip" title="Legna da ardere nelle case · fabbisogno di tutte le case">Legna case <b id="rFire">0</b></span><div class="rgd" data-d="food"></div></span></div>
@@ -6668,8 +6668,15 @@ const BUILD={
       }
       cyl(g,.03,.03,2.0,5,MAT.timber,0,1.0,1.9);bx(g,.5,.3,.03,MAT.red,.28,1.8,1.9);
       return g;}
-    bx(g,3.4,1.7,2.9,MAT.logD,0,.85,0);for(const sx of[-1.6,0,1.6])bx(g,.12,1.7,3.0,MAT.timber,sx,.85,0);
-    gable(g,3.6,2.9,1.3,MAT.tile,1.7);bx(g,.9,1.1,.06,MAT.door,0,.55,1.46);bx(g,.8,.5,.6,MAT.thatch,1.1,.25,1.8);bx(g,.5,.5,.5,MAT.log,-1.2,.25,1.8);return g;},
+    // v177.3: capannone aperto sul davanti: pavimento, parete di fondo e pareti basse ai lati, tettoia sul retro; le merci stanno dentro (vedi animYard)
+    bx(g,3.5,.1,3.0,MAT.stoneD,0,.05,0);
+    bx(g,3.5,1.7,.12,MAT.logD,0,.95,-1.45);
+    for(const sx of[-1,1]){bx(g,.12,.9,3.0,MAT.logD,sx*1.68,.55,0);bx(g,.14,1.8,.14,MAT.timber,sx*1.68,.95,1.45);bx(g,.14,1.6,.14,MAT.timber,sx*1.68,.85,.1);}
+    bx(g,3.8,.12,1.6,MAT.tile,0,1.8,-.65).rotation.x=.16;
+    bx(g,3.6,.12,.14,MAT.timber,0,1.7,.1);
+    bx(g,3.6,.1,.1,MAT.timber,0,1.5,1.45);
+    cyl(g,.03,.03,1.0,5,MAT.timber,1.68,2.3,1.45);bx(g,.4,.26,.03,MAT.red,1.9,2.55,1.45);
+    return g;},
   chapel(b){const g=new THREE.Group();
     bx(g,2.2,1.7,2.8,MAT.stone,0,.85,.1);bx(g,2.4,.18,3.0,MAT.stoneD,0,.09,.1);
     gab(g,2.4,2.8,1.1,MAT.tile,1.7,0,.1);
@@ -6817,10 +6824,13 @@ const BUILD={
     for(let k=0;k<4;k++){cone(g,.28,.7,5,MAT.leaf2,1.0+k*.28,.35,.9+(k%2)*.3,0);bx(g,.07,.18,.07,MAT.timber,1.0+k*.28,.1,.9+(k%2)*.3);}
     bx(g,.7,.2,.5,MAT.soil,1.2,.1,1.2);cyl(g,.03,.03,1.1,4,MAT.timber,1.9,.55,.2);bx(g,.4,.08,.08,MAT.iron,1.95,1.05,.2);return g;},
   granary(b){const g=new THREE.Group();
-    for(const sx of[-.9,.9])for(const sz of[-.9,.9])cyl(g,.12,.14,.55,6,MAT.stoneD,sx,.28,sz);
-    bx(g,2.2,1.5,2.2,MAT.wattle,0,1.3,0);for(const y of[.9,1.4,1.9])bx(g,2.28,.07,2.28,MAT.timber,0,y,0);
-    cone(g,1.9,1.1,4,MAT.thatch,0,2.55,0,Math.PI/4);bx(g,.5,.7,.06,MAT.door,0,1.0,1.12);
-    for(let k=0;k<3;k++)sph(g,.2,MAT.grain,-1.5+k*.1,.2+k*.05,1.4,1,.7,1);return g;},
+    // v177.3: granaio su palafitte, aperto sul davanti: piattaforma con pareti basse di graticcio e tetto di paglia; i sacchi stanno sul tavolato (vedi animYard)
+    for(const sx of[-1.1,1.1])for(const sz of[-1.0,1.0])cyl(g,.12,.14,.55,6,MAT.stoneD,sx,.28,sz);
+    bx(g,2.7,.1,2.5,MAT.timber,0,.58,0);
+    bx(g,2.7,.75,.08,MAT.wattle,0,.98,-1.2);for(const sx of[-1,1])bx(g,.08,.75,2.5,MAT.wattle,sx*1.31,.98,0);
+    for(const sx of[-1.3,1.3])for(const sz of[-1.15,1.15])bx(g,.1,1.45,.1,MAT.timber,sx,1.3,sz);
+    gable(g,3.0,2.7,.9,MAT.thatch,2.0);
+    bx(g,.8,.06,.7,MAT.timber,0,.3,1.55).rotation.x=.45;return g;},
   mill(b){const g=new THREE.Group();
     cyl(g,.9,1.2,2.6,10,MAT.plaster,0,1.3,0);cone(g,1.15,1.1,10,MAT.thatch,0,3.1,0,0);
     bx(g,.5,.8,.06,MAT.door,0,.4,1.18);
@@ -8739,7 +8749,11 @@ function animFest(e){
 }
 
 // v156: grafica del contenuto di Magazzini e Granai: nel cortile compaiono cumuli, sacchi e casse delle merci davvero stoccate (più merce = cumulo più grande)
-const YARD_SPOT=[[-3.9,-1.6],[-3.9,1.6],[3.9,-1.6],[3.9,1.6],[-1.6,-3.9],[1.6,-3.9],[-1.6,3.9],[1.6,3.9]];
+// slot dentro all'edificio (x,z) e quota del pavimento: Magazzino 4x2 a terra, Granaio 2x3 sul tavolato
+const YARD_SPOT={
+  store:{y:.1,sc:.52,pts:[[-1.05,-.6],[-.35,-.6],[.35,-.6],[1.05,-.6],[-1.05,.6],[-.35,.6],[.35,.6],[1.05,.6]]},
+  granary:{y:.63,sc:.46,pts:[[-.6,-.75],[.6,-.75],[-.6,0],[.6,0],[-.6,.75],[.6,.75]]}
+};
 const YARD_KIND={wood:['log',MAT.log],stone:['block',MAT.stoneD],iron:['bar',MAT.iron],bars:['bar',MAT.iron],planks:['plank',MAT.timber],
   clay:['block',MAT.tile],bricks:['block',MAT.tile],lime:['sack',MAT.cream],salt:['sack',MAT.cream],grain:['sack',MAT.grain],flour:['sack',MAT.flour],
   bread:['crate',MAT.hay],fish:['crate',MAT.fishM],meat:['crate',MAT.meatM],cloth:['bolt',MAT.cloth],clothes:['bolt',MAT.cloth],rope:['log',MAT.hay],
@@ -8759,14 +8773,14 @@ function animYard(e,dt){
   if(Math.hypot(e.root.position.x-cam.x,e.root.position.z-cam.z)>60+cam.dist*1.5){if(e.yard)e.yard.g.visible=false;return;}
   if(!e.yard){const g=new THREE.Group();e.root.add(g);e.yard={g,t:0,sig:'',spots:[]};}
   const Y=e.yard;Y.g.visible=true;Y.t-=dt;if(Y.t>0)return;Y.t=.8;
-  const si=Sim.storeInfo(b),items=si.pol.filter(p=>p.held>0).sort((a,c)=>c.held-a.held).slice(0,YARD_SPOT.length);
+  const SP=YARD_SPOT[b.type],si=Sim.storeInfo(b),items=si.pol.filter(p=>p.held>0).sort((a,c)=>c.held-a.held).slice(0,SP.pts.length);
   const sig=items.map(p=>p.k+Math.min(6,Math.ceil(p.held/Math.max(1,p.max)*6))).join(',');
   if(sig===Y.sig)return;Y.sig=sig;
   while(Y.g.children.length)Y.g.remove(Y.g.children[0]);
-  items.forEach((p,si2)=>{const sp=YARD_SPOT[si2],[kind,mat]=YARD_KIND[p.k]||['crate',MAT.timber];
+  items.forEach((p,si2)=>{const sp=SP.pts[si2],[kind,mat]=YARD_KIND[p.k]||['crate',MAT.timber];
     const n=Math.max(1,Math.min(6,Math.ceil(p.held/Math.max(1,p.max)*6))),g=new THREE.Group();
     for(let i=0;i<n;i++)yardItem(g,kind,mat,i);
-    g.position.set(sp[0],0,sp[1]);Y.g.add(g);});
+    g.position.set(sp[0],SP.y,sp[1]);g.scale.setScalar(SP.sc);Y.g.add(g);});
 }
 const EDICTS=[
   {k:'noUpgrade',ic:'🏚️',t:'Vieta l\'avanzamento delle Case',d:'Le famiglie non potranno più migliorare la propria casa: i livelli restano come sono.',fx:'Utile per tenere basso il livello del borgo.'},
@@ -9385,7 +9399,7 @@ function openProjects(v){
   }
 }
 const prChip=(k,n,q)=>{const no=q.miss.includes(k)?' no':'';if(k==='favors')return `<span class="${no.trim()}"><i class="sw" style="background:#8a6ad0"></i>${n} ${n===1?'Favore':'Favori'}</span>`;return k==='coins'?`<span class="${no.trim()}"><i class="sw" style="background:#d6ad4e"></i>${n} denari</span>`:`<span class="${no.trim()}"><svg class="mi m-${k}" viewBox="0 0 32 32" aria-hidden="true">${ICG[k==='wood'?'log':k==='stone'?'rocks':'ingot']}</svg>${n} ${k==='wood'?'legno':k==='stone'?'pietra':'ferro'}</span>`;};
-// v178: schermata ridisegnata. A sinistra i rami (con quanti progetti hai e quanti puoi comprare), a destra l'elenco del ramo per titolo del Re,
+// v177.3: schermata ridisegnata. A sinistra i rami (con quanti progetti hai e quanti puoi comprare), a destra l'elenco del ramo per titolo del Re,
 // con una scheda per progetto: disegno, nome, a cosa serve, costo (in rosso ciò che manca) e il bottone Acquista. «Da comprare ora» raccoglie tutto.
 let prBr='now';
 const prBuyable=(q)=>!q.owned&&!q.locked&&!q.need.length;

@@ -1,5 +1,10 @@
 # Changelog
 
+## v177.3 – 2026-11-30
+Ritocco grafico: le merci stanno **dentro** Magazzino e Granaio, non più per terra fuori.
+- Il Magazzino è ora un capannone aperto sul davanti (pavimento, parete di fondo, pareti basse, tettoia sul retro) e il Granaio una piattaforma su palafitte con pareti basse e tetto di paglia: le merci compaiono nella zona interna (Magazzino 8 posti a terra, Granaio 6 sul tavolato), più grandi se più piene.
+- Il Centro Cittadino non cambia. Non verificato in un browser con grafica (niente WebGL qui): posizioni e proporzioni vanno guardate a occhio.
+
 ## v177 – 2026-11-30
 Regola nuova: il clero dorme nell'edificio sacro in cui serve.
 - **Chi:** i preti e i monaci (`v.cleric`) con un posto in una cappella, chiesa, pieve, abbazia o cattedrale (`sacredLodging`, vale per tutti gli edifici di `CLERIC_BLD`, anche per quelli futuri). Di notte vanno lì a dormire e non hanno una casa né una tenda: la tenda che occupavano viene smontata.
