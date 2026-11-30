@@ -2722,7 +2722,23 @@ function claimLane(b){
 // v55: tende. I cittadini senza casa si costruiscono da soli una tenda (2 per tenda) vicino al centro del villaggio: la tenda è un cantiere come gli altri (il materiale lo porta chi costruisce).
 // Appena tutti i suoi occupanti hanno una casa la tenda viene smontata e metà del materiale torna in magazzino.
 const TENT_CAP=2;
+// v177: chi è senza casa (e non è del clero né sta ancora arrivando a piedi) prende il posto libero nella casa migliore per lui (vicina al lavoro, con i familiari): non resta in tenda se una casa ha posto.
+function housePlace(){
+  for(const v of villagers){
+    if(v.home||v.cleric||v.newc||v.state==='away'||v.state==='war')continue;
+    let best=null,bs=-1e9;
+    for(const h of buildings.values()){
+      if(h.type!=='house'||h.state!=='done'||h.members.length>=capOf(h)||h.attr<=-4.5)continue;
+      let fam=0;for(const id of h.members){const o=vmap.get(id);if(o&&o.fam===v.fam)fam=3;}
+      const sc=fitScore(h,v)+fam;if(sc>bs){bs=sc;best=h;}
+    }
+    if(!best)continue;
+    v.home=best.id;best.members.push(v.id);v.tentId=0;v.duty=false;acc.attr=99;
+    logV(v,'Trova posto in una casa e lascia la tenda.');
+  }
+}
 function tentTick(){
+  housePlace();
   const tents=[...buildings.values()].filter(b=>b.type==='tent');
   for(const t of tents){
     t.members=(t.members||[]).filter(id=>{const v=vmap.get(id);return v&&!v.home&&v.tentId===t.id;});
@@ -4601,7 +4617,7 @@ function regnoNormalize(){
 }
 function finish(b){
   b.state='done';b.prog=1;acc.attr=99;stCache=null;
-  if(b.type==='house')for(const v of villagers)if(!v.home&&b.members.length<capOf(b)&&!v.job){v.home=b.id;b.members.push(v.id);}
+  if(b.type==='house')for(const v of villagers)if(!v.home&&!v.cleric&&!v.newc&&b.members.length<capOf(b)){v.home=b.id;b.members.push(v.id);v.tentId=0;} // v177: anche chi ha già un lavoro prende la casa (prima restava in tenda e se ne andava)
   if(b.type==='farm'){
     const cand=[];
     for(let y=b.y-6;y<b.y+b.h+6;y++)for(let x=b.x-6;x<b.x+b.w+6;x++){

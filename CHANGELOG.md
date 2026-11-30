@@ -1,5 +1,13 @@
 # Changelog
 
+## v176.1 – 2026-11-30
+Correzione: uno degli abitanti iniziali restava in tenda e dopo un po' se ne andava. Non era voluto.
+- **Causa:** quando una casa nuova veniva finita, prendeva solo i senza casa che non avevano un lavoro (`!v.job`). Il costruttore iniziale ha subito un lavoro (costruisce e porta materiali), quindi veniva escluso da ogni casa. Nessun'altra regola dava una casa a chi era già senza: restava nella tenda con felicità 20 (senza casa) e dopo 1,5 giorni di infelicità lasciava il paese. Le case libere nel frattempo si riempivano di nuovi arrivati.
+- **Correzione:** nuova `housePlace()` (chiamata da `tentTick`, ogni pochi secondi): ogni abitante senza casa (non del clero, non ancora arrivato a piedi) prende il posto libero nella casa migliore per lui (vicina al lavoro, con i familiari, `fitScore`), lascia la tenda, e la tenda vuota viene smontata. Anche `finish()` per le case nuove non esclude più chi ha un lavoro.
+- **Resta come prima:** il monaco della carovana non ha una casa e dorme in tenda finché non c'è una chiesa (il clero non si assegna alle case né se ne va).
+- Test: `tests/senza-casa.js` (SENZACASA_OK) su tre mappe; sulla versione precedente fallisce.
+- Nota: nelle simulazioni senza pozzi, orti e botteghe gli abitanti se ne vanno comunque per scontentezza (cibo, acqua): è la regola della v22, non il difetto corretto qui.
+
 ## v176 – 2026-11-30
 Cambio di regole: il livello dell'abitante non sale più solo lavorando in un posto migliore. La catena è: lavoro migliore → stipendio più alto → casa migliore → nuovi bisogni → se li soddisfa, sale.
 - **Lavoro migliore (aspirante):** chi lavora in un luogo di livello superiore al proprio (`WORKLV`) non cambia livello, ma diventa un aspirante (`isAspirant`) e guadagna di più: lo stipendio è almeno pari al livello del luogo di lavoro (1, 2, 3, 4 denari al giorno; `wageOf`). Nell'assegnazione dei lavori salire di un livello costa meno (700 per livello) che scendere (2200).
