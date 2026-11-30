@@ -120,7 +120,7 @@ body{margin:0;background:var(--ink);color:var(--parch);font:16px/1.35 var(--seri
 .edC span.fx{display:block;font-size:12px;margin-top:3px;color:#7a2a1c}
 .edC .seal{position:absolute;top:-8px;right:-6px;width:34px;height:34px;border-radius:50%;background:radial-gradient(#c0392b,#7b1f14);color:#f6d9a0;display:none;align-items:center;justify-content:center;font-size:16px;box-shadow:0 2px 4px rgba(0,0,0,.5)}
 .edC.on .seal{display:flex}
-.edC .btn{background:#5a3c1c;color:#fff0cc;border-color:#3a2410;min-width:84px}
+.edC .btn{background:#5a3c1c;color:#fff0cc;border-color:#3a2410;min-width:84px;max-width:128px;white-space:normal;line-height:1.25}
 .edC.on .btn{background:#8c2f23}
 .edC.lock{border-style:dashed;background:rgba(255,246,214,.3)}
 .edC.lock .ic,.edC.lock b,.edC.lock span.d{opacity:.6}
@@ -160,9 +160,20 @@ body{margin:0;background:var(--ink);color:var(--parch);font:16px/1.35 var(--seri
 .trLedger th:first-child,.trLedger td:first-child{text-align:left}
 .trRule{font-size:12px;line-height:1.4;margin:0 0 6px;opacity:.85}
 .trWarn{font-size:13px;margin:4px 0 6px;padding:6px 10px;border-radius:5px;background:rgba(140,47,35,.14);color:#7a2a1c}
-.trP{display:flex;flex-wrap:wrap;gap:2px 10px;font-size:12px;margin-top:3px}
-.trP em{font-style:normal;font-weight:bold;color:#5a3c1c}
-.trP span{white-space:nowrap}
+.trP{display:grid;grid-template-columns:64px 1fr;gap:6px;align-items:start;font-size:12px;margin-top:5px}
+.trP em{font-style:normal;font-weight:bold;color:#5a3c1c;padding-top:3px;line-height:1.15}
+.trP em:before{display:block;font-size:14px}
+.trP em.in{color:#2f5a2a}.trP em.in:before{content:'▼ '}
+.trP em.out{color:#8a5a12}.trP em.out:before{content:'▲ '}
+.trG{display:flex;flex-wrap:wrap;gap:4px}
+.trChip{display:inline-flex;align-items:center;gap:4px;padding:2px 3px 2px 3px;border:1px solid rgba(90,60,25,.5);border-radius:14px;background:#f6e7b9;white-space:nowrap}
+.trChip.sell{border-color:#4d7a3f;background:#e3edc9}
+.trChip.buy{border-color:#a87a1d;background:#f7e2a0}
+.trChip.rich{box-shadow:0 0 0 1px #c9922a inset;font-weight:bold}
+.trChip .tgi{width:22px;height:22px;border-radius:50%;background:radial-gradient(#fff6d6,#d9bf80);border:1px solid #6b4a2b;padding:2px;box-sizing:border-box}
+.trChip b{display:inline-block;min-width:18px;text-align:center;margin:0 2px 0 1px;padding:0 5px;border-radius:9px;background:#5a3c1c;color:#fff0cc;font:bold 11px/17px Georgia,serif}
+.trTier{font-size:13px;color:#b8861b;letter-spacing:1px;margin-left:4px;white-space:nowrap}
+.trTier i{font-style:normal;color:rgba(90,60,25,.3)}
 .trLog h4{margin:10px 0 4px;font-family:Georgia,serif;font-size:14px;color:#4a2f12}
 .trLog div{font-size:12px;line-height:1.35;border-bottom:1px dashed rgba(90,60,25,.3);padding:3px 0}
 /* messo del Re e progetti (v48) */

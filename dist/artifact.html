@@ -120,7 +120,7 @@ body{margin:0;background:var(--ink);color:var(--parch);font:16px/1.35 var(--seri
 .edC span.fx{display:block;font-size:12px;margin-top:3px;color:#7a2a1c}
 .edC .seal{position:absolute;top:-8px;right:-6px;width:34px;height:34px;border-radius:50%;background:radial-gradient(#c0392b,#7b1f14);color:#f6d9a0;display:none;align-items:center;justify-content:center;font-size:16px;box-shadow:0 2px 4px rgba(0,0,0,.5)}
 .edC.on .seal{display:flex}
-.edC .btn{background:#5a3c1c;color:#fff0cc;border-color:#3a2410;min-width:84px}
+.edC .btn{background:#5a3c1c;color:#fff0cc;border-color:#3a2410;min-width:84px;max-width:128px;white-space:normal;line-height:1.25}
 .edC.on .btn{background:#8c2f23}
 .edC.lock{border-style:dashed;background:rgba(255,246,214,.3)}
 .edC.lock .ic,.edC.lock b,.edC.lock span.d{opacity:.6}
@@ -160,9 +160,20 @@ body{margin:0;background:var(--ink);color:var(--parch);font:16px/1.35 var(--seri
 .trLedger th:first-child,.trLedger td:first-child{text-align:left}
 .trRule{font-size:12px;line-height:1.4;margin:0 0 6px;opacity:.85}
 .trWarn{font-size:13px;margin:4px 0 6px;padding:6px 10px;border-radius:5px;background:rgba(140,47,35,.14);color:#7a2a1c}
-.trP{display:flex;flex-wrap:wrap;gap:2px 10px;font-size:12px;margin-top:3px}
-.trP em{font-style:normal;font-weight:bold;color:#5a3c1c}
-.trP span{white-space:nowrap}
+.trP{display:grid;grid-template-columns:64px 1fr;gap:6px;align-items:start;font-size:12px;margin-top:5px}
+.trP em{font-style:normal;font-weight:bold;color:#5a3c1c;padding-top:3px;line-height:1.15}
+.trP em:before{display:block;font-size:14px}
+.trP em.in{color:#2f5a2a}.trP em.in:before{content:'▼ '}
+.trP em.out{color:#8a5a12}.trP em.out:before{content:'▲ '}
+.trG{display:flex;flex-wrap:wrap;gap:4px}
+.trChip{display:inline-flex;align-items:center;gap:4px;padding:2px 3px 2px 3px;border:1px solid rgba(90,60,25,.5);border-radius:14px;background:#f6e7b9;white-space:nowrap}
+.trChip.sell{border-color:#4d7a3f;background:#e3edc9}
+.trChip.buy{border-color:#a87a1d;background:#f7e2a0}
+.trChip.rich{box-shadow:0 0 0 1px #c9922a inset;font-weight:bold}
+.trChip .tgi{width:22px;height:22px;border-radius:50%;background:radial-gradient(#fff6d6,#d9bf80);border:1px solid #6b4a2b;padding:2px;box-sizing:border-box}
+.trChip b{display:inline-block;min-width:18px;text-align:center;margin:0 2px 0 1px;padding:0 5px;border-radius:9px;background:#5a3c1c;color:#fff0cc;font:bold 11px/17px Georgia,serif}
+.trTier{font-size:13px;color:#b8861b;letter-spacing:1px;margin-left:4px;white-space:nowrap}
+.trTier i{font-style:normal;color:rgba(90,60,25,.3)}
 .trLog h4{margin:10px 0 4px;font-family:Georgia,serif;font-size:14px;color:#4a2f12}
 .trLog div{font-size:12px;line-height:1.35;border-bottom:1px dashed rgba(90,60,25,.3);padding:3px 0}
 /* messo del Re e progetti (v48) */
@@ -440,7 +451,7 @@ body{--sb:env(safe-area-inset-bottom,0px);--sl:env(safe-area-inset-left,0px);--s
 <div id="app">
   <canvas id="cv" tabindex="0" aria-label="Mappa del borgo"></canvas>
   <div id="top">
-    <div class="panel brand">Borgo Vivo <small id="ver" title="Versione del gioco">v181</small></div>
+    <div class="panel brand">Borgo Vivo <small id="ver" title="Versione del gioco">v181.1</small></div>
             <div class="panel stats" id="statsBar">
       <div class="rg"><span class="rgh clk" role="button" tabindex="0" aria-expanded="false" title="Clicca per vedere anche il resto di questo gruppo">Risorse ▾</span><span class="chip" title="Legno nei magazzini">Legno <b id="rWood">0</b></span><span class="chip" title="Pietra nei magazzini">Pietra <b id="rStone">0</b></span><span class="rgx"><span class="chip" title="Ferro nei magazzini">Ferro <b id="rIron">0</b></span><span class="chip" title="Assi di legno prodotte dalla falegnameria: servono a molti cantieri">Assi <b id="rPlanks">0</b></span><span class="chip clk" id="chipRes" data-nopin="1" role="button" tabindex="0" title="La scheda con tutte le scorte: materiali, metalli, tessuti, cibo">Tutte le scorte ›</span><div class="rgd" data-d="res"></div></span></div>
       <div class="rg"><span class="rgh clk" role="button" tabindex="0" aria-expanded="false" title="Clicca per vedere anche il resto di questo gruppo">Dispensa ▾</span><span class="chip clk" id="chipFood" role="button" tabindex="0" title="Pane, pesce, carne e selvaggina nei Granai (il cibo nelle case non si conta) · clicca per vedere che cibi abbiamo">Cibo <b id="rFood">0</b></span><span class="rgx"><span class="chip" title="Grano nei granai · farina nei mulini">Grano·Farina <b id="rGrain">0</b></span><span class="chip" title="Legna da ardere nelle case · fabbisogno di tutte le case">Legna case <b id="rFire">0</b></span><div class="rgd" data-d="food"></div></span></div>
@@ -760,11 +771,14 @@ const EDICT0=()=>({noUpgrade:false,noImmig:false,birthBonus:false,schoolMandator
 const TAX_WEEK=7,TAX_POUCH=16,WAGE=1,SILVER_GOLD=10; // v64: 1 denaro = 1 moneta d'argento; 10 d'argento = 1 d'oro
 const COINS0=80,VISIT_CAP=6,CARAVAN_GAP=220,TRADE_STAY=8,MAXCARAV=3,BUY_SHARE=0.5; // a ogni visita il merciaio spende al massimo la metà dei denari in cassa (così si può risparmiare per le rotte)
 const TOWNS={
-  w:{id:'w',name:'Valmora',side:'ovest',desc:'Borgo di fondovalle: vende legno e pietra da costruzione, compra assi e vestiti.',mat:{wood:30,stone:15},sells:{wood:4,stone:5},buys:{planks:6,clothes:12}},
-  n:{id:'n',name:'Rocca Alta',side:'nord',desc:'Città di montagna con miniere di ferro e fucine.',mat:{wood:60,stone:40,planks:20},sells:{iron:6,tools:9,stone:3,weapons:16,salt:3},buys:{bread:4,meat:4,clothes:14,wood:3,cured:7,beer:5,wine:10,shoes:8,carts:13,spirits:22,alum:12,tiles:5,preserves:8,butter:8,aged:13}},
-  e:{id:'e',name:'Porto Fiorito',side:'est',desc:'Porto sul fiume: assi di legno, pesce e tessuti da lontano.',mat:{stone:80,planks:40,iron:20},sells:{planks:4,fish:2,cloth:5,salt:2},buys:{iron:9,tools:12,stone:4,rope:7,bars:15,cured:8,cheese:7,wine:11,leather:8,hides:3,barrels:7,carts:14,pots:6,spirits:24,alum:11,tiles:5,preserves:7,butter:7,aged:12}},
-  s:{id:'s',name:'Campomaggio',side:'sud',desc:'Piana fertile con una grande fiera: pane, carne e attrezzi.',cost:500,sells:{bread:2,meat:3,tools:9,weapons:18},buys:{cloth:7,clothes:14,iron:8,planks:6,fish:3,bars:14,beer:5,wine:12,cured:6,shoes:10,leather:7,carts:15,barrels:6,pots:5,spirits:20,alum:10,tiles:5,preserves:7,butter:7,aged:12}}
+  w:{id:'w',tier:1,name:'Valmora',side:'ovest',desc:'Borgo di fondovalle: vende legno e pietra da costruzione, compra assi e vestiti.',mat:{wood:30,stone:15},sells:{wood:4,stone:5},buys:{planks:6,clothes:12}},
+  n:{id:'n',tier:2,name:'Rocca Alta',side:'nord',desc:'Città di montagna con miniere di ferro e fucine: compra cibo, abiti e beni di bottega.',mat:{wood:60,stone:40,planks:20},sells:{iron:6,tools:9,stone:3,weapons:16,salt:3},buys:{bread:4,meat:4,clothes:14,wood:3,cured:7,beer:5,shoes:8,tiles:5}},
+  e:{id:'e',tier:3,name:'Porto Fiorito',side:'est',desc:'Porto sul fiume: assi di legno, pesce e tessuti da lontano. Compra ferro, attrezzi, vino e merci di pregio.',mat:{stone:80,planks:40,iron:20},sells:{planks:4,fish:2,cloth:5,salt:2},buys:{iron:9,tools:12,stone:4,rope:7,bars:15,cured:8,cheese:7,wine:11,leather:8,hides:3,barrels:7,carts:14,pots:6,alum:11,tiles:5,preserves:7,butter:7}},
+  s:{id:'s',tier:4,name:'Campomaggio',side:'sud',desc:'Piana fertile con una grande fiera: pane, carne, ferro e armi. Compra di tutto e paga meglio di chiunque.',cost:500,sells:{bread:2,meat:3,iron:7,tools:9,weapons:18},buys:{cloth:7,clothes:14,planks:6,fish:3,bars:14,beer:5,wine:12,cured:8,shoes:10,leather:7,carts:15,barrels:7,pots:5,spirits:20,alum:10,tiles:5,preserves:7,butter:7,aged:12}}
 };
+// v179.2: progressione dei paesi: più il livello è alto, più le merci comprate sono pregiate e più il paese paga (+10% a Porto Fiorito, +25% a Campomaggio)
+const TIER_PAY={1:1,2:1,3:1.1,4:1.25};
+for(const T of Object.values(TOWNS))for(const k of Object.keys(T.buys))T.buys[k]=Math.round(T.buys[k]*TIER_PAY[T.tier]);
 const ROUTE_IDS=['w','n','e','s'];
 const TGN={wood:'legno',stone:'pietra',planks:'assi',iron:'ferro',tools:'attrezzi',bread:'pane',fish:'pesce',meat:'carne',cloth:'tessuto',clothes:'abiti',rope:'corde',bars:'barre di ferro',weapons:'armi',hides:'pelli',leather:'cuoio',shoes:'scarpe',salt:'sale',cured:'conserve',cheese:'formaggio',beer:'birra',wine:'vino',preserves:'conserve di frutta',butter:'burro',aged:'formaggio stagionato',spirits:'acquavite',alum:'allume',bells:'campane',hshoes:'ferri da cavallo',altars:'altari e lapidi',stakes:'pali',beams:'travi maestre',mortar:'malta',slabs:'lastre',pipes:'condotte',ice:'ghiaccio',nets:'reti da pesca',sweets:'dolci',carvings:'sculture in pietra',stained:'vetrate istoriate',tapestries:'arazzi',nails:'chiodi',baskets:'ceste',saddles:'selle',furs:'pellicce',codices:'codici miniati',clock:'orologio',tiles:'tegole',barrels:'botti',carts:'carri',pots:'stoviglie'};
 // si vende solo sopra T_KEEP (più il fabbisogno delle case per cibo, attrezzi e abiti) e si compra solo sotto T_TARGET: così non si compra e vende lo stesso bene
@@ -8892,7 +8906,9 @@ addEventListener('keydown',ev=>{if(ev.key==='Escape'&&!$('edicts').hidden)openEd
 let tradeCache='';
 const TDIR={w:'⬅',n:'⬆',e:'➡',s:'⬇'};
 const tgood=(k,q,p)=>`${Sim.TGN[k]}${q?' ×'+q:''}${p?' ('+p+')':''}`;
-const tprices=o=>Object.keys(o).map(k=>`<span>${Sim.TGN[k]} ${o[k]}</span>`).join('');
+// v179.2: ogni merce è un gettone con icona, nome e prezzo; in ordine di valore, quelle più pregiate per prime
+const tprices=(o,cls)=>Object.keys(o).sort((a,b)=>o[b]-o[a]).map(k=>`<span class="trChip ${cls}${o[k]>=12?' rich':''}" title="${Sim.TGN[k]}: ${o[k]} denari al pezzo"><svg class="tgi" viewBox="0 0 32 32" aria-hidden="true">${ICG[GOODIC[k]]||ICG.chest}</svg>${Sim.TGN[k]}<b>${o[k]}</b></span>`).join('');
+const tierStars=n=>'<span class="trTier" title="Livello del paese: più è alto, più compra merci pregiate e meglio paga">'+'★'.repeat(n)+'<i>'+'★'.repeat(4-n)+'</i></span>';
 const daysTxt=sec=>{const d=sec/Sim.DAY;return d<0.5?'poche ore':d<1.5?'circa 1 giorno':'circa '+Math.round(d)+' giorni';};
 function tradeRule(){
   const K=Sim.T_KEEP,T=Sim.T_TARGET;
@@ -8918,7 +8934,7 @@ function renderTrade(force){
       state=`<span class="fx">Rotta aperta · ${r.visits} visite · incassati ${r.earned} · spesi ${r.spent} · `+(!st.ok?'carovane ferme':coming?'una carovana è in arrivo':r.blocked?'la carovana non trova la strada fino alla Merceria: libera un passaggio dal bordo della mappa':'prossima carovana tra '+daysTxt(r.next))+`</span>`;
     }else state=`<span class="fx">${hasHub?`Rotta chiusa: per aprirla servono ${Sim.routeCostTxt(T)}.`:'Rotta chiusa: serve prima un Magazzino.'}</span>`;
     const btn=r.open?'':`<button class="btn" type="button" data-route="${id}" title="Costo: ${Sim.routeCostTxt(T)}">Apri · ${T.mat?Sim.routeCostTxt(T):Sim.money(T.cost)}</button>`;
-    return `<div class="edC${r.open?' on':''}"><div class="ic">${TDIR[id]}</div><div><b>${T.name} <small>· a ${T.side}</small></b><span class="d">${T.desc}</span><div class="trP"><em>Vende a te:</em>${tprices(T.sells)}</div><div class="trP"><em>Compra da te:</em>${tprices(T.buys)}</div>${state}</div>${btn}<div class="seal">✠</div></div>`;
+    return `<div class="edC${r.open?' on':''}"><div class="ic">${TDIR[id]}</div><div><b>${T.name} <small>· a ${T.side}</small> ${tierStars(T.tier)}</b><span class="d">${T.desc}</span><div class="trP"><em class="in">Ti vende</em><div class="trG">${tprices(T.sells,'sell')}</div></div><div class="trP"><em class="out">Ti compra</em><div class="trG">${tprices(T.buys,'buy')}</div></div>${state}</div>${btn}<div class="seal">✠</div></div>`;
   }).join('');
   const lg=(S.tlog||[]).slice(0,8);
   h+=`<div class="trLog"><h4>Ultime carovane · incassati ${S.trade.sold} · spesi ${S.trade.bought}</h4>`+(lg.length?lg.map(e=>{const T=Sim.TOWNS[e.route];

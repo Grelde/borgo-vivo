@@ -2887,7 +2887,9 @@ addEventListener('keydown',ev=>{if(ev.key==='Escape'&&!$('edicts').hidden)openEd
 let tradeCache='';
 const TDIR={w:'⬅',n:'⬆',e:'➡',s:'⬇'};
 const tgood=(k,q,p)=>`${Sim.TGN[k]}${q?' ×'+q:''}${p?' ('+p+')':''}`;
-const tprices=o=>Object.keys(o).map(k=>`<span>${Sim.TGN[k]} ${o[k]}</span>`).join('');
+// v179.2: ogni merce è un gettone con icona, nome e prezzo; in ordine di valore, quelle più pregiate per prime
+const tprices=(o,cls)=>Object.keys(o).sort((a,b)=>o[b]-o[a]).map(k=>`<span class="trChip ${cls}${o[k]>=12?' rich':''}" title="${Sim.TGN[k]}: ${o[k]} denari al pezzo"><svg class="tgi" viewBox="0 0 32 32" aria-hidden="true">${ICG[GOODIC[k]]||ICG.chest}</svg>${Sim.TGN[k]}<b>${o[k]}</b></span>`).join('');
+const tierStars=n=>'<span class="trTier" title="Livello del paese: più è alto, più compra merci pregiate e meglio paga">'+'★'.repeat(n)+'<i>'+'★'.repeat(4-n)+'</i></span>';
 const daysTxt=sec=>{const d=sec/Sim.DAY;return d<0.5?'poche ore':d<1.5?'circa 1 giorno':'circa '+Math.round(d)+' giorni';};
 function tradeRule(){
   const K=Sim.T_KEEP,T=Sim.T_TARGET;
@@ -2913,7 +2915,7 @@ function renderTrade(force){
       state=`<span class="fx">Rotta aperta · ${r.visits} visite · incassati ${r.earned} · spesi ${r.spent} · `+(!st.ok?'carovane ferme':coming?'una carovana è in arrivo':r.blocked?'la carovana non trova la strada fino alla Merceria: libera un passaggio dal bordo della mappa':'prossima carovana tra '+daysTxt(r.next))+`</span>`;
     }else state=`<span class="fx">${hasHub?`Rotta chiusa: per aprirla servono ${Sim.routeCostTxt(T)}.`:'Rotta chiusa: serve prima un Magazzino.'}</span>`;
     const btn=r.open?'':`<button class="btn" type="button" data-route="${id}" title="Costo: ${Sim.routeCostTxt(T)}">Apri · ${T.mat?Sim.routeCostTxt(T):Sim.money(T.cost)}</button>`;
-    return `<div class="edC${r.open?' on':''}"><div class="ic">${TDIR[id]}</div><div><b>${T.name} <small>· a ${T.side}</small></b><span class="d">${T.desc}</span><div class="trP"><em>Vende a te:</em>${tprices(T.sells)}</div><div class="trP"><em>Compra da te:</em>${tprices(T.buys)}</div>${state}</div>${btn}<div class="seal">✠</div></div>`;
+    return `<div class="edC${r.open?' on':''}"><div class="ic">${TDIR[id]}</div><div><b>${T.name} <small>· a ${T.side}</small> ${tierStars(T.tier)}</b><span class="d">${T.desc}</span><div class="trP"><em class="in">Ti vende</em><div class="trG">${tprices(T.sells,'sell')}</div></div><div class="trP"><em class="out">Ti compra</em><div class="trG">${tprices(T.buys,'buy')}</div></div>${state}</div>${btn}<div class="seal">✠</div></div>`;
   }).join('');
   const lg=(S.tlog||[]).slice(0,8);
   h+=`<div class="trLog"><h4>Ultime carovane · incassati ${S.trade.sold} · spesi ${S.trade.bought}</h4>`+(lg.length?lg.map(e=>{const T=Sim.TOWNS[e.route];

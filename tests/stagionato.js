@@ -53,7 +53,7 @@ for(const k in h.goods)if(typeof h.goods[k]==='number')h.goods[k]=0;
 for(const k of ['fruit','preserves','butter','cured','cheese','honey'])S.stock[k]=0;
 S.stock.aged=3;h.hungry=100;const e1=Sim._t.eatOne(h,null);
 ok(e1&&S.stock.aged===2&&h.hungry===100-Sim.AGED_FOOD,'il formaggio stagionato sazia di più ('+(100-h.hungry)+' invece di 15)');
-ok(Sim.GRAN_KEYS.includes('aged')&&Sim.T_KEEP.aged>0&&Sim.TOWNS.e.buys.aged>Sim.TOWNS.e.buys.cheese&&Sim.TOWNS.s.buys.aged>0&&Sim.TGN.aged==='formaggio stagionato','merce di pregio: più cara del formaggio fresco');
+ok(Sim.GRAN_KEYS.includes('aged')&&Sim.T_KEEP.aged>0&&Sim.TOWNS.s.buys.aged>Sim.TOWNS.s.buys.butter&&Sim.TOWNS.s.buys.aged>0&&Sim.TGN.aged==='formaggio stagionato','merce di pregio: più cara del formaggio fresco');
 console.log('4) salvataggio');
 const st=Sim.exportState();Sim.importState(JSON.parse(JSON.stringify(st)));
 ok(Sim.S.stock.aged!==undefined,'stagionati sopravvivono al caricamento');

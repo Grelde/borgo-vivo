@@ -52,7 +52,7 @@ const h=[...Sim.buildings().values()].find(b=>b.type==='house'&&b.state==='done'
 for(const k in h.goods)if(typeof h.goods[k]==='number')h.goods[k]=0;
 S.stock.fruit=0;S.stock.preserves=5;S.stock.cured=5;const e1=Sim._t.eatOne(h,null);
 ok(e1&&S.stock.preserves===4&&S.stock.cured===5,'senza frutta fresca si mangiano le conserve di frutta prima delle altre');
-ok(Sim.GRAN_KEYS.includes('preserves')&&Sim.T_KEEP.preserves>0&&Sim.TOWNS.n.buys.preserves>0&&Sim.TGN.preserves==='conserve di frutta','merce commerciabile e chiave del Granaio');
+ok(Sim.GRAN_KEYS.includes('preserves')&&Sim.T_KEEP.preserves>0&&Sim.TOWNS.e.buys.preserves>0&&Sim.TGN.preserves==='conserve di frutta','merce commerciabile e chiave del Granaio');
 console.log('4) salvataggio');
 const st=Sim.exportState();Sim.importState(JSON.parse(JSON.stringify(st)));
 ok(Sim.S.stock.preserves!==undefined,'conserve sopravvivono al caricamento');

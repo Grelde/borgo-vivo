@@ -40,8 +40,8 @@ W.distillery.run(di);ok(S.stock.wine===6&&S.stock.spirits===2&&S.stock.charcoal=
 S.stock.wine=8;ok(!W.distillery.can(di),'la riserva di vino non si tocca');
 S.stock.wine=9;S.stock.charcoal=0;S.stock.wood=10;ok(!W.distillery.can(di),'senza combustibile non distilla');
 console.log('3) commercio');
-ok(Sim.STORE_KEYS.includes('spirits')&&Sim.T_KEEP.spirits>0&&Sim.TOWNS.n.buys.spirits>0&&Sim.TOWNS.e.buys.spirits>0&&Sim.TGN.spirits==='acquavite','merce commerciabile: nome, scorta da tenere, città che comprano');
-ok(Sim.TOWNS.n.buys.spirits>Sim.TOWNS.n.buys.wine,'l\'acquavite si vende più cara del vino');
+ok(Sim.STORE_KEYS.includes('spirits')&&Sim.T_KEEP.spirits>0&&Sim.TOWNS.s.buys.spirits>0&&Sim.TGN.spirits==='acquavite','merce commerciabile: nome, scorta da tenere, città che comprano');
+ok(Sim.TOWNS.s.buys.spirits>Sim.TOWNS.s.buys.wine,'l\'acquavite si vende più cara del vino');
 console.log('4) cura');
 S.stock.spirits=5;S.spirAcc=0;const vs=Sim.villagers().slice(0,6);let tested=0,okFast=0;
 for(const v of vs){v.hp=10;S.stock.spirits=5;const before=v.hp;Sim._t.healTick();if(v.hp>before+0.2){tested++;if(Math.abs((v.hp-before)-0.35*Sim.SPIRIT_HEAL)<1e-6)okFast++;}}

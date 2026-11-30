@@ -1,5 +1,13 @@
 # Changelog
 
+## v181.1 – 2026-11-30
+Ritocco del commercio: **le merci dei paesi si leggono meglio e i paesi crescono di livello in modo costante.**
+- **Scheda delle rotte:** ogni merce è un gettone con **icona, nome e prezzo**, in ordine di valore (le più pregiate in grassetto e con bordo dorato). «**Ti vende**» (verde) e «**Ti compra**» (oro) sono separati e ogni paese ha il suo **livello ★☆☆☆ … ★★★★**.
+- **Livelli:** Valmora ★ (vende legno e pietra, compra assi e abiti: 2 merci), Rocca Alta ★★ (compra cibo, abiti, scarpe, birra, conserve, tegole: 8 merci; vende ferro, attrezzi, armi), Porto Fiorito ★★★ (compra ferro, attrezzi, barre, vino, carri, allume, burro...: 17 merci), Campomaggio ★★★★ (compra tutto, anche **acquavite** e **formaggio stagionato**, che nessun altro compra; vende anche il ferro).
+- **Prezzi:** la tariffa sale col livello: +10% a Porto Fiorito, +25% a Campomaggio (`TIER_PAY`). Rocca Alta non compra più acquavite, allume, conserve di frutta, burro, formaggio stagionato, carri e vino: ora li comprano solo i paesi di livello più alto.
+- Test: `tests/commercio.js` verifica livelli 1-4 in ordine di rotta, più merci e prezzi più alti a ogni livello, acquavite e stagionato solo a Campomaggio; `allume`, `burro`, `conserve`, `distilleria`, `stagionato` guardano i nuovi compratori.
+- `VERSION` era vuoto nel commit v180: ora è valorizzato. Non verificato nel gioco vero in un browser (solo la scheda con DOM finto e uno screenshot dell'HTML della scheda).
+
 ## v181 – 2026-11-30
 Le botteghe hanno un **deposito proprio**: producono fino al loro livello e gli addetti del Magazzino/Granaio ritirano i prodotti.
 - **Deposito interno (`b.out`):** ogni bottega che produce merci di magazzino (assi, barre, mattoni, calce, vetro, ecc.: `OUTK`, ricavato dal `run` di ogni bottega, anche per quelle future) le mette nel proprio deposito (max `OUTCAP`=30), non più direttamente nel Magazzino della città. Prima il riquadro mostrava le scorte della città (es. assi 24/24): ora mostra i valori della bottega.

@@ -31,6 +31,12 @@ ok(!Sim.BT.emporium,'nessun edificio nuovo: il commercio passa dalla Merceria');
 // v127: le rotte si aprono con materiali e le carovane arrivano anche al Magazzino
 ok(Sim.TOWNS.w.mat&&Sim.TOWNS.n.mat&&Sim.TOWNS.e.mat&&!Sim.TOWNS.s.mat&&Sim.TOWNS.s.cost>0,'tre rotte con materiali, solo Campomaggio con le monete');
 ok(Object.keys(Sim.TOWNS.w.sells).every(k=>['wood','stone'].includes(k))&&Object.keys(Sim.TOWNS.w.buys).every(k=>['planks','clothes'].includes(k)),'Valmora vende materiali da costruzione e compra assi e vestiti');
+{const o=Sim.ROUTE_IDS.map(i=>Sim.TOWNS[i]),n=t=>Object.keys(t.buys).length,mx=t=>Math.max(...Object.values(t.buys));
+ok(o.every((t,i)=>t.tier===i+1),'i quattro paesi hanno livello 1, 2, 3, 4 in ordine di rotta');
+ok(o.every((t,i)=>i===0||(n(t)>=n(o[i-1])&&mx(t)>=mx(o[i-1]))),'più il livello è alto, più merci compra e più paga: '+o.map(t=>n(t)+' merci, max '+mx(t)).join(' | '));
+const T1=Sim.TOWNS.n.buys,T3=Sim.TOWNS.e.buys,T4=Sim.TOWNS.s.buys;
+ok(['spirits','aged'].every(k=>!(k in T1)&&!(k in T3)&&k in T4),'acquavite e formaggio stagionato li compra solo il paese di livello 4');
+ok(['wine','carts','barrels','cured'].filter(k=>k in T3&&k in T4).every(k=>T4[k]>=T3[k]),'a parità di merce, il paese di livello più alto paga di più');}
 for(const t of Object.values(Sim.TOWNS))ok(!Object.keys(t.sells).some(k=>k in t.buys),'nessuna città vende e compra lo stesso bene: '+t.name);
 {const sv={...S.stock};S.stock.wood=0;const u0=Sim.unlockRoute('w');ok(!u0.ok&&/servono/.test(u0.msg),'sblocco rifiutato senza materiali: '+u0.msg);S.stock=sv;}
 {const st=S.story,rk=S.rank;S.story=true;S.rank=0;const u=Sim.unlockRoute('w');ok(!u.ok&&/Casale/.test(u.msg),'prima del titolo di Casale le rotte non si aprono: '+u.msg);S.rank=1;S.stock.wood=Math.max(S.stock.wood,100);S.stock.stone=Math.max(S.stock.stone,60);const u2=Sim.unlockRoute('w');ok(u2.ok,'dal titolo di Casale la prima rotta si apre');S.routes[0].open=false;S.story=st;S.rank=rk;}

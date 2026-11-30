@@ -46,7 +46,7 @@ ok(!!W.dyehouse.can(dye),'la tintoria può lavorare');
 W.dyehouse.run(dye);ok(dye.out.dyed===2&&S.stock.alum===0&&wv.out.cloth===4,'con allume: 1 pezza + 1 tintoria + 1 allume -> 2 pezze tinte');
 W.dyehouse.run(dye);ok(dye.out.dyed===3&&wv.out.cloth===3,'senza allume resta 1 pezza tinta per ciclo (la tintoria non si blocca)');
 console.log('4) commercio');
-ok(Sim.STORE_KEYS.includes('alum')&&Sim.T_KEEP.alum>0&&Sim.TOWNS.n.buys.alum>0&&Sim.TOWNS.e.buys.alum>0&&Sim.TGN.alum==='allume','merce commerciabile: nome, scorta da tenere, città che comprano');
+ok(Sim.STORE_KEYS.includes('alum')&&Sim.T_KEEP.alum>0&&Sim.TOWNS.e.buys.alum>0&&Sim.TOWNS.s.buys.alum>0&&Sim.TGN.alum==='allume','merce commerciabile: nome, scorta da tenere, città che comprano');
 console.log('5) salvataggio');
 const st=Sim.exportState();Sim.importState(JSON.parse(JSON.stringify(st)));
 ok(Sim.S.stock.alum!==undefined,'allume sopravvive al caricamento');
