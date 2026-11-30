@@ -1,5 +1,6 @@
 // v172.6: il menu di costruzione e il Libro del Borgo mostrano il costo VERO (Sim.costOf), non quello base.
-// Senza un Magazzino le assi si pagano in legno: il primo Magazzino costa 20 legni e 4 pietre, non «assi 4» (che faceva credere in un ciclo: assi per il Magazzino, ma le assi vogliono un Magazzino).
+// v173: il Magazzino costa sempre 20 legni e 4 pietre, mai assi (le assi si conservano solo nei Magazzini: non possono servire a costruirne uno), con o senza falegnameria.
+// Gli edifici che chiedono assi (la scuola) restano in legno finché non ci sono un Magazzino e la falegnameria, poi passano alle assi: il menu li segue.
 const mk=()=>new Proxy(function(){},{get:(t,k)=>{if(k===Symbol.toPrimitive)return()=>0;if(k==='length')return 0;if(k==='then')return undefined;return mk();},apply:()=>mk(),construct:()=>mk(),set:()=>true});
 global.THREE=new Proxy({},{get:(t,k)=>mk()});
 const els={};
@@ -52,14 +53,24 @@ ok(bad.length===0,'costOf finito e non negativo per tutti gli edifici '+(bad.len
 let shown=0,nan=0;for(const k in G.costEls){if(!G.costEls[k])continue;shown++;if(/NaN|undefined/.test(G.costEls[k].innerHTML))nan++;}
 ok(shown>50&&nan===0,'il menu aggiorna '+shown+' voci senza NaN');
 
-console.log('3) col Magazzino e la falegnameria il costo torna a chiedere assi (e il menu lo segue)');
+console.log('3) il Magazzino resta uguale anche con Magazzino e falegnameria; la scuola passa da legno ad assi');
+// prima di costruire: la scuola si paga tutta in legno (niente assi senza Magazzino)
+const sc0=Sim.costOf('school');ok(sc0.planks===0&&sc0.wood===22,'senza Magazzino la scuola costa 22 legni, 8 pietre... e 0 assi: '+JSON.stringify(sc0));
+G.updCosts();const s0=strip(G.costEls.school.innerHTML);ok(/w:\s*22/.test(s0)&&!/p:/.test(s0),'il menu della scuola: «'+s0+'»');
 const st=put1('store',96,98),ca=put1('carpenter',108,112);
 ok(!!st&&!!ca,'piazzati Magazzino e falegnameria');W.finish(st);W.finish(ca);
 const c2=Sim.costOf('store');
-ok(c2.planks===4&&c2.wood===12,'ora il Magazzino costa assi: '+JSON.stringify(c2));
+ok(c2.planks===0&&c2.wood===20&&c2.stone===4,'il Magazzino costa ancora 20 legni e 4 pietre, senza assi: '+JSON.stringify(c2));
+const st2=put1('store',96,125);ok(!!st2,'si può piazzare un secondo Magazzino');
+ok(st2&&st2.cost&&st2.cost.planks===0&&st2.cost.wood===20,'il secondo Magazzino ha lo stesso costo del primo: '+JSON.stringify(st2&&st2.cost));
 G.updCosts();
 const t2=strip(G.costEls.store.innerHTML);
-ok(/p:\s*4/.test(t2)&&/w:\s*12/.test(t2),'il menu si aggiorna da solo: «'+t2+'»');
-const b2=G.libroBody(G.libroEntries().find(e=>e.id==='store')).replace(/<[^>]+>/g,' ');
-ok(/legno 12, pietra 4, assi 4/.test(b2),'anche il Libro: '+(b2.match(/Costo di costruzione:[^.]*\./)||[''])[0]);
+ok(/w:\s*20/.test(t2)&&/s:\s*4/.test(t2)&&!/p:/.test(t2),'il menu del Magazzino non cambia: «'+t2+'»');
+const sc1=Sim.costOf('school');ok(sc1.planks===4&&sc1.wood===14,'ora la scuola chiede assi: '+JSON.stringify(sc1));
+const s1=strip(G.costEls.school.innerHTML);ok(/p:\s*4/.test(s1)&&/w:\s*14/.test(s1),'il menu della scuola si aggiorna da solo: «'+s1+'»');
+const b2=G.libroBody(G.libroEntries().find(e=>e.id==='school')).replace(/<[^>]+>/g,' ');
+ok(/legno 14, pietra 8, assi 4/.test(b2),'anche il Libro: '+(b2.match(/Costo di costruzione:[^.]*\./)||[''])[0]);
+const hint=G.TOOLS.find(t=>t.id==='store').hint;
+ok(/6 addetti/.test(hint)&&/1000/.test(hint)&&!/scorte fino a 80/.test(hint),'l\'aiuto del Magazzino dice il vero: '+hint.slice(0,60)+'…');
+ok(!/locanda, magazzino/.test(G.TOOLS.find(t=>t.id==='carpenter').hint),'l\'aiuto della falegnameria non elenca il Magazzino tra chi chiede assi');
 console.log(fails?'COSTI_MENU_FALLITO '+fails:'COSTI_MENU_OK '+n+' controlli');process.exit(fails?1:0);

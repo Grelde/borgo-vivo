@@ -22,7 +22,7 @@ const BT={
   quarry:{name:'Cava di pietra',w:6,h:6,cost:{wood:8,stone:0},time:10,slots:3,want:2,need:'rock'},
   mine:{name:'Miniera di ferro',w:6,h:6,cost:{wood:10,stone:6},time:12,slots:3,want:2,need:'ore'},
   forester:{name:'Guardaboschi',w:6,h:6,cost:{wood:6,stone:0},time:7,slots:2,want:1},
-  store:{name:'Magazzino',w:6,h:6,cost:{wood:12,stone:4,planks:4},time:12,slots:6,want:6},
+  store:{name:'Magazzino',w:6,h:6,cost:{wood:20,stone:4},time:12,slots:6,want:6}, // v173: sempre 20 legni e 4 pietre, mai assi: le assi si conservano solo nei Magazzini, quindi il primo non può chiederle (e tutti costano uguale)
   granary:{name:'Granaio',w:6,h:6,cost:{wood:10,stone:2},time:9,slots:4,want:2},
   mill:{name:'Mulino',w:6,h:6,cost:{wood:10,stone:5,planks:4,lime:3},time:12,slots:2,want:1},
   inn:{name:'Locanda',w:9,h:6,cost:{wood:14,stone:8,planks:6},time:14,slots:2,want:1},

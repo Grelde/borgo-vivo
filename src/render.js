@@ -2150,7 +2150,7 @@ const TOOLS=[
   {id:'quarry',label:'Cava',key:'8',hint:'Vicino alle rocce. Molto rumorosa: tienila lontana dalle case. I massi più grossi (e le zone gialle della mappa del suolo, tasto L) sono giacimenti ricchi: durano di più.'},
   {id:'forester',label:'Guardaboschi',key:'g',hint:'Pianta alberi nelle zone forestali. Servono circa 2 minuti perché crescano.'},
   {id:'mine',label:'Miniera',key:'m',hint:'Vicino ai filoni di ferro (rocce scure). Molto rumorosa. Il ferro va al magazzino. Le zone rosse della mappa del suolo (tasto L) sono filoni ricchi.'},
-  {id:'carpenter',label:'Falegnameria',key:'n',hint:'Gli addetti trasformano il legno del magazzino in assi (2 assi per legno). Scuola, ospizio, chiesa, mulino, locanda, magazzino, fabbro, forno, telaio, sartoria, taverna e sala delle feste richiedono assi; senza falegnameria si pagano in legno (2 legni per asse). Le assi si conservano solo in un Magazzino che le accetti: senza, la falegnameria resta ferma. Un po\' rumorosa.'},
+  {id:'carpenter',label:'Falegnameria',key:'n',hint:'Gli addetti trasformano il legno del magazzino in assi (2 assi per legno). Scuola, ospizio, chiesa, mulino, locanda, fabbro, forno, telaio, sartoria, taverna e sala delle feste richiedono assi; senza falegnameria si pagano in legno (2 legni per asse). Le assi si conservano solo in un Magazzino che le accetti: senza, la falegnameria resta ferma. Un po\' rumorosa.'},
   {id:'mason',label:'Bottega del muratore',key:'y',hint:'I muratori portano i materiali ai cantieri e costruiscono il 60% più in fretta degli altri operai.'},
   {id:'smithy',label:'Fucina del fabbro',key:'',hint:'Trasforma il ferro del magazzino in attrezzi (3 per ferro ogni 10 s) e li porta alle case: con gli attrezzi il giardino rende il 10% in più. Molto più produttiva della bottega di un giardino. Rumorosa.'},
   {id:'bakery',label:'Forno del panettiere',key:'',hint:'Trasforma la farina del mulino in pane (3 pagnotte per farina ogni 8 s) e lo porta alle famiglie.'},
@@ -2239,7 +2239,7 @@ const TOOLS=[
   {id:'washhouse',label:'Lavatoio',key:'',hint:'Vasca comune dove si lava e si chiacchiera: chi abita entro 30 celle ha +2 di felicità. Va vicino a un pozzo. Non servono addetti.'},
   {id:'games',label:'Campo dei giochi',key:'',hint:'Palo della cuccagna, tiro alla fune e giochi di paese: chi abita entro 42 celle ha +3 di felicità. Non servono addetti.'},
   {id:'carousel',label:'Giostra',key:'',hint:'Cavalli di legno e musicanti: l\'attrazione più amata. Chi abita entro 54 celle ha +5 di felicità. Non servono addetti.'},
-  {id:'store',label:'Magazzino',key:'9',hint:'Secondo deposito con 3 addetti e scorte fino a 80. Un po\' rumoroso.'},
+  {id:'store',label:'Magazzino',key:'9',hint:'Deposito con 6 addetti: tiene fino a 1000 pezzi in tutto (al massimo 100 per merce, regolabile nella scheda). È l\'unico posto dove si conservano le assi; si costruisce sempre con soli legno e pietra. Un po\' rumoroso.'},
   {id:'well',label:'Pozzo',key:'0',hint:'Dà acqua alle case entro 30 celle e rende la zona più piacevole. Si scava solo su una falda scoperta (zone azzurre): le altre si cercano con il Rabdomante.'},
   {id:'dowse',label:'Rabdomante',key:'b',hint:'Clicca un punto: cerca acqua sotto terra in un raggio di 27 celle e scopre le falde (2 legni). Il pozzo si scava sulle zone azzurre.'},
   {id:'school',label:'Scuola',key:'k',hint:'I bambini dai 6 anni vengono qui al mattino (serve un maestro istruito). Ha 10 posti: chi non trova posto non studia, per gli altri serve un\'altra scuola. Chi sa leggere e scrivere fa migliorare la casa più in fretta e fa rendere di più la bottega. Serve alle case entro 45 celle per salire al livello 4.'},
@@ -2491,7 +2491,7 @@ function refreshSel(){
     const w=Sim.villagers().filter(v=>v.job===b.id),g=Sim.PROD[b.type],spec=Sim.WS[b.type];
     const GL={tools:'attrezzi',bread:'pane',cloth:'tessuto',clothes:'abiti',fish:'pesce',meat:'carne',game:'selvaggina',rope:'corde'};
     const DESC={
-      carpenter:`Trasforma il legno del magazzino in assi (2 per legno ogni ${spec.t} s per falegname). Legno ${S.stock.wood} · assi ${S.stock.planks}/${Sim.PLANK_CAP}. Le assi servono ai cantieri di scuola, ospizio, chiesa, mulino, locanda, magazzino e botteghe.`,
+      carpenter:`Trasforma il legno del magazzino in assi (2 per legno ogni ${spec.t} s per falegname). Legno ${S.stock.wood} · assi ${S.stock.planks}/${Sim.PLANK_CAP}. Le assi servono ai cantieri di scuola, ospizio, chiesa, mulino, locanda e botteghe.`,
       smithy:`Un fabbro trasforma 1 ferro in 3 attrezzi ogni ${spec.t} s e li porta alle case (con gli attrezzi il giardino rende il 10% in più). Ferro nel magazzino: ${S.stock.iron}. Se c'è una caserma che ha bisogno di armi, il fabbro forgia prima quelle (1 barra o 2 ferri per un'arma): armi nel magazzino ${S.stock.weapons|0}.`,
       bakery:`Un panettiere trasforma 1 farina in 3 pagnotte ogni ${spec.t} s e le porta alle famiglie. Farina nei mulini: ${S.stock.flour}.`,
       hammer:`Il maglio ad acqua muove i magli della fucina vicina: ${Sim.buildings&&[...Sim.buildings().values()].some(x=>x.type==='smithy'&&x.state==='done')?'il fabbro ricava il doppio di attrezzi da ogni barra o ferro':'costruisci una fucina vicina'} (serve un addetto al maglio).`,

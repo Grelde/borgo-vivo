@@ -1,5 +1,15 @@
 # Changelog
 
+## v173 – 2026-11-29
+Il Magazzino costa sempre uguale: 20 legni e 4 pietre, mai assi.
+- **Prima:** il Magazzino chiedeva 4 assi, ma le assi si conservano solo nei Magazzini. Il primo si pagava allora in legno (20 legni), i successivi, con falegnameria e Magazzino già pronti, in assi (12 legni + 4 assi): richieste diverse per lo stesso edificio, e un cerchio impossibile se il Magazzino esistente non poteva tenere assi.
+- **Ora:** ogni Magazzino costa **20 legni + 4 pietre**, nel menu, nel Libro e al piazzamento. I successivi costano qualche legno in più di prima (20 contro i 12 + 4 assi, cioè circa 14), in cambio di una regola sola.
+- Gli altri edifici con assi (scuola, ospizio, chiesa, mulino, locanda, botteghe…) restano come prima: legno finché non ci sono un Magazzino e la falegnameria, poi assi. Il menu mostra già il costo reale di quel momento (v171.2).
+- Testi aggiornati: aiuto del Magazzino (6 addetti, 1000 pezzi in tutto, 100 per merce; prima diceva «3 addetti, scorte fino a 80»), elenchi di falegnameria («magazzino» non è più tra chi chiede assi) e documentazione.
+- I cantieri già aperti tengono il costo con cui sono stati piazzati.
+- Test: `tests/costi-menu.js` (Magazzino sempre 20 + 4 con e senza falegnameria; la scuola passa da legno ad assi).
+- Non verificato in un browser (testi e costi nel menu).
+
 ## v172.6 – 2026-11-29
 Correzione: il menu di costruzione e il Libro mostravano il costo base, non quello vero (un falso «ciclo» assi ↔ Magazzino).
 - **Il difetto:** il menu scriveva per il Magazzino «assi 4», ma finché non esiste un Magazzino le assi si pagano in legno (2 legni per asse): **il primo Magazzino costa 20 legni e 4 pietre, nessuna asse**, anche con la falegnameria già costruita. Il costo vero compariva solo nella barra al piazzamento, quindi sembrava che servissero assi impossibili da produrre (le assi vogliono un Magazzino).
