@@ -3428,7 +3428,7 @@ function pollEnvoy(){
 }
 
 // ---- progetti del Re: si comprano con risorse e, dai titoli alti, anche con denari ----
-let prSel=null,prKey='';
+let prSel=null,prKey='',prSelFromChip=false;
 function openProjects(v){
   $('projects').hidden=!v;
   if(v){
@@ -3437,72 +3437,63 @@ function openProjects(v){
       const pick=all.find(([p,q])=>!q.owned&&!q.locked&&!q.need.length&&q.afford)||all.find(([p,q])=>!q.owned&&!q.locked&&!q.need.length)||all[0];
       prSel=pick[0].id;
     }
+    {const sp=Sim.PROJ.find(x=>x.id===prSel);if(prSel&&sp&&prSelFromChip){prBr=sp.br;}else if(!Sim.PROJ.some(x=>{const q=Sim.projectState(x.id);return !q.owned&&!q.locked&&!q.need.length&&q.afford;})&&prBr==='now'&&sp)prBr=sp.br;prSelFromChip=false;}
     prKey='';renderProjects(true);
   }
 }
 const prChip=(k,n,q)=>{const no=q.miss.includes(k)?' no':'';if(k==='favors')return `<span class="${no.trim()}"><i class="sw" style="background:#8a6ad0"></i>${n} ${n===1?'Favore':'Favori'}</span>`;return k==='coins'?`<span class="${no.trim()}"><i class="sw" style="background:#d6ad4e"></i>${n} denari</span>`:`<span class="${no.trim()}"><svg class="mi m-${k}" viewBox="0 0 32 32" aria-hidden="true">${ICG[k==='wood'?'log':k==='stone'?'rocks':'ingot']}</svg>${n} ${k==='wood'?'legno':k==='stone'?'pietra':'ferro'}</span>`;};
-const prNodeCls=q=>q.owned?'own':q.locked?'lk':q.need.length?'rq':q.afford?'ok':'av';
-const prNodeTxt=q=>q.owned?'✓ Tuo':q.locked?'🔒 Titolo del Re':q.need.length?'⛓ Prima: '+q.need.map(prName).join(', '):q.afford?'Acquistabile':'Mancano risorse';
+// v178: schermata ridisegnata. A sinistra i rami (con quanti progetti hai e quanti puoi comprare), a destra l'elenco del ramo per titolo del Re,
+// con una scheda per progetto: disegno, nome, a cosa serve, costo (in rosso ciò che manca) e il bottone Acquista. «Da comprare ora» raccoglie tutto.
+let prBr='now';
+const prBuyable=(q)=>!q.owned&&!q.locked&&!q.need.length;
+function prCard(p,sts){
+  const q=sts[p.id],t=TOOL[p.id]||{id:p.id},hint=prHint(p.id),br=Sim.BRANCHES.find(x=>x.id===p.br);
+  const cls=q.owned?'own':q.locked?'lk':q.need.length?'rq':q.afford?'ok':'av';
+  const cost=Object.keys(p.cost).map(k=>prChip(k,p.cost[k],q)).join('');
+  let st='';
+  if(q.owned)st='<span class="prSt own">✓ Tuo</span>';
+  else if(q.locked)st=`<span class="prSt">🔒 Si sblocca col titolo di ${esc(Sim.RANK_NAMES[p.rank])}</span>`;
+  else if(q.need.length)st=`<span class="prSt">⛓ Prima serve: ${q.need.map(id=>`<a href="#" data-go="${id}">${esc(prName(id))}</a>`).join(', ')}</span>`;
+  const btn=q.owned?'':`<button class="btn" type="button" data-p="${p.id}"${(q.afford&&!q.need.length&&!q.locked)?'':' disabled'}>Acquista</button>`;
+  const short=hint.length>130?hint.slice(0,127).replace(/\s+\S*$/,'')+'…':hint;
+  return `<div class="prK ${cls}${prSel===p.id?' sel':''}" data-n="${p.id}">${p.ed?'<div class="ic prEd">📜</div>':toolIcon(t,CATOF[p.id])}<div class="prB"><b>${esc(prName(p.id))}</b>${(!br||prBr!=='now')?'':`<small class="prBr">${esc(br.n)}</small>`}<span class="d" title="${esc(hint)}">${esc(short)}</span>${st}${q.owned?'':`<div class="prCost">${cost}</div>`}</div><div class="prA">${btn}</div></div>`;
+}
 function renderProjects(force){
   const inf=Sim.regnoInfo(),sts={};
   for(const p of Sim.PROJ)sts[p.id]=Sim.projectState(p.id);
-  $('prSub').textContent=`Ogni blueprint si sblocca con il titolo del Re (colonne) e con i blueprint che lo precedono nel suo ramo (linee). Hai ${Math.floor(S.stock.wood)} di legno, ${Math.floor(S.stock.stone)} di pietra e ${Math.floor(S.coins)} denari. Un progetto acquistato resta tuo.`+(()=>{const fi=Sim.faithInfo();return fi.active?` Fede ${Math.round(fi.faith)}/100 · ${fi.favors} Favori della Curia (servono per il ramo «Chiesa e Curia»).`:' Per ottenere i Favori della Curia costruisci una chiesa: serve la Fede degli abitanti.';})();
-  const key=inf.rank+'|'+prSel+'|'+Sim.PROJ.map(p=>{const q=sts[p.id];return(q.owned?'o':q.locked?'l':q.need.length?'r':q.afford?'a':'n')+q.miss.join('');}).join(',');
+  const fi=Sim.faithInfo(),br0=Sim.BRANCHES;
+  const key=inf.rank+'|'+prSel+'|'+prBr+'|'+Math.floor(S.stock.wood)+','+Math.floor(S.stock.stone)+','+Math.floor(S.coins)+','+(S.favors|0)+'|'+Sim.PROJ.map(p=>{const q=sts[p.id];return(q.owned?'o':q.locked?'l':q.need.length?'r':q.afford?'a':'n')+q.miss.join('');}).join(',');
   if(!force&&key===prKey)return;prKey=key;
-  const sc=$('prScroll'),sl=sc.scrollLeft,stp=sc.scrollTop;
-  let h='<div class="prGrid"><div class="prCorner"></div>';
-  for(let r=1;r<=6;r++)h+=`<div class="prColH${inf.rank<r?' lock':''}">${esc(Sim.RANK_NAMES[r])}${inf.rank<r?' 🔒':''}</div>`;
-  for(const br of Sim.BRANCHES){
-    const gl=br.groups||[null];
-    for(let gi=0;gi<gl.length;gi++){
-      h+=`<div class="prRowH">${esc(br.n)}${gl[gi]?`<small>${esc(gl[gi])}</small>`:''}</div>`;
-      for(let r=1;r<=6;r++){
-        h+='<div class="prCell">';
-        for(const p of Sim.PROJ)if(p.br===br.id&&p.rank===r&&(p.g|0)===gi){
-          const q=sts[p.id];
-          h+=`<button type="button" class="prN ${prNodeCls(q)}${prSel===p.id?' sel':''}" data-n="${p.id}"><b>${esc(prName(p.id))}</b><small>${esc(prNodeTxt(q))}</small></button>`;
-        }
-        h+='</div>';
-      }
-    }
+  const have={wood:Math.floor(S.stock.wood),stone:Math.floor(S.stock.stone),coins:Math.floor(S.coins)};
+  $('prTop').innerHTML=`<div class="prTit">Titolo del Re: <b>${esc(inf.name)}</b>${inf.nextName?` <span>→ prossimo: ${esc(inf.nextName)}</span>`:''}</div><div class="prRes">Hai: ${prChip('wood',have.wood,{miss:[]})} ${prChip('stone',have.stone,{miss:[]})} ${prChip('coins',have.coins,{miss:[]})}${fi.active?` ${prChip('favors',fi.favors,{miss:[]})}`:''}</div>`+(fi.active?'':'<div class="prNote">I Favori della Curia (ramo «Chiesa e Curia») arrivano con una chiesa e la Fede degli abitanti.</div>');
+  const nowL=Sim.PROJ.filter(p=>prBuyable(sts[p.id])&&sts[p.id].afford),waitL=Sim.PROJ.filter(p=>prBuyable(sts[p.id])&&!sts[p.id].afford);
+  let nav=`<button type="button" class="prNv${prBr==='now'?' on':''}" data-br="now"><span>Da comprare ora</span><i class="${nowL.length?'hot':''}">${nowL.length}</i></button>`;
+  for(const br of br0){const all=Sim.PROJ.filter(p=>p.br===br.id),own=all.filter(p=>sts[p.id].owned).length,can=all.filter(p=>prBuyable(sts[p.id])&&sts[p.id].afford).length;
+    nav+=`<button type="button" class="prNv${prBr===br.id?' on':''}" data-br="${br.id}"><span>${esc(br.n)}</span><i class="${can?'hot':''}" title="${own} tuoi su ${all.length}${can?`, ${can} acquistabili`:''}">${can?can+' ✦':own+'/'+all.length}</i></button>`;}
+  $('prNav').innerHTML=nav;
+  let h='';
+  if(prBr==='now'){
+    h+=`<h3>Puoi comprare adesso</h3>`+(nowL.length?nowL.map(p=>prCard(p,sts)).join(''):'<p class="prEmpty">Per ora niente: guarda qui sotto cosa manca, oppure scegli un ramo a sinistra.</p>');
+    if(waitL.length)h+=`<h3>Sbloccati, ma mancano risorse</h3>`+waitL.map(p=>prCard(p,sts)).join('');
+  }else{
+    const br=br0.find(x=>x.id===prBr)||br0[0],all=Sim.PROJ.filter(p=>p.br===br.id);
+    h+=`<h3>${esc(br.n)} <small>${all.filter(p=>sts[p.id].owned).length} tuoi su ${all.length}</small></h3>`;
+    for(let r=1;r<=6;r++){const L=all.filter(p=>p.rank===r);if(!L.length)continue;
+      h+=`<div class="prRk${inf.rank<r?' lock':''}">${esc(Sim.RANK_NAMES[r])}${inf.rank<r?' 🔒':''}</div>`+L.map(p=>prCard(p,sts)).join('');}
   }
-  h+='</div><svg id="prLines" xmlns="http://www.w3.org/2000/svg"></svg>';
-  $('prIn').innerHTML=h;
-  sc.scrollLeft=sl;sc.scrollTop=stp;
-  prDetail(sts);prDraw();
-}
-function prDetail(sts){
-  const box=$('prDet'),p=Sim.PROJ.find(x=>x.id===prSel);
-  if(!p){box.className='prC';box.innerHTML='<div>Tocca un blueprint per vedere il costo e acquistarlo.</div>';return;}
-  const q=sts[p.id],cost=Object.keys(p.cost).map(k=>prChip(k,p.cost[k],q)).join('');
-  const req=(p.req||[]).length?`<span class="d rq2">Richiede: ${p.req.map(id=>`<span class="${sts[id]&&sts[id].owned?'':'no'}">${sts[id]&&sts[id].owned?'✓':'✗'} ${esc(prName(id))}</span>`).join(' · ')}</span>`:'';
-  const br=Sim.BRANCHES.find(x=>x.id===p.br);
-  const btn=q.owned?'<b>✓ Tuo</b>':q.locked?`<span>🔒 Titolo di ${esc(Sim.RANK_NAMES[p.rank])}</span>`:`<button class="btn" type="button" data-p="${p.id}"${(q.afford&&!q.need.length)?'':' disabled'}>Acquista</button>`;
-  box.className='prC'+(q.owned?' own':q.locked?' lock':'');
-  box.innerHTML=`<div><b>${esc(prName(p.id))}</b><span class="d">${esc(br?br.n:'')} · ${esc(Sim.RANK_NAMES[p.rank])}${prHint(p.id)?' — '+esc(prHint(p.id)):''}</span>${req}<div class="prCost">${cost}</div></div><div>${btn}</div>`;
-}
-function prDraw(){
-  const inn=$('prIn'),svg=$('prLines');if(!inn||!svg||$('projects').hidden||typeof inn.querySelector!=='function')return;
-  const R=inn.getBoundingClientRect();svg.style.width=inn.scrollWidth+'px';svg.style.height=inn.scrollHeight+'px';
-  let d='';
-  for(const p of Sim.PROJ)for(const qid of(p.req||[])){
-    const a=inn.querySelector(`[data-n="${qid}"]`),b=inn.querySelector(`[data-n="${p.id}"]`);if(!a||!b)continue;
-    const A=a.getBoundingClientRect(),B=b.getBoundingClientRect(),own=Sim.projectState(qid).owned;
-    let path;
-    if(Math.abs(A.left-B.left)<4){const x1=A.left+A.width/2-R.left,y1=A.bottom-R.top,x2=B.left+B.width/2-R.left,y2=B.top-R.top;path=`M${x1} ${y1}L${x2} ${y2}`;}
-    else{const x1=A.right-R.left,y1=A.top+A.height/2-R.top,x2=B.left-R.left,y2=B.top+B.height/2-R.top,m=(x1+x2)/2;path=`M${x1} ${y1}C${m} ${y1} ${m} ${y2} ${x2} ${y2}`;}
-    d+=`<path d="${path}"${own?' class="on"':''}/>`;
-  }
-  svg.innerHTML=d;
+  const sc=$('prMain'),stp=sc.scrollTop;$('prMain').innerHTML=h;sc.scrollTop=stp;
 }
 $('projects').addEventListener('click',ev=>{
   const t=ev.target,bt=t.closest&&t.closest('[data-p]');
   if(bt){const res=Sim.buyProject(bt.getAttribute('data-p'));toast(res.msg,!res.ok);renderProjects(true);refreshPalette();showLevel();return;}
+  const go=t.closest&&t.closest('[data-go]');
+  if(go){ev.preventDefault();const id=go.getAttribute('data-go'),p=Sim.PROJ.find(x=>x.id===id);if(p){prBr=p.br;prSel=id;renderProjects(true);const e=$('prMain').querySelector(`[data-n="${id}"]`);if(e&&e.scrollIntoView)e.scrollIntoView({block:'center'});}return;}
+  const nv=t.closest&&t.closest('[data-br]');
+  if(nv){prBr=nv.getAttribute('data-br');$('prMain').scrollTop=0;renderProjects(true);return;}
   const n=t.closest&&t.closest('[data-n]');
   if(n){prSel=n.getAttribute('data-n');renderProjects(true);return;}
   if(t===$('projects'))openProjects(false);
 });
-new ResizeObserver(()=>{if(!$('projects').hidden)prDraw();}).observe($('app'));
 $('prClose').addEventListener('click',()=>openProjects(false));
 $('projBtn').addEventListener('click',()=>openProjects($('projects').hidden));
 // la palette mostra solo gli strumenti posseduti
@@ -3751,7 +3742,7 @@ for(const [id,tab] of [['chipPop','pop'],['chipJoy','joy'],['chipFood','food'],[
   el.addEventListener('keydown',ev=>{if(ev.key==='Enter'||ev.key===' '){ev.preventDefault();ev.stopPropagation();openPop(tab);}});
 }
 
-{const cf=$('chipFaith');if(cf){const go=()=>{prSel='church';openProjects(true);};cf.addEventListener('click',go);cf.addEventListener('keydown',ev=>{if(ev.key==='Enter'||ev.key===' '){ev.preventDefault();ev.stopPropagation();go();}});}}
+{const cf=$('chipFaith');if(cf){const go=()=>{prSel='church';prSelFromChip=true;openProjects(true);};cf.addEventListener('click',go);cf.addEventListener('keydown',ev=>{if(ev.key==='Enter'||ev.key===' '){ev.preventDefault();ev.stopPropagation();go();}});}}
 
 // v79: famiglie che chiedono di fermarsi (accetta / rifiuta)
 let petSig='';

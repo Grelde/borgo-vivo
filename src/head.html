@@ -184,30 +184,27 @@ body{margin:0;background:var(--ink);color:var(--parch);font:16px/1.35 var(--seri
 .prCost span{display:inline-flex;align-items:center;gap:4px}
 .prCost span.no{color:#8c2f23;font-weight:bold}
 .prC .btn:disabled{opacity:.45;cursor:default}
-#projects .edBox{width:min(1000px,100%)}
-#prScroll{overflow:auto;border:1px solid rgba(90,60,25,.4);border-radius:5px;background:rgba(255,246,214,.25);max-height:min(54vh,500px);-webkit-overflow-scrolling:touch}
-#prIn{position:relative;min-width:max-content;padding:0 6px 6px}
-.prGrid{position:relative;z-index:1;display:grid;grid-template-columns:112px repeat(6,minmax(132px,1fr));gap:8px 10px;align-items:stretch}
-#prLines{position:absolute;left:0;top:0;z-index:0;pointer-events:none;overflow:visible}
-#prLines path{fill:none;stroke:rgba(90,60,25,.6);stroke-width:2;stroke-dasharray:5 4}
-#prLines path.on{stroke:#5f7f2e;stroke-dasharray:none}
-.prColH{position:sticky;top:0;z-index:3;padding:6px 4px;text-align:center;font-family:Georgia,serif;font-size:13px;color:#4a2f12;background:#e3d19c;border-bottom:1px solid rgba(90,60,25,.5)}
-.prColH.lock{opacity:.6}
-.prCorner{position:sticky;top:0;left:0;z-index:4;background:#e3d19c;border-bottom:1px solid rgba(90,60,25,.5)}
-.prRowH{position:sticky;left:0;z-index:2;display:flex;align-items:center;font-family:Georgia,serif;font-size:13px;color:#4a2f12;background:#e3d19c;padding:4px 6px;border-radius:4px}
-.prRowH{flex-direction:column;align-items:flex-start;justify-content:center}.prRowH small{font-size:11px;opacity:.8;margin-top:2px}
-.prCell{display:flex;flex-direction:column;justify-content:center;gap:8px;min-height:20px}
-.prN{display:block;width:100%;box-sizing:border-box;text-align:left;min-height:44px;padding:6px 8px;border:1px solid rgba(90,60,25,.6);border-radius:5px;background:rgba(255,246,214,.92);color:#3a1f0c;font:inherit;cursor:pointer}
-.prN b{display:block;font-family:Georgia,serif;font-size:14px;line-height:1.2}
-.prN small{display:block;margin-top:2px;font-size:11px;line-height:1.25;opacity:.85}
-.prN.own{background:rgba(190,215,150,.9)}
-.prN.ok{border:2px solid #b8861f;box-shadow:0 0 0 2px rgba(214,173,78,.35)}
-.prN.lk{border-style:dashed;opacity:.55}
-.prN.rq{border-style:dashed;opacity:.72}
-.prN.sel{outline:3px solid #8c2f23;outline-offset:1px}
-#prDet{margin-top:10px}
-#prDet .rq2{display:block;font-size:12px;margin-top:3px}
-#prDet .rq2 .no{color:#8c2f23;font-weight:bold}
+#projects .edBox{width:min(900px,100%)}
+#prTop{display:flex;flex-wrap:wrap;gap:6px 18px;align-items:center;justify-content:space-between;padding:6px 10px;margin-bottom:8px;border:1px solid rgba(90,60,25,.45);border-radius:5px;background:rgba(255,246,214,.55);font-size:14px}
+#prTop .prTit span{opacity:.75;font-size:12px}#prTop .prRes{display:flex;flex-wrap:wrap;gap:4px 12px;align-items:center}#prTop .prRes span{display:inline-flex;align-items:center;gap:4px}#prTop .prNote{flex-basis:100%;font-size:12px;opacity:.8;font-style:italic}
+#prBody{display:grid;grid-template-columns:200px 1fr;gap:10px;align-items:start}
+#prNav{display:flex;flex-direction:column;gap:4px;position:sticky;top:0}
+.prNv{display:flex;justify-content:space-between;align-items:center;gap:6px;text-align:left;padding:7px 9px;border:1px solid rgba(90,60,25,.5);border-radius:5px;background:rgba(255,246,214,.7);color:#3a1f0c;font:inherit;font-size:14px;cursor:pointer}
+.prNv.on{background:#e3d19c;border-color:#8c2f23;font-weight:bold}.prNv i{font-style:normal;font-size:12px;opacity:.8;white-space:nowrap}.prNv i.hot{background:#b8861f;color:#fff;border-radius:9px;padding:1px 7px;opacity:1;font-weight:bold}
+#prMain{max-height:min(60vh,560px);overflow:auto;padding-right:4px;-webkit-overflow-scrolling:touch}
+#prMain h3{margin:2px 0 6px;font-family:Georgia,serif;font-size:17px;color:#4a2f12}#prMain h3 small{font-size:12px;font-weight:normal;opacity:.75;margin-left:6px}
+.prRk{margin:12px 0 4px;padding:3px 8px;font-family:Georgia,serif;font-size:13px;color:#4a2f12;background:#e3d19c;border-radius:4px}.prRk.lock{opacity:.65}
+.prEmpty{font-style:italic;opacity:.8;margin:4px 0 10px}
+.prK{display:grid;grid-template-columns:44px 1fr auto;gap:10px;align-items:center;padding:8px 10px;margin:6px 0;border:1px solid rgba(90,60,25,.5);border-radius:5px;background:rgba(255,246,214,.85);color:#3a1f0c}
+.prK .ic{width:40px;height:40px}.prK .prEd{display:flex;align-items:center;justify-content:center;font-size:24px}
+.prK b{font-family:Georgia,serif;font-size:15px}.prK .prBr{margin-left:8px;opacity:.65;font-size:11px}
+.prK .d{display:block;font-size:12px;line-height:1.3;margin-top:2px;opacity:.9}.prK .prSt{display:block;font-size:12px;margin-top:3px}.prK .prSt a{color:#8c2f23}
+.prK.own{background:rgba(190,215,150,.6)}.prK.own .prSt{font-weight:bold;color:#3f5f1c}
+.prK.ok{border:2px solid #b8861f;box-shadow:0 0 0 2px rgba(214,173,78,.35)}
+.prK.lk,.prK.rq{border-style:dashed;opacity:.7}.prK.sel{outline:2px solid #8c2f23;outline-offset:1px}
+.prCost{display:flex;flex-wrap:wrap;gap:4px 12px;font-size:13px;margin-top:4px;font-variant-numeric:tabular-nums}.prCost span{display:inline-flex;align-items:center;gap:3px}.prCost span.no{color:#8c2f23;font-weight:bold}
+.prK .btn:disabled{opacity:.45;cursor:default}
+@media (max-width:700px){#prBody{grid-template-columns:1fr}#prNav{flex-direction:row;overflow-x:auto;position:static;padding-bottom:4px}.prNv{flex:0 0 auto;white-space:nowrap}#prMain{max-height:50vh}.prK{grid-template-columns:36px 1fr}.prK .prA{grid-column:1/-1}.prK .btn{width:100%;min-height:44px}}
 @media (max-width:560px){.prC{grid-template-columns:1fr}.prC .btn{min-height:44px}}
 @media (max-width:560px){.edC{grid-template-columns:44px 1fr}.edC .ic{width:42px;height:42px;font-size:22px}.edC .btn{grid-column:1/-1}}
 #camctl{position:absolute;top:104px;right:16px;display:flex;flex-direction:column;gap:5px}
@@ -472,7 +469,7 @@ body{--sb:env(safe-area-inset-bottom,0px);--sl:env(safe-area-inset-left,0px);--s
     <div class="edBox"><h2>Rotte commerciali</h2><p class="sub">Quattro città vicine mandano carovane alla Merceria: apri le rotte con i denari.</p><div id="trList"></div><button class="btn x" id="trClose" type="button">Chiudi</button></div>
   </div>
   <div id="projects" hidden role="dialog" aria-label="Progetti del Re">
-    <div class="edBox"><h2>Progetti del Re</h2><p class="sub" id="prSub"></p><div id="prScroll"><div id="prIn"></div></div><div id="prDet" class="prC"></div><button class="btn x" id="prClose" type="button">Chiudi</button></div>
+    <div class="edBox"><h2>Progetti del Re</h2><p class="sub">Ogni progetto è un edificio, una zona o un editto che il Re ti permette di usare. Si comprano con le risorse del paese.</p><div id="prTop"></div><div id="prBody"><nav id="prNav" aria-label="Rami dei progetti"></nav><div id="prMain"></div></div><button class="btn x" id="prClose" type="button">Chiudi</button></div>
   </div>
   <div id="libro" hidden role="dialog" aria-label="Libro del Borgo">
     <div class="edBox"><h2>Libro del Borgo</h2><p class="sub">Cerca come si fa una cosa: un cibo, un mestiere, un edificio.</p><input id="libroQ" type="search" placeholder="Cerca… (es. conserve, sale, formaggio, mulino)" autocomplete="off" autocapitalize="off" spellcheck="false" aria-label="Cerca nel Libro del Borgo"><div id="libroN"></div><div id="libroList"></div><button class="btn x" id="libroClose" type="button">Chiudi</button></div>
