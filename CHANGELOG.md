@@ -1,5 +1,14 @@
 # Changelog
 
+## v178 – 2026-11-30
+Funzione nuova: suoni per i messaggi del paese (una famiglia che bussa, pericoli, buone e cattive notizie, il messo del Re).
+- **Sei suoni**, tutti generati con WebAudio come la musica (nessun file): **bussare** (due colpi sul legno e due note, per la famiglia che «bussa alle porte del paese»), **allarme** (corno basso, per briganti e lupi che azzannano), **buona notizia** (tre note che salgono: nascita, nuova famiglia dalla locanda, salita di livello, imprenditore, inizio e fine della festa), **cattiva notizia** (due note che scendono: morti, edifici in rovina o crollati, bestiame sbranato, famiglia che se ne va senza risposta), **squillo del messo** (tromba, quando si apre la pergamena del Re) e un **tocco leggero** per tutti gli altri messaggi.
+- Come si decide il suono: `hooks.toast(msg,tipo)` e `tell(chiave,msg,tipo)` in `sim.js` prendono un terzo/secondo argomento facoltativo (`knock`, `alarm`, `good`, `bad`, `none`); senza tipo suona il tocco leggero. Per un messaggio nuovo basta passare il tipo. I suoni stanno in `SFX` dentro `Music` (`render.js`); i messaggi di errore dell'interfaccia (es. «Questo progetto non è ancora tuo») restano muti.
+- Non danno fastidio: lo stesso suono non si ripete prima di 2,5 s (0,6 s per bussare, allarme e messo) e un messaggio qualunque non copre quello appena suonato; bussare, allarme e messo passano sempre. Seguono il pulsante ♪ e il volume della musica: a musica spenta tacciono. Il suono parte solo dopo il primo clic del giocatore (regola dei browser per l'audio).
+- La spiegazione della prima richiesta di famiglia (`petition1`) non suona: subito dopo arriva il «bussa» col suo suono.
+- Test: nuovo `tests/suoni.js` (35 controlli con un AudioContext finto: sei suoni con note valide e numero di voci atteso, silenzio per `none` e a musica spenta, tipo sconosciuto → tocco leggero, anti-ripetizione, collegamento messaggio→suono, e la simulazione vera che manda `knock` quando una famiglia bussa).
+- **Non verificato:** come suonano all'orecchio (volume rispetto alla musica e gradevolezza delle note: nel test non c'è audio) né nel gioco completo in un browser. Il test `smoke-render` stampa, già prima di questa versione, un errore del DOM finto (`getAttribute` in `renderGroupDetails`) ma termina con SMOKE_OK.
+
 ## v177.3 – 2026-11-30
 Ritocco grafico: le merci stanno **dentro** Magazzino e Granaio, non più per terra fuori.
 - Il Magazzino è ora un capannone aperto sul davanti (pavimento, parete di fondo, pareti basse, tettoia sul retro) e il Granaio una piattaforma su palafitte con pareti basse e tetto di paglia: le merci compaiono nella zona interna (Magazzino 8 posti a terra, Granaio 6 sul tavolato), più grandi se più piene.

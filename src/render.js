@@ -1990,7 +1990,7 @@ Sim.hooks.trees=()=>{treesDirty=true;};
 Sim.hooks.rocks=()=>{rocksDirty=true;};
 Sim.hooks.saps=()=>{sapsDirty=true;};
 Sim.hooks.ground=()=>{groundDirty=true;};
-Sim.hooks.toast=m=>toast(m);
+Sim.hooks.toast=(m,k)=>{toast(m);try{Music.sfx(k);}catch(e){}}; // v178: ogni messaggio del paese ha il suo suono (k: knock, alarm, good, bad, none; altrimenti un tocco leggero)
 
 // ---------- abitanti ----------
 const TUN=[0x8c2f23,0x2f5d73,0x6a7a3b,0x7c5a2c,0x6b4a7a,0x5d5d5d,0xb0802e],tunMats={};
@@ -3420,7 +3420,7 @@ function citizenMsg(r){
 let envBusy=false,envPrev=1;
 function projNames(r){return Sim.PROJ.filter(p=>p.rank===r).map(p=>prName(p.id)).join(', ');}
 function openEnvoy(o){
-  envBusy=true;envPrev=speed;setSpeed(0);
+  envBusy=true;envPrev=speed;setSpeed(0);try{Music.sfx('envoy');}catch(e){}
   $('evTitle').textContent=o.t;$('evFrom').textContent=o.f;
   $('evText').innerHTML=o.x.map(p=>`<p>${esc(p)}</p>`).join('');
   const lp=o.list||o.proj;$('evNew').innerHTML=lp?`<b>Nuovi progetti concessi:</b> ${esc(projNames(lp))}.`:'';
@@ -3877,6 +3877,28 @@ const Music=(function(){
       beat++;nextT+=sp;
     }
   }
+  // ---- v178: suoni dei messaggi (stessi strumenti della musica, passano dal volume e dal pulsante ♪) ----
+  // knock: una famiglia bussa alle porte · alarm: corno di pericolo (briganti, lupi) · good: tre note che salgono (nascita, festa, nuova famiglia)
+  // bad: due note che scendono (morti, crolli) · envoy: squillo del messo del Re · note: tocco leggero (tutto il resto) · none: silenzio
+  function horn(t,f,g,dur,br){for(const dt of[-5,5]){const o=ac.createOscillator(),fl=ac.createBiquadFilter(),e=ac.createGain();o.type='sawtooth';o.frequency.value=f;o.detune.value=dt;fl.type='lowpass';fl.frequency.value=br;
+    e.gain.setValueAtTime(0,t);e.gain.linearRampToValueAtTime(g,t+0.06);e.gain.setValueAtTime(g,t+dur*0.7);e.gain.linearRampToValueAtTime(0,t+dur);o.connect(fl);fl.connect(e);e.connect(master);o.start(t);o.stop(t+dur+0.05);}}
+  function knock(t,g){const o=ac.createOscillator(),e=ac.createGain();o.type='sine';o.frequency.setValueAtTime(210,t);o.frequency.exponentialRampToValueAtTime(75,t+0.08);e.gain.setValueAtTime(g,t);e.gain.exponentialRampToValueAtTime(0.0008,t+0.16);o.connect(e);e.connect(master);o.start(t);o.stop(t+0.2);}
+  const SFX={
+    knock:t=>{knock(t,0.24);knock(t+0.19,0.2);pluck(t+0.62,523.25,0.12,1.1,3000);pluck(t+0.77,659.25,0.12,1.4,3000);},
+    alarm:t=>{horn(t,146.83,0.13,0.55,800);horn(t+0.6,110,0.13,0.9,700);},
+    good:t=>{pluck(t,523.25,0.12,0.9,3400);pluck(t+0.12,659.25,0.12,0.9,3400);pluck(t+0.24,783.99,0.12,1.4,3400);},
+    bad:t=>{pluck(t,329.63,0.12,1.1,1100);pluck(t+0.28,246.94,0.12,1.8,900);},
+    envoy:t=>{horn(t,392,0.08,0.22,2200);horn(t+0.26,392,0.08,0.22,2200);horn(t+0.52,523.25,0.09,0.3,2400);horn(t+0.86,659.25,0.1,0.8,2600);},
+    note:t=>{pluck(t,880,0.08,0.7,3000);}
+  };
+  const SFX_GAP={knock:0.6,alarm:0.6,envoy:0.6},sfxLast={};let sfxAny=-9;
+  function sfx(kind){
+    if(!ac||!on||kind==='none')return;
+    const k=SFX[kind]?kind:'note',now=ac.currentTime,urgent=!!SFX_GAP[k];
+    if(now-(sfxLast[k]===undefined?-9:sfxLast[k])<(SFX_GAP[k]||2.5))return;   // lo stesso suono non si ripete di continuo
+    if(!urgent&&now-sfxAny<1.2)return;                                          // un messaggio qualunque non copre quello di prima
+    sfxLast[k]=now;sfxAny=now;SFX[k](now+0.02);
+  }
   function start(){
     if(ac){if(ac.state==='suspended')ac.resume();return;}
     try{const C=window.AudioContext||window.webkitAudioContext;if(!C)return;ac=new C();master=ac.createGain();master.gain.value=vol*0.8;
@@ -3885,7 +3907,7 @@ const Music=(function(){
   function set(v){on=v;if(master)master.gain.setTargetAtTime(v?vol*0.8:0,ac.currentTime,0.1);const dg=TR[cur].dg;drone.forEach(d=>d.e.gain.setTargetAtTime(v?dg:0,ac.currentTime,0.2));}
   function setVol(v){vol=v;if(master&&on)master.gain.setTargetAtTime(v*0.8,ac.currentTime,0.05);}
   function toast_(){return on;}
-  return {start,set,setVol,isOn:toast_,go,next:()=>go(cur+1),prev:()=>go(cur-1),index:()=>cur,name:()=>TR[cur].name,count:()=>TR.length,names:()=>TR.map(t=>t.name),setOnChange:f=>{onChange=f;},_tick:tick,_tracks:TR};
+  return {start,set,setVol,isOn:toast_,sfx,sfxKinds:()=>Object.keys(SFX),go,next:()=>go(cur+1),prev:()=>go(cur-1),index:()=>cur,name:()=>TR[cur].name,count:()=>TR.length,names:()=>TR.map(t=>t.name),setOnChange:f=>{onChange=f;},_tick:tick,_tracks:TR};
 })();
 $('musBtn').addEventListener('click',()=>{Music.start();const o=!Music.isOn();Music.set(o);$('musBtn').classList.toggle('on',o);$('musBtn').textContent=o?'♪':'♪̸';});
 $('musVol').addEventListener('input',e=>{Music.start();Music.setVol(+e.target.value);});

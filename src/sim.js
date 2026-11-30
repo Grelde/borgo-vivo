@@ -239,7 +239,7 @@ const S={t:0,mode:'lake',extra:{},stock:{wood:30,stone:10,iron:0,grain:0,flour:0
 const guests=[];const buildings=new Map();let villagers=[];const vmap=new Map();const resv=new Map();const plantResv=new Set();let nextId=1;
 const acc={a1:0,a05:0,farm:0,attr:99};
 const told={};
-function tell(k,msg){if(told[k])return;told[k]=1;hooks.toast(msg);}
+function tell(k,msg,kind){if(told[k])return;told[k]=1;hooks.toast(msg,kind);}
 const REST_ST=new Set(['idle','sleep','eat','wait','toWork','toHomeLife','toStoreSleep','away','chat','fest','toFest','toSchool','learn','draw','done','war','toLoot','toLootBack','gEat','mEat']);
 const JOBSTATES=new Set(['toCenterT','toWhT','toTree','toRock','chop','mine','toWork','wait','toField','till','toHomeF','toGranary','toPlant','plant','toMill','mill','toShop','toShore','shop','toGraze','graze','toSupply','toInnSup','toTax','tax','toTaxDep']);
 const ERRKEY={berry:'berries',wool:'wool',cloth:'cloth',iron:'iron',flour:'flour',wood:'firewood',hunt:'game',fish:'fish'};
@@ -1188,8 +1188,8 @@ function maintTick(){
     // le famiglie riparano la propria casa con gli attrezzi che hanno
     if(b.type==='house'&&b.goods.tools>=1&&b.cond<REPAIR_BELOW&&(b.fixAt||0)<=S.t){b.goods.tools--;b.cond=Math.min(100,b.cond+REPAIR_AMT);b.fixAt=S.t+10;S.repairs=(S.repairs|0)+1;}
     if(b.cond>=WORN_AT)b.warn=false;
-    if(b.cond<WARN_AT&&!b.warn){b.warn=true;hooks.toast((BT[b.type].name)+(b.type==='house'?' di una famiglia':'')+' è in rovina: servono attrezzi del fabbro per ripararla'+(D.ruin?', o crollerà.':'.'));}
-    if(b.cond<=0&&D.ruin){hooks.toast((BT[b.type].name)+' è crollata per mancanza di manutenzione.');S.ruined=(S.ruined|0)+1;removeBuilding(b.id,true);}
+    if(b.cond<WARN_AT&&!b.warn){b.warn=true;hooks.toast((BT[b.type].name)+(b.type==='house'?' di una famiglia':'')+' è in rovina: servono attrezzi del fabbro per ripararla'+(D.ruin?', o crollerà.':'.'),'bad');}
+    if(b.cond<=0&&D.ruin){hooks.toast((BT[b.type].name)+' è crollata per mancanza di manutenzione.','bad');S.ruined=(S.ruined|0)+1;removeBuilding(b.id,true);}
   }
 }
 function setFarmCrop(id,crop){
@@ -1844,10 +1844,10 @@ function festTick(){
     }
     if(f.st==='ready'&&((S.ph==='work'&&S.f>=FEST.from)||S.ph==='evening')){
       f.st='on';f.q=festQ(f);f.att=0;festAle();festFair();
-      hooks.toast(f.q>=0.9?'Comincia la festa di paese! La piazza è addobbata e tutti si radunano.':'Comincia la festa di paese, ma i preparativi sono stati scarsi: sarà una festa modesta.');
+      hooks.toast(f.q>=0.9?'Comincia la festa di paese! La piazza è addobbata e tutti si radunano.':'Comincia la festa di paese, ma i preparativi sono stati scarsi: sarà una festa modesta.','good');
     }else if(f.st==='on'&&S.ph==='night'){
       f.st='cool';f.glowT=S.t+FEST.glowT;f.coolT=S.t+FEST.cool;S.fests=(S.fests|0)+1;
-      hooks.toast('La festa è finita: '+f.att+' abitanti hanno partecipato. Il paese resterà di buon umore per qualche giorno.');
+      hooks.toast('La festa è finita: '+f.att+' abitanti hanno partecipato. Il paese resterà di buon umore per qualche giorno.','good');
     }else if(f.st==='cool'&&S.t>=f.coolT)f.st='';
   }
   festSync();
@@ -3094,11 +3094,11 @@ function lvTick(v){
     if(lords>=Math.floor(ad/LORD_RATIO))return; // pochi imprenditori: uno ogni LORD_RATIO adulti
     lvChange(v,LVMAX,'Ha fatto fortuna: smette di lavorare e vive delle sue imprese.');
     if(v.job){abortTask(v);release(v.id);v.job=null;v.state='idle';v.moving=false;}
-    tell('lord',"Un abitante è diventato imprenditore (livello 5): non lavora più, spende nelle botteghe e incassa dalle filiere del paese, ma pretende un palazzo, una cattedrale e un po' di fasto.");
+    tell('lord',"Un abitante è diventato imprenditore (livello 5): non lavora più, spende nelle botteghe e incassa dalle filiere del paese, ma pretende un palazzo, una cattedrale e un po' di fasto.","good");
     return;
   }
   lvChange(v,r.target,'Ha un lavoro migliore, una casa migliore e i nuovi bisogni soddisfatti: sale di rango.');
-  tell('lvUp','Un abitante è salito di livello: aveva un lavoro migliore (paga più alta), una casa migliore e i suoi nuovi bisogni soddisfatti. Ora ne ha altri (chiesa, beni lavorati, locande…).');
+  tell('lvUp','Un abitante è salito di livello: aveva un lavoro migliore (paga più alta), una casa migliore e i suoi nuovi bisogni soddisfatti. Ora ne ha altri (chiesa, beni lavorati, locande…).','good');
 }
 // incassi e spese giornaliere degli imprenditori: guadagnano dalle filiere (botteghe con addetti) e spendono nelle botteghe del paese
 function lordDayTick(n){
@@ -3211,7 +3211,7 @@ function birthTick(b){
   const r=reg.get(c.id);r.par=[ad[0].id,ad[1].id];
   for(const p of [ad[0],ad[1]]){const pr=reg.get(p.id);if(pr)pr.kids.push(c.id);}
   logV(c,'Nato da '+ad[0].name+' e '+ad[1].name+'.'+(c.trait?' Carattere: '+TRAITS[c.trait].n.toLowerCase()+'.':''));
-  tell('birth','È nato un bambino! I figli crescono, vanno a scuola (se c\'è un maestro) e a 14 anni diventano adulti.');
+  tell('birth','È nato un bambino! I figli crescono, vanno a scuola (se c\'è un maestro) e a 14 anni diventano adulti.','good');
 }
 function transfer(v,from,to,msg){
   abortTask(v);
@@ -3303,8 +3303,8 @@ function killV(v,cause){
   inherit(v,h,jobId,wasHead);
   if(left){tell('left','Un abitante infelice ha lasciato il paese. Cibo, una casa calda, acqua vicina e (dal livello 2) una chiesa vicina tengono la gente contenta.');acc.attr=99;return;}
   if(cause==='ill')tell('deathill','Una malattia ha ucciso un abitante: un ospizio con un erborista, un pozzo e la legna in casa riducono il rischio.');
-  if([...buildings.values()].some(b=>b.type==='cemetery'&&b.state==='done')){S.buried++;tell('death1','Un abitante è morto ed è stato sepolto nel cimitero della chiesa.');}
-  else{S.unburied++;tell('death0','Un abitante è morto. Senza un cimitero accanto alla chiesa i morti sono sepolti nei campi, e la gente ne soffre.');}
+  if([...buildings.values()].some(b=>b.type==='cemetery'&&b.state==='done')){S.buried++;tell('death1','Un abitante è morto ed è stato sepolto nel cimitero della chiesa.','bad');}
+  else{S.unburied++;tell('death0','Un abitante è morto. Senza un cimitero accanto alla chiesa i morti sono sepolti nei campi, e la gente ne soffre.','bad');}
   acc.attr=99;
 }
 function lifeTick(){
@@ -3692,7 +3692,7 @@ function settleG(g){
   if(!pk)return false;
   const v=addVillager(g.x,g.z,22+Math.random()*16);arrivalLit(v);v.home=pk.id;pk.members.push(v.id);S.settled++;
   logV(v,'Viandante ospitato alla locanda: ha deciso di fermarsi in paese.');
-  tell('settle','Un viandante ospitato alla locanda ha deciso di fermarsi in paese: una nuova famiglia!');
+  tell('settle','Un viandante ospitato alla locanda ha deciso di fermarsi in paese: una nuova famiglia!','good');
   endGuest(g);return true;
 }
 function startLeave(g,mayStay){
@@ -4066,7 +4066,7 @@ function spawnRaid(){
   R.bands[bid]={n:made,k:0,l:0};R.pow=P.pow;R.drafted=0;R.last={n:made,pow:P.pow,side};
   R.next=Math.round(DAY*(1.6+Math.random()*1.4));
   const how=P.pow>=1.35?'molto forti':P.pow>=1.05?'agguerriti':'male in arnese';
-  hooks.toast('Briganti nella notte! Sono '+made+', '+how+', e arrivano da '+SIDE_TXT[side]+' verso '+BT[t.type].name.toLowerCase()+'. Guerrieri armati e torri di guardia difendono il borgo; i cittadini combattono solo se serve, ma rischiano la vita.');
+  hooks.toast('Briganti nella notte! Sono '+made+', '+how+', e arrivano da '+SIDE_TXT[side]+' verso '+BT[t.type].name.toLowerCase()+'. Guerrieri armati e torri di guardia difendono il borgo; i cittadini combattono solo se serve, ma rischiano la vita.','alarm');
   return true;
 }
 // ---- v65: i lupi. Di notte arrivano in branco (almeno 4), forza 1/6 di un brigante ciascuno (metà di un cittadino). Cercano allevamenti e pascoli (giardini con
@@ -4155,14 +4155,14 @@ function wolfMaul(g,t){
   if(t.type==='house'){const k=t.crop==='eggs'?'eggs':'meat';n=Math.min(t.goods[k]||0,2);t.goods[k]=(t.goods[k]||0)-n;}
   else if(t.type==='sheepfold'){n=Math.min(t.buf||0,3);t.buf=(t.buf||0)-n;}
   S.wolf.eaten+=n;
-  if(n>0)tell('wolf1','I lupi hanno sbranato degli animali: torri di guardia e guerrieri vicino agli allevamenti e ai pascoli li tengono lontani.');
+  if(n>0)tell('wolf1','I lupi hanno sbranato degli animali: torri di guardia e guerrieri vicino agli allevamenti e ai pascoli li tengono lontani.','bad');
 }
 function wolfBite(g,v,dt){
   const hpMax=ENEMY.citizen.hp*(g.pw||1);
   v.hp=hpOf(v)-100*g.dps*dt/hpMax;
   if(!v.child)g.hp-=ENEMY.citizen.dps*(g.pw||1)*dt; // l'adulto si difende con la forza di un cittadino (1/3 di un brigante)
   v.cool=Math.max(v.cool,1);
-  if(!v.bitten||S.t-v.bitten>20){v.bitten=S.t;S.wolf.bitten++;tell('wolf2','Un lupo ha azzannato un abitante rimasto fuori di notte: chi si attarda rischia la vita.');}
+  if(!v.bitten||S.t-v.bitten>20){v.bitten=S.t;S.wolf.bitten++;tell('wolf2','Un lupo ha azzannato un abitante rimasto fuori di notte: chi si attarda rischia la vita.','alarm');}
   if(v.hp<=0){S.wolf.dead++;g.prey=0;killV(v,'wolf');wolfRepath(g);}
 }
 function updWolf(g,dt){
@@ -4889,14 +4889,14 @@ function newPetition(){
 }
 function petitionTick(){
   if(!Array.isArray(S.pet))S.pet=[];
-  for(const p of S.pet.slice())if(S.t>=p.exp){S.pet=S.pet.filter(x=>x!==p);S.petLate=(S.petLate|0)+1;hooks.toast('La famiglia '+p.fam+' non ha avuto risposta e si è rimessa in cammino.');}
+  for(const p of S.pet.slice())if(S.t>=p.exp){S.pet=S.pet.filter(x=>x!==p);S.petLate=(S.petLate|0)+1;hooks.toast('La famiglia '+p.fam+' non ha avuto risposta e si è rimessa in cammino.','bad');}
   if(S.edicts.noImmig||S.edicts.quarantine||villagers.length<PET_MINPOP||S.pet.length>=PET_MAX)return;
   if(!S.petNext){S.petNext=S.t+DAY*(1+Math.random()*2);return;}
   if(S.t<S.petNext)return;
   S.petNext=S.t+DAY*(4+Math.random()*4)/petitionRate();
   const p=newPetition();
-  tell('petition1','Una famiglia chiede di fermarsi in paese (riquadro in alto a sinistra): accettala o rifiutala. Arrivano anche se non hai case libere, ma senza casa vivono in tenda e, se stanno male, se ne vanno.');
-  hooks.toast('La famiglia '+p.fam+' ('+famText(p)+') bussa alle porte del paese.');
+  tell('petition1','Una famiglia chiede di fermarsi in paese (riquadro in alto a sinistra): accettala o rifiutala. Arrivano anche se non hai case libere, ma senza casa vivono in tenda e, se stanno male, se ne vanno.','none');
+  hooks.toast('La famiglia '+p.fam+' ('+famText(p)+') bussa alle porte del paese.','knock');
 }
 function famText(p){return (p.ad===1?'1 adulto':p.ad+' adulti')+(p.kids?' e '+(p.kids===1?'1 bambino':p.kids+' bambini'):'');}
 function refusePetition(id){
