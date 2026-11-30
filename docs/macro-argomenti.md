@@ -18,6 +18,7 @@ Suolo e falde (v76): la fertilità `fert` 0-100 dell'ambiente (v69) ora conta: `
 
 ## 2. Case, giardini e specializzazioni
 v121: la fusione è un cantiere (nuova ala costruita sul terreno dell'altra casa, `b.wing`). v115: capienza 3/4/5 fino al livello 3, poi fissa; +2 posti per ogni fusione; benessere per livello (`LV_JOY`).
+v180: posti oltre il limite solo per bambini e ospiti; editto «ospitalità obbligatoria» (+1 adulto per casa); famiglie divise e ospitalità lunga pesano sulla felicità (`capMax`, `sepD`, `guestD`).
 v160: giardini di specializzazione pesca/caccia/bacche con sola grafica specialistica; bacche assegnate alla nascita; vedi `docs/giardini.md`.
 v66: dal Borgo fortificato le case nascono col giardino pieno e due case del centro possono fondersi; nuova zona ad alta densità (case di mattoni addossate, senza giardino, cibo dal magazzino).
 v57: i giardini veri e i miglioramenti di livello sono lavori dei costruttori (materiale portato in loco). Livello 1 = orto di 4 celle; dal livello 2 giardino recintato (area riservata dallo spawn). Fumo dai camini quando qualcuno è in casa.

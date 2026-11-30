@@ -1,5 +1,12 @@
 # Changelog
 
+## v180 – 2026-11-30
+Funzione nuova: sovraffollamento spiegato, editto di ospitalità, famiglie e ospiti.
+- **Posti:** oltre i posti della casa restano solo i bambini nati in famiglia; niente più adulti in sovrannumero per l'arrivo di nuovi abitanti. La scheda mostra «Oltre i posti (N): bambini, malati, ospiti (editto)» e segna ogni adulto «ospite» o «lontano dalla famiglia».
+- **Editto «Ospitalità obbligatoria»** (ramo Editti, titolo 3): ogni casa accoglie 1 adulto in più (`capMax`); lo usano gli arrivi e chi dorme in tenda. Revocato, chi sta oltre i posti cerca un'altra casa.
+- **Famiglia:** chi vive senza un familiare in casa mentre i suoi parenti stanno altrove cerca di riunirsi (se la casa dei parenti ha posto); se per più di 2 giorni non ci riesce, perde felicità (fino a −12). Chi ospita a lungo (oltre 4 giorni) un adulto di un'altra famiglia perde felicità (fino a −8). I giovani che escono di casa per scelta e chi si trasferisce per comodità non contano come famiglia divisa.
+- Test: nuovo `tests/ospitalita.js`. Non verificato in un browser WebGL (scheda e lista editti).
+
 ## v179.1 – 2026-11-30
 Ritocco: **nessuna città vende e compra gli stessi beni.**
 - **Valmora** (la prima rotta) ora **vende** legno e pietra da costruzione e **compra** assi e vestiti, i primi beni che si producono. Prima vendeva e comprava legno, pietra e assi.

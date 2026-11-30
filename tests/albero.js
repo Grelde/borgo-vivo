@@ -97,7 +97,7 @@ console.log('7) editti nell\'albero (v87.1)');
 const FREE_ED=['noUpgrade','noImmig']; // sempre disponibili, fuori dall'albero
 const EDP=Sim.PROJ.filter(p=>p.ed);
 story(12);
-ok(EDP.length===6&&EDP.every(p=>p.br==='editti'&&p.id==='e_'+p.ed),'sei editti nel ramo «Editti del Re», id e_<chiave>');
+ok(EDP.length===7&&EDP.every(p=>p.br==='editti'&&p.id==='e_'+p.ed),'sette editti nel ramo «Editti del Re», id e_<chiave>');
 ok(Object.keys(S.edicts).every(k=>FREE_ED.includes(k)||EDP.some(p=>p.ed===k)),'ogni editto, tranne i due sempre disponibili, ha il suo progetto');
 ok(!EDP.some(p=>FREE_ED.includes(p.ed)),'divieto di avanzamento delle case e blocco dell\'immigrazione non sono nell\'albero');
 ok(EDP.every(p=>Sim.PROJ_NAMES[p.id]&&/^Editto: /.test(Sim.PROJ_NAMES[p.id])),'nomi leggibili «Editto: …»');
