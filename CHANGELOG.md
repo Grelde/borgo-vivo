@@ -1,5 +1,12 @@
 # Changelog
 
+## v177 – 2026-11-30
+Regola nuova: il clero dorme nell'edificio sacro in cui serve.
+- **Chi:** i preti e i monaci (`v.cleric`) con un posto in una cappella, chiesa, pieve, abbazia o cattedrale (`sacredLodging`, vale per tutti gli edifici di `CLERIC_BLD`, anche per quelli futuri). Di notte vanno lì a dormire e non hanno una casa né una tenda: la tenda che occupavano viene smontata.
+- **Senza edificio sacro:** il monaco che ha condotto la carovana dorme in tenda finché non c'è una chiesa che lo accoglie, come prima.
+- **Felicità:** chi dorme nel suo edificio sacro ha un tetto: base 55 invece di 20 dei senza casa.
+- Test: `tests/preti-chiesa.js` (PRETI_OK): in tenda senza chiesa, poi in chiesa; di notte dorme dentro.
+
 ## v176.1 – 2026-11-30
 Correzione: uno degli abitanti iniziali restava in tenda e dopo un po' se ne andava. Non era voluto.
 - **Causa:** quando una casa nuova veniva finita, prendeva solo i senza casa che non avevano un lavoro (`!v.job`). Il costruttore iniziale ha subito un lavoro (costruisce e porta materiali), quindi veniva escluso da ogni casa. Nessun'altra regola dava una casa a chi era già senza: restava nella tenda con felicità 20 (senza casa) e dopo 1,5 giorni di infelicità lasciava il paese. Le case libere nel frattempo si riempivano di nuovi arrivati.

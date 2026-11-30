@@ -440,7 +440,7 @@ body{--sb:env(safe-area-inset-bottom,0px);--sl:env(safe-area-inset-left,0px);--s
 <div id="app">
   <canvas id="cv" tabindex="0" aria-label="Mappa del borgo"></canvas>
   <div id="top">
-    <div class="panel brand">Borgo Vivo <small id="ver" title="Versione del gioco">v176.1</small></div>
+    <div class="panel brand">Borgo Vivo <small id="ver" title="Versione del gioco">v177</small></div>
             <div class="panel stats" id="statsBar">
       <div class="rg"><span class="rgh clk" role="button" tabindex="0" aria-expanded="false" title="Clicca per vedere anche il resto di questo gruppo">Risorse ▾</span><span class="chip" title="Legno nei magazzini">Legno <b id="rWood">0</b></span><span class="chip" title="Pietra nei magazzini">Pietra <b id="rStone">0</b></span><span class="rgx"><span class="chip" title="Ferro nei magazzini">Ferro <b id="rIron">0</b></span><span class="chip" title="Assi di legno prodotte dalla falegnameria: servono a molti cantieri">Assi <b id="rPlanks">0</b></span><span class="chip clk" id="chipRes" data-nopin="1" role="button" tabindex="0" title="La scheda con tutte le scorte: materiali, metalli, tessuti, cibo">Tutte le scorte ›</span><div class="rgd" data-d="res"></div></span></div>
       <div class="rg"><span class="rgh clk" role="button" tabindex="0" aria-expanded="false" title="Clicca per vedere anche il resto di questo gruppo">Dispensa ▾</span><span class="chip clk" id="chipFood" role="button" tabindex="0" title="Pane, pesce, carne e selvaggina nei Granai (il cibo nelle case non si conta) · clicca per vedere che cibi abbiamo">Cibo <b id="rFood">0</b></span><span class="rgx"><span class="chip" title="Grano nei granai · farina nei mulini">Grano·Farina <b id="rGrain">0</b></span><span class="chip" title="Legna da ardere nelle case · fabbisogno di tutte le case">Legna case <b id="rFire">0</b></span><div class="rgd" data-d="food"></div></span></div>
@@ -3260,6 +3260,8 @@ function claimLane(b){
 // v55: tende. I cittadini senza casa si costruiscono da soli una tenda (2 per tenda) vicino al centro del villaggio: la tenda è un cantiere come gli altri (il materiale lo porta chi costruisce).
 // Appena tutti i suoi occupanti hanno una casa la tenda viene smontata e metà del materiale torna in magazzino.
 const TENT_CAP=2;
+// v177: il clero con un posto in un edificio sacro (cappella, chiesa, pieve, abbazia, cattedrale) vive e dorme lì, non in tenda né in una casa.
+const sacredLodging=v=>{if(!v.cleric||!v.job)return null;const b=buildings.get(v.job);return b&&b.state==='done'&&CLERIC_BLD[b.type]?b:null;};
 // v177: chi è senza casa (e non è del clero né sta ancora arrivando a piedi) prende il posto libero nella casa migliore per lui (vicina al lavoro, con i familiari): non resta in tenda se una casa ha posto.
 function housePlace(){
   for(const v of villagers){
@@ -3279,7 +3281,7 @@ function tentTick(){
   housePlace();
   const tents=[...buildings.values()].filter(b=>b.type==='tent');
   for(const t of tents){
-    t.members=(t.members||[]).filter(id=>{const v=vmap.get(id);return v&&!v.home&&v.tentId===t.id;});
+    t.members=(t.members||[]).filter(id=>{const v=vmap.get(id);return v&&!v.home&&v.tentId===t.id&&!sacredLodging(v);});
     if(!t.members.length){
       const was=t.state==='done';
       for(const v of villagers)if(v.tentId===t.id)v.tentId=0;
@@ -3287,7 +3289,7 @@ function tentTick(){
       if(was)tell('tentDown','Una famiglia ha lasciato la tenda per una casa: la tenda è stata smontata e metà del legno è tornato al magazzino.');
     }
   }
-  const homeless=villagers.filter(v=>!v.home&&(!v.tentId||!buildings.get(v.tentId))).sort((a,b)=>(a.child?1:0)-(b.child?1:0)); // v79: anche i bambini senza casa (con la famiglia)
+  const homeless=villagers.filter(v=>!v.home&&!sacredLodging(v)&&(!v.tentId||!buildings.get(v.tentId))).sort((a,b)=>(a.child?1:0)-(b.child?1:0)); // v79: anche i bambini senza casa (con la famiglia)
   if(!homeless.length)return;
   const adultsIn=t=>t.members.reduce((n,id)=>{const m=vmap.get(id);return n+(m&&!m.child?1:0);},0);
   const open=[...buildings.values()].filter(b=>b.type==='tent'&&adultsIn(b)<TENT_CAP);
@@ -3521,7 +3523,7 @@ function fitScore(h,v){
 }
 function joyOf(v){
   const h=v.home&&buildings.get(v.home);
-  let s=(!h||h.state!=='done')?20:h.well;
+  let s=(!h||h.state!=='done')?(sacredLodging(v)?55:20):h.well; // v177: chi dorme nel suo edificio sacro ha un tetto
   if(v.ill)s-=15;
   {const cd=commuteOf(v);if(cd>COMMUTE_OK)s-=Math.min(COMMUTE_MAX,(cd-COMMUTE_OK)*COMMUTE_PEN);}
   if(h&&h.level>=2&&h.flags.church&&v.n.church>=40)s+=6+Math.round(STAIN_JOY*Math.min(1,(S.stock.stained|0)/STAIN_CAP)); // andare in chiesa consola
@@ -3719,7 +3721,8 @@ function doNeed(v,k,h){
     case 'food':if(home&&goHome(v,'eat'))return true;needCool(v,k,DAY*0.15);return false;
     case 'rest':
       if(home&&goHome(v,'sleep'))return true;
-      {const tn=v.tentId&&buildings.get(v.tentId);if(tn&&tn.state==='done'&&route(v,tn.cell,tn.id)){v.state='toStoreSleep';return true;}
+      {const sb=sacredLodging(v);if(sb&&(v.cell===sb.entrance||route(v,sb.cell,sb.id))){v.state='toStoreSleep';if(v.cell===sb.entrance){v.inside=true;v.state='sleep';}return true;} // v177: il clero dorme nel suo edificio sacro
+       const tn=v.tentId&&buildings.get(v.tentId);if(tn&&tn.state==='done'&&route(v,tn.cell,tn.id)){v.state='toStoreSleep';return true;}
        const st=nearestStore(v.cell);if(st&&route(v,st.cell,st.id)){v.state='toStoreSleep';return true;}}
       v.inside=false;v.state='sleep';v.moving=false;return true; // dorme dove si trova
     case 'water':if(nearTo(v,'well',home?h.cell:v.cell,105,'toWell'))return true;v.n.water=Math.max(v.n.water,45);return false; // senza pozzo: acqua di botte

@@ -187,3 +187,6 @@ Ogni adulto ha un livello `v.lv` da 1 a 5: Contadino, Artigiano, Mercante, Notab
 - **Case:** `flags.lv`: una casa sale solo se vive un abitante del livello successivo o un aspirante. `lvHousing(b,m)`: chi è sopra il livello della casa convince la famiglia (accelera il miglioramento) o si trasferisce dove vivono altri del suo livello. `fitScore` e `bestHouseFor` preferiscono la casa del proprio livello.
 - **Imprenditore:** `lordDayTick(n)`: incassa dalle filiere e spende nelle botteghe (cassa del paese).
 - Test: `tests/ceti.js`.
+
+## Clero: dove dorme (v177)
+Il clero con un posto in un edificio sacro (`sacredLodging(v)`: edifici di `CLERIC_BLD`) dorme lì: `doNeed` 'rest' lo manda nell'edificio, `tentTick` non gli dà una tenda, `joyOf` gli dà base 55. Senza edificio sacro il monaco iniziale dorme in tenda. Test: `tests/preti-chiesa.js`. Ogni nuovo edificio sacro (in `SAC`) ha già questa regola.
