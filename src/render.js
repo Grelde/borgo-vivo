@@ -3513,14 +3513,17 @@ function newProjects(){return Sim.PROJ.some(p=>{if(p.ed)return false;const q=Sim
 function needsHtml(b){
   const n=Sim.needsOf(b),row=(t,v,m)=>`<div class="need"><span>${v>=m?'✓':'✗'} ${t}</span><b>${v}/${m}</b></div>`;
   const top=(()=>{let m=0;for(const id of b.members){const o=Sim.villagers().find(x=>x.id===id);if(o&&!o.child)m=Math.max(m,Sim.lvOf(o));}return m;})();
-  const lvr=b.level<Sim.MAXLV?`<div class="need"><span>${b.flags.lv?'✓':'✗'} Per salire serve un abitante di livello ${b.level+1}</span><b>${top?'oggi '+top:'–'}</b></div>`:'';
+  const lvr=b.level<Sim.MAXLV?`<div class="need"><span>${b.flags.lv?'✓':'✗'} Per salire serve un abitante di livello ${b.level+1} (o con un lavoro migliore)</span><b>${top?'oggi '+top:'–'}</b></div>`:'';
   return row('Cibo',n.food,30)+row('Casa (caldo, legna, quiete, spazio)',Math.round(n.home),25)+row('Acqua (pozzo vicino)',n.water,25)+(n.hasChurch?row('Chiesa vicina',n.church,20):'<div class="need"><span>• Chiesa: serve dal livello 2</span><b>–</b></div>')+lvr;
 }
 // v175: livello (ceto) dell'abitante, rendimento sul lavoro e bisogni in più
 function cetoHtml(v){
   if(v.child)return '';
   const lv=Sim.lvOf(v),h=v.home&&Sim.buildings().get(v.home),jb=v.job&&Sim.buildings().get(v.job);
-  let t=`<h4>Ceto</h4><div class="need"><span><b>${Sim.CETO[lv-1]}</b> (livello ${lv} di ${Sim.LVMAX})</span><b>${lv>=Sim.LVMAX?'non lavora':Math.min(100,Math.round((v.lx||0)/Sim.LV_XP[lv]*100))+'%'}</b></div>`;
+  let t2='';let t=`<h4>Ceto</h4><div class="need"><span><b>${Sim.CETO[lv-1]}</b> (livello ${lv} di ${Sim.LVMAX})</span><b>${lv>=Sim.LVMAX?'non lavora':Math.min(100,Math.round((v.lx||0)/Sim.LV_XP[lv]*100))+'%'}</b></div>`;
+  if(lv<Sim.LVMAX){const r=Sim.lvNext(v),tn=Sim.CETO[r.target-1].toLowerCase(),row=(ok,x)=>`<div class="need"><span>${ok?'✓':'✗'} ${x}</span><b></b></div>`;
+    t2=`<div class="need"><span>Per diventare ${tn}:</span><b></b></div>`+(r.target>=Sim.LVMAX?'':row(r.job,'un lavoro migliore (livello '+r.target+', paga più alta)'))+row(r.house,'una casa migliore ('+Sim.LVNAME[r.target-1]+')')+row(r.needs.length===0,r.needs.length?'i nuovi bisogni: '+r.needs.join(', '):'i nuovi bisogni soddisfatti');
+    t+=t2;}
   if(jb&&Sim.WORKLV[jb.type]){const w=Sim.WORKLV[jb.type];t+=`<p>${Sim.BT[jb.type].name} è un luogo di livello ${w}: ${w===lv?'è il suo livello, rende al massimo':'rende al '+Math.round(Sim.lvFit(v)*100)+'%'}.</p>`;}
   if(h&&h.state==='done'&&h.level<lv)t+=`<p><span class="tag bad">Casa troppo modesta</span> ${Sim.LVNAME[h.level-1]} per un ${Sim.CETO[lv-1].toLowerCase()}: è scontento. Può convincere la famiglia a migliorarla, trasferirsi o chiamare gente del suo livello.</p>`;
   const lk=Sim.lvLacks(v);if(lk.length)t+='<p><span class="tag bad">Gli mancano</span> '+lk.join(', ')+'</p>';

@@ -440,7 +440,7 @@ body{--sb:env(safe-area-inset-bottom,0px);--sl:env(safe-area-inset-left,0px);--s
 <div id="app">
   <canvas id="cv" tabindex="0" aria-label="Mappa del borgo"></canvas>
   <div id="top">
-    <div class="panel brand">Borgo Vivo <small id="ver" title="Versione del gioco">v175</small></div>
+    <div class="panel brand">Borgo Vivo <small id="ver" title="Versione del gioco">v176</small></div>
             <div class="panel stats" id="statsBar">
       <div class="rg"><span class="rgh clk" role="button" tabindex="0" aria-expanded="false" title="Clicca per vedere anche il resto di questo gruppo">Risorse ▾</span><span class="chip" title="Legno nei magazzini">Legno <b id="rWood">0</b></span><span class="chip" title="Pietra nei magazzini">Pietra <b id="rStone">0</b></span><span class="rgx"><span class="chip" title="Ferro nei magazzini">Ferro <b id="rIron">0</b></span><span class="chip" title="Assi di legno prodotte dalla falegnameria: servono a molti cantieri">Assi <b id="rPlanks">0</b></span><span class="chip clk" id="chipRes" data-nopin="1" role="button" tabindex="0" title="La scheda con tutte le scorte: materiali, metalli, tessuti, cibo">Tutte le scorte ›</span><div class="rgd" data-d="res"></div></span></div>
       <div class="rg"><span class="rgh clk" role="button" tabindex="0" aria-expanded="false" title="Clicca per vedere anche il resto di questo gruppo">Dispensa ▾</span><span class="chip clk" id="chipFood" role="button" tabindex="0" title="Pane, pesce, carne e selvaggina nei Granai (il cibo nelle case non si conta) · clicca per vedere che cibi abbiamo">Cibo <b id="rFood">0</b></span><span class="rgx"><span class="chip" title="Grano nei granai · farina nei mulini">Grano·Farina <b id="rGrain">0</b></span><span class="chip" title="Legna da ardere nelle case · fabbisogno di tutte le case">Legna case <b id="rFire">0</b></span><div class="rgd" data-d="food"></div></span></div>
@@ -3016,7 +3016,7 @@ function assignJobs(){
     while(b.workers.length<wn&&(isStore||free.length>reserve)){
       const cand=free.filter(v=>(v.state==='idle'||v.state==='sleep'||v.state==='eat'||v.state==='wait')&&!v.carry&&canWorkAt(v,b.type));if(!cand.length)break;
       // chi ha già il mestiere (o lo ha ereditato dalla famiglia) ha la precedenza
-      let best=null,bd=1e9;for(const v of cand){const d=(v.x-cx2w(b.cell%N))**2+(v.z-cy2w((b.cell/N)|0))**2-(v.trade===b.type?1500:0)-(EDU_JOBS.has(b.type)?(v.schooled?2000:-2000):0)-skLevel(v,b.type)*1500+Math.abs(lvOf(v)-(WORKLV[b.type]||lvOf(v)))*2200+(v.trade&&v.trade!==b.type?skLevel(v,v.trade)*1200:0);if(d<bd){bd=d;best=v;}}
+      let best=null,bd=1e9;for(const v of cand){const d=(v.x-cx2w(b.cell%N))**2+(v.z-cy2w((b.cell/N)|0))**2-(v.trade===b.type?1500:0)-(EDU_JOBS.has(b.type)?(v.schooled?2000:-2000):0)-skLevel(v,b.type)*1500+(()=>{const d=(WORKLV[b.type]||lvOf(v))-lvOf(v);return d>0?d*700:-d*2200;})()+(v.trade&&v.trade!==b.type?skLevel(v,v.trade)*1200:0);if(d<bd){bd=d;best=v;}}
       setJob(best,b);b.workers.push(best.id);free=free.filter(v=>v!==best);
     }
   }
@@ -3543,6 +3543,8 @@ for(const [lv,list] of [
   [4,'taxoffice hall school chapel church parish abbey cathedral mint barracks']])for(const t of list.split(' '))WORKLV[t]=lv;
 // bisogni aggiuntivi per livello: coperti se entro r celle dalla casa c'è un edificio finito (e, se ha addetti, almeno uno al lavoro)
 const AMEN={
+  chiesa:{lv:2,n:'Chiesa vicina (con un prete)',types:'church chapel parish abbey cathedral'.split(' '),r:54},
+  svago:{lv:2,n:'Piazza, lavatoio o giochi per ritrovarsi',types:'plaza washhouse swing games'.split(' '),r:60},
   goods:{lv:3,n:'Beni lavorati (merceria, forno, sartoria…)',types:'mercery tailor bakery cobbler weaver stall'.split(' '),r:50},
   ritrovo:{lv:4,n:'Locanda o taverna',types:'inn tavern brewery winery distillery'.split(' '),r:55},
   cura:{lv:4,n:'Cure (erborista, cerusico, ospizio)',types:'herbalist surgeon infirmary'.split(' '),r:60},
@@ -3552,7 +3554,7 @@ const AMEN={
 };
 // edifici che non danno lavoro né bisogni di ceto: servizi già contati altrove (pozzo, chiesa, piazza…) o strutture di base
 const LV_OTHER=new Set('house tent well farm cemetery flowers plaza swing washhouse games'.split(' '));
-const AMEN_PEN=5,LV_XP=[0,DAY*4,DAY*7,DAY*10,DAY*14],LV_FIT=[1,0.85,0.7,0.55,0.45],LORD_PER=0.25,LORD_CAP=8,LORD_SPEND=5,LORD_RATIO=14;
+const AMEN_PEN=5,LV_XP=[0,DAY*2,DAY*3,DAY*4,DAY*5],LV_FIT=[1,0.85,0.7,0.55,0.45],LORD_PER=0.25,LORD_CAP=8,LORD_SPEND=5,LORD_RATIO=14;
 const lvOf=v=>(v.lv>=1?v.lv|0:1);
 function nearTypes(types,cell,r){
   const cx=cell%N,cy=(cell/N)|0;
@@ -3581,20 +3583,33 @@ function lvChange(v,n,msg){
   v.lv=n;v.lx=0;v.lowT=0;logV(v,msg+' Ora è '+CETO[n-1].toLowerCase()+' (livello '+n+').');
   S.lvMoves=(S.lvMoves|0)+1;acc.attr=99;
 }
+// catena di progresso (v176): lavoro migliore -> stipendio più alto -> casa migliore -> nuovi bisogni da soddisfare -> livello.
+// Lavorare in un posto di livello superiore NON alza il livello: lo rende un aspirante (paga di più, la famiglia può puntare a una casa migliore).
+const jobLvOf=v=>{const jb=v.job&&buildings.get(v.job);return jb&&jb.state==='done'?(WORKLV[jb.type]||0):0;};
+const isAspirant=v=>!v.child&&!v.cleric&&lvOf(v)<LVMAX-1&&jobLvOf(v)>lvOf(v);
+// stato dei requisiti per salire al livello successivo
+function lvNext(v){
+  const lv=lvOf(v),h=v.home&&buildings.get(v.home),t=lv+1,r={lv,target:t,job:true,house:true,needs:[],ok:false};
+  if(v.child||lv>=LVMAX)return r;
+  r.job=t>=LVMAX?true:jobLvOf(v)>=t;                         // lavoro migliore (e quindi paga migliore)
+  r.house=!!h&&h.state==='done'&&h.level>=t;                  // casa del livello nuovo
+  if(h&&h.state==='done'&&h.am)for(const k in AMEN)if(AMEN[k].lv===t&&h.am[k]===false)r.needs.push(AMEN[k].n); // bisogni nuovi
+  r.ok=r.job&&r.house&&r.needs.length===0&&v.joy>=60;
+  return r;
+}
 function lvTick(v){
-  if(v.child)return;
+  if(v.child||v.cleric)return;
   if(!(v.lv>=1)){const h0=v.home&&buildings.get(v.home);v.lv=Math.max(1,Math.min(4,(h0?h0.level:1)-1));v.lx=0;} // salvataggi precedenti: il rango segue la casa
   if(v.joy<30)v.lowT=(v.lowT|0)+1;else v.lowT=Math.max(0,(v.lowT|0)-1);
   if(v.lowT>=DAY*3&&v.lv>1){lvChange(v,v.lv-1,'Scontento da troppo tempo: rinuncia al suo rango.');return;}
   if(v.lv>=LVMAX)return;
-  const jb=v.job&&buildings.get(v.job);if(!jb||v.ill||LIFEST.has(v.state)||v.inside||v.joy<50)return;
-  const wl=WORKLV[jb.type]||v.lv,rate=wl>v.lv?1:wl===v.lv?0.5:0;if(!rate)return;
-  v.lx=Math.min(LV_XP[v.lv]*1.05,(v.lx||0)+rate);
-  if(v.lx<LV_XP[v.lv])return;
-  const h=v.home&&buildings.get(v.home);if(!h||h.state!=='done'||h.level<v.lv)return; // per salire serve una casa all'altezza del livello attuale
-  for(const k in AMEN)if(AMEN[k].lv<=v.lv&&h.am&&h.am[k]===false)return; // i bisogni del ceto attuale vanno soddisfatti
-  if(v.lv+1>=LVMAX){
-    if(h.level<MAXLV)return;
+  if(v.ill||v.inside)return;
+  const r=lvNext(v);
+  if(!r.ok){v.lx=Math.max(0,(v.lx||0)-0.5);return;}          // se i requisiti vengono meno il progresso cala piano
+  v.lx=(v.lx||0)+1;
+  if(v.lx<LV_XP[v.lv])return;                                 // i nuovi bisogni vanno soddisfatti per un po'
+  const h=v.home&&buildings.get(v.home);
+  if(r.target>=LVMAX){
     let lords=0,ad=0;for(const o of villagers){if(o.child)continue;ad++;if(lvOf(o)>=LVMAX)lords++;}
     if(lords>=Math.floor(ad/LORD_RATIO))return; // pochi imprenditori: uno ogni LORD_RATIO adulti
     lvChange(v,LVMAX,'Ha fatto fortuna: smette di lavorare e vive delle sue imprese.');
@@ -3602,8 +3617,8 @@ function lvTick(v){
     tell('lord',"Un abitante è diventato imprenditore (livello 5): non lavora più, spende nelle botteghe e incassa dalle filiere del paese, ma pretende un palazzo, una cattedrale e un po' di fasto.");
     return;
   }
-  lvChange(v,v.lv+1,'Per bravura e costanza sale di rango.');
-  tell('lvUp','Un abitante è salito di livello: ha nuovi bisogni (chiesa, beni lavorati, locande…) e rende meglio in un luogo di lavoro del suo livello. Una casa può salire solo se dentro vive un abitante del livello successivo.');
+  lvChange(v,r.target,'Ha un lavoro migliore, una casa migliore e i nuovi bisogni soddisfatti: sale di rango.');
+  tell('lvUp','Un abitante è salito di livello: aveva un lavoro migliore (paga più alta), una casa migliore e i suoi nuovi bisogni soddisfatti. Ora ne ha altri (chiesa, beni lavorati, locande…).');
 }
 // incassi e spese giornaliere degli imprenditori: guadagnano dalle filiere (botteghe con addetti) e spendono nelle botteghe del paese
 function lordDayTick(n){
@@ -3622,23 +3637,24 @@ function lordDayTick(n){
 // una famiglia in una casa di livello più basso del proprio abitante di rango più alto: o la casa sale, o lui si trasferisce
 function lvHousing(b,m){
   if(Math.random()>0.003)return;
-  const cand=m.filter(v=>!v.child&&lvOf(v)>b.level&&!v.ill&&(v.moveT||0)<S.t&&(v.state==='idle'||v.state==='wait'||v.state==='tend')&&!v.carry);
+  const want=v=>isAspirant(v)?lvOf(v)+1:lvOf(v);   // livello di casa a cui punta: l'aspirante vuole quella del livello successivo
+  const cand=m.filter(v=>!v.child&&!v.cleric&&want(v)>b.level&&!v.ill&&(v.moveT||0)<S.t&&(v.state==='idle'||v.state==='wait'||v.state==='tend')&&!v.carry);
   if(!cand.length)return;
-  cand.sort((a,c)=>lvOf(c)-lvOf(a));const v=cand[0],lv=lvOf(v);
+  cand.sort((a,c)=>want(c)-want(a));const v=cand[0],w=want(v);
   // a) convince la famiglia a migliorare la casa (costa di più): se ha già quasi tutti i requisiti la spinta accelera i lavori
-  if(b.okUp&&b.level<MAXLV&&!b.work&&lv>=b.level+1){b.up=Math.min(24,b.up+4);tell('lvPush',"Un abitante di rango più alto convince la famiglia a migliorare la casa: costa di più, ma la casa deve essere all'altezza.");return;}
+  if(b.okUp&&b.level<MAXLV&&!b.work&&w>=b.level+1){b.up=Math.min(24,b.up+4);tell('lvPush',"Un abitante con un lavoro migliore o di rango più alto convince la famiglia a migliorare la casa: costa di più, ma la casa deve essere all'altezza.");return;}
   // b/c) cerca una casa all'altezza, meglio se ci vivono già abitanti dello stesso livello
   let best=null,bs=-1e9;
   for(const h2 of buildings.values()){
-    if(h2.type!=='house'||h2.state!=='done'||h2===b||h2.level<lv||h2.members.length>=capOf(h2)||h2.attr<=-4.5)continue;
+    if(h2.type!=='house'||h2.state!=='done'||h2===b||h2.level<w||h2.members.length>=capOf(h2)||h2.attr<=-4.5)continue;
     const d=cellDist(h2.cell,b.cell);if(d>120)continue;
-    let peers=0;for(const id of h2.members){const o=vmap.get(id);if(o&&!o.child&&lvOf(o)>=lv)peers++;}
-    const sc=peers*3+fitScore(h2,v)*0.3-d*0.01-(h2.level-lv)*0.5;
+    let peers=0;for(const id of h2.members){const o=vmap.get(id);if(o&&!o.child&&lvOf(o)>=w-1)peers++;}
+    const sc=peers*3+fitScore(h2,v)*0.3-d*0.01-(h2.level-w)*0.5;
     if(sc>bs){bs=sc;best=h2;}
   }
   if(!best)return;
-  v.moveT=S.t+DAY*4;transfer(v,b,best,"Si trasferisce in una casa all'altezza del suo rango.");
-  S.moves++;tell('lvMove','Un abitante di rango alto lascia una casa troppo modesta e si trasferisce dove vive gente del suo livello.');
+  v.moveT=S.t+DAY*4;transfer(v,b,best,"Si trasferisce in una casa all'altezza del suo lavoro e del suo rango.");
+  S.moves++;tell('lvMove','Un abitante con un lavoro migliore o di rango alto lascia una casa troppo modesta e si trasferisce dove vive gente del suo livello.');
 }
 function skillTick(v){
   const jb=v.job&&buildings.get(v.job);if(!jb||v.child||v.ill||LIFEST.has(v.state)||v.inside)return;
@@ -4054,7 +4070,7 @@ function houseTick(b){
   if(b.level<MAXLV){
     const ok0=f.foodUp&&f.water&&f.fuel&&(b.level<2||f.church)&&(b.level<3||f.school)&&(b.level<4||f.quality);
     // v175: la casa sale solo se dentro vive un abitante del livello verso cui vuole progredire
-    f.lv=b.members.some(id=>{const m=vmap.get(id);return m&&!m.child&&lvOf(m)>=b.level+1;});
+    f.lv=b.members.some(id=>{const m=vmap.get(id);return m&&!m.child&&(lvOf(m)>=b.level+1||isAspirant(m)&&lvOf(m)+1>=b.level+1);}); // v176: anche chi ha un lavoro migliore (stipendio più alto) può puntare a una casa migliore
     b.okUp=ok0;const ok=ok0&&f.lv;
     const uc=UPC[b.level+1];f.mat=!uc||(uncommitted('wood')>=uc.wood&&uncommitted('stone')>=uc.stone);
     if(ok&&S.edicts.noUpgrade){b.up=Math.min(b.up,24);}
@@ -5177,7 +5193,8 @@ const WAGE_JOB={wood:1,quarry:1,mine:1,forester:1,farm:1,sheepfold:1,fisher:1,hu
   school:3,infirmary:3,mercery:3,taxoffice:3,chapel:3,church:3,parish:3,abbey:3,cathedral:3};
 const EDU_JOBS=new Set(['school','infirmary','mercery','taxoffice','chapel','church','parish','abbey','cathedral']),WAGE_UNLETTERED=2,CITY_RANK=6,WAGE_OWE_CAP=21;
 const wageJob=type=>WAGE_JOB[type]||WAGE;
-const wageOf=(v,jb)=>{const w=wageJob(jb.type);return EDU_JOBS.has(jb.type)&&!v.schooled?Math.min(w,WAGE_UNLETTERED):w;};
+// v176: un luogo di livello più alto paga di più
+const wageOf=(v,jb)=>{const w=Math.max(wageJob(jb.type),WORKLV[jb.type]||1);return EDU_JOBS.has(jb.type)&&!v.schooled?Math.min(w,WAGE_UNLETTERED):w;};
 const wagePayer=()=>S.story&&S.rank>=CITY_RANK&&!(S.grace&&S.grace.kingUntil>S.t)?'town':'king'; // v158: con la grazia «stipendi» il Re paga ancora per qualche giorno
 const MSELL={tools:3,bread:1,cloth:2,clothes:5},MSELL_KEEP={tools:2,bread:3,cloth:2,clothes:1},MSELL_PROD={tools:'smithy',bread:'bakery',cloth:'weaver',clothes:'tailor'},MSELL_LIM=[12,30],MSELL_LOT=4;
 function mkFin(){return {fees:0,fines:0,wages:0,king:0,town:0,unpaid:0,bill:0,tax:0,due:0,short:0,visits:0,bought:0,refused:0,sold:0};}
@@ -5895,7 +5912,7 @@ function importState(d){
   for(const g of guests)hooks.villager(g);
   hooks.trees();hooks.rocks();hooks.saps();hooks.ground();
 }
-return {LVNAME,WORKLV,AMEN,LV_OTHER,CETO,LVMAX,LV_XP,LV_FIT,lvOf,lvFit,lvTick,lvLacks,amenOf,lordDayTick,lvHousing,MERGE_COST,capOf,MERGE_CAP,LV_JOY,FAIR_GUESTS,FAIR_FAVOR,FAIR_COIN_BASE,FAIR_COIN_RANK,banalityFee,courtFines,BANAL_FEE,BANAL_JOY,COURT_FINE,COURT_UNEASE,refugeAt,REFUGE_R,REFUGE_LOOT,bishopVisit,bishopVerdict,PORTICO_CAP,isSchoolB,schoolCapOf,BISHOP_EVERY,BISHOP_FIRST,acceptOffer,refuseOffer,acceptRequest,refuseRequest,favorExchange,reqText,staffed,dioNeed,CLERIC_BLD,PRIEST_COST,FAVOR_SHOP,REQ_POOL,MONK_FAVOR,FEST_ALE,SAC,faithInfo,curiaRate,faithTarget,FAV_BASE,FAITH_MIN,EXTRA_NAMES,OWN_VIA,paintNoCut,under,berriesRipe,berryRipeAt,capOf,PET_LIFE,petitionTick,acceptPetition,refusePetition,arriveFamily,famText,newPetition,MT,CT,CEN,dowse,soilOf,soilF,soilName,AQ_FIND_R,AQ_COST,TL,hpOf,surgeonOpen,HEAL_R,HEAL_CER,HEAL_HOME,FRATIO,raidPower,weaponsWanted,WEAPON_PER_POST,MIL_LV,MIL_NAMES,MIL_AT,milRank,ARMOR_HP,ARMOR_PER_POST,armorWanted,acceptAid,refuseAid,askGrace,graceList,GRACE_CD,GRACE_PAY_DAYS,GRACE_RANK,aidText,aidStatus,fameBonus,setPost,postGuard,towerManned,TOWER_POST,POST_BONUS,POST_NAMES,AID_RANK,AID_LIFE,AID_BASE,FAME_MAX,startHouseWork,mergeTick,trySpawnDense,owns,PROJ,BRANCHES,PROJ_NAMES,RANK_NAMES,RANK_NEEDS,WAR_NEEDS,GOV_NEED,GOV_WAR,GOV_JOY,GOV_SICK,GOV_HUNGER,GOV_BAD,GOV_POP,govGood,govFloor,projectState,buyProject,regnoInfo,msgCount,peekMsg,takeMsg,TOWER_R,TOWER_DPS,SIEGE_HOLD,lotOutline,claimLane,SAVE_FMT,exportState,importState,SHAPE_NAME,diagVal,setEdict,addCemetery,AGEY,YEARL,setZone,ZONED,SC,ROTD,dimsOf,entranceOf,inHouse,UPC,SEASONS,SEASON_DAYS,canDemolish,N,CS,W,BT,PATH,ROADT,S,GN,TYPES,TRADE,CAPS,LVNAME,MAXLV,QUAL5,WELL_R,CHURCH_R,SCHOOL_R,HEAL_R,DAY,STORE_CAP,BUFCAP,SAPLING_T,SCHOOL_CAP,EDUREQ,EDU_BLD,IMM_LIT,HIRE_COST,canWorkAt,eduBld,hireEducated,hireNeeded,hooks,init,step,canPlace,afford,place,demolishAt,removeBuilding,paintDistrict,paintRoad,ROAD_STONE,setWant,stats,roleText,attrLabel,hash,cx2w,cy2w,
+return {lvNext,isAspirant,jobLvOf,LVNAME,WORKLV,AMEN,LV_OTHER,CETO,LVMAX,LV_XP,LV_FIT,lvOf,lvFit,lvTick,lvLacks,amenOf,lordDayTick,lvHousing,MERGE_COST,capOf,MERGE_CAP,LV_JOY,FAIR_GUESTS,FAIR_FAVOR,FAIR_COIN_BASE,FAIR_COIN_RANK,banalityFee,courtFines,BANAL_FEE,BANAL_JOY,COURT_FINE,COURT_UNEASE,refugeAt,REFUGE_R,REFUGE_LOOT,bishopVisit,bishopVerdict,PORTICO_CAP,isSchoolB,schoolCapOf,BISHOP_EVERY,BISHOP_FIRST,acceptOffer,refuseOffer,acceptRequest,refuseRequest,favorExchange,reqText,staffed,dioNeed,CLERIC_BLD,PRIEST_COST,FAVOR_SHOP,REQ_POOL,MONK_FAVOR,FEST_ALE,SAC,faithInfo,curiaRate,faithTarget,FAV_BASE,FAITH_MIN,EXTRA_NAMES,OWN_VIA,paintNoCut,under,berriesRipe,berryRipeAt,capOf,PET_LIFE,petitionTick,acceptPetition,refusePetition,arriveFamily,famText,newPetition,MT,CT,CEN,dowse,soilOf,soilF,soilName,AQ_FIND_R,AQ_COST,TL,hpOf,surgeonOpen,HEAL_R,HEAL_CER,HEAL_HOME,FRATIO,raidPower,weaponsWanted,WEAPON_PER_POST,MIL_LV,MIL_NAMES,MIL_AT,milRank,ARMOR_HP,ARMOR_PER_POST,armorWanted,acceptAid,refuseAid,askGrace,graceList,GRACE_CD,GRACE_PAY_DAYS,GRACE_RANK,aidText,aidStatus,fameBonus,setPost,postGuard,towerManned,TOWER_POST,POST_BONUS,POST_NAMES,AID_RANK,AID_LIFE,AID_BASE,FAME_MAX,startHouseWork,mergeTick,trySpawnDense,owns,PROJ,BRANCHES,PROJ_NAMES,RANK_NAMES,RANK_NEEDS,WAR_NEEDS,GOV_NEED,GOV_WAR,GOV_JOY,GOV_SICK,GOV_HUNGER,GOV_BAD,GOV_POP,govGood,govFloor,projectState,buyProject,regnoInfo,msgCount,peekMsg,takeMsg,TOWER_R,TOWER_DPS,SIEGE_HOLD,lotOutline,claimLane,SAVE_FMT,exportState,importState,SHAPE_NAME,diagVal,setEdict,addCemetery,AGEY,YEARL,setZone,ZONED,SC,ROTD,dimsOf,entranceOf,inHouse,UPC,SEASONS,SEASON_DAYS,canDemolish,N,CS,W,BT,PATH,ROADT,S,GN,TYPES,TRADE,CAPS,LVNAME,MAXLV,QUAL5,WELL_R,CHURCH_R,SCHOOL_R,HEAL_R,DAY,STORE_CAP,BUFCAP,SAPLING_T,SCHOOL_CAP,EDUREQ,EDU_BLD,IMM_LIT,HIRE_COST,canWorkAt,eduBld,hireEducated,hireNeeded,hooks,init,step,canPlace,afford,place,demolishAt,removeBuilding,paintDistrict,paintRoad,ROAD_STONE,setWant,stats,roleText,attrLabel,hash,cx2w,cy2w,
   reg,DIS,TRADENAME,TRAITS,needsOf,commuteOf,COMMUTE_OK,NEEDS,NEED_LOW,skLevel,SKNAME,XPL,SKMAX,fuelNeed,dateStr,
   WS,PROD,FUN,OUTCAP,PLANK_CAP,SHELFCAP,MERC,costOf,siteReady,FEST,callFest,cancelFest,
   TOWNS,routeCostTxt,tradeHubs,ROUTE_IDS,TGN,T_KEEP,T_TARGET,VISIT_CAP,CARAVAN_GAP,COINS0,BUY_SHARE,WAGE_JOB,EDU_JOBS,CITY_RANK,WAGE_OWE_CAP,wageJob,wageOf,wagePayer,TAX_TABLE,TAX_WEEK,TAX_POUCH,WAGE,WAGE_SEC,SILVER_GOLD,TAX_MARGIN,MSELL,MSELL_KEEP,MSELL_LIM,taxOf,joyOf,CENTER_WEEK,CENTER_SHARE,centerCollect,TAX_RATES,TAX_JOY,setTaxRate,taxForecast,ledgerTick,money,taxActive,taxStats,taxDue,taxRefuses,merceryTakes,merceryBuy,merceryBuyer,jobless,kingJob,cityMakes,unlockRoute,setTradeOpt,tradeStatus,surplusOf,demandOf,needAll,
@@ -9421,14 +9438,17 @@ function newProjects(){return Sim.PROJ.some(p=>{if(p.ed)return false;const q=Sim
 function needsHtml(b){
   const n=Sim.needsOf(b),row=(t,v,m)=>`<div class="need"><span>${v>=m?'✓':'✗'} ${t}</span><b>${v}/${m}</b></div>`;
   const top=(()=>{let m=0;for(const id of b.members){const o=Sim.villagers().find(x=>x.id===id);if(o&&!o.child)m=Math.max(m,Sim.lvOf(o));}return m;})();
-  const lvr=b.level<Sim.MAXLV?`<div class="need"><span>${b.flags.lv?'✓':'✗'} Per salire serve un abitante di livello ${b.level+1}</span><b>${top?'oggi '+top:'–'}</b></div>`:'';
+  const lvr=b.level<Sim.MAXLV?`<div class="need"><span>${b.flags.lv?'✓':'✗'} Per salire serve un abitante di livello ${b.level+1} (o con un lavoro migliore)</span><b>${top?'oggi '+top:'–'}</b></div>`:'';
   return row('Cibo',n.food,30)+row('Casa (caldo, legna, quiete, spazio)',Math.round(n.home),25)+row('Acqua (pozzo vicino)',n.water,25)+(n.hasChurch?row('Chiesa vicina',n.church,20):'<div class="need"><span>• Chiesa: serve dal livello 2</span><b>–</b></div>')+lvr;
 }
 // v175: livello (ceto) dell'abitante, rendimento sul lavoro e bisogni in più
 function cetoHtml(v){
   if(v.child)return '';
   const lv=Sim.lvOf(v),h=v.home&&Sim.buildings().get(v.home),jb=v.job&&Sim.buildings().get(v.job);
-  let t=`<h4>Ceto</h4><div class="need"><span><b>${Sim.CETO[lv-1]}</b> (livello ${lv} di ${Sim.LVMAX})</span><b>${lv>=Sim.LVMAX?'non lavora':Math.min(100,Math.round((v.lx||0)/Sim.LV_XP[lv]*100))+'%'}</b></div>`;
+  let t2='';let t=`<h4>Ceto</h4><div class="need"><span><b>${Sim.CETO[lv-1]}</b> (livello ${lv} di ${Sim.LVMAX})</span><b>${lv>=Sim.LVMAX?'non lavora':Math.min(100,Math.round((v.lx||0)/Sim.LV_XP[lv]*100))+'%'}</b></div>`;
+  if(lv<Sim.LVMAX){const r=Sim.lvNext(v),tn=Sim.CETO[r.target-1].toLowerCase(),row=(ok,x)=>`<div class="need"><span>${ok?'✓':'✗'} ${x}</span><b></b></div>`;
+    t2=`<div class="need"><span>Per diventare ${tn}:</span><b></b></div>`+(r.target>=Sim.LVMAX?'':row(r.job,'un lavoro migliore (livello '+r.target+', paga più alta)'))+row(r.house,'una casa migliore ('+Sim.LVNAME[r.target-1]+')')+row(r.needs.length===0,r.needs.length?'i nuovi bisogni: '+r.needs.join(', '):'i nuovi bisogni soddisfatti');
+    t+=t2;}
   if(jb&&Sim.WORKLV[jb.type]){const w=Sim.WORKLV[jb.type];t+=`<p>${Sim.BT[jb.type].name} è un luogo di livello ${w}: ${w===lv?'è il suo livello, rende al massimo':'rende al '+Math.round(Sim.lvFit(v)*100)+'%'}.</p>`;}
   if(h&&h.state==='done'&&h.level<lv)t+=`<p><span class="tag bad">Casa troppo modesta</span> ${Sim.LVNAME[h.level-1]} per un ${Sim.CETO[lv-1].toLowerCase()}: è scontento. Può convincere la famiglia a migliorarla, trasferirsi o chiamare gente del suo livello.</p>`;
   const lk=Sim.lvLacks(v);if(lk.length)t+='<p><span class="tag bad">Gli mancano</span> '+lk.join(', ')+'</p>';

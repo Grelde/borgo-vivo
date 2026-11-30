@@ -1,5 +1,14 @@
 # Changelog
 
+## v176 – 2026-11-30
+Cambio di regole: il livello dell'abitante non sale più solo lavorando in un posto migliore. La catena è: lavoro migliore → stipendio più alto → casa migliore → nuovi bisogni → se li soddisfa, sale.
+- **Lavoro migliore (aspirante):** chi lavora in un luogo di livello superiore al proprio (`WORKLV`) non cambia livello, ma diventa un aspirante (`isAspirant`) e guadagna di più: lo stipendio è almeno pari al livello del luogo di lavoro (1, 2, 3, 4 denari al giorno; `wageOf`). Nell'assegnazione dei lavori salire di un livello costa meno (700 per livello) che scendere (2200).
+- **Casa migliore:** la famiglia dell'aspirante può migliorare la casa (`flags.lv` accetta anche un aspirante, oltre a chi è già del livello successivo) oppure l'aspirante si trasferisce in una casa del livello a cui punta, preferendo quelle dove vive già gente del suo livello (`lvHousing`).
+- **Nuovi bisogni:** prima i bisogni nuovi erano dal livello 3. Ora anche il livello 2 ne ha due, con raggio: chiesa vicina con un prete (54 celle) e un luogo di ritrovo (piazza, lavatoio, altalena o campo dei giochi, 60 celle). Restano beni lavorati (3), locanda, cure e sicurezza (4), cattedrale e fasto (5).
+- **Salita di livello (`lvNext`, `lvTick`):** servono insieme un lavoro del livello nuovo, una casa del livello nuovo, i bisogni del livello nuovo soddisfatti (`h.am`) e felicità almeno 60, per 2, 3, 4 e 5 giorni di fila (`LV_XP`). Se un requisito viene meno il progresso cala piano. Il livello 5 non chiede un lavoro: serve un Palazzo, i bisogni del 5 e al massimo un imprenditore ogni 14 adulti. Il clero non sale di livello.
+- **Scheda dell'abitante:** mostra «Per diventare…» con le tre spunte (lavoro migliore, casa migliore, nuovi bisogni soddisfatti) e quali bisogni mancano.
+- Test: `tests/ceti.js` ora verifica che né il solo lavoro migliore, né la sola casa migliore, né i bisogni non soddisfatti bastino per salire. **Non verificato in un browser:** le righe nuove della scheda.
+
 ## v175 – 2026-11-30
 Funzione nuova: livelli dell'abitante (ceti), con bisogni in più per livello, livello dei luoghi di lavoro, regole per la casa e l'imprenditore.
 - **5 livelli (`v.lv`):** 1 Contadino, 2 Artigiano, 3 Mercante, 4 Notabile, 5 Imprenditore. Chi arriva da fuori è di livello 1 (80%), 2 (15%) o 3 (5%); i figli diventano adulti di un livello sotto il genitore più alto (al massimo 3; chi ha studiato può avere un livello in più). I salvataggi vecchi prendono il livello dalla casa (livello casa − 1, al massimo 4).
