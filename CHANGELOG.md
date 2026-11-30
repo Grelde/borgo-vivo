@@ -1,5 +1,15 @@
 # Changelog
 
+## v181 – 2026-11-30
+Le botteghe hanno un **deposito proprio**: producono fino al loro livello e gli addetti del Magazzino/Granaio ritirano i prodotti.
+- **Deposito interno (`b.out`):** ogni bottega che produce merci di magazzino (assi, barre, mattoni, calce, vetro, ecc.: `OUTK`, ricavato dal `run` di ogni bottega, anche per quelle future) le mette nel proprio deposito (max `OUTCAP`=30), non più direttamente nel Magazzino della città. Prima il riquadro mostrava le scorte della città (es. assi 24/24): ora mostra i valori della bottega.
+- **Produce fino al livello:** il ciclo parte se il totale (Magazzino + deposito) è sotto il livello indicato (es. `PLANK_CAP`) e il deposito ha posto.
+- **Ritiro:** gli addetti di Magazzino e Granaio (`collectOut`, stato `toHut`) vanno alle botteghe con prodotti pronti che il loro edificio accetta (politica/massimale) e li portano in deposito. Il Centro non ritira se esiste un Magazzino.
+- **Riquadro bottega:** mostra dispensa propria e prodotti da ritirare (`Sim.workshopInfo`).
+- **Magazzinieri:** costruiscono e trasportano ai cantieri solo se riposati (riposo ≥70) e non di sera/notte.
+- **Scheda casa:** conto dei requisiti per salire di livello ("Requisiti soddisfatti X/N · mancano: ...") e nuova spia "Abitante di rango" (la condizione v175 che teneva il contatore a 0).
+- Non verificato in un browser. Nuovi controlli in `tests/dispensa.js`.
+
 ## v180 – 2026-11-30
 Funzione nuova: sovraffollamento spiegato, editto di ospitalità, famiglie e ospiti.
 - **Posti:** oltre i posti della casa restano solo i bambini nati in famiglia; niente più adulti in sovrannumero per l'arrivo di nuovi abitanti. La scheda mostra «Oltre i posti (N): bambini, malati, ospiti (editto)» e segna ogni adulto «ospite» o «lontano dalla famiglia».

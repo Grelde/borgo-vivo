@@ -28,5 +28,14 @@ if(c){
   ok(sawSup,'il legno passa dalla dispensa della bottega');
   ok(Math.abs(used-(cycles+(c.sup.wood|0)))<=2||used>=cycles,'il legno in magazzino scende quanto serve: '+used+' (cicli '+cycles+', in dispensa '+(c.sup.wood|0)+')');
   ok(S.stock.wood+(c.sup.wood|0)+(S.extra.wood|0)<=w0,'nulla si crea dal nulla');
+  // v178: le assi restano nel deposito della bottega (b.out) finché non le ritira un addetto del Magazzino
+  S.stock.wood=80;S.extra={};S.stock.planks=0;c.sup={};c.out.planks=0;let maxOwn=0,ownSeen=false,carried=false;
+  for(let i=0;i<5*Sim.DAY/0.2;i++){Sim.step(0.2);if(i%10===0)S.stock.wood=Math.max(S.stock.wood,40);const o=c.out.planks|0;if(o>0)ownSeen=true;maxOwn=Math.max(maxOwn,o);
+    if(Sim.villagers().some(v=>v.state==='toHut'&&v.cargo&&v.cargo.g==='planks'))carried=true;}
+  ok(ownSeen,'la falegnameria tiene le assi nel proprio deposito (max '+maxOwn+')');
+  ok(maxOwn<=Sim.OUTCAP,'il deposito non supera '+Sim.OUTCAP);
+  ok(carried,'un addetto del Magazzino va a ritirare le assi');
+  ok(S.stock.planks>0,'le assi ritirate finiscono nel Magazzino ('+S.stock.planks+')');
+  const wi=Sim.workshopInfo(c);ok(wi.out.planks===(c.out.planks|0)&&'wood' in wi.sup,'workshopInfo mostra i valori propri della bottega');
 }
 console.log(fails?'DISPENSA_FALLITO '+fails:'DISPENSA_OK');process.exit(fails?1:0);

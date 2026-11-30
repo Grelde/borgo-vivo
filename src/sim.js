@@ -304,8 +304,11 @@ function spaceOf(k,pred){
   for(const b of bs){if(pred&&!pred(b))continue;const m=polMax(b,k);if(!m)continue;const e=L.get(b.id),h=e.inv[k]||0;held+=h;room+=Math.max(0,Math.min(m-h,totalOf(b)-e.tot));}
   return {held,room};
 }
-const stockRoom=k=>spaceOf(k).room;
-const capRes=k=>{const s=spaceOf(k);return s.held+s.room;};
+// v178: mentre una bottega decide/produce, per le sue merci in uscita 'spazio' e 'massimo' sono quelli del suo deposito interno (VIEWB), non del Magazzino
+let VIEWB=null;
+const viewOwn=k=>VIEWB&&OUTK[VIEWB.type]&&OUTK[VIEWB.type].includes(k);
+const stockRoom=k=>viewOwn(k)?Math.max(0,OUTCAP-((VIEWB.out&&VIEWB.out[k])||0)):spaceOf(k).room;
+const capRes=k=>{if(viewOwn(k))return OUTCAP;const s=spaceOf(k);return s.held+s.room;};
 const capSec=k=>{const s=spaceOf(k,b=>!b.center);return s.held+s.room;};
 // v53: nel conto delle risorse disponibili entra solo ciò che è stoccato in Granai, Magazzini e Centro cittadino.
 // S.stock è sempre questo conteggio. Ciò che non trova posto (merce spenta, massimale abbassato, edificio demolito, rimborsi) passa in S.extra:
@@ -1635,7 +1638,7 @@ function needOfGood(h,g){
 // v88: il Granaio ha i suoi granaiolo con la cariola. Pescato e caccia restano nella capanna (HUTCAP) finché il granaiolo non li ritira (BARROW_LOAD per viaggio)
 // e li porta al granaio. Il granaiolo vende in Merceria il cibo in eccedenza: la Merceria lo paga MERC_PAY (0,75) del prezzo con cui lo rivende alla gente (FOOD_P);
 // dal Granaio la gente compra solo l'eccedenza a GRAN_PRICE (0,5) del prezzo di Merceria. Senza un granaio con addetti vale la vecchia consegna diretta.
-const BARROW_LOAD=6,HUTCAP=12,FOOD_G=['fish','meat','game'],FOOD_P={fish:4,meat:8,game:8},MERC_PAY=0.75,GRAN_PRICE=0.5,FOOD_RES=8;
+const STORE_BUILD_REST=70,BARROW_LOAD=6,HUTCAP=12,FOOD_G=['fish','meat','game'],FOOD_P={fish:4,meat:8,game:8},MERC_PAY=0.75,GRAN_PRICE=0.5,FOOD_RES=8;
 function granaryOpen(){for(const b of buildings.values())if(b.type==='granary'&&b.state==='done'&&b.workers.length>0)return true;return false;}
 const foodSurplus=g=>Math.floor(S.stock[g]||0)-Math.max(FOOD_RES,needAll(g));
 const gPrice=g=>FOOD_P[g]*GRAN_PRICE;
@@ -1660,6 +1663,7 @@ function startGranary(v,b){
   };
   const collect=()=>{if(best&&route(v,best.cell,best.id)){v.cargo={g:PROD[best.type],hut:best.id,s:b.id};v.state='toHut';b.lastSell=false;return true;}return false;};
   if(b.lastSell?(collect()||sell()):(sell()||collect()))return;
+  if(collectOut(v,b))return;
   v.cargo=null;v.state='wait';v.timer=2.5;
 }
 function startDeliver(v,b,g){
@@ -1700,6 +1704,18 @@ function startStock(v,b,g){
   b.out[g]-=q;v.cargo={g,q,s:best.id,from:b.id};v.carry=g;v.cq=q;v.state='toStockG';return true;
 }
 
+// v178: l'addetto di un Magazzino/Granaio va a ritirare nelle botteghe le merci pronte (b.out) che il suo edificio accetta, e le porta in deposito
+function collectOut(v,s){
+  let best=null,bk=null,bn=0.999;
+  for(const o of buildings.values()){
+    const ks=OUTK[o.type];if(!ks||o.state!=='done'||!o.out)continue;
+    for(const k of ks){const n=Math.floor(o.out[k]||0);if(n<1||polMax(s,k)<=0||stockRoom(k)<1)continue;
+      const d=cellDist(o.cell,s.cell);if(d>260)continue;
+      const sc=n-d*0.02;if(sc>bn){bn=sc;best=o;bk=k;}}
+  }
+  if(!best||!route(v,best.cell,best.id))return false;
+  v.cargo={g:bk,hut:best.id,s:s.id};v.state='toHut';return true;
+}
 // v90: le botteghe producono solo con la materia prima che hanno davvero in dispensa (b.sup): la porta l'addetto stesso dal Magazzino (o dal centro)
 // e la scorta del Magazzino scende al ritiro. ALT = alternative di consumo di un ciclo (la prima soddisfatta vince).
 const SUPALT={
@@ -1716,16 +1732,32 @@ let SUPRUN=false; // durante il ciclo la scorta vista è la dispensa: niente sot
 const SUPBATCH=4,SUPMAX=12;
 const supKeys=type=>{const a=SUPALT[type];if(!a)return null;const r=new Set();for(const o of a)for(const k in o)r.add(k);return [...r];};
 const supOK=b=>{const a=SUPALT[b.type];if(!a)return true;const p=b.sup||{};return a.some(o=>{for(const k in o)if((p[k]||0)<o[k])return false;return true;});};
-const withView=(b,f,mode)=>{ // mode 'all': scorta vista = magazzino + dispensa; 'sup': solo dispensa
-  const ks=supKeys(b.type);if(!ks)return f();
-  const real={},p=b.sup||(b.sup={});
+// v178: OUTK = merci che la bottega produce e tiene nel PROPRIO deposito (b.out) finché un addetto del Magazzino/Granaio le ritira
+const OUTK={};
+for(const t in WS){const o=new Set(),ins=new Set(supKeys(t)||[]),pk=PROD[t];
+  String(WS[t].run).replace(/S\.stock\.(\w+)\s*(?:=(?!=)|\+=|\+\+)/g,(m,k)=>{if(ALLKEYS.includes(k)&&!ins.has(k)&&k!==pk)o.add(k);return m;});
+  if(o.size)OUTK[t]=[...o];}
+// v178: i valori PROPRI della bottega (dispensa di materie prime e deposito dei prodotti), non quelli del Magazzino della città
+function workshopInfo(b){
+  const sup={},out={};
+  for(const k of supKeys(b.type)||[])sup[k]=Math.floor((b.sup&&b.sup[k])||0);
+  for(const k of OUTK[b.type]||[])out[k]=Math.floor((b.out&&b.out[k])||0);
+  const g=PROD[b.type];if(g&&b.out)out[g]=Math.floor(b.out[g]||0);
+  return {sup,out,cap:OUTCAP};
+}
+const ownOut=b=>b.out||(b.out={});
+const withView=(b,f,mode)=>{ // mode 'all': scorta vista = magazzino + dispensa (+ merci già pronte in bottega); 'sup': solo dispensa e deposito della bottega
+  const ks=supKeys(b.type)||[],oks=OUTK[b.type]||[];if(!ks.length&&!oks.length)return f();
+  const real={},p=b.sup||(b.sup={}),ro={},ob=oks.length?ownOut(b):null;
   for(const k of ks){real[k]=S.stock[k]||0;S.stock[k]=mode==='sup'?(p[k]||0):real[k]+(p[k]||0);}
-  const prevRun=SUPRUN;SUPRUN=(mode==='sup');
-  let r;try{r=f();}finally{SUPRUN=prevRun;
+  for(const k of oks){ro[k]=S.stock[k]||0;const own=ob[k]||0;S.stock[k]=mode==='sup'?own:ro[k]+own;}
+  const prevRun=SUPRUN,prevV=VIEWB;SUPRUN=(mode==='sup');VIEWB=oks.length?b:null;
+  let r;try{r=f();}finally{SUPRUN=prevRun;VIEWB=prevV;
     for(const k of ks){
       if(mode==='sup'){const left=S.stock[k];if(left>=0)p[k]=left;else{p[k]=0;real[k]=Math.max(0,real[k]+left);} S.stock[k]=real[k];}
       else{const used=(real[k]+(p[k]||0))-S.stock[k];/* consumo in 'all' non previsto: lo si toglie dalla scorta vera */S.stock[k]=real[k];if(used>0)S.stock[k]=Math.max(0,real[k]-used);}
     }
+    for(const k of oks){if(mode==='sup')ob[k]=Math.max(0,Math.min(OUTCAP,S.stock[k]));S.stock[k]=ro[k];}
   }
   return r;
 };
@@ -1879,7 +1911,8 @@ function startWork(v){
   if(b.type==='taxoffice'){startCollect(v,b);return;}
   if(WS[b.type]){startShop(v,b);return;}
   if(b.type==='granary'){startGranary(v,b);return;}
-  if(b.type==='store'){if(findBuild(v,true))return;if(findHaul(v))return;if(findBuild(v))return;if(tryCollect(v))return;if(!b.center&&startTransfer(v,b))return;v.state='wait';v.timer=2.5;return;}
+  if(b.type==='store'){const rested=S.ph!=='night'&&S.ph!=='evening'&&v.n.rest>=STORE_BUILD_REST; // v178: i magazzinieri costruiscono e trasportano ai cantieri solo se riposati e non di notte
+    if(rested){if(findBuild(v,true))return;if(findHaul(v))return;if(findBuild(v))return;}if(tryCollect(v))return;if(!(b.center&&hasMagazzino())&&collectOut(v,b))return;if(!b.center&&startTransfer(v,b))return;v.state='wait';v.timer=2.5;return;}
   if(b.type==='school'||b.type==='infirmary'||b.type==='herbalist'||CLERIC_BLD[b.type]){
     if(v.cell===b.entrance){v.state='wait';v.timer=3;}else if(route(v,b.cell,b.id))v.state='toWork';else{v.state='wait';v.timer=3;}
     return;
@@ -5423,7 +5456,7 @@ function importState(d){
 }
 return {capMax,SEP_GRACE,HOST_GRACE,lvNext,isAspirant,jobLvOf,LVNAME,WORKLV,AMEN,LV_OTHER,CETO,LVMAX,LV_XP,LV_FIT,lvOf,lvFit,lvTick,lvLacks,amenOf,lordDayTick,lvHousing,MERGE_COST,capOf,MERGE_CAP,LV_JOY,FAIR_GUESTS,FAIR_FAVOR,FAIR_COIN_BASE,FAIR_COIN_RANK,banalityFee,courtFines,BANAL_FEE,BANAL_JOY,COURT_FINE,COURT_UNEASE,refugeAt,REFUGE_R,REFUGE_LOOT,bishopVisit,bishopVerdict,PORTICO_CAP,isSchoolB,schoolCapOf,BISHOP_EVERY,BISHOP_FIRST,acceptOffer,refuseOffer,acceptRequest,refuseRequest,favorExchange,reqText,staffed,dioNeed,CLERIC_BLD,PRIEST_COST,FAVOR_SHOP,REQ_POOL,MONK_FAVOR,FEST_ALE,SAC,faithInfo,curiaRate,faithTarget,FAV_BASE,FAITH_MIN,EXTRA_NAMES,OWN_VIA,paintNoCut,under,berriesRipe,berryRipeAt,capOf,PET_LIFE,petitionTick,acceptPetition,refusePetition,arriveFamily,famText,newPetition,MT,CT,CEN,dowse,soilOf,soilF,soilName,AQ_FIND_R,AQ_COST,TL,hpOf,surgeonOpen,HEAL_R,HEAL_CER,HEAL_HOME,FRATIO,raidPower,weaponsWanted,WEAPON_PER_POST,MIL_LV,MIL_NAMES,MIL_AT,milRank,ARMOR_HP,ARMOR_PER_POST,armorWanted,acceptAid,refuseAid,askGrace,graceList,GRACE_CD,GRACE_PAY_DAYS,GRACE_RANK,aidText,aidStatus,fameBonus,setPost,postGuard,towerManned,TOWER_POST,POST_BONUS,POST_NAMES,AID_RANK,AID_LIFE,AID_BASE,FAME_MAX,startHouseWork,mergeTick,trySpawnDense,owns,PROJ,BRANCHES,PROJ_NAMES,RANK_NAMES,RANK_NEEDS,WAR_NEEDS,GOV_NEED,GOV_WAR,GOV_JOY,GOV_SICK,GOV_HUNGER,GOV_BAD,GOV_POP,GOV_OLD,govGood,othersMet,projectState,buyProject,regnoInfo,msgCount,peekMsg,takeMsg,TOWER_R,TOWER_DPS,SIEGE_HOLD,lotOutline,claimLane,SAVE_FMT,exportState,importState,SHAPE_NAME,diagVal,setEdict,addCemetery,AGEY,YEARL,setZone,ZONED,SC,ROTD,dimsOf,entranceOf,inHouse,UPC,SEASONS,SEASON_DAYS,canDemolish,N,CS,W,BT,PATH,ROADT,S,GN,TYPES,TRADE,CAPS,LVNAME,MAXLV,QUAL5,WELL_R,CHURCH_R,SCHOOL_R,HEAL_R,DAY,STORE_CAP,BUFCAP,SAPLING_T,SCHOOL_CAP,EDUREQ,EDU_BLD,IMM_LIT,HIRE_COST,canWorkAt,eduBld,hireEducated,hireNeeded,hooks,init,step,canPlace,afford,place,demolishAt,removeBuilding,paintDistrict,paintRoad,ROAD_STONE,setWant,stats,roleText,attrLabel,hash,cx2w,cy2w,
   reg,DIS,TRADENAME,TRAITS,needsOf,commuteOf,COMMUTE_OK,NEEDS,NEED_LOW,skLevel,SKNAME,XPL,SKMAX,fuelNeed,dateStr,
-  WS,PROD,FUN,OUTCAP,PLANK_CAP,SHELFCAP,MERC,costOf,siteReady,FEST,callFest,cancelFest,
+  WS,PROD,FUN,OUTCAP,OUTK,workshopInfo,PLANK_CAP,SHELFCAP,MERC,costOf,siteReady,FEST,callFest,cancelFest,
   TOWNS,routeCostTxt,tradeHubs,ROUTE_IDS,TGN,T_KEEP,T_TARGET,VISIT_CAP,CARAVAN_GAP,COINS0,BUY_SHARE,WAGE_JOB,EDU_JOBS,CITY_RANK,WAGE_OWE_CAP,wageJob,wageOf,wagePayer,TAX_TABLE,TAX_WEEK,TAX_POUCH,WAGE,WAGE_SEC,SILVER_GOLD,TAX_MARGIN,MSELL,MSELL_KEEP,MSELL_LIM,taxOf,joyOf,CENTER_WEEK,CENTER_SHARE,centerCollect,TAX_RATES,TAX_JOY,setTaxRate,taxForecast,ledgerTick,money,taxActive,taxStats,taxDue,taxRefuses,merceryTakes,merceryBuy,merceryBuyer,jobless,kingJob,cityMakes,unlockRoute,setTradeOpt,tradeStatus,surplusOf,demandOf,needAll,
   setFarmCrop,fibreCrop,sinkOf,CHAR_CAP,BAR_CAP,CLAY_CAP,BRICK_CAP,LIME_CAP,MATS,BAND,HORSE_CAP,HORSE_FEED,HORSE_DEF,GLASS_CAP,GLASS_PER_DAY,GLASS_JOY,POT_CAP,POT_PER,POT_COVER,POT_JOY,potCover,POTASH_CAP,TALLOW_CAP,SOAP_CAP,SOAP_PER,SOAP_COVER,SOAP_RED,soapCover,AGED_CAP,AGED_FOOD,CHEESE_KEEP,BUTTER_CAP,PRES_CAP,FRUIT_CAP,FRUIT_ROT,BASKET_CAP,BASKET_PER,BASKET_COVER,BASKET_ROT,basketCover,CODEX_CAP,CODEX_FAVOR,CODEX_EDU,curiaRate,CLOCK_WORK,workRate,ALTAR_CAP,ALTAR_FAVOR,ALTAR_HOLD,altarCover,STAKE_CAP,STAKE_PER,STAKE_DEF,BEAM_CAP,BEAM_TIME,MORTAR_CAP,MORTAR_PER,MORTAR_MIN,MORTAR_SAVE,mortarApplies,SLAB_CAP,SLAB_FULL,SLAB_SPEED,SLAB_WEAR,slabCover,PIPE_CAP,PIPE_FULL,AQ_REACH,pipeCover,wellReach,WEIR_R,WEIR_SPEED,WEIR_TYPES,NORIA_R,NORIA_YIELD,noriaNear,ICE_CAP,ICE_PER,ICE_COVER,ICE_ROT,ICE_JOY,iceCover,NET_CAP,NET_USE,NET_COVER,NET_FISH,netCover,SWEET_CAP,SWEET_FOOD,SWEET_COVER,SWEET_JOY,sweetCover,CARVE_CAP,CARVE_PER,visitCap,STAIN_CAP,STAIN_FAVOR,STAIN_JOY,TAP_CAP,TAP_POP,TAP_JOY,tapCover,NAIL_CAP,NAIL_PER,NAIL_COVER,NAIL_REP,nailCover,SADDLE_CAP,SADDLE_DEF,FUR_CAP,FUR_PER,FUR_COVER,FUR_COLD,furCover,HSHOE_CAP,HSHOE_SET,HSHOE_DAYS,HSHOE_DEF,shodCover,BELL_CAP,BELL_DEF,BELL_FAVOR,MINT_COINS,MINT_DAY,mintToday,TILE_CAP,TILE_ROOF,TILE_PER_DAY,TILE_DECAY,TILE_COLD,ALUM_CAP,HERB_R,HERB_RISK,HERB_CURE,HERB_MORT,HERB_SPREAD,herbNear,OIL_CAP,SPIRIT_CAP,SPIRIT_KEEP,SPIRIT_HEAL,SPIRIT_HP,MANURE_CAP,MANURE_PER,POND_FISH,PAPER_CAP,PARCH_CAP,WRITE_PER,WRITE_COVER,WRITE_EDU,WRITE_MONK,writeCover,HONEY_CAP,WAX_CAP,CANDLE_CAP,MEAD_CAP,CANDLE_PER,CANDLE_JOY,CANDLE_COVER,candleCover,PITCH_CAP,BOAT_CAP,BARGE_CAP,BOAT_FISH,BOAT_TRIPS,BARGE_VISIT,BARGE_TRIPS,BARREL_CAP,CART_CAP,CART_AUX,CART_TRIPS,haulCap,HIDE_CAP,LEATHER_CAP,SHOE_CAP,shoeCover,SALT_CAP,CURED_CAP,CHEESE_CAP,BEER_CAP,WINE_CAP,MILK_CAP,MEAT_KEEP,FISH_KEEP,GRAIN_KEEP,retInfo,RET_CAP,DIFFS,diffOf,maintStats,condOf,condLabel,maintainable,REPAIR_BELOW,WORN_AT,
   STORE_KEYS,GRAN_KEYS,GRAN_TOTAL,CENTER_CAP,setPolicy,storeInfo,stockRoom,capRes,reconcileStock,extraTotal,festTakeFood,

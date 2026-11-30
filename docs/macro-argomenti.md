@@ -192,3 +192,4 @@ Ogni adulto ha un livello `v.lv` da 1 a 5: Contadino, Artigiano, Mercante, Notab
 
 ## Clero: dove dorme (v177)
 Il clero con un posto in un edificio sacro (`sacredLodging(v)`: edifici di `CLERIC_BLD`) dorme lì: `doNeed` 'rest' lo manda nell'edificio, `tentTick` non gli dà una tenda, `joyOf` gli dà base 55. Senza edificio sacro il monaco iniziale dorme in tenda. Test: `tests/preti-chiesa.js`. Ogni nuovo edificio sacro (in `SAC`) ha già questa regola.
+Deposito delle botteghe (v181): le merci prodotte (`OUTK[type]`, ricavate dal `run`) restano in `b.out` (max `OUTCAP`); `withView` mostra al ciclo il deposito proprio; gli addetti di Magazzino/Granaio le ritirano con `collectOut`. `Sim.workshopInfo(b)` dà dispensa e deposito per il riquadro. I magazzinieri costruiscono solo se riposati (`STORE_BUILD_REST`) e non di notte.
