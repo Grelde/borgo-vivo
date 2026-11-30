@@ -1,5 +1,11 @@
 # Changelog
 
+## v183 – 2026-11-30
+Cambio di regole: dal livello 3 in poi il miglioramento delle case richiede anche le assi.
+- **Costi:** salire a livello 4 richiede legno 6, pietra 8 e **assi 3**; a livello 5 legno 8, pietra 14 e **assi 5** (`UPC`). Il costruttore porta anche le assi in cantiere; senza assi in magazzino il lavoro non parte e compare un avviso.
+- La scheda della casa elenca le assi tra i materiali richiesti. `tests/tier.js` rifornisce anche le assi.
+- Non verificato in un browser WebGL.
+
 ## v182 – 2026-11-30
 Funzione nuova: la bravura di ogni abitante è un valore da 0 a 100 per ogni mestiere, che cresce lavorando e cala se non lo si usa, con soglie minime.
 - **Valore per mestiere (`v.sk[tipo]`):** da 0 a 100 punti per ogni tipo di edificio in cui l'abitante ha lavorato. Cresce a ogni secondo di lavoro: da incompetente a maestro in `SK_DAYS` = 48 giorni di lavoro (stesso ritmo di prima). Fasce di 20 punti: Incompetente (0-19), Apprendista (20-39), Esperto (40-59), Provetto (60-79), Maestro (80-100). Cambiando lavoro cresce la bravura del nuovo mestiere e quella del vecchio resta, finché non cala.

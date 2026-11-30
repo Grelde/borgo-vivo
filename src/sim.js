@@ -146,7 +146,7 @@ const DECO={flowers:1,statue:1};
 const NOGATE={house:1,stall:1,flowers:1,statue:1,swing:1,washhouse:1,games:1,carousel:1,plaza:1,well:1,cemetery:1,tent:1};
 // Tempo (v20): 1 anno di vita = AGEY secondi; un'annata del calendario (4 stagioni) = YEARL secondi = 10 anni di vita.
 const AGEY=240*DK;
-const UPC={2:{wood:4,stone:0},3:{wood:4,stone:4},4:{wood:6,stone:8},5:{wood:8,stone:14}};
+const UPC={2:{wood:4,stone:0},3:{wood:4,stone:4},4:{wood:6,stone:8,planks:3},5:{wood:8,stone:14,planks:5}};
 const SEASON_DAYS=6,SEASONS=['Primavera','Estate','Autunno','Inverno'];
 // Tabella delle ore del giorno (frazioni di DAY). Le frazioni "vecchie" (giorno da 150 s: notte 0-0.06 e 0.88-1, pranzo 0.42-0.54, tramonto 0.68, sera 0.76) vengono rimappate linearmente sulla parte diurna, così la notte dura sempre 27 s.
 const NIGHT_AM=9/DAY,NIGHT_PM=1-18/DAY,dayF=o=>NIGHT_AM+(o-0.06)*(NIGHT_PM-NIGHT_AM)/0.82;
@@ -3511,7 +3511,7 @@ function diseaseTick(){
 function startHouseWork(b,kind,cost,time,extra){
   if(kind==='up'&&(S.stock.beams|0)>=1){S.stock.beams--;time=Math.round(time*BEAM_TIME);}
   b.work=Object.assign({kind,time,st:0},extra||{});
-  b.cost=Object.assign(mkMat(),{wood:cost.wood||0,stone:cost.stone||0});b.got=mkMat();b.fly=mkMat();b.prog=0;
+  b.cost=Object.assign(mkMat(),{wood:cost.wood||0,stone:cost.stone||0,planks:cost.planks||0});b.got=mkMat();b.fly=mkMat();b.prog=0;
   hooks.regarden(b);
 }
 function endWork(b){b.work=null;b.cost=null;b.prog=1;b.got=mkMat();b.fly=mkMat();}
@@ -3634,7 +3634,7 @@ function houseTick(b){
     // v175: la casa sale solo se dentro vive un abitante del livello verso cui vuole progredire
     f.lv=b.members.some(id=>{const m=vmap.get(id);return m&&!m.child&&(lvOf(m)>=b.level+1||isAspirant(m)&&lvOf(m)+1>=b.level+1);}); // v176: anche chi ha un lavoro migliore (stipendio più alto) può puntare a una casa migliore
     b.okUp=ok0;const ok=ok0&&f.lv;
-    const uc=UPC[b.level+1];f.mat=!uc||(uncommitted('wood')>=uc.wood&&uncommitted('stone')>=uc.stone);
+    const uc=UPC[b.level+1];f.mat=!uc||(uncommitted('wood')>=uc.wood&&uncommitted('stone')>=uc.stone&&uncommitted('planks')>=(uc.planks|0));
     if(ok&&S.edicts.noUpgrade){b.up=Math.min(b.up,24);}
     else if(ok&&taxRefuses(b)){b.up=Math.min(b.up,24);b.noUp=true;}
     else if(ok){b.noUp=false;b.up=Math.min(25,b.up+(schooledIn(b)?2:1)+(b.well>=90?1:0));
@@ -3643,7 +3643,8 @@ function houseTick(b){
           // v56: il miglioramento è un lavoro vero: il costruttore porta il materiale alla casa e la costruisce; il livello sale a fine lavori
           startHouseWork(b,'up',uc||{wood:0,stone:0},20+8*b.level);
           tell('upgStart','Una famiglia ha i requisiti per migliorare la casa: un costruttore deve portare il materiale e costruire. Servono abitanti liberi e scorte nel magazzino.');
-        }else if(uc&&uc.stone>0)tell('needStone','Le case di livello 3 e 4 hanno bisogno anche di pietra per essere migliorate: servono cave attive e scorte nel magazzino.');
+        }else if(uc&&uc.planks>0&&uncommitted('planks')<uc.planks)tell('needPlanks','Dal livello 3 in poi per migliorare le case servono anche le assi: servono una segheria e assi nel magazzino.');
+        else if(uc&&uc.stone>0)tell('needStone','Le case di livello 3 e 4 hanno bisogno anche di pietra per essere migliorate: servono cave attive e scorte nel magazzino.');
         else tell('needWood','Per migliorare le case serve legno nel magazzino.');
       }
     }
