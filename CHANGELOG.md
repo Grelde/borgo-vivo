@@ -6,6 +6,7 @@ Regola nuova: il clero dorme nell'edificio sacro in cui serve.
 - **Senza edificio sacro:** il monaco che ha condotto la carovana dorme in tenda finché non c'è una chiesa che lo accoglie, come prima.
 - **Felicità:** chi dorme nel suo edificio sacro ha un tetto: base 55 invece di 20 dei senza casa.
 - Test: `tests/preti-chiesa.js` (PRETI_OK): in tenda senza chiesa, poi in chiesa; di notte dorme dentro.
+- Scheda della casa riordinata (v177.1): in testa famiglia, **livello N/5**, dimensioni, **rendita** (tassa a settimana) e condizione; una riga **Giardino** con tipo, celle, forma e suolo; gli abitanti in un riquadro espandibile; **legna da ardere** sempre visibile; «Per salire di livello» (bisogni e semafori) e «Scorte, tassa e dintorni» (solo le scorte non a zero) in riquadri espandibili, che restano aperti o chiusi. Tolta la felicità (è del singolo abitante). Corretto: le righe Lavoratori, Zona di lavoro e Favori comparivano anche sulla casa (il CSS ignorava `hidden`). Non verificato in un browser con WebGL.
 
 ## v176.1 – 2026-11-30
 Correzione: uno degli abitanti iniziali restava in tenda e dopo un po' se ne andava. Non era voluto.
