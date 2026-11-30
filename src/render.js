@@ -2416,7 +2416,11 @@ function renderSubs(){const box=$('subs'),cat=CATS.find(x=>x.id===curCat);box.in
   for(const n of ['',...cat.subs.map(x=>x[0])]){const b=document.createElement('button');b.type='button';b.className='btn sm'+(n===curSub?' on':'');b.textContent=n||'Tutte';b.addEventListener('click',()=>{curSub=n;setCat(curCat);});box.appendChild(b);}}
 for(const c of CATS){const b=document.createElement('button');b.className='btn sm';b.type='button';b.textContent=c.label;b.addEventListener('click',()=>setCat(c.id));$('catBtns').appendChild(b);catBtns[c.id]=b;}
 let tool='select';const toolBtns={};let drag=null,hover=null,pend=false;
-const costHTML=c=>(c.wood?`<span><i class="sw w"></i>${c.wood}</span>`:'')+(c.stone?`<span><i class="sw s"></i>${c.stone}</span>`:'')+(c.planks?`<span><i class="sw p"></i>${c.planks}</span>`:'')+(c.bricks?`<span><i class="sw b"></i>${c.bricks}</span>`:'')+(c.lime?`<span><i class="sw l"></i>${c.lime}</span>`:'');
+// v173: i materiali di cantiere si riconoscono dal disegno (non solo dal colore): legno = tronco, pietra = massi, assi = tavole, mattoni = muro, calce = sacco
+const MATGL={wood:['log','Legno'],stone:['rocks','Pietra'],planks:['pl','Assi'],bricks:['bricks','Mattoni'],lime:['sk','Calce']};
+const MATSVG={pl:'<rect class="a" x="3" y="6" width="26" height="5"/><rect class="a" x="3" y="13" width="26" height="5"/><rect class="a" x="3" y="20" width="26" height="5"/>',sk:'<path class="a" d="M11 6h10l-2 4c6 3 8 9 7 15H6c-1-6 1-12 7-15Z"/><path class="s" d="M11 10h10"/>'};
+const matChip=(k,n)=>{const [g,nm]=MATGL[k];return `<span title="${n} ${nm.toLowerCase()}" aria-label="${n} ${nm.toLowerCase()}"><svg class="mi m-${k}" viewBox="0 0 32 32" aria-hidden="true">${MATSVG[g]||ICG[g]}</svg>${n}</span>`;};
+const costHTML=c=>Sim.MATS.filter(k=>c[k]&&MATGL[k]).map(k=>matChip(k,c[k])).join('');
 for(const t of TOOLS){
   const b=document.createElement('button');b.className='btn';b.type='button';
   b.title=t.label;b.innerHTML=toolIcon(t,CATOF[t.id])+`<span class="tx"><span class="nm">${t.label}${t.key?`<kbd>${t.key.toUpperCase()}</kbd>`:''}</span><span class="cs">${BT[t.id]?costHTML(BT[t.id].cost):t.id==='road'?costHTML({stone:Sim.ROAD_STONE})+'<span>/cella</span>':''}</span></span>`;
@@ -3407,7 +3411,7 @@ function openProjects(v){
     prKey='';renderProjects(true);
   }
 }
-const prChip=(k,n,q)=>{const no=q.miss.includes(k)?' no':'';if(k==='favors')return `<span class="${no.trim()}"><i class="sw" style="background:#8a6ad0"></i>${n} ${n===1?'Favore':'Favori'}</span>`;return k==='coins'?`<span class="${no.trim()}"><i class="sw" style="background:#d6ad4e"></i>${n} denari</span>`:`<span class="${no.trim()}"><i class="sw ${k==='wood'?'w':k==='stone'?'s':'p'}"></i>${n} ${k==='wood'?'legno':k==='stone'?'pietra':'ferro'}</span>`;};
+const prChip=(k,n,q)=>{const no=q.miss.includes(k)?' no':'';if(k==='favors')return `<span class="${no.trim()}"><i class="sw" style="background:#8a6ad0"></i>${n} ${n===1?'Favore':'Favori'}</span>`;return k==='coins'?`<span class="${no.trim()}"><i class="sw" style="background:#d6ad4e"></i>${n} denari</span>`:`<span class="${no.trim()}"><svg class="mi m-${k}" viewBox="0 0 32 32" aria-hidden="true">${ICG[k==='wood'?'log':k==='stone'?'rocks':'ingot']}</svg>${n} ${k==='wood'?'legno':k==='stone'?'pietra':'ferro'}</span>`;};
 const prNodeCls=q=>q.owned?'own':q.locked?'lk':q.need.length?'rq':q.afford?'ok':'av';
 const prNodeTxt=q=>q.owned?'✓ Tuo':q.locked?'🔒 Titolo del Re':q.need.length?'⛓ Prima: '+q.need.map(prName).join(', '):q.afford?'Acquistabile':'Mancano risorse';
 function renderProjects(force){
