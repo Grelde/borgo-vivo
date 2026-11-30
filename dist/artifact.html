@@ -440,7 +440,7 @@ body{--sb:env(safe-area-inset-bottom,0px);--sl:env(safe-area-inset-left,0px);--s
 <div id="app">
   <canvas id="cv" tabindex="0" aria-label="Mappa del borgo"></canvas>
   <div id="top">
-    <div class="panel brand">Borgo Vivo <small id="ver" title="Versione del gioco">v173</small></div>
+    <div class="panel brand">Borgo Vivo <small id="ver" title="Versione del gioco">v173.1</small></div>
             <div class="panel stats" id="statsBar">
       <div class="rg"><span class="rgh clk" role="button" tabindex="0" aria-expanded="false" title="Clicca per vedere anche il resto di questo gruppo">Risorse ▾</span><span class="chip" title="Legno nei magazzini">Legno <b id="rWood">0</b></span><span class="chip" title="Pietra nei magazzini">Pietra <b id="rStone">0</b></span><span class="rgx"><span class="chip" title="Ferro nei magazzini">Ferro <b id="rIron">0</b></span><span class="chip" title="Assi di legno prodotte dalla falegnameria: servono a molti cantieri">Assi <b id="rPlanks">0</b></span><span class="chip clk" id="chipRes" data-nopin="1" role="button" tabindex="0" title="La scheda con tutte le scorte: materiali, metalli, tessuti, cibo">Tutte le scorte ›</span><div class="rgd" data-d="res"></div></span></div>
       <div class="rg"><span class="rgh clk" role="button" tabindex="0" aria-expanded="false" title="Clicca per vedere anche il resto di questo gruppo">Dispensa ▾</span><span class="chip clk" id="chipFood" role="button" tabindex="0" title="Pane, pesce, carne e selvaggina nei Granai (il cibo nelle case non si conta) · clicca per vedere che cibi abbiamo">Cibo <b id="rFood">0</b></span><span class="rgx"><span class="chip" title="Grano nei granai · farina nei mulini">Grano·Farina <b id="rGrain">0</b></span><span class="chip" title="Legna da ardere nelle case · fabbisogno di tutte le case">Legna case <b id="rFire">0</b></span><div class="rgd" data-d="food"></div></span></div>
@@ -660,11 +660,11 @@ const BT={
   surgeon:{name:'Bottega del cerusico',w:6,h:6,cost:{wood:14,stone:8,planks:4},time:12,slots:1,want:1},
   cemetery:{name:'Cimitero',w:9,h:4,cost:{wood:6,stone:10},time:12,slots:0,want:0},
   // v99: ogni edificio sacro ha posti per il clero (prete o monaco): senza di lui non conta per case, preghiera ed epidemie.
-  chapel:{name:'Cappella',w:5,h:5,cost:{wood:6,stone:8,planks:3,lime:3},time:12,slots:1,want:1},
+  chapel:{name:'Cappella',w:5,h:5,cost:{wood:6,stone:13,planks:3},time:12,slots:1,want:1}, // v173.1: niente calce (il calcinaio si sblocca al Borgo, la Cappella al Villaggio): 3 calci = 5 pietre
   church:{name:'Chiesa',w:9,h:9,cost:{wood:10,stone:16,planks:8,lime:8},time:20,slots:1,want:1},
   parish:{name:'Pieve',w:12,h:10,cost:{wood:16,stone:36,planks:12,lime:14},time:30,slots:2,want:1},
   abbey:{name:'Abbazia',w:18,h:14,cost:{wood:30,stone:80,planks:24,lime:30},time:50,slots:3,want:2},
-  cathedral:{name:'Cattedrale',w:24,h:30,cost:{wood:60,stone:100,planks:50,lime:60},time:90,slots:4,want:3},
+  cathedral:{name:'Cattedrale',w:24,h:30,cost:{wood:112,stone:145,planks:24,lime:30},time:90,slots:4,want:3}, // v173.1: assi e calce al massimo che i produttori accumulano (PLANK_CAP, LIME_CAP): prima ne chiedeva 50 e 60, che non esistono mai insieme; il resto in legno (2 per asse) e pietra (1,5 per calce)
   // v55: tenda dei senza casa (la costruiscono da soli vicino al centro; si smonta, con metà dei materiali recuperati, quando la famiglia si trasferisce in una casa)
   tent:{name:'Tenda',w:2,h:2,cost:{wood:4,stone:0},time:6,slots:0,want:0,auto:true},
   well:{name:'Pozzo',w:2,h:2,cost:{wood:2,stone:6},time:6,slots:0,want:0},
@@ -1301,6 +1301,7 @@ function addCemetery(cid){
 const PLANK_CAP=24,PLANK_WOOD=2;
 // v57: materiali di cantiere. Legno e pietra sempre; assi dalla falegnameria, mattoni dalla fornace, calce dal calcinaio. Senza la bottega che li produce si pagano in legno o pietra (più cari).
 const MATS=['wood','stone','planks','bricks','lime'];
+const MATNAME={wood:'legno',stone:'pietra',planks:'assi',bricks:'mattoni',lime:'calce'};
 const mkMat=()=>({wood:0,stone:0,planks:0,bricks:0,lime:0});
 const BRICK_STONE=1.5;
 const hasMagazzino=()=>{for(const b of buildings.values())if(b.type==='store'&&!b.center&&b.state==='done')return true;return false;};
@@ -1323,10 +1324,22 @@ function uncommitted(res){
   for(const b of buildings.values())if(isSite(b)){const c=costRes(b);v-=(c[res]||0)-(b.got[res]||0)-(b.fly[res]||0);}   // v65.1: got/fly non hanno corde, barre, armi: prima davano NaN (e denari NaN al commercio) con un cantiere aperto
   return v;
 }
+// v173.1: cosa manca per un edificio: «mancano legno 5, assi 2», e per assi, mattoni e calce anche perché (nessun Magazzino che li accetti, nessuna bottega che li faccia)
+function lackText(type){
+  const c=costOf(type),miss=MATS.filter(k=>uncommitted(k)<(c[k]||0));if(!miss.length)return '';
+  const maker={planks:'una falegnameria',bricks:'una fornace',lime:'un calcinaio'},mk={planks:['carpenter','sawmill'],bricks:['brickworks'],lime:['limekiln']};
+  const why=k=>{
+    if(!maker[k])return '';
+    if(!hasMagazzino()||!storages().some(b=>!b.center&&polMax(b,k)>0))return ' (serve un Magazzino che accetti '+MATNAME[k]+')';
+    if(!mk[k].some(t=>countDone(t)))return ' (serve '+maker[k]+')';
+    return '';
+  };
+  return ': mancano '+miss.map(k=>MATNAME[k]+' '+Math.ceil((c[k]||0)-uncommitted(k))+why(k)).join(', ');
+}
 function afford(type){const c=costOf(type);return MATS.every(k=>uncommitted(k)>=(c[k]||0));}
 function place(type,x,y,rot){
   const m=canPlace(type,x,y,rot);if(m)return {ok:false,msg:m};
-  if(!afford(type))return {ok:false,msg:'Risorse insufficienti (parte del materiale è già destinata ad altri cantieri)'};
+  if(!afford(type))return {ok:false,msg:'Risorse insufficienti (parte del materiale è già destinata ad altri cantieri)'+lackText(type)};
   return {ok:true,b:addBuilding(type,x,y,false,{rot:rot|0})};
 }
 

@@ -1,5 +1,15 @@
 # Changelog
 
+## v173.1 – 2026-11-30
+Controllo di tutti i 113 edifici: dalla prima costruzione il costo contiene solo materiali che si possono avere in quel momento.
+- **Come è stato controllato:** per ogni edificio, assi, mattoni e calce nel costo contro il titolo a cui si sblocca chi li produce (falegnameria al Villaggio, fornace e calcinaio al Borgo), il Magazzino che li conserva e il massimo che i produttori accumulano (24 assi, 40 mattoni, 30 calce). 83 edifici hanno almeno un derivato nel costo; per tutti vale la regola di sempre: finché non esistono Magazzino e produttore si paga in legno e pietra (2 legni per asse, 1,5 pietre per mattone o calce), e il menu mostra già il costo vero (v172.6).
+- **Cattedrale (difetto vero):** chiedeva 50 assi e 60 calce, ma la falegnameria si ferma a 24 assi e il calcinaio a 30 calce. Con Magazzino e produttori costruiti non si poteva più pagare (e senza produttori sì: un paradosso). Ora chiede **112 legni, 145 pietre, 24 assi, 30 calce**: vale quanto prima (160 legni e 190 pietre equivalenti) ed è sempre alla portata.
+- **Cappella (difetto vero):** chiedeva 3 calci già al Villaggio, quando il calcinaio non si può ancora sbloccare (arriva al Borgo). Ora **6 legni, 13 pietre, 3 assi** (le 3 calci diventano 5 pietre).
+- **Messaggio al piazzamento:** quando mancano risorse dice quali: «mancano legno 21, pietra 8» e, per assi, mattoni e calce, anche il perché («serve un Magazzino che accetti le assi», «serve una falegnameria»).
+- **Non cambia:** il cambio automatico in legno e pietra senza Magazzino o produttore, il costo del Magazzino (20 + 4), gli altri 111 costi, i cantieri già aperti.
+- Test: nuovo `tests/costi-catena.js` (21 controlli su tutti gli edifici: massimi di produzione, titolo del produttore, nessun giro vizioso, cambio alla pari, messaggio, Cattedrale e Abbazia alla portata con Magazzino e produttori). Prima della correzione ne falliva 5.
+- Non verificato in un browser (messaggio di piazzamento nell'interfaccia).
+
 ## v173 – 2026-11-29
 Il Magazzino costa sempre uguale: 20 legni e 4 pietre, mai assi.
 - **Prima:** il Magazzino chiedeva 4 assi, ma le assi si conservano solo nei Magazzini. Il primo si pagava allora in legno (20 legni), i successivi, con falegnameria e Magazzino già pronti, in assi (12 legni + 4 assi): richieste diverse per lo stesso edificio, e un cerchio impossibile se il Magazzino esistente non poteva tenere assi.
