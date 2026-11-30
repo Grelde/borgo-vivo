@@ -3512,7 +3512,19 @@ function newProjects(){return Sim.PROJ.some(p=>{if(p.ed)return false;const q=Sim
 // ---------- bisogni di una casa (felicità) ----------
 function needsHtml(b){
   const n=Sim.needsOf(b),row=(t,v,m)=>`<div class="need"><span>${v>=m?'✓':'✗'} ${t}</span><b>${v}/${m}</b></div>`;
-  return row('Cibo',n.food,30)+row('Casa (caldo, legna, quiete, spazio)',Math.round(n.home),25)+row('Acqua (pozzo vicino)',n.water,25)+(n.hasChurch?row('Chiesa vicina',n.church,20):'<div class="need"><span>• Chiesa: serve dal livello 2</span><b>–</b></div>');
+  const top=(()=>{let m=0;for(const id of b.members){const o=Sim.villagers().find(x=>x.id===id);if(o&&!o.child)m=Math.max(m,Sim.lvOf(o));}return m;})();
+  const lvr=b.level<Sim.MAXLV?`<div class="need"><span>${b.flags.lv?'✓':'✗'} Per salire serve un abitante di livello ${b.level+1}</span><b>${top?'oggi '+top:'–'}</b></div>`:'';
+  return row('Cibo',n.food,30)+row('Casa (caldo, legna, quiete, spazio)',Math.round(n.home),25)+row('Acqua (pozzo vicino)',n.water,25)+(n.hasChurch?row('Chiesa vicina',n.church,20):'<div class="need"><span>• Chiesa: serve dal livello 2</span><b>–</b></div>')+lvr;
+}
+// v175: livello (ceto) dell'abitante, rendimento sul lavoro e bisogni in più
+function cetoHtml(v){
+  if(v.child)return '';
+  const lv=Sim.lvOf(v),h=v.home&&Sim.buildings().get(v.home),jb=v.job&&Sim.buildings().get(v.job);
+  let t=`<h4>Ceto</h4><div class="need"><span><b>${Sim.CETO[lv-1]}</b> (livello ${lv} di ${Sim.LVMAX})</span><b>${lv>=Sim.LVMAX?'non lavora':Math.min(100,Math.round((v.lx||0)/Sim.LV_XP[lv]*100))+'%'}</b></div>`;
+  if(jb&&Sim.WORKLV[jb.type]){const w=Sim.WORKLV[jb.type];t+=`<p>${Sim.BT[jb.type].name} è un luogo di livello ${w}: ${w===lv?'è il suo livello, rende al massimo':'rende al '+Math.round(Sim.lvFit(v)*100)+'%'}.</p>`;}
+  if(h&&h.state==='done'&&h.level<lv)t+=`<p><span class="tag bad">Casa troppo modesta</span> ${Sim.LVNAME[h.level-1]} per un ${Sim.CETO[lv-1].toLowerCase()}: è scontento. Può convincere la famiglia a migliorarla, trasferirsi o chiamare gente del suo livello.</p>`;
+  const lk=Sim.lvLacks(v);if(lk.length)t+='<p><span class="tag bad">Gli mancano</span> '+lk.join(', ')+'</p>';
+  return t;
 }
 function villagerNeedsHtml(v){
   if(!v.n)return '';
@@ -3545,6 +3557,7 @@ function renderCard(){
   if(!dead&&v.job){const jb=Sim.buildings().get(v.job);if(jb&&!jb.owner&&!v.child)h+=`<p>Stipendio: ${Sim.wageOf(v,jb)} d'argento al giorno${Sim.EDU_JOBS.has(jb.type)?(v.schooled?' (lavoro da istruiti)':' (lavoro da istruiti, ma non sa leggere e scrivere: stipendio da artigiano)'):''} · guadagnato in tutto: ${Sim.money(v.pay|0)}</p>`;}
   if(!dead&&v.job){const cd=Math.round(Sim.commuteOf(v));h+=`<p>Casa-lavoro: ${cd} celle${cd>Sim.COMMUTE_OK?' <span class="tag bad">troppo lontano: scontento</span>':''}</p>`;}
   if(!dead)h+=villagerNeedsHtml(v);
+  if(!dead)h+=cetoHtml(v);
   h+=skillHtml(dead?r.sk:v.sk);
   h+='<h4>Istruzione</h4>';
   const sch=dead?r.schooled:v.schooled;
@@ -3602,6 +3615,7 @@ function popPeople(st){
   const at=st.att;
   h+='<h4>Capacità e attrattiva</h4>'+popRow('Posti nelle case',st.capHouses)+popRow('Bonus di attrattiva',`+${st.capBonus}`)+popRow('Adulti senza lavoro',at.unemp)+popRow('Attrattiva (felicità ÷ disoccupati)',Math.round(at.a*100)+'%');
   h+='<p style="opacity:.75;font-size:12px">Più gli abitanti sono felici e meno adulti sono senza lavoro, più gente vuole trasferirsi, anche oltre i posti delle case (in case un po\' affollate).</p>';
+  {const cnt=[0,0,0,0,0];for(const o of Sim.villagers())if(!o.child)cnt[Sim.lvOf(o)-1]++;h+='<h4>Ceti</h4>'+Sim.CETO.map((n,i)=>popRow(n+' (livello '+(i+1)+')',cnt[i])).join('');}
   h+='<h4>Casa e lavoro</h4>'+popRow('Distanza media casa-lavoro',Math.round(st.avgCommute)+' celle')+popRow(`Lavorano lontano (oltre ${Sim.COMMUTE_OK} celle): scontenti`,`${st.far}/${st.commuters}`)+popRow('Bravura media nel mestiere',st.avgSkill.toFixed(1)+' / '+Sim.SKMAX)+popRow('Maestri (livello massimo)',st.masters);
   h+='<h4>Per età</h4>'+AGEB.map(([t,a,b])=>popRow(t,vs.filter(v=>v.age>=a&&v.age<b).length)).join('');
   const jc={};let home=0;

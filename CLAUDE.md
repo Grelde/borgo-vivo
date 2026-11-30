@@ -13,8 +13,8 @@ Il repository GitHub `Grelde/borgo-vivo` è l'UNICA fonte di verità. Le chat so
 - Se un'altra chat ha già pubblicato la stessa versione: NON sovrascrivere; unisci (merge) il lavoro e numera la versione successiva.
 
 ## Procedura di consegna (sempre tutta)
-1. Modifica `src/*` (mai `index.html` a mano), poi `./build.sh`.
-2. Esegui i test: `node tests/smoke-prebegin.js`, `node tests/smoke-render.js`, `node tests/specialization.js`; per la simulazione `node tests/population.js` e `node tests/legna.js` (lenti).
+1. Modifica `src/*` (mai `index.html` a mano), poi `./build.sh`. Ogni nuovo edificio, filiera, bisogno o regola deve entrare nel sistema degli abitanti: registra gli edifici in `WORKLV`, `AMEN` o `LV_OTHER` (`src/sim.js`, blocco dei ceti; `tests/ceti.js` lo verifica) e fai in modo che influisca su felicità, bisogni o lavoro degli abitanti.
+2. Esegui i test: `node tests/smoke-prebegin.js`, `node tests/smoke-render.js`, `node tests/specialization.js`, `node tests/ceti.js`; per la simulazione `node tests/population.js` e `node tests/legna.js` (lenti).
 3. Aggiorna `VERSION`, `CHANGELOG.md` e, se cambia un argomento, `docs/macro-argomenti.md`.
 4. Commit con messaggio chiaro, `git pull --rebase`, poi `git push`. Un commit per versione/modifica.
 5. Verifica dopo il push: `git fetch && git log origin/main -1` deve mostrare il tuo commit, e `index.html` sul remoto deve coincidere con la build.
