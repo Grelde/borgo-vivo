@@ -1,5 +1,12 @@
 # Changelog
 
+## v187 – 2026-12-01
+Filiera dell'acqua e del legno: Costruttore di ponti.
+- **Costruttore di ponti** (Legno, titolo 6, dopo lastricatore e bottega delle travi; sulla riva): con un ponteggiatore al lavoro **il fiume non gelato si attraversa entro 16 celle** da lui (prima fermava tutti, salvo i guadi). Il mare no.
+- Sul ponte si cammina a **velocità di strada** (più con le lastre) e i percorsi lo preferiscono. Senza addetto il fiume blocca come prima.
+- Non produce merci: serve l'addetto. Modello 3D con ponte in legno su piedritti e cataste di travi, scheda e icona. Test: `tests/ponti.js`.
+- Non verificato in un browser WebGL (modello 3D e scheda).
+
 ## v186 – 2026-12-01
 Filiera dei metalli e della difesa: Fabbro di ferrate.
 - **Fabbro di ferrate** (Difesa, titolo 6, dopo l'armeria): forgia **1 ferrata da 2 barre di ferro + 2 chiodi** (massimo 8, nel Magazzino, durano). Consuma barre e chiodi (fusione e chiodaio, titolo 4), per questo sta più in alto.

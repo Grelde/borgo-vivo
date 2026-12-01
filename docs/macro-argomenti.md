@@ -200,3 +200,4 @@ Deposito delle botteghe (v181): le merci prodotte (`OUTK[type]`, ricavate dal `r
 Albero coerente (v184): regola «chi consuma un prodotto sta a un titolo ≥ chi lo produce» (`tests/albero-derivati.js`); `charcoal` Legno 3, `stable` Difesa 5.
 Intonacatore (v185): `plasterer` (1 malta + 1 calce → 4 `plaster`, PLASTER_CAP 24, durevole); nella notte d'inverno la casa brucia la legna con probabilità 1−PLASTER_FUEL×plasterCover(). Albero: Legno 6 dopo `mortarworks`.
 Fabbro di ferrate (v186): `gatesmith` (2 barre + 2 chiodi → 1 `grilles`, GRILLE_CAP 8, durevole); `loot` moltiplicato per 1−GRILLE_SAVE×grilleCover(). Albero: Difesa 6 dopo `armory`.
+Costruttore di ponti (v187): `bridgewright` (WS vuoto, sull'acqua, serve l'addetto); `wb()` non blocca i fiumi (water 1) entro BRIDGE_R da un ponteggiatore (`bridgeOn`, lista rinfrescata ogni secondo); `moveV` a velocità di strada, costo 0,35 nel percorso. Albero: Legno 6 dopo `paver` e `beammaker`.
