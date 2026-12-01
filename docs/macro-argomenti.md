@@ -197,3 +197,4 @@ Deposito delle botteghe (v181): le merci prodotte (`OUTK[type]`, ricavate dal `r
 
 ## Bravura 0-100 per mestiere (v182)
 `v.sk[tipo]` = punti 0-100 (`skPts`), `v.skf[tipo]` = soglia minima (20, 40, 60, 80; `skFloorOf`), `v.sku[tipo]` = ultimo uso. `skillTick` fa salire il mestiere esercitato (`SK_UP`: maestro dopo `SK_DAYS` giorni) e calare gli altri dopo `SK_GRACE` (`SK_DECAY`), senza scendere sotto la soglia. Fasce di 20 punti = `skLevel` 0-4 (`SKNAME`). Resa: `skMul` = 1 + `SK_BONUS` × punti/100 (usata da `workRate` tramite `jobMul`). `skSet(v,tipo,punti)` per eredità e assunti da fuori (100). Scelta degli addetti: `jobCost` (peso `SK_PRIO` per punto). Salvataggi vecchi convertiti con `skConv` (`S.skv`). Test: `tests/bravura.js`.
+Albero coerente (v184): regola «chi consuma un prodotto sta a un titolo ≥ chi lo produce» (`tests/albero-derivati.js`); `charcoal` Legno 3, `stable` Difesa 5.

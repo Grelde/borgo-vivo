@@ -1,5 +1,12 @@
 # Changelog
 
+## v184 – 2026-12-01
+Albero della conoscenza: il livello di un edificio condiziona ciò che ne deriva.
+- **Regola (controllata da `tests/albero-derivati.js`):** chi consuma un prodotto non può stare a un titolo più basso di chi lo produce. Il test legge la tabella dei laboratori e controlla 58 legami produttore→consumatore.
+- Il controllo ha trovato due incoerenze vecchie e le corregge: **la Carbonaia passa dal titolo 4 al 3** (il vasaio, la fornace e il calcinaio, titolo 3, bruciano carbone) e **la Scuderia dal titolo 4 al 5** (usa cuoio, che si fa nella conceria, titolo 5).
+- Chi ha già comprato questi progetti li tiene. Nessun cambiamento ai costi o alle ricette.
+- Non verificato in un browser WebGL (testo della scheda della Scuderia).
+
 ## v183 – 2026-11-30
 Cambio di regole: dal livello 3 in poi il miglioramento delle case richiede anche le assi.
 - **Costi:** salire a livello 4 richiede legno 6, pietra 8 e **assi 3**; a livello 5 legno 8, pietra 14 e **assi 5** (`UPC`). Il costruttore porta anche le assi in cantiere; senza assi in magazzino il lavoro non parte e compare un avviso.
