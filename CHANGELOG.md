@@ -1,5 +1,12 @@
 # Changelog
 
+## v186 – 2026-12-01
+Filiera dei metalli e della difesa: Fabbro di ferrate.
+- **Fabbro di ferrate** (Difesa, titolo 6, dopo l'armeria): forgia **1 ferrata da 2 barre di ferro + 2 chiodi** (massimo 8, nel Magazzino, durano). Consuma barre e chiodi (fusione e chiodaio, titolo 4), per questo sta più in alto.
+- Con le ferrate montate **i predoni portano via fino al 50% di bottino in meno** (in proporzione alla scorta); si somma al rifugio della torre.
+- Modello 3D con cancello a sbarre, inferriata e incudine, scheda e icona. Test: `tests/ferrate.js`.
+- Non verificato in un browser WebGL (modello 3D e scheda).
+
 ## v185 – 2026-12-01
 Filiera della malta e del caldo: Intonacatore.
 - **Intonacatore** (Legno, titolo 6, dopo la malteria): impasta **4 sacchi d'intonaco da 1 malta + 1 calce** (massimo 24, nel Magazzino, durano). Consuma i prodotti della malteria (titolo 5), per questo sta più in alto.
