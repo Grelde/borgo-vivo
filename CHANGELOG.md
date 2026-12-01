@@ -1,5 +1,13 @@
 # Changelog
 
+## v189 – 2026-12-01
+Agricoltura: stima della grandezza della zona dei campi mentre si disegna, e ceti dei tre ultimi edifici.
+- **Stima della zona agricola:** con lo strumento «Agricolo» trascinando compare il suggerimento con le misure della selezione, le celle coltivabili (acqua, alberi, rocce, strade ed edifici non contano; la terra è pesata con la fertilità), il totale della zona agricola, **quanti abitanti nutre** (anche con il maggese) e quante celle servono per gli abitanti di oggi e **previsti** (capienza delle case): troppo piccola, un po' scarsa, adatta, ampia o molto più grande del necessario. Al rilascio la stessa stima compare in un avviso (anche sul telefono).
+- **Come si calcola:** un abitante mangia 1,25 pasti al giorno; i campi coprono il 60% dei pasti (il resto viene da giardini, pesca, caccia, conserve e commercio); una cella rende **0,15 pasti al giorno** in media sull'annata (misurato su due partite: 0,164 e 0,135). Con la rotazione triennale un terzo dei campi riposa: servono 1,5 volte le celle. Contadini d'autunno = celle / 16. Costanti `MEALS_DAY`, `FIELD_SHARE`, `FIELD_YIELD`, `FALLOW_EXTRA`.
+- **Ceti:** `plasterer`, `gatesmith` e `bridgewright` (v185–187) non erano registrati: ora sono in `WORKLV` al **livello 2**, come i mestieri affini (mortarworks, armory, paver, beammaker). `tests/ceti.js` torna verde.
+- Contatore `S.harv` dei raccolti. Test: `tests/zona-campi.js`.
+- Non verificato in un browser WebGL (testo del suggerimento durante il trascinamento).
+
 ## v188 – 2026-12-01
 Agricoltura stagionale: inverno senza raccolto, rotazione delle colture con maggese e squadre di contadini che cambiano con le stagioni.
 - **Stagioni dei campi:** il raccolto rende l'80% in primavera (semina), il 120% in estate e il 150% in autunno (raccolto); **d'inverno i campi non producono** e i contadini restano liberi per altri lavori (`FARM_SF`). Prima d'inverno si lavorava ancora il 40% delle volte.

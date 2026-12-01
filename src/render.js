@@ -53,6 +53,7 @@ const DLINE=[null,'rgba(240,200,100,0.95)','rgba(170,220,90,0.95)','rgba(238,130
 // livelli dei sentieri: 1-3 il terreno si scolorisce verso il giallino, 4 è il sentiero vero (terra battuta)
 const PLC=[null,'rgb(176,192,100)','rgb(196,188,92)','rgb(208,178,96)','rgb(122,92,56)'],PLA=[0,0.40,0.58,0.76,0.9],PLW=[0,0.55,0.65,0.75,0.82];
 let zonesOn=true;
+let advKey=''; // v189: ultima area per cui è stata calcolata la stima della zona agricola
 // v36.1: al posto delle bandiere, icone esplicative sempre rivolte alla camera (arco e freccia = caccia, pesce = pesca)
 function zoneIconTex(kind){
   const c=document.createElement('canvas');c.width=c.height=128;const x=c.getContext('2d');
@@ -2168,7 +2169,7 @@ new ResizeObserver(resize).observe($('app'));resize();
 const TOOLS=[
   {id:'select',label:'Osserva',key:'1',hint:'Clicca un edificio o una casa per vedere famiglia, mestieri e bisogni. Trascina con il tasto sinistro per spostarti sulla mappa.'},
   {id:'d1',label:'Residenziale',key:'2',dt:1,col:0xe3b84a,hint:'Trascina: qui nascono case con giardino, anche lontano dal magazzino.'},
-  {id:'d2',label:'Agricolo',key:'3',dt:2,col:0x9ccf4a,hint:'Trascina: gli abitanti fonderanno qui le fattorie e i campi, di preferenza sulla terra fertile (tasto L: mappa del suolo).'},
+  {id:'d2',label:'Agricolo',key:'3',dt:2,col:0x9ccf4a,hint:'Trascina: gli abitanti fonderanno qui le fattorie e i campi, di preferenza sulla terra fertile (tasto L: mappa del suolo). Mentre trascini compare la stima: quanti abitanti nutre la zona e se è piccola o grande rispetto a quelli di oggi.'},
   {id:'d3',label:'Mercato',key:'4',dt:3,col:0xe0773f,hint:'Trascina: qui le famiglie apriranno i banchi per il baratto.'},
   {id:'d4',label:'Forestale',key:'f',dt:4,col:0x3f9a5d,hint:'Trascina: i guardaboschi pianteranno qui alberi che crescono e si possono tagliare di nuovo.'},
   {id:'d5',label:'Pascolo',key:'p',dt:5,col:0xe8e4d0,hint:'Trascina: l\'ovile nasce solo dentro il pascolo. La zona intorno all\'ovile viene chiusa da un recinto e le pecore restano lì dentro. La lana serve ai tessitori.'},
@@ -3171,6 +3172,7 @@ function endDrag(){
     const t=TOOL[drag.m];
     if(t.nc!==undefined){const n=Sim.paintNoCut(drag.a.cx,drag.a.cy,drag.b.cx,drag.b.cy,t.nc);toast(n?(t.nc?'Bosco protetto: qui gli alberi non si tagliano.':'Protezione tolta: gli alberi tornano tagliabili.'):(t.nc?'Quella zona è già protetta.':'Nessuna protezione da togliere qui.'),!n);drag=null;return;}
     const n=Sim.paintDistrict(drag.a.cx,drag.a.cy,drag.b.cx,drag.b.cy,t.dt);
+    if(t.dt===2){const ad=Sim.fieldAdvice(drag.a.cx,drag.a.cy,drag.b.cx,drag.b.cy);advKey='';$('hint').textContent=TOOL[drag.m].hint;toast(advText(ad,true),ad.ratio<0.6);}
     if(t.dt===1&&(Math.abs(drag.a.cx-drag.b.cx)<9||Math.abs(drag.a.cy-drag.b.cy)<9))toast('Zona residenziale piccola: una casa con giardino richiede circa 8×5 celle libere. Disegna un rettangolo più ampio (1 lotto = 3×3 celle).',true);
     if(n===0&&t.dt)toast('Quella zona è già di questo tipo.');
   }
@@ -3195,6 +3197,12 @@ addEventListener('keydown',e=>{
   if(k===' '){e.preventDefault();setSpeed(speed===0?1:0);}
   if(k.startsWith('arrow'))e.preventDefault();
 });
+// v189: stima della zona agricola (Sim.fieldAdvice): quanti abitanti nutre e se è piccola o grande rispetto a quelli di oggi e previsti
+function advText(a,short){
+  const fb=a.needFallow>0?`${a.need} celle senza maggese, ${a.needFallow} con il maggese`:'';
+  if(short)return `Zona agricola: ${a.tot} celle coltivabili in tutto, bastano per ~${a.fed} abitanti (~${a.fedFallow} con il maggese). Ne servono ${a.need} per ${a.pop} abitanti: ${a.verdict}.`;
+  return `Selezione ${a.w}×${a.h}: ${a.rectUse} celle coltivabili, terra ${soilTxt(a.rectSoil)}. Zona agricola in tutto: ${a.tot} celle, nutre ~${a.fed} abitanti (~${a.fedFallow} con il maggese, ${a.workers} contadini d'autunno). Abitanti ora ${a.popNow}, previsti ${a.pop}: servono ${fb} → ${a.verdict}.`;
+}
 function rotate(){rot=(rot+1)%4;}
 $('rotBtn').addEventListener('click',rotate);
 function toggleZones(){zonesOn=!zonesOn;$('zoneBtn').classList.toggle('on',zonesOn);groundDirty=true;if(zonesOn)toast('Zone segnalate: icona arco e freccia (arancione) = caccia nei boschi fitti e tranquilli, icona pesce (azzurra) = pesca su rive di lago e fiume (in inverno ghiacciate).');}
@@ -4409,6 +4417,7 @@ function frame2(now){
   if(drag&&isDist(drag.m)){
     const x0=Math.min(drag.a.cx,drag.b.cx),y0=Math.min(drag.a.cy,drag.b.cy),x1=Math.max(drag.a.cx,drag.b.cx),y1=Math.max(drag.a.cy,drag.b.cy);
     setGhost(x0,y0,x1-x0+1,y1-y0+1,true,0.25,TOOL[drag.m].col);
+    if(drag.m==='d2'){const k=x0+','+y0+','+x1+','+y1;if(k!==advKey){advKey=k;$('hint').textContent=advText(Sim.fieldAdvice(x0,y0,x1,y1));}}
   }
   {const zb=sel&&Sim.buildings().get(sel);if(zb&&Sim.ZONED[zb.type]&&zb.state==='done'){const zc=zb.zone?zb.zone.c:zb.cell,zr=(zb.zone?zb.zone.r:(zb.type==='forester'?72:39))*CS,zx=Sim.cx2w(zc%N),zz=Sim.cy2w((zc/N)|0);zoneRing.visible=true;zoneRing.position.set(zx,.14,zz);zoneRing.scale.set(zr,zr,1);zoneDot.visible=!!zb.zone;zoneDot.position.set(zx,.6,zz);}else{zoneRing.visible=false;zoneDot.visible=false;}}
   hudT+=dt;if(hudT>0.3){hudT=0;if(started)updateHUD();}
