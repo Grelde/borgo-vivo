@@ -1,5 +1,12 @@
 # Changelog
 
+## v185 – 2026-12-01
+Filiera della malta e del caldo: Intonacatore.
+- **Intonacatore** (Legno, titolo 6, dopo la malteria): impasta **4 sacchi d'intonaco da 1 malta + 1 calce** (massimo 24, nel Magazzino, durano). Consuma i prodotti della malteria (titolo 5), per questo sta più in alto.
+- Con l'intonaco le case tengono il caldo: **d'inverno ogni casa brucia fino al 40% di legna da ardere in meno** (in proporzione alla scorta).
+- Modello 3D con muro intonacato, sacchi, truogolo e scala, scheda e icona. Test: `tests/intonacatore.js`.
+- Non verificato in un browser WebGL (modello 3D e scheda).
+
 ## v184 – 2026-12-01
 Albero della conoscenza: il livello di un edificio condiziona ciò che ne deriva.
 - **Regola (controllata da `tests/albero-derivati.js`):** chi consuma un prodotto non può stare a un titolo più basso di chi lo produce. Il test legge la tabella dei laboratori e controlla 58 legami produttore→consumatore.
