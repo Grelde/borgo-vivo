@@ -455,7 +455,7 @@ body{--sb:env(safe-area-inset-bottom,0px);--sl:env(safe-area-inset-left,0px);--s
 <div id="app">
   <canvas id="cv" tabindex="0" aria-label="Mappa del borgo"></canvas>
   <div id="top">
-    <div class="panel brand">Borgo Vivo <small id="ver" title="Versione del gioco">v187</small></div>
+    <div class="panel brand">Borgo Vivo <small id="ver" title="Versione del gioco">v188</small></div>
             <div class="panel stats" id="statsBar">
       <div class="rg"><span class="rgh clk" role="button" tabindex="0" aria-expanded="false" title="Clicca per vedere anche il resto di questo gruppo">Risorse ▾</span><span class="chip" title="Legno nei magazzini">Legno <b id="rWood">0</b></span><span class="chip" title="Pietra nei magazzini">Pietra <b id="rStone">0</b></span><span class="rgx"><span class="chip" title="Ferro nei magazzini">Ferro <b id="rIron">0</b></span><span class="chip" title="Assi di legno prodotte dalla falegnameria: servono a molti cantieri">Assi <b id="rPlanks">0</b></span><span class="chip clk" id="chipRes" data-nopin="1" role="button" tabindex="0" title="La scheda con tutte le scorte: materiali, metalli, tessuti, cibo">Tutte le scorte ›</span><div class="rgd" data-d="res"></div></span></div>
       <div class="rg"><span class="rgh clk" role="button" tabindex="0" aria-expanded="false" title="Clicca per vedere anche il resto di questo gruppo">Dispensa ▾</span><span class="chip clk" id="chipFood" role="button" tabindex="0" title="Pane, pesce, carne e selvaggina nei Granai (il cibo nelle case non si conta) · clicca per vedere che cibi abbiamo">Cibo <b id="rFood">0</b></span><span class="rgx"><span class="chip" title="Grano nei granai · farina nei mulini">Grano·Farina <b id="rGrain">0</b></span><span class="chip" title="Legna da ardere nelle case · fabbisogno di tutte le case">Legna case <b id="rFire">0</b></span><div class="rgd" data-d="food"></div></span></div>
@@ -704,6 +704,13 @@ const NOGATE={house:1,stall:1,flowers:1,statue:1,swing:1,washhouse:1,games:1,car
 const AGEY=240*DK;
 const UPC={2:{wood:4,stone:0},3:{wood:4,stone:4},4:{wood:6,stone:8,planks:3},5:{wood:8,stone:14,planks:5}};
 const SEASON_DAYS=6,SEASONS=['Primavera','Estate','Autunno','Inverno'];
+// v188: agricoltura stagionale. Indici = stagione (0 primavera … 3 inverno). FARM_SF = resa del raccolto (semina, cura, raccolto, nulla); FARM_HANDS = quota della squadra piena
+// che serve (la squadra piena è 1 contadino ogni FARM_PER_HAND campi lavorati). Rotazione triennale: ogni "striscia" (terzo della fattoria) segue il piano; la fertilità
+// della striscia (`b.vig`) cala se si semina due anni la stessa coltura e risale col maggese. SEASON_STAFF = quota dei posti di un edificio per stagione (0 = nessun posto).
+const FARM_SF=[0.8,1.2,1.5,0],FARM_HANDS=[0.8,0.6,1,0],FARM_PER_HAND=16;
+const FARM_VIG_MIN=0.6,FARM_VIG_MAX=1.1,FARM_VIG_FALLOW=0.35,FARM_VIG_SAME=0.12,FARM_VIG_ROT=0.03;
+const PLAN_OPT=['grain','flax','hemp','dye','fallow'];
+const SEASON_STAFF={orchard:[1,1,1,0]};
 // Tabella delle ore del giorno (frazioni di DAY). Le frazioni "vecchie" (giorno da 150 s: notte 0-0.06 e 0.88-1, pranzo 0.42-0.54, tramonto 0.68, sera 0.76) vengono rimappate linearmente sulla parte diurna, così la notte dura sempre 27 s.
 const NIGHT_AM=9/DAY,NIGHT_PM=1-18/DAY,dayF=o=>NIGHT_AM+(o-0.06)*(NIGHT_PM-NIGHT_AM)/0.82;
 const TL={nAm:NIGHT_AM,dawn:dayF(0.12),lunch0:dayF(0.42),lunch1:dayF(0.54),dusk:dayF(0.68),eve:dayF(0.76),nPm:NIGHT_PM},DUSK=TL.dusk;
@@ -1466,7 +1473,7 @@ const ZONED={wood:1,quarry:1,mine:1,forester:1};
 function setZone(id,cell,r){const b=buildings.get(id);if(!b||!ZONED[b.type])return;b.zone=cell<0?null:{c:cell,r:Math.max(6,Math.min(60,r|0))};}
 // in modalità storia un editto si emana solo se il progetto è nell'albero (tranne noUpgrade); ritirarlo si può sempre
 function setEdict(k,v){if(!(k in S.edicts))return false;if(v&&!owns('e_'+k))return false;S.edicts[k]=!!v;return true;}
-function setWant(id,n){const b=buildings.get(id);if(!b)return;b.want=Math.max(0,Math.min(BT[b.type].slots,n));}
+function setWant(id,n){const b=buildings.get(id);if(!b)return;const w=Math.max(0,Math.min(BT[b.type].slots,n));if(SEASON_STAFF[b.type]){b.wantMax=w;seasonStaffOf(b);}else b.want=w;} // v188: dove c'è personale stagionale il giocatore sceglie i posti pieni (wantMax)
 
 // ---- attrattiva ----
 function computeAttr(){
@@ -1680,7 +1687,7 @@ function plantTarget(b){
   return best;
 }
 function blocked(b){
-  if(b.type==='farm'){if(sinkOf(b)){const ri=retInfo(sinkOf(b));if(ri.any)return !ri.room;}const h=buildings.get(b.owner);return !h||(h.goods.grain>=10&&!(countDone('granary')&&S.stock.grain<capGrain()));}
+  if(b.type==='farm'){if(sinkOf(b)&&!b.rot){const ri=retInfo(sinkOf(b));if(ri.any)return !ri.room;}const h=buildings.get(b.owner);return !h||(h.goods.grain>=10&&!(countDone('granary')&&S.stock.grain<capGrain()));}
   if(b.type==='forester')return S.stock.wood>=capRes('wood')*0.9;
   if(b.type==='sheepfold')return b.buf>=BUFCAP;
   const res=RESOF[b.type];
@@ -1761,6 +1768,73 @@ function setFarmCrop(id,crop){
   const b=buildings.get(id);if(!b||b.type!=='farm'||!['grain','flax','hemp','dye','vine'].includes(crop))return 'Scelta non valida.';
   b.crop=crop;return 'ok';
 }
+// ---- v188: rotazione delle colture, maggese e fertilità dei campi ----
+// Una fattoria ha tre "strisce" di campi (bande di 3 righe, `soleOf`). Con `b.rot` spento tutte le strisce hanno la coltura fissa `b.crop` (come prima).
+// Con `b.rot` acceso la striscia s, all'annata Y, segue `b.plan[(Y-1+s)%3]`: ogni striscia percorre tutto il piano in tre annate, e la voce 'fallow' è il maggese.
+const yearNow=()=>S.year||1;
+const soleOf=(b,i)=>{const k=Math.floor((((i/N)|0)-b.y)/3);return ((k%3)+3)%3;};
+const planCrop=(b,s)=>b.rot?b.plan[(((yearNow()-1+s)%3)+3)%3]:b.crop;
+function ensureFarm(b){
+  if(!b.vig){b.vig=[1,1,1];b.rot=false;b.plan=['grain','grain','fallow'];b.yacc=0;b.yr=yearNow();b.last=[0,1,2].map(s=>planCrop(b,s));}
+  return b;
+}
+const fieldCrop=(b,i)=>planCrop(ensureFarm(b),soleOf(b,i));
+// cambio d'annata: il maggese rigenera, la stessa coltura due anni di fila impoverisce, un'altra coltura giova un po'. La vigna è perenne.
+function farmYear(b){
+  ensureFarm(b);
+  if(b.yr===yearNow()){for(let s=0;s<3;s++)b.last[s]=planCrop(b,s);return;} // `last` = colture di quest'annata, aggiornate fino alla fine (anche se il piano cambia a metà)
+  for(let s=0;s<3;s++){
+    const c=planCrop(b,s),l=b.last[s];
+    if(c==='fallow')b.vig[s]+=FARM_VIG_FALLOW;
+    else if(c!=='vine'){if(l===c)b.vig[s]-=FARM_VIG_SAME;else b.vig[s]+=FARM_VIG_ROT;}
+    b.vig[s]=Math.max(FARM_VIG_MIN,Math.min(FARM_VIG_MAX,b.vig[s]));b.last[s]=c;
+  }
+  b.yr=yearNow();
+}
+function fieldsWorked(b){let n=0;for(const i of b.fields)if(field[i]===b.id&&fieldCrop(b,i)!=='fallow')n++;return n;}
+// squadra che serve ora: 1 contadino ogni FARM_PER_HAND campi lavorati, in proporzione alla stagione (d'inverno nessuno)
+function farmCrew(b){const m=FARM_HANDS[S.season|0];if(!m)return 0;const n=fieldsWorked(b);return n?Math.max(1,Math.ceil(n*m/FARM_PER_HAND)):0;}
+function farmInfo(b){
+  ensureFarm(b);
+  return {rot:!!b.rot,plan:b.plan.slice(),crops:[0,1,2].map(s=>planCrop(b,s)),vig:b.vig.map(x=>Math.round(x*100)),crew:farmCrew(b),worked:fieldsWorked(b),fallow:b.fields.filter(i=>field[i]===b.id).length-fieldsWorked(b),sf:FARM_SF[S.season|0]};
+}
+function setFarmRot(id,on){
+  const b=buildings.get(id);if(!b||b.type!=='farm')return 'Scelta non valida.';
+  ensureFarm(b);on=!!on;if(on===!!b.rot)return 'ok';
+  if(on){const c=b.crop==='vine'?'grain':b.crop;b.plan=[c,c,'fallow'];}
+  b.rot=on;return 'ok';
+}
+function setFarmPlan(id,idx,crop){
+  const b=buildings.get(id);idx=idx|0;if(!b||b.type!=='farm'||idx<0||idx>2||!PLAN_OPT.includes(crop))return 'Scelta non valida.';
+  ensureFarm(b);b.plan[idx]=crop;return 'ok';
+}
+// personale per stagione (SEASON_STAFF): `b.wantMax` = posti scelti dal giocatore, `b.want` = posti di questa stagione
+function seasonStaffOf(b){
+  const m=SEASON_STAFF[b.type];if(!m)return;
+  if(b.wantMax===undefined)b.wantMax=b.want;
+  const f=m[S.season|0],w=f<=0?0:Math.max(1,Math.round(b.wantMax*f));
+  if(b.wantMax<1)return;if(w!==b.want)b.want=w;
+}
+function seasonStaff(){for(const b of buildings.values())if(SEASON_STAFF[b.type])seasonStaffOf(b);}
+// squadra della fattoria: prima la famiglia, poi braccianti disoccupati del paese; fuori stagione chi eccede torna libero (prima i braccianti)
+function farmStaff(b,h){
+  farmYear(b);
+  const need=farmCrew(b),ws=villagers.filter(v=>v.job===b.id);
+  if(ws.length>need){
+    const fam=v=>h.members.includes(v.id)?1:0;
+    ws.sort((a,c)=>fam(a)-fam(c));
+    for(const v of ws){if(ws.length<=need)break;if(v.carry)continue;release(v.id);ws.splice(ws.indexOf(v),1);}
+  }
+  if(ws.length<need){
+    let m=freeMember(h)||dutyIdle(h);
+    if(!m){let bd=1e9;for(const v of villagers){
+      if(v.job||v.duty||v.child||v.ill||v.cleric||v.carry||lvOf(v)>=LVMAX||!['idle','wait'].includes(v.state))continue;
+      const d=cellDist(v.cell,b.cell);if(d<=FARM_HAND_R&&d<bd){bd=d;m=v;}
+    }}
+    if(m){setJob(m,b);m.duty=false;}
+  }
+}
+const FARM_HAND_R=70;
 function maintStats(){
   let worn=0,total=0,sum=0;
   for(const b of buildings.values()){if(!maintainable(b))continue;total++;const c=condOf(b);sum+=c;if(c<WORN_AT)worn++;}
@@ -2071,7 +2145,8 @@ function milkSrc(b){let best=null;for(const o of buildings.values())if(o.type===
 const charcoalWanted=()=>S.stock.charcoal<6&&countDone('smelter')>0;
 const inpTot=o=>(o.inp.flax|0)+(o.inp.hemp|0)+(o.inp.dye|0)+(o.inp.vine|0);
 // dove un contadino porta il raccolto: lino e canapa al maceratoio, piante tintorie alla tintoria
-const sinkOf=b=>b.crop==='vine'?'winery':b.crop==='dye'?'dyehouse':(b.crop==='flax'||b.crop==='hemp')?'retting':null;
+const sinkOfCrop=c=>c==='vine'?'winery':c==='dye'?'dyehouse':(c==='flax'||c==='hemp')?'retting':null;
+const sinkOf=b=>sinkOfCrop(b.crop);
 function retInfo(type){type=type||'retting';let any=false,room=false;for(const o of buildings.values())if(o.type===type&&o.state==='done'){any=true;if(inpTot(o)<RET_CAP)room=true;}return {any,room};}
 function dyedSrc(b){let best=null,bn=0;for(const o of buildings.values())if(o.type==='dyehouse'&&o.state==='done'&&o.out.dyed>=1&&cellDist(o.cell,b.cell)<BAND&&o.out.dyed>bn){best=o;bn=o.out.dyed;}return best;}
 function fulledSrc(b){let best=null,bn=0;for(const o of buildings.values())if(o.type==='fullery'&&o.state==='done'&&(o.out.fulled|0)>=1&&cellDist(o.cell,b.cell)<BAND&&(o.out.fulled|0)>bn){best=o;bn=(o.out.fulled|0);}return best;}
@@ -2514,7 +2589,7 @@ function startWork(v){
   }
   if(blocked(b)){b.why='Scorte piene: gli addetti aiutano gli altri';helpMode(v);return;}
   b.why='';
-  if(b.type==='farm'&&S.season===3&&Math.random()<0.6){v.state='wait';v.timer=4;return;}
+  if(b.type==='farm'&&FARM_SF[S.season|0]<=0){b.why="Inverno: i campi riposano, d'inverno non si produce";v.state='wait';v.timer=4;return;}
   if(b.type==='sheepfold'){
     if(!b.fields.length){b.why='Nessun pascolo libero dentro il recinto: allarga la zona Pascolo intorno all\'ovile';v.state='wait';v.timer=3;return;}
     if(Math.random()<0.2){v.state='wait';v.timer=3;return;}
@@ -2524,8 +2599,9 @@ function startWork(v){
   }
   if(b.type==='farm'){
     let best=-1,bd=1e9;const bx=b.cell%N,by=(b.cell/N)|0;
-    for(const i of b.fields){if(field[i]!==b.id)continue;const d=(i%N-bx)**2+((i/N|0)-by)**2+Math.random()*3;if(d<bd){bd=d;best=i;}}
-    if(best<0||!route(v,best,0)){v.state='wait';v.timer=3;return;}
+    for(const i of b.fields){if(field[i]!==b.id||fieldCrop(b,i)==='fallow')continue;const d=(i%N-bx)**2+((i/N|0)-by)**2+Math.random()*3;if(d<bd){bd=d;best=i;}}
+    if(best<0){b.why='Tutti i campi sono a maggese: nessun lavoro da fare';v.state='wait';v.timer=4;return;}
+    if(!route(v,best,0)){v.state='wait';v.timer=3;return;}
     v.target=best;v.state='toField';return;
   }
   if(b.type==='forester'){
@@ -2736,7 +2812,7 @@ function onArrive(v){
     case 'toChurch':v.state='pray';v.timer=6;break;
     case 'toFest':{const fb=buildings.get(v.festB),f=fb&&fb.fest;if(f&&f.st==='on'){v.festSeq=f.seq;f.att++;v.state='fest';v.timer=20+Math.random()*30;v.moving=false;}else v.state='idle';break;}
     case 'toHelp':v.state='helpTend';v.timer=5;break;
-    case 'toRetting':{const c=v.cargo,r=c&&buildings.get(c.ret);if(r&&r.inp)r.inp[c.k]=Math.min(RET_CAP+2,(r.inp[c.k]|0)+1);v.carry=null;v.cargo=null;v.state='idle';break;}
+    case 'toRetting':{const c=v.cargo,r=c&&buildings.get(c.ret);if(r&&r.inp)r.inp[c.k]=Math.min(RET_CAP+2,(r.inp[c.k]|0)+(v.cq||1));v.carry=null;v.cargo=null;v.state='idle';break;}
     case 'toRepair':v.state='repair';v.timer=REPAIR_T;v.moving=false;break;
     case 'toGranary':S.stock.grain+=Math.min(v.cq||1,stockRoom('grain'));v.carry=null;v.state='idle';break;
     case 'toHut':{const c=v.cargo,o=c&&buildings.get(c.hut),gb=c&&buildings.get(c.s);
@@ -2883,9 +2959,16 @@ function endGather(v){
   const b=buildings.get(v.job);
   if(v.state==='till'){
     if(!b){v.job=null;v.state='idle';return;}
-    if(sinkOf(b)&&retInfo(sinkOf(b)).any){let rt=null,bd2=1e9;for(const o of buildings.values()){if(o.type!==sinkOf(b)||o.state!=='done'||inpTot(o)>=RET_CAP)continue;const d=cellDist(v.cell,o.cell);if(d<bd2){bd2=d;rt=o;}}
-      if(rt&&route(v,rt.cell,rt.id)){v.carry=b.crop;v.cq=1;v.cargo={ret:rt.id,k:b.crop};v.state='toRetting';return;}}
-    v.carry='grain';v.cq=1;if(b.type==='farm'&&S.stock.manure>=1){S.manureAcc=(S.manureAcc||0)+1;if(S.manureAcc>=MANURE_PER){S.manureAcc=0;S.stock.manure--;v.cq=2;}}if(b.type==='farm')v.cq+=noriaBonus(b);const h=buildings.get(v.home),gr=nearestOf('granary',v.cell,180);
+    // v188: la coltura è quella della striscia in cui si è lavorato; la resa dipende dalla stagione e dalla fertilità della striscia (accumulata a frazioni)
+    const crop=b.type==='farm'?fieldCrop(b,v.target):b.crop;
+    let yq=1;
+    if(b.type==='farm'){
+      b.yacc=(b.yacc||0)+FARM_SF[S.season|0]*b.vig[soleOf(b,v.target)];yq=Math.floor(b.yacc);b.yacc-=yq;
+      if(crop==='fallow'||yq<1){v.carry=null;v.state='idle';return;}
+    }
+    if(sinkOfCrop(crop)&&retInfo(sinkOfCrop(crop)).any){let rt=null,bd2=1e9;for(const o of buildings.values()){if(o.type!==sinkOfCrop(crop)||o.state!=='done'||inpTot(o)>=RET_CAP)continue;const d=cellDist(v.cell,o.cell);if(d<bd2){bd2=d;rt=o;}}
+      if(rt&&route(v,rt.cell,rt.id)){v.carry=crop;v.cq=yq;v.cargo={ret:rt.id,k:crop};v.state='toRetting';return;}}
+    v.carry='grain';v.cq=yq;if(b.type==='farm'&&S.stock.manure>=1){S.manureAcc=(S.manureAcc||0)+1;if(S.manureAcc>=MANURE_PER){S.manureAcc=0;S.stock.manure--;v.cq=2;}}if(b.type==='farm')v.cq+=noriaBonus(b);const h=buildings.get(v.home),gr=nearestOf('granary',v.cell,180);
     if(h&&h.goods.grain>=5&&gr&&S.stock.grain<capGrain()&&route(v,gr.cell,gr.id)){v.state='toGranary';return;}
     if(h&&route(v,h.cell,h.id))v.state='toHomeF';else{v.carry=null;v.state='wait';v.timer=3;}
     return;
@@ -5810,8 +5893,7 @@ function tick1(){
     }
     if(b.type==='farm'&&b.state==='done'&&b.owner){
       const h=buildings.get(b.owner);
-      if(h){let cur=0;for(const id of h.members){const v=vmap.get(id);if(v&&v.job===b.id)cur++;}
-        if(cur<(h.members.length>=4?2:1)){const m=freeMember(h)||dutyIdle(h);if(m){setJob(m,b);m.duty=false;}}}
+      if(h)farmStaff(b,h); // v188: squadra per stagione (famiglia + braccianti), d'inverno nessuno
     }
     if(b.type==='sheepfold'&&b.state==='done'&&b.owner){
       const h=buildings.get(b.owner);
@@ -5827,7 +5909,7 @@ function tick1(){
   if(countDone('inn')&&Math.random()<0.06*(owns('c_pilgrim')&&staffed('abbey')?1.5:1))spawnGuest(); // v99: foresteria dei pellegrini
   tradeTick();
   regnoTick();healTick();
-  acc.farm+=1;if(acc.farm>=5){acc.farm=0;farmTick();sheepTick();tentTick();}
+  acc.farm+=1;if(acc.farm>=5){acc.farm=0;farmTick();sheepTick();tentTick();seasonStaff();}
   S.grow+=TK;
   let openSlots=0;for(const b of buildings.values())if(b.state==='done'&&!b.sur&&!CLERIC_BLD[b.type])openSlots+=b.want-b.workers.length; // v93: i posti del clero li manda la Diocesi, non attirano immigrati
   attractTick(capD);
@@ -5947,7 +6029,7 @@ function stats(){
       if(b.type==='house'){houses++;cap+=capOf(b);levels[b.level]++;if(b.hungry>=30)hungry++;asum+=b.attr;if(b.attr>amax)amax=b.attr;wsum+=b.well;fire+=b.goods.firewood;fireNeed+=fuelNeed();
         if(b.crop==='herd')herds++;if(b.craft)crafters++;if(b.bake)bakers++;if(b.side==='fish')fishers++;if(b.side==='hunt')hunters++;tools+=b.goods.tools;if(b.weave)weavers++;if(b.tailor)tailors++;clothes+=b.goods.clothes;}
       else if(b.type==='sheepfold'){slots+=1;}
-      else if(b.type==='farm'){farms++;slots+=2;}
+      else if(b.type==='farm'){farms++;slots+=farmCrew(b);}
       else if(b.type==='stall'){if(b.open)stalls++;}
       else slots+=b.sur?0:b.want;
     }else sites++;
@@ -6064,7 +6146,7 @@ return {capMax,SEP_GRACE,HOST_GRACE,lvNext,isAspirant,jobLvOf,LVNAME,WORKLV,AMEN
   skillTick,jobCost,reg,DIS,TRADENAME,TRAITS,needsOf,commuteOf,COMMUTE_OK,NEEDS,NEED_LOW,skLevel,skPts,skMul,skSet,skFloorOf,SK_BONUS,SK_GRACE,SK_DECAY,SK_UP,SK_DAYS,SK_STEP,SKNAME,XPL,SKMAX,fuelNeed,dateStr,
   WS,PROD,FUN,OUTCAP,OUTK,workshopInfo,PLANK_CAP,SHELFCAP,MERC,costOf,siteReady,FEST,callFest,cancelFest,
   TOWNS,routeCostTxt,tradeHubs,ROUTE_IDS,TGN,T_KEEP,T_TARGET,VISIT_CAP,CARAVAN_GAP,COINS0,BUY_SHARE,WAGE_JOB,EDU_JOBS,CITY_RANK,WAGE_OWE_CAP,wageJob,wageOf,wagePayer,TAX_TABLE,TAX_WEEK,TAX_POUCH,WAGE,WAGE_SEC,SILVER_GOLD,TAX_MARGIN,MSELL,MSELL_KEEP,MSELL_LIM,taxOf,joyOf,CENTER_WEEK,CENTER_SHARE,centerCollect,TAX_RATES,TAX_JOY,setTaxRate,taxForecast,ledgerTick,money,taxActive,taxStats,taxDue,taxRefuses,merceryTakes,merceryBuy,merceryBuyer,jobless,kingJob,cityMakes,unlockRoute,setTradeOpt,tradeStatus,surplusOf,demandOf,needAll,
-  setFarmCrop,fibreCrop,sinkOf,CHAR_CAP,BAR_CAP,CLAY_CAP,BRICK_CAP,LIME_CAP,MATS,BAND,HORSE_CAP,HORSE_FEED,HORSE_DEF,GLASS_CAP,GLASS_PER_DAY,GLASS_JOY,POT_CAP,POT_PER,POT_COVER,POT_JOY,potCover,POTASH_CAP,TALLOW_CAP,SOAP_CAP,SOAP_PER,SOAP_COVER,SOAP_RED,soapCover,AGED_CAP,AGED_FOOD,CHEESE_KEEP,BUTTER_CAP,PRES_CAP,FRUIT_CAP,FRUIT_ROT,BASKET_CAP,BASKET_PER,BASKET_COVER,BASKET_ROT,basketCover,CODEX_CAP,CODEX_FAVOR,CODEX_EDU,curiaRate,CLOCK_WORK,workRate,BRIDGE_R,bridgeOn,GRILLE_CAP,GRILLE_SAVE,grilleCover,PLASTER_CAP,PLASTER_FUEL,plasterCover,ALTAR_CAP,ALTAR_FAVOR,ALTAR_HOLD,altarCover,STAKE_CAP,STAKE_PER,STAKE_DEF,BEAM_CAP,BEAM_TIME,MORTAR_CAP,MORTAR_PER,MORTAR_MIN,MORTAR_SAVE,mortarApplies,SLAB_CAP,SLAB_FULL,SLAB_SPEED,SLAB_WEAR,slabCover,PIPE_CAP,PIPE_FULL,AQ_REACH,pipeCover,wellReach,WEIR_R,WEIR_SPEED,WEIR_TYPES,NORIA_R,NORIA_YIELD,noriaNear,ICE_CAP,ICE_PER,ICE_COVER,ICE_ROT,ICE_JOY,iceCover,NET_CAP,NET_USE,NET_COVER,NET_FISH,netCover,SWEET_CAP,SWEET_FOOD,SWEET_COVER,SWEET_JOY,sweetCover,CARVE_CAP,CARVE_PER,visitCap,STAIN_CAP,STAIN_FAVOR,STAIN_JOY,TAP_CAP,TAP_POP,TAP_JOY,tapCover,NAIL_CAP,NAIL_PER,NAIL_COVER,NAIL_REP,nailCover,SADDLE_CAP,SADDLE_DEF,FUR_CAP,FUR_PER,FUR_COVER,FUR_COLD,furCover,HSHOE_CAP,HSHOE_SET,HSHOE_DAYS,HSHOE_DEF,shodCover,BELL_CAP,BELL_DEF,BELL_FAVOR,MINT_COINS,MINT_DAY,mintToday,TILE_CAP,TILE_ROOF,TILE_PER_DAY,TILE_DECAY,TILE_COLD,ALUM_CAP,HERB_R,HERB_RISK,HERB_CURE,HERB_MORT,HERB_SPREAD,herbNear,OIL_CAP,SPIRIT_CAP,SPIRIT_KEEP,SPIRIT_HEAL,SPIRIT_HP,MANURE_CAP,MANURE_PER,POND_FISH,PAPER_CAP,PARCH_CAP,WRITE_PER,WRITE_COVER,WRITE_EDU,WRITE_MONK,writeCover,HONEY_CAP,WAX_CAP,CANDLE_CAP,MEAD_CAP,CANDLE_PER,CANDLE_JOY,CANDLE_COVER,candleCover,PITCH_CAP,BOAT_CAP,BARGE_CAP,BOAT_FISH,BOAT_TRIPS,BARGE_VISIT,BARGE_TRIPS,BARREL_CAP,CART_CAP,CART_AUX,CART_TRIPS,haulCap,HIDE_CAP,LEATHER_CAP,SHOE_CAP,shoeCover,SALT_CAP,CURED_CAP,CHEESE_CAP,BEER_CAP,WINE_CAP,MILK_CAP,MEAT_KEEP,FISH_KEEP,GRAIN_KEEP,retInfo,RET_CAP,DIFFS,diffOf,maintStats,condOf,condLabel,maintainable,REPAIR_BELOW,WORN_AT,
+  setFarmCrop,setFarmRot,setFarmPlan,fieldCrop,farmCrew,farmInfo,seasonStaff,soleOf,FARM_SF,FARM_HANDS,FARM_PER_HAND,PLAN_OPT,SEASON_STAFF,fibreCrop,sinkOf,CHAR_CAP,BAR_CAP,CLAY_CAP,BRICK_CAP,LIME_CAP,MATS,BAND,HORSE_CAP,HORSE_FEED,HORSE_DEF,GLASS_CAP,GLASS_PER_DAY,GLASS_JOY,POT_CAP,POT_PER,POT_COVER,POT_JOY,potCover,POTASH_CAP,TALLOW_CAP,SOAP_CAP,SOAP_PER,SOAP_COVER,SOAP_RED,soapCover,AGED_CAP,AGED_FOOD,CHEESE_KEEP,BUTTER_CAP,PRES_CAP,FRUIT_CAP,FRUIT_ROT,BASKET_CAP,BASKET_PER,BASKET_COVER,BASKET_ROT,basketCover,CODEX_CAP,CODEX_FAVOR,CODEX_EDU,curiaRate,CLOCK_WORK,workRate,BRIDGE_R,bridgeOn,GRILLE_CAP,GRILLE_SAVE,grilleCover,PLASTER_CAP,PLASTER_FUEL,plasterCover,ALTAR_CAP,ALTAR_FAVOR,ALTAR_HOLD,altarCover,STAKE_CAP,STAKE_PER,STAKE_DEF,BEAM_CAP,BEAM_TIME,MORTAR_CAP,MORTAR_PER,MORTAR_MIN,MORTAR_SAVE,mortarApplies,SLAB_CAP,SLAB_FULL,SLAB_SPEED,SLAB_WEAR,slabCover,PIPE_CAP,PIPE_FULL,AQ_REACH,pipeCover,wellReach,WEIR_R,WEIR_SPEED,WEIR_TYPES,NORIA_R,NORIA_YIELD,noriaNear,ICE_CAP,ICE_PER,ICE_COVER,ICE_ROT,ICE_JOY,iceCover,NET_CAP,NET_USE,NET_COVER,NET_FISH,netCover,SWEET_CAP,SWEET_FOOD,SWEET_COVER,SWEET_JOY,sweetCover,CARVE_CAP,CARVE_PER,visitCap,STAIN_CAP,STAIN_FAVOR,STAIN_JOY,TAP_CAP,TAP_POP,TAP_JOY,tapCover,NAIL_CAP,NAIL_PER,NAIL_COVER,NAIL_REP,nailCover,SADDLE_CAP,SADDLE_DEF,FUR_CAP,FUR_PER,FUR_COVER,FUR_COLD,furCover,HSHOE_CAP,HSHOE_SET,HSHOE_DAYS,HSHOE_DEF,shodCover,BELL_CAP,BELL_DEF,BELL_FAVOR,MINT_COINS,MINT_DAY,mintToday,TILE_CAP,TILE_ROOF,TILE_PER_DAY,TILE_DECAY,TILE_COLD,ALUM_CAP,HERB_R,HERB_RISK,HERB_CURE,HERB_MORT,HERB_SPREAD,herbNear,OIL_CAP,SPIRIT_CAP,SPIRIT_KEEP,SPIRIT_HEAL,SPIRIT_HP,MANURE_CAP,MANURE_PER,POND_FISH,PAPER_CAP,PARCH_CAP,WRITE_PER,WRITE_COVER,WRITE_EDU,WRITE_MONK,writeCover,HONEY_CAP,WAX_CAP,CANDLE_CAP,MEAD_CAP,CANDLE_PER,CANDLE_JOY,CANDLE_COVER,candleCover,PITCH_CAP,BOAT_CAP,BARGE_CAP,BOAT_FISH,BOAT_TRIPS,BARGE_VISIT,BARGE_TRIPS,BARREL_CAP,CART_CAP,CART_AUX,CART_TRIPS,haulCap,HIDE_CAP,LEATHER_CAP,SHOE_CAP,shoeCover,SALT_CAP,CURED_CAP,CHEESE_CAP,BEER_CAP,WINE_CAP,MILK_CAP,MEAT_KEEP,FISH_KEEP,GRAIN_KEEP,retInfo,RET_CAP,DIFFS,diffOf,maintStats,condOf,condLabel,maintainable,REPAIR_BELOW,WORN_AT,
   STORE_KEYS,GRAN_KEYS,GRAN_TOTAL,CENTER_CAP,setPolicy,storeInfo,stockRoom,capRes,reconcileStock,extraTotal,festTakeFood,
   _t:{regnoTick,pickRaidSide,sideOfCell,aidTick,aidCall,aidWarriors,aidReturn,festFair,govDayTick,loot,dropLoot,spoilsTick,deployTick,newMil,horseTick,glassTick,potTick,funOf,finish,dioTick,makeCleric,dio0,WS,haulCap,maintTick,fruitTick,basketTick,startHouseWork,weirMul,noriaBonus,iceTick,netTick,netBonus,nailTick,furTick,tileTick,healTick,soapTick,writeTick,candleTick,boatBonus,visitCap,useCart,wt,BARROW_LOAD,HUTCAP,FOOD_P,MERC_PAY,GRAN_PRICE,FOOD_RES,foodSurplus,gPrice,granaryOpen,joyOf,eatOne,drinkTick,shoeTick,FISH_CYCLE,FAM_FISH_RATE,FAM_FISH_Q,famFishTime,jobNeed,jobSurplus,rebalanceJobs,dutyPass,vacancyOpen,VAC_DAYS,JOBRES,JOB_MARGIN,JOB_DWELL,tradeTick,doTrade,chooseTier,startPlague,fallIll,killV,tick1,addVillager,addBuilding,vmap,buildings:()=>buildings},
   env:{fert,flowS,flowX,flowY,FERT_HIGH,flowSeason,riverInfo,windNow,windAt,flowLabel,windLabel,COMPASS8,WIND_NAME,FLOW_MS},
@@ -6277,9 +6359,9 @@ function drawGround(){
   }
   for(let i=0;i<N*N;i++){
     if(!field[i])continue;const x0=(i%N)*PX,y0=((i/N)|0)*PX;
-    const fb=Sim.buildings().get(field[i]),fk=fb&&fb.crop;
-    g.fillStyle='rgba(122,88,48,0.92)';g.fillRect(x0,y0,PX+.5,PX+.5);
-    g.fillStyle=((i/N|0)%2)?'rgba(84,60,32,.55)':fk==='flax'?'rgba(110,140,196,.55)':fk==='hemp'?'rgba(96,150,70,.55)':fk==='dye'?'rgba(150,70,110,.55)':fk==='vine'?'rgba(110,60,120,.55)':'rgba(206,178,86,.4)';g.fillRect(x0,y0+PX*.2,PX+.5,PX*.35);
+    const fb=Sim.buildings().get(field[i]),fk=fb&&(fb.type==='farm'?Sim.fieldCrop(fb,i):fb.crop);
+    g.fillStyle=fk==='fallow'?'rgba(118,112,60,0.92)':'rgba(122,88,48,0.92)';g.fillRect(x0,y0,PX+.5,PX+.5);
+    g.fillStyle=fk==='fallow'?'rgba(104,150,64,.6)':((i/N|0)%2)?'rgba(84,60,32,.55)':fk==='flax'?'rgba(110,140,196,.55)':fk==='hemp'?'rgba(96,150,70,.55)':fk==='dye'?'rgba(150,70,110,.55)':fk==='vine'?'rgba(110,60,120,.55)':'rgba(206,178,86,.4)';g.fillRect(x0,y0+PX*.2,PX+.5,PX*.35);
   }
   if(zonesOn)drawZones();
   g.fillStyle='rgba(88,66,40,0.5)';
@@ -8587,8 +8669,12 @@ function refreshSel(){
   }
   else if(b.type==='stall'){const o=Sim.buildings().get(b.owner);info=b.open?'Banco aperto: si accettano baratti.':'Banco chiuso.';
     if(o)list=`<div>Merce: ortaggi ${o.goods.veg} · uova ${o.goods.eggs} · pesce ${o.goods.fish} · carne ${o.goods.meat} · selvaggina ${o.goods.game|0} · bacche ${o.goods.berries|0} · pane ${o.goods.bread} · legna ${o.goods.firewood} · attrezzi ${o.goods.tools}</div>`;}
-  else if(b.type==='farm'){const w=Sim.villagers().filter(v=>v.job===b.id);const fc=b.crop||'grain',CN={grain:'grano',flax:'lino',hemp:'canapa',dye:'tintorie',vine:'vigna'},ri=Sim.retInfo(fc==='vine'?'winery':fc==='dye'?'dyehouse':'retting');const sf=b.fields.length?b.fields.reduce((a,i)=>a+Sim.soilF(fert[i]),0)/b.fields.length:1;info=`Campi: ${b.fields.length} · lavorano ${w.length} · coltura: ${CN[fc]} · suolo ${soilTxt(sf)}`;
-    list='<div class="sh">Coltura dei campi</div><div>'+['grain','flax','hemp','dye','vine'].map(k=>`<button class="btn sm${k===fc?' on':''}" type="button" data-crop="${k}">${CN[k][0].toUpperCase()+CN[k].slice(1)}</button>`).join(' ')+'</div>'+
+  else if(b.type==='farm'){const w=Sim.villagers().filter(v=>v.job===b.id);const fc=b.crop||'grain',CN={grain:'grano',flax:'lino',hemp:'canapa',dye:'tintorie',vine:'vigna'},ri=Sim.retInfo(fc==='vine'?'winery':fc==='dye'?'dyehouse':'retting');const sf=b.fields.length?b.fields.reduce((a,i)=>a+Sim.soilF(fert[i]),0)/b.fields.length:1;const fi=Sim.farmInfo(b),PN={grain:'grano',flax:'lino',hemp:'canapa',dye:'tintorie',fallow:'maggese'},SW=['semina','cura dei campi','raccolto','riposo'];
+    info=`Campi: ${b.fields.length} (${fi.worked} lavorati, ${fi.fallow} a maggese) · lavorano ${w.length}/${fi.crew} · ${fi.rot?'rotazione triennale':'coltura: '+CN[fc]} · suolo ${soilTxt(sf)} · ${Sim.SEASONS[S.season]}: ${SW[S.season]}`;
+    list='<div class="sh">Sistema dei campi</div><div><button class="btn sm'+(fi.rot?'':' on')+'" type="button" data-rot="0">Coltura fissa</button> <button class="btn sm'+(fi.rot?' on':'')+'" type="button" data-rot="1">Rotazione triennale</button></div>'+
+      (fi.rot?'<div class="sh">Piano: ogni striscia di campi passa tutte e tre le voci, una per annata (la voce «maggese» fa riposare la terra)</div>'+[0,1,2].map(n=>`<div>Voce ${n+1}: `+Sim.PLAN_OPT.map(k=>`<button class="btn sm${k===fi.plan[n]?' on':''}" type="button" data-plan="${n}:${k}">${PN[k][0].toUpperCase()+PN[k].slice(1)}</button>`).join(' ')+'</div>').join('')+`<div>Quest'annata: ${fi.crops.map(c=>PN[c]).join(' · ')} · fertilità delle strisce: ${fi.vig.join('% · ')}%</div>`
+      :'<div class="sh">Coltura dei campi</div><div>'+['grain','flax','hemp','dye','vine'].map(k=>`<button class="btn sm${k===fc?' on':''}" type="button" data-crop="${k}">${CN[k][0].toUpperCase()+CN[k].slice(1)}</button>`).join(' ')+`</div><div>Fertilità delle strisce: ${fi.vig.join('% · ')}% (la stessa coltura ogni anno impoverisce la terra)</div>`)+
+      (S.season===3?"<div>Inverno: i campi non producono e i contadini sono liberi per altri lavori.</div>":'<div>Raccolto di stagione: '+Math.round(fi.sf*100)+'% (primavera 80%, estate 120%, autunno 150%, inverno nulla). I contadini servono in proporzione ai campi lavorati; se la famiglia non basta lavorano a giornata i disoccupati vicini.</div>')+
       w.map((v,i)=>`<div>Contadino ${i+1}: ${esc(Sim.roleText(v))}</div>`).join('')+(fc==='grain'?"<div>Il grano raccolto va alla famiglia che l'ha fondata.</div>":(fc==='vine'?"<div>L'uva va alla cantina: la famiglia non riceve grano da questa fattoria.</div>":fc==='dye'?'<div>Le piante tintorie vanno alla tintoria: la famiglia non riceve grano da questa fattoria.</div>':`<div>Gli steli di ${CN[fc]} vanno al maceratoio: la famiglia non riceve grano da questa fattoria.</div>`)+(ri.any?'':`<div>Senza ${fc==='vine'?'una cantina':fc==='dye'?'una tintoria':'un maceratoio'} i contadini raccolgono grano.</div>`));}
   else if(b.type==='store'){
     name=b.center?'Centro cittadino':'Magazzino';
@@ -9713,7 +9799,7 @@ function renderCard(){
 $('cardClose').addEventListener('click',closeCard);
 $('card').addEventListener('click',ev=>{if(ev.target===$('card')){closeCard();return;}const l=ev.target.closest&&ev.target.closest('[data-v]');if(l)openCard(+l.getAttribute('data-v'));});
 $('cardHome').addEventListener('click',()=>{const v=Sim.villagers().find(x=>x.id===cardId);const b=v&&v.home&&Sim.buildings().get(v.home);if(!b)return;closeCard();const [cx,cz]=footCenter(b);cam.x=cx;cam.z=cz;cam.goal=Math.min(cam.goal,34);select(b.id);});
-$('selList').addEventListener('click',ev=>{const pbt=ev.target.closest&&ev.target.closest('[data-post]');if(pbt&&sel){Sim.setPost(sel,pbt.getAttribute('data-post'));selCacheList=null;refreshSel();return;}const cbt=ev.target.closest&&ev.target.closest('[data-crop]');if(cbt&&sel){Sim.setFarmCrop(sel,cbt.getAttribute('data-crop'));groundDirty=true;selCacheList=null;refreshSel();return;}if(ev.target.closest&&ev.target.closest('[data-trade]')){openTrade(true);return;}const l=ev.target.closest&&ev.target.closest('[data-v]');if(l)openCard(+l.getAttribute('data-v'));});
+$('selList').addEventListener('click',ev=>{const pbt=ev.target.closest&&ev.target.closest('[data-post]');if(pbt&&sel){Sim.setPost(sel,pbt.getAttribute('data-post'));selCacheList=null;refreshSel();return;}const cbt=ev.target.closest&&ev.target.closest('[data-crop]');if(cbt&&sel){Sim.setFarmCrop(sel,cbt.getAttribute('data-crop'));groundDirty=true;selCacheList=null;refreshSel();return;}const rbt=ev.target.closest&&ev.target.closest('[data-rot]');if(rbt&&sel){Sim.setFarmRot(sel,rbt.getAttribute('data-rot')==='1');groundDirty=true;selCacheList=null;refreshSel();return;}const pbt2=ev.target.closest&&ev.target.closest('[data-plan]');if(pbt2&&sel){const pp=pbt2.getAttribute('data-plan').split(':');Sim.setFarmPlan(sel,+pp[0],pp[1]);groundDirty=true;selCacheList=null;refreshSel();return;}if(ev.target.closest&&ev.target.closest('[data-trade]')){openTrade(true);return;}const l=ev.target.closest&&ev.target.closest('[data-v]');if(l)openCard(+l.getAttribute('data-v'));});
 addEventListener('keydown',ev=>{if(ev.key==='Escape'&&!$('card').hidden)closeCard();});
 
 // ---------- v27: pannello dettagli Abitanti e Felicità ----------

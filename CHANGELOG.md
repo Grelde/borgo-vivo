@@ -1,5 +1,15 @@
 # Changelog
 
+## v188 – 2026-12-01
+Agricoltura stagionale: inverno senza raccolto, rotazione delle colture con maggese e squadre di contadini che cambiano con le stagioni.
+- **Stagioni dei campi:** il raccolto rende l'80% in primavera (semina), il 120% in estate e il 150% in autunno (raccolto); **d'inverno i campi non producono** e i contadini restano liberi per altri lavori (`FARM_SF`). Prima d'inverno si lavorava ancora il 40% delle volte.
+- **Squadre più grandi:** una fattoria ha bisogno di **1 contadino ogni 16 campi lavorati** (prima 1–2 per famiglia, qualunque fosse l'estensione): una fattoria da 81 campi ne usa 6 in autunno, 5 in primavera, 4 in estate, 0 in inverno (`FARM_HANDS`). Prima va la famiglia, poi **lavorano a giornata i disoccupati** entro 70 celle; chi eccede lascia il campo (prima i braccianti). Il grano raccolto dal bracciante va alla sua casa.
+- **Rotazione triennale e maggese:** ogni fattoria ha tre strisce di campi (bande di tre righe). Nel pannello della fattoria si sceglie «Coltura fissa» (come prima) o «Rotazione triennale»: un piano di tre voci (grano, lino, canapa, tintorie o **maggese**) che ogni striscia percorre in tre annate, una voce per annata. Con la voce «maggese» i campi riposano: nessuno li lavora, sono verdi sulla mappa, la squadra si riduce.
+- **Fertilità delle strisce (60–110%):** la stessa coltura due annate di fila la riduce del 12%, il maggese la rigenera del 35%, un'altra coltura la alza del 3%; la vigna è perenne. La resa di ogni raccolto è moltiplicata per la fertilità (accumulata a frazioni). **Cambio di regole per le partite in corso:** una fattoria a coltura fissa perde fertilità ogni anno (fino al 60%) finché non si passa alla rotazione.
+- **Personale per stagione:** tabella `SEASON_STAFF` (quota dei posti per stagione); per ora **il frutteto ha 0 posti d'inverno** (la frutta non matura) e i posti scelti dal giocatore restano memorizzati (`wantMax`). Altri edifici si aggiungono con una riga.
+- I salvataggi precedenti si aggiornano da soli (coltura fissa, fertilità 100%). Test: `tests/agricoltura.js`.
+- Non verificato in un browser WebGL (pannello della fattoria, colori dei campi a maggese).
+
 ## v187 – 2026-12-01
 Filiera dell'acqua e del legno: Costruttore di ponti.
 - **Costruttore di ponti** (Legno, titolo 6, dopo lastricatore e bottega delle travi; sulla riva): con un ponteggiatore al lavoro **il fiume non gelato si attraversa entro 16 celle** da lui (prima fermava tutti, salvo i guadi). Il mare no.

@@ -204,9 +204,9 @@ function drawGround(){
   }
   for(let i=0;i<N*N;i++){
     if(!field[i])continue;const x0=(i%N)*PX,y0=((i/N)|0)*PX;
-    const fb=Sim.buildings().get(field[i]),fk=fb&&fb.crop;
-    g.fillStyle='rgba(122,88,48,0.92)';g.fillRect(x0,y0,PX+.5,PX+.5);
-    g.fillStyle=((i/N|0)%2)?'rgba(84,60,32,.55)':fk==='flax'?'rgba(110,140,196,.55)':fk==='hemp'?'rgba(96,150,70,.55)':fk==='dye'?'rgba(150,70,110,.55)':fk==='vine'?'rgba(110,60,120,.55)':'rgba(206,178,86,.4)';g.fillRect(x0,y0+PX*.2,PX+.5,PX*.35);
+    const fb=Sim.buildings().get(field[i]),fk=fb&&(fb.type==='farm'?Sim.fieldCrop(fb,i):fb.crop);
+    g.fillStyle=fk==='fallow'?'rgba(118,112,60,0.92)':'rgba(122,88,48,0.92)';g.fillRect(x0,y0,PX+.5,PX+.5);
+    g.fillStyle=fk==='fallow'?'rgba(104,150,64,.6)':((i/N|0)%2)?'rgba(84,60,32,.55)':fk==='flax'?'rgba(110,140,196,.55)':fk==='hemp'?'rgba(96,150,70,.55)':fk==='dye'?'rgba(150,70,110,.55)':fk==='vine'?'rgba(110,60,120,.55)':'rgba(206,178,86,.4)';g.fillRect(x0,y0+PX*.2,PX+.5,PX*.35);
   }
   if(zonesOn)drawZones();
   g.fillStyle='rgba(88,66,40,0.5)';
@@ -2514,8 +2514,12 @@ function refreshSel(){
   }
   else if(b.type==='stall'){const o=Sim.buildings().get(b.owner);info=b.open?'Banco aperto: si accettano baratti.':'Banco chiuso.';
     if(o)list=`<div>Merce: ortaggi ${o.goods.veg} · uova ${o.goods.eggs} · pesce ${o.goods.fish} · carne ${o.goods.meat} · selvaggina ${o.goods.game|0} · bacche ${o.goods.berries|0} · pane ${o.goods.bread} · legna ${o.goods.firewood} · attrezzi ${o.goods.tools}</div>`;}
-  else if(b.type==='farm'){const w=Sim.villagers().filter(v=>v.job===b.id);const fc=b.crop||'grain',CN={grain:'grano',flax:'lino',hemp:'canapa',dye:'tintorie',vine:'vigna'},ri=Sim.retInfo(fc==='vine'?'winery':fc==='dye'?'dyehouse':'retting');const sf=b.fields.length?b.fields.reduce((a,i)=>a+Sim.soilF(fert[i]),0)/b.fields.length:1;info=`Campi: ${b.fields.length} · lavorano ${w.length} · coltura: ${CN[fc]} · suolo ${soilTxt(sf)}`;
-    list='<div class="sh">Coltura dei campi</div><div>'+['grain','flax','hemp','dye','vine'].map(k=>`<button class="btn sm${k===fc?' on':''}" type="button" data-crop="${k}">${CN[k][0].toUpperCase()+CN[k].slice(1)}</button>`).join(' ')+'</div>'+
+  else if(b.type==='farm'){const w=Sim.villagers().filter(v=>v.job===b.id);const fc=b.crop||'grain',CN={grain:'grano',flax:'lino',hemp:'canapa',dye:'tintorie',vine:'vigna'},ri=Sim.retInfo(fc==='vine'?'winery':fc==='dye'?'dyehouse':'retting');const sf=b.fields.length?b.fields.reduce((a,i)=>a+Sim.soilF(fert[i]),0)/b.fields.length:1;const fi=Sim.farmInfo(b),PN={grain:'grano',flax:'lino',hemp:'canapa',dye:'tintorie',fallow:'maggese'},SW=['semina','cura dei campi','raccolto','riposo'];
+    info=`Campi: ${b.fields.length} (${fi.worked} lavorati, ${fi.fallow} a maggese) · lavorano ${w.length}/${fi.crew} · ${fi.rot?'rotazione triennale':'coltura: '+CN[fc]} · suolo ${soilTxt(sf)} · ${Sim.SEASONS[S.season]}: ${SW[S.season]}`;
+    list='<div class="sh">Sistema dei campi</div><div><button class="btn sm'+(fi.rot?'':' on')+'" type="button" data-rot="0">Coltura fissa</button> <button class="btn sm'+(fi.rot?' on':'')+'" type="button" data-rot="1">Rotazione triennale</button></div>'+
+      (fi.rot?'<div class="sh">Piano: ogni striscia di campi passa tutte e tre le voci, una per annata (la voce «maggese» fa riposare la terra)</div>'+[0,1,2].map(n=>`<div>Voce ${n+1}: `+Sim.PLAN_OPT.map(k=>`<button class="btn sm${k===fi.plan[n]?' on':''}" type="button" data-plan="${n}:${k}">${PN[k][0].toUpperCase()+PN[k].slice(1)}</button>`).join(' ')+'</div>').join('')+`<div>Quest'annata: ${fi.crops.map(c=>PN[c]).join(' · ')} · fertilità delle strisce: ${fi.vig.join('% · ')}%</div>`
+      :'<div class="sh">Coltura dei campi</div><div>'+['grain','flax','hemp','dye','vine'].map(k=>`<button class="btn sm${k===fc?' on':''}" type="button" data-crop="${k}">${CN[k][0].toUpperCase()+CN[k].slice(1)}</button>`).join(' ')+`</div><div>Fertilità delle strisce: ${fi.vig.join('% · ')}% (la stessa coltura ogni anno impoverisce la terra)</div>`)+
+      (S.season===3?"<div>Inverno: i campi non producono e i contadini sono liberi per altri lavori.</div>":'<div>Raccolto di stagione: '+Math.round(fi.sf*100)+'% (primavera 80%, estate 120%, autunno 150%, inverno nulla). I contadini servono in proporzione ai campi lavorati; se la famiglia non basta lavorano a giornata i disoccupati vicini.</div>')+
       w.map((v,i)=>`<div>Contadino ${i+1}: ${esc(Sim.roleText(v))}</div>`).join('')+(fc==='grain'?"<div>Il grano raccolto va alla famiglia che l'ha fondata.</div>":(fc==='vine'?"<div>L'uva va alla cantina: la famiglia non riceve grano da questa fattoria.</div>":fc==='dye'?'<div>Le piante tintorie vanno alla tintoria: la famiglia non riceve grano da questa fattoria.</div>':`<div>Gli steli di ${CN[fc]} vanno al maceratoio: la famiglia non riceve grano da questa fattoria.</div>`)+(ri.any?'':`<div>Senza ${fc==='vine'?'una cantina':fc==='dye'?'una tintoria':'un maceratoio'} i contadini raccolgono grano.</div>`));}
   else if(b.type==='store'){
     name=b.center?'Centro cittadino':'Magazzino';
@@ -3640,7 +3644,7 @@ function renderCard(){
 $('cardClose').addEventListener('click',closeCard);
 $('card').addEventListener('click',ev=>{if(ev.target===$('card')){closeCard();return;}const l=ev.target.closest&&ev.target.closest('[data-v]');if(l)openCard(+l.getAttribute('data-v'));});
 $('cardHome').addEventListener('click',()=>{const v=Sim.villagers().find(x=>x.id===cardId);const b=v&&v.home&&Sim.buildings().get(v.home);if(!b)return;closeCard();const [cx,cz]=footCenter(b);cam.x=cx;cam.z=cz;cam.goal=Math.min(cam.goal,34);select(b.id);});
-$('selList').addEventListener('click',ev=>{const pbt=ev.target.closest&&ev.target.closest('[data-post]');if(pbt&&sel){Sim.setPost(sel,pbt.getAttribute('data-post'));selCacheList=null;refreshSel();return;}const cbt=ev.target.closest&&ev.target.closest('[data-crop]');if(cbt&&sel){Sim.setFarmCrop(sel,cbt.getAttribute('data-crop'));groundDirty=true;selCacheList=null;refreshSel();return;}if(ev.target.closest&&ev.target.closest('[data-trade]')){openTrade(true);return;}const l=ev.target.closest&&ev.target.closest('[data-v]');if(l)openCard(+l.getAttribute('data-v'));});
+$('selList').addEventListener('click',ev=>{const pbt=ev.target.closest&&ev.target.closest('[data-post]');if(pbt&&sel){Sim.setPost(sel,pbt.getAttribute('data-post'));selCacheList=null;refreshSel();return;}const cbt=ev.target.closest&&ev.target.closest('[data-crop]');if(cbt&&sel){Sim.setFarmCrop(sel,cbt.getAttribute('data-crop'));groundDirty=true;selCacheList=null;refreshSel();return;}const rbt=ev.target.closest&&ev.target.closest('[data-rot]');if(rbt&&sel){Sim.setFarmRot(sel,rbt.getAttribute('data-rot')==='1');groundDirty=true;selCacheList=null;refreshSel();return;}const pbt2=ev.target.closest&&ev.target.closest('[data-plan]');if(pbt2&&sel){const pp=pbt2.getAttribute('data-plan').split(':');Sim.setFarmPlan(sel,+pp[0],pp[1]);groundDirty=true;selCacheList=null;refreshSel();return;}if(ev.target.closest&&ev.target.closest('[data-trade]')){openTrade(true);return;}const l=ev.target.closest&&ev.target.closest('[data-v]');if(l)openCard(+l.getAttribute('data-v'));});
 addEventListener('keydown',ev=>{if(ev.key==='Escape'&&!$('card').hidden)closeCard();});
 
 // ---------- v27: pannello dettagli Abitanti e Felicità ----------
