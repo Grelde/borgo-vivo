@@ -1,5 +1,13 @@
 # Changelog
 
+## v193 – 2026-12-02
+Filiera del commercio e dei cavalli: Stazione di posta.
+- **Stazione di posta** (Commercio, titolo 6, dopo la locanda): con un corriere al lavoro e **almeno un cavallo e una sella nel magazzino** (non si consumano) è attiva. Cavalli e selle vengono da scuderia e sellaio (titolo 5 e 6).
+- **Le carovane dei mercanti arrivano il doppio più in fretta** e **l'afflusso di visitatori sale di 3**.
+- Ceti: luogo di lavoro del livello 3 (mercanti).
+- Modello 3D con locanda di posta, insegna col corno, stalla e carretto, scheda e icona. Test: `tests/posta.js`.
+- Non verificato in un browser WebGL (modello 3D e scheda).
+
 ## v192 – 2026-12-02
 Filiera della pietra e della difesa: Cinta muraria e porte.
 - **Cinta muraria e porte** (Difesa, titolo 6, dopo il fabbro di ferrate): un tratto di mura senza addetti. Costa **pietra, calce e assi** (con la malta si risparmia pietra come per le altre opere in pietra).
