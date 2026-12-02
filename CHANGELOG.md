@@ -1,5 +1,13 @@
 # Changelog
 
+## v196 – 2026-12-02
+Grafica: ogni mestiere si riconosce dalla sua insegna.
+- Gli edifici di lavoro erano spesso scatole con il tetto, difficili da distinguere. Ora **ogni mestiere ha sul davanti un'insegna con il suo simbolo**: pagnotta (forno), botte (bottaio, vinaio), boccale (birraio, taverna), incudine (fabbro, chiodaio), pesce (pescatore, affumicatore), formaggio (casaro), bobina (tessitore, filatore, cordaio), moneta (zecca, ufficio delle tasse), stivale (calzolaio), campana, orologio, libro, pergamena, candela, mattoni, tegole, ruota (carradore), ferro di cavallo (maniscalco, sellaio), scudo (armeria), arco (arcaio), croce (cerusico, ospizio), vasca (bagni), corno (posta), squadra e compasso (gilda), lancia (lizza) e altri: 57 simboli per 84 tipi di edificio.
+- In cima al palo c'è una **bandierina del colore del ramo dell'albero**: Legno e pietra arancio, Campi verde, Tessile viola, Chiesa oro chiaro, Difesa rosso, Commercio giallo, Vita azzurro. Da lontano si capisce di che famiglia è l'edificio.
+- Restano come prima i monumenti e le strutture già inconfondibili (chiese, cattedrale, mulini, noria, chiusa, caserma, mura, ponti, pozzo…).
+- Nessun cambiamento alle regole. Strumento nuovo: `node scripts/sagome.js [tipo]` disegna in ASCII la sagoma di un modello senza WebGL. Test: `tests/insegne.js` (ogni nuovo edificio con addetti deve avere un'insegna o stare nelle eccezioni).
+- Non verificato in un browser WebGL: posizione, dimensione e aspetto reali delle insegne (verificati solo ingombri e sagome).
+
 ## v195 – 2026-12-02
 Filiera dei mestieri e dei cantieri: Gilda dei mastri costruttori.
 - **Gilda dei mastri costruttori** (Commercio, titolo 6, dopo merceria e ufficio delle tasse): con un capomastro al lavoro rinnova ogni **6 giorni** il suo statuto usando **1 scultura e 1 trave** del magazzino (scalpellino e bottega delle travi, titolo 4 e 6).

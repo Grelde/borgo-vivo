@@ -355,6 +355,90 @@ function footCenter(b){return [(b.x+b.w/2)*CS-W/2,(b.y+b.h/2)*CS-W/2];}
 function cellW(c){return [Sim.cx2w(c%N),Sim.cy2w((c/N)|0)];}
 function gab(g,w,d,rise,mat,y,x,z,ry){const s2=new THREE.Group();gable(s2,w,d,rise,mat,0);s2.position.set(x||0,y,z||0);s2.rotation.y=ry||0;g.add(s2);return s2;}
 function chim(g,x,y,z,hh){hh=hh||.6;bx(g,.22,hh,.22,MAT.stoneD,x,y,z);bx(g,.3,.05,.3,MAT.stone,x,y+hh/2,z);}
+// v196: INSEGNE. Ogni mestiere ha una insegna sul davanti con il suo simbolo (pagnotta, botte, incudine, pesce…) e una bandierina del colore del suo ramo dell'albero:
+// da lontano si riconosce il tipo di bottega. withSign() la aggiunge al modello senza toccare i modelli esistenti; SIGN_OF dice quale simbolo ha ogni edificio.
+const SM={bread:L(0xc98a3c),breadD:L(0x8a5524),barrel:L(0x8a5a2b),hoop:L(0x3b3b3f),fish:L(0x7fa3b8),fishD:L(0x4f7389),cheese:L(0xe8c14a),jar:L(0xc7742f),honey:L(0xe3a21d),
+  thread:L(0xb7455f),thread2:L(0x4f7fb3),coin:L(0xe2b93b),mug:L(0xb98a4a),foam:L(0xf3efe3),saw:L(0xb9bcc2),clay:L(0xb4633f),brickR:L(0xb4503a),lime:L(0xe9e6dc),tile:L(0xb8452e),
+  book:L(0x7a2f2f),page:L(0xf0e6c8),hide:L(0x9b6a43),fur:L(0x6e4a32),bellM:L(0xb98a3a),glassB:L(0x6fc0d8),glassP:L(0xc47fd0),green:L(0x4f9a56),candle:L(0xf2e6c4),flame:L(0xf6b338),
+  ice:L(0xbfe3f0),board:L(0xd8c49a),boardD:L(0x5a3f26),steel:L(0x8c9199),red:L(0xb23a2e),blue:L(0x3e63a6),dark:L(0x2b2b2e),cloth:L(0xc9823b),slab:L(0xa9a9a1)};
+const BR_COL={legno:0xc9782b,campi:0x5aa13c,tessile:0x8a4fb0,chiesa:0xf0e0a0,difesa:0xb53a2f,commercio:0xe0b13a,vita:0x3a9ec9};
+const FLAGM={};const flagMat=br=>FLAGM[br]||(FLAGM[br]=L(BR_COL[br]||0x999999));
+const GLY={
+  loaf(g){sph(g,.3,SM.bread,0,0,.1,1.45,.72,.7);for(const x of[-.2,0,.2])bx(g,.05,.22,.04,SM.breadD,x,.1,.4).rotation.z=.5;},
+  cake(g){cyl(g,.3,.3,.2,14,SM.bread,0,-.1,.1);cyl(g,.28,.28,.1,14,SM.foam,0,.05,.1);sph(g,.07,SM.red,0,.16,.1);},
+  barrel(g){cyl(g,.25,.25,.52,12,SM.barrel,0,0,.1);for(const y of[-.17,.17])cyl(g,.27,.27,.05,12,SM.hoop,0,y,.1);},
+  mug(g){cyl(g,.2,.2,.42,12,SM.mug,-.05,-.03,.1);sph(g,.19,SM.foam,-.05,.2,.1,1,.5,1);bx(g,.1,.26,.06,SM.mug,.2,0,.1);},
+  anvil(g){bx(g,.5,.14,.3,SM.dark,0,-.2,.1);bx(g,.26,.22,.26,SM.dark,0,-.05,.1);bx(g,.78,.14,.26,SM.steel,0,.1,.1);bx(g,.22,.1,.2,SM.steel,.46,.1,.1);},
+  ingot(g){for(let i=0;i<3;i++)bx(g,.5,.14,.28,SM.steel,(i-1)*.04,-.2+i*.15,.1);bx(g,.5,.14,.28,SM.steel,0,.25,.1);},
+  boot(g){bx(g,.22,.52,.2,SM.hide,-.1,.04,.1);bx(g,.55,.2,.2,SM.hide,.08,-.2,.1);bx(g,.58,.05,.22,SM.dark,.08,-.31,.1);},
+  fish(g){sph(g,.26,SM.fish,-.05,0,.1,1.5,.8,.4);const t=bx(g,.08,.32,.06,SM.fishD,.42,0,.1);t.rotation.z=.6;const t2=bx(g,.08,.32,.06,SM.fishD,.42,0,.1);t2.rotation.z=-.6;sph(g,.04,SM.dark,-.22,.04,.28);},
+  cheese(g){cyl(g,.3,.3,.2,16,SM.cheese,0,0,.12,Math.PI/2,0);bx(g,.22,.22,.1,SM.board,.17,-.02,.24);sph(g,.04,SM.honey,-.1,.1,.24);},
+  jar(g){cyl(g,.2,.22,.38,12,SM.jar,0,-.04,.1);cyl(g,.22,.22,.07,12,SM.boardD,0,.19,.1);sph(g,.12,SM.honey,0,.08,.32,1,1.2,.3);},
+  spool(g){cyl(g,.12,.12,.5,10,SM.thread,0,0,.1);for(const y of[-.26,.26])cyl(g,.26,.26,.06,12,SM.boardD,0,y,.1);cyl(g,.04,.04,.4,6,SM.thread2,.3,-.05,.1,0,.5);},
+  cloth(g){bx(g,.62,.5,.05,SM.thread2,0,0,.1);for(const x of[-.2,0,.2])bx(g,.07,.5,.06,SM.cloth,x,0,.12);bx(g,.7,.05,.08,SM.boardD,0,.28,.1);},
+  coin(g){cyl(g,.3,.3,.07,16,SM.coin,0,0,.1,Math.PI/2,0);cyl(g,.2,.2,.09,16,SM.mug,0,0,.1,Math.PI/2,0);},
+  key(g){cyl(g,.15,.15,.06,10,SM.coin,-.2,0,.1,Math.PI/2,0);bx(g,.5,.07,.06,SM.coin,.08,0,.1);bx(g,.07,.16,.06,SM.coin,.22,-.1,.1);bx(g,.07,.12,.06,SM.coin,.34,-.08,.1);},
+  saw(g){bx(g,.8,.14,.04,SM.saw,0,.05,.1);for(let i=0;i<8;i++)bx(g,.05,.07,.04,SM.saw,-.35+i*.1,-.05,.1);bx(g,.1,.22,.08,SM.boardD,-.42,.1,.1);},
+  beams(g){for(let i=0;i<3;i++)bx(g,.7,.14,.14,SM.barrel,0,-.2+i*.16,.1);bx(g,.7,.14,.14,SM.barrel,0,.28,.1);},
+  stakes(g){for(let i=0;i<5;i++){bx(g,.1,.55,.1,SM.barrel,-.3+i*.15,0,.1);cone(g,.07,.14,4,SM.barrel,-.3+i*.15,.34,.1);}},
+  basket(g){cyl(g,.3,.22,.3,12,SM.bread,0,-.1,.1);bx(g,.5,.05,.05,SM.bread,0,.2,.1).rotation.z=0;bx(g,.05,.3,.05,SM.bread,-.24,.07,.1);bx(g,.05,.3,.05,SM.bread,.24,.07,.1);},
+  chisel(g){bx(g,.2,.55,.12,SM.slab,-.1,-.05,.1);bx(g,.08,.5,.08,SM.steel,.22,.0,.1).rotation.z=.4;bx(g,.12,.12,.1,SM.boardD,.34,.26,.1);},
+  slab(g){for(let i=0;i<3;i++)bx(g,.6,.1,.4,SM.slab,(i-1)*.03,-.2+i*.13,.1);},
+  trowel(g){bx(g,.5,.34,.05,SM.steel,-.05,-.05,.1).rotation.z=.3;bx(g,.3,.08,.08,SM.boardD,.3,.2,.1);sph(g,.2,SM.lime,-.15,-.25,.2,1.5,.5,.5);},
+  brick(g){for(let r=0;r<3;r++)for(let c=0;c<2;c++)bx(g,.34,.14,.2,SM.brickR,-.19+c*.38+(r%2)*.1,-.2+r*.17,.1);},
+  limeheap(g){cone(g,.38,.5,8,SM.lime,0,-.02,.1);},
+  tile(g){for(let i=0;i<3;i++)bx(g,.5,.1,.3,SM.tile,0,-.2+i*.17,.1+i*.02).rotation.x=-.3;},
+  pot(g){sph(g,.26,SM.clay,0,-.06,.1,1,.9,1);cyl(g,.12,.17,.16,10,SM.clay,0,.18,.1);bx(g,.06,.2,.04,SM.clay,.3,-.02,.1);bx(g,.06,.2,.04,SM.clay,-.3,-.02,.1);},
+  flask(g){sph(g,.22,SM.glassB,0,-.1,.1);cyl(g,.07,.07,.3,8,SM.glassB,0,.14,.1);cyl(g,.09,.09,.05,8,SM.boardD,0,.31,.1);},
+  flaskP(g){sph(g,.22,SM.glassP,0,-.1,.1);cyl(g,.07,.07,.3,8,SM.glassP,0,.14,.1);cyl(g,.09,.09,.05,8,SM.boardD,0,.31,.1);},
+  flaskG(g){sph(g,.22,SM.green,0,-.1,.1);cyl(g,.07,.07,.3,8,SM.green,0,.14,.1);cyl(g,.09,.09,.05,8,SM.boardD,0,.31,.1);},
+  wheel(g){cyl(g,.32,.32,.07,14,SM.barrel,0,0,.1,Math.PI/2,0);cyl(g,.08,.08,.12,8,SM.boardD,0,0,.1,Math.PI/2,0);for(const a of[0,.785,1.57,2.36])bx(g,.6,.05,.05,SM.boardD,0,0,.16).rotation.z=a;},
+  bell(g){cone(g,.28,.42,12,SM.bellM,0,0,.1);sph(g,.07,SM.dark,0,-.2,.1);cyl(g,.05,.05,.12,6,SM.dark,0,.26,.1);},
+  clock(g){cyl(g,.3,.3,.06,16,SM.page,0,0,.1,Math.PI/2,0);bx(g,.04,.22,.04,SM.dark,0,.08,.14);bx(g,.16,.04,.04,SM.dark,.06,0,.14);},
+  book(g){bx(g,.55,.42,.12,SM.book,0,0,.1);bx(g,.5,.36,.1,SM.page,.03,0,.14);bx(g,.04,.42,.14,SM.coin,-.26,0,.1);},
+  tablet(g){bx(g,.5,.62,.07,SM.boardD,0,0,.1);bx(g,.4,.52,.05,SM.dark,0,0,.14);for(const y of[.14,0,-.14])bx(g,.28,.03,.04,SM.page,-.02,y,.18);bx(g,.08,.2,.04,SM.page,.14,-.17,.18);},
+  paper(g){for(let i=0;i<4;i++)bx(g,.55,.05,.4,SM.page,(i%2)*.03,-.24+i*.07,.1);bx(g,.1,.5,.1,SM.barrel,.28,.1,.1);bx(g,.42,.04,.3,SM.boardD,.0,.34,.1);},
+  scroll(g){cyl(g,.1,.1,.6,8,SM.page,0,0,.1,0,Math.PI/2);cyl(g,.12,.12,.08,8,SM.boardD,-.3,0,.1,0,Math.PI/2);cyl(g,.12,.12,.08,8,SM.boardD,.3,0,.1,0,Math.PI/2);},
+  candle(g){cyl(g,.09,.09,.45,8,SM.candle,0,-.05,.1);cone(g,.06,.16,6,SM.flame,0,.25,.1);cyl(g,.18,.18,.05,8,SM.coin,0,-.3,.1);},
+  soap(g){bx(g,.52,.28,.26,SM.lime,0,0,.1);bx(g,.4,.04,.28,SM.green,0,.1,.1);sph(g,.05,SM.glassB,.3,.2,.2);},
+  hide(g){bx(g,.6,.5,.04,SM.hide,0,0,.1);for(const [x,y] of[[-.34,.24],[.34,.24],[-.3,-.26],[.3,-.26]])bx(g,.14,.14,.04,SM.hide,x,y,.1);},
+  fur(g){bx(g,.6,.5,.05,SM.fur,0,0,.1);for(const x of[-.2,0,.2])bx(g,.06,.4,.06,SM.hide,x,0,.13);},
+  shoe(g){for(const a of[-.9,0.9]){bx(g,.5,.1,.1,SM.steel,0,0,.1).rotation.z=a;}bx(g,.14,.14,.1,SM.steel,0,0,.1);},
+  horseshoe(g){bx(g,.12,.5,.1,SM.steel,-.24,0,.1);bx(g,.12,.5,.1,SM.steel,.24,0,.1);bx(g,.5,.12,.1,SM.steel,0,-.25,.1);for(const x of[-.24,.24])sph(g,.04,SM.dark,x,.08,.17);},
+  shield(g){bx(g,.5,.55,.08,SM.red,0,.02,.1);bx(g,.16,.16,.1,SM.page,0,.1,.12);cone(g,.25,.22,4,SM.red,0,-.35,.1,.785).rotation.z=Math.PI;},
+  bow(g){for(let i=-2;i<=2;i++)bx(g,.07,.2,.05,SM.barrel,.1-Math.abs(i)*.04,i*.18,.1).rotation.z=i*.1;bx(g,.015,.9,.015,SM.page,-.0,0,.1);},
+  cross(g){bx(g,.16,.6,.08,SM.red,0,0,.1);bx(g,.5,.16,.08,SM.red,0,.06,.1);},
+  ice(g){bx(g,.5,.45,.4,SM.ice,0,0,.1);bx(g,.3,.3,.3,SM.ice,.1,.3,.1);},
+  net(g){for(let i=-2;i<=2;i++){bx(g,.03,.6,.03,SM.thread2,i*.12,0,.1);bx(g,.6,.03,.03,SM.thread2,0,i*.12,.1);}sph(g,.06,SM.board,.3,.28,.12);},
+  tub(g){bx(g,.7,.26,.4,SM.barrel,0,-.15,.1);bx(g,.62,.04,.34,SM.glassB,0,-.03,.1);for(const x of[-.15,.1])sph(g,.08,SM.foam,x,.15,.1,1,.8,.6);},
+  horn(g){cone(g,.2,.5,10,SM.coin,.05,0,.1).rotation.z=-Math.PI/2;cyl(g,.06,.06,.2,8,SM.coin,-.28,0,.1,0,Math.PI/2);sph(g,.05,SM.red,.3,.15,.14);},
+  square(g){bx(g,.1,.6,.07,SM.steel,-.2,0,.1);bx(g,.55,.1,.07,SM.steel,.05,-.25,.1);cyl(g,.2,.2,.06,12,SM.coin,.2,.12,.1,Math.PI/2,0);},
+  pipe(g){cyl(g,.12,.12,.7,10,SM.slab,0,.1,.1,0,Math.PI/2);cyl(g,.12,.12,.5,10,SM.slab,.3,-.08,.1);sph(g,.05,SM.glassB,.3,-.34,.16,.7,1.3,.7);},
+  charcoal(g){for(const [x,y,s] of[[-.2,-.15,.2],[.15,-.15,.22],[0,.08,.2]])sph(g,s,SM.dark,x,y,.1);},
+  gate(g){for(let i=-2;i<=2;i++)bx(g,.05,.55,.05,SM.steel,i*.11,0,.1);bx(g,.62,.05,.06,SM.steel,0,.26,.1);bx(g,.62,.05,.06,SM.steel,0,-.12,.1);},
+  stained(g){bx(g,.5,.62,.05,SM.dark,0,0,.1);for(const [x,y,m] of[[-.12,.12,SM.red],[.12,.12,SM.glassB],[-.12,-.12,SM.coin],[.12,-.12,SM.green]])bx(g,.2,.22,.06,m,x,y,.12);},
+  hammer(g){bx(g,.07,.6,.07,SM.boardD,0,0,.1).rotation.z=.5;bx(g,.34,.2,.14,SM.steel,-.18,.22,.1);},
+  lance(g){bx(g,.05,.9,.05,SM.boardD,0,0,.1).rotation.z=.25;cone(g,.07,.2,4,SM.steel,-.12,.5,.1).rotation.z=.25;},
+  meat(g){sph(g,.26,SM.red,0,-.04,.1,1.3,.9,.8);bx(g,.08,.3,.08,SM.page,.3,.14,.1).rotation.z=-.5;sph(g,.06,SM.page,.36,.28,.1);bx(g,.5,.05,.06,SM.hoop,0,.3,.1);},
+  horse(g){bx(g,.5,.24,.2,SM.fur,0,0,.1);bx(g,.14,.3,.16,SM.fur,.22,.2,.1);bx(g,.1,.3,.1,SM.fur,-.18,-.2,.1);bx(g,.1,.3,.1,SM.fur,.16,-.2,.1);},
+};
+const SIGN_OF={bakery:'loaf',pastry:'cake',cooper:'barrel',brewery:'mug',winery:'barrel',distillery:'flask',tavern:'mug',inn:'key',smithy:'anvil',nailery:'anvil',hammer:'hammer',gatesmith:'gate',blastfurnace:'ingot',smelter:'ingot',
+  cobbler:'boot',fisher:'fish',netmaker:'net',smokehouse:'fish',fishpond:'fish',dairy:'cheese',cheesecave:'cheese',creamery:'jar',jamhouse:'jar',apiary:'jar',weaver:'spool',spinnery:'spool',tailor:'shoe',ropewalk:'spool',retting:'spool',
+  dyehouse:'flaskP',fullery:'cloth',tapestry:'cloth',taxoffice:'coin',mint:'coin',mercery:'cloth',carpenter:'saw',sawmill:'saw',beammaker:'beams',palisader:'stakes',basketmaker:'basket',stonecarver:'chisel',paver:'slab',mortarworks:'trowel',
+  plasterer:'trowel',limekiln:'limeheap',brickworks:'brick',tilemaker:'tile',claypit:'pot',potter:'pot',glassworks:'flask',mason:'chisel',wheelwright:'wheel',charcoal:'charcoal',bellfoundry:'bell',clockmaker:'clock',illuminator:'book',
+  parchmenter:'scroll',papermill:'paper',chandler:'candle',soapery:'soap',alumworks:'flaskG',tannery:'hide',furrier:'fur',saddlery:'horseshoe',farrier:'horseshoe',stable:'horse',armory:'shield',bowyer:'bow',herbalist:'flaskG',infirmary:'cross',
+  surgeon:'cross',school:'tablet',icehouse:'ice',bathhouse:'tub',poststation:'horn',guildhall:'square',aqueduct:'pipe',stainedglass:'stained',gravecarver:'chisel',tilt:'lance',saltworks:'jar',shipyard:'beams',oilpress:'jar',butcher:'meat'};
+const BR_OF={};for(const p of Sim.PROJ)BR_OF[p.id]=p.br;
+function withSign(g,b){
+  const gl=SIGN_OF[b.type];if(!gl||!GLY[gl]||b.state==='site'||b.work)return g;
+  const bb=new THREE.Box3().setFromObject(g);if(!bb||!isFinite(bb.max.x))return g;
+  const px=bb.max.x+.35,pz=bb.max.z-.25,s=new THREE.Group();
+  bx(s,.1,3.1,.1,MAT.timber,0,1.55,0);bx(s,1.3,.07,.07,MAT.timber,-.62,2.85,0);
+  const bd=new THREE.Group();bd.position.set(-.62,2.25,0);bx(bd,1.05,.9,.08,SM.board,0,0,0);bx(bd,1.1,.06,.1,SM.boardD,0,.48,0);bx(bd,1.1,.06,.1,SM.boardD,0,-.48,0);
+  const gg=new THREE.Group();GLY[gl](gg);gg.scale.set(1.05,1.05,1.05);gg.position.z=.03;bd.add(gg);s.add(bd);
+  bx(s,.62,.34,.04,flagMat(BR_OF[b.type]),.36,3.2,0);
+  s.position.set(px,0,pz);g.add(s);return g;
+}
 function houseLevel(g,b){
   if(b.tiled){const th=MAT.thatch;MAT.thatch=MAT.tile;try{return houseLevel0(g,b);}finally{MAT.thatch=th;}}
   return houseLevel0(g,b);
@@ -1989,7 +2073,7 @@ function workScene(v,m,dt){
 const ents=new Map(),pickables=[];
 function mountBody(e){
   const b=e.b;if(e.body)e.root.remove(e.body);
-  e.body=BUILD[b.type](b);if(b.type!=='house'&&b.rot)e.body.rotation.y=-b.rot*Math.PI/2;e.root.add(e.body);animSetup(e);
+  e.body=withSign(BUILD[b.type](b),b);if(b.type!=='house'&&b.rot)e.body.rotation.y=-b.rot*Math.PI/2;e.root.add(e.body);animSetup(e);
   for(let i=pickables.length-1;i>=0;i--)if(pickables[i].userData.bid===b.id&&pickables[i]!==e.hit)pickables.splice(i,1);
   e.body.traverse(o=>{if(o.isMesh){o.userData.bid=b.id;pickables.push(o);}});
 }
@@ -2430,7 +2514,7 @@ ICG.swap='<path class="s" d="M5 11h20M20 6l5 5-5 5M27 21H7M12 16l-5 5 5 5"/>';
 const ICMAP={spinnery:'rope',hammer:'hammer',blastfurnace:'flame',select:'cursor',pan:'hand',demolish:'hammer',d1:'house',d2:'wheat',d3:'stall',d4:'tree',d5:'sheep',d6:'houses',nocut:'treeno',cutok:'axe',undistrict:'x',road:'road',
 wood:'axe',quarry:'rocks',forester:'tree',mine:'pick',granary:'silo',mill:'windmill',
 potter:'pot',claypit:'pot',glassworks:'glass',carpenter:'hammer',sawmill:'saw',shipyard:'ship',apiary:'hive',chandler:'candle',soapery:'soap',distillery:'drop',dovecote:'wheat',fishpond:'fish',windmill:'wheat',oilpress:'drop',papermill:'scroll',parchmenter:'scroll',fullery:'tub',cooper:'barrel',wheelwright:'wheel',mason:'bricks',brickworks:'bricks',limekiln:'flame',saltworks:'salt',butcher:'meat',smokehouse:'smoke',dairy:'cheese',brewery:'mug',winery:'barrel',tannery:'hide',cobbler:'shoe',smithy:'anvil',bakery:'loaf',sheepfold:'sheep',charcoal:'flame',smelter:'flame',retting:'wheat',ropewalk:'rope',dyehouse:'drop',weaver:'cloth',tailor:'needle',fisher:'fish',hunter:'bow',mercery:'cloth',
-store:'chest',well:'well',dowse:'dowse',school:'book',infirmary:'cross',herbalist:'leaf',alumworks:'flame',tilemaker:'bricks',mint:'coins',bellfoundry:'bell',farrier:'horseshoe',guildhall:'hammer',tilt:'flag',poststation:'road',walls:'shield',bathhouse:'drop',bridgewright:'road',gatesmith:'shield',plasterer:'tub',gravecarver:'scroll',palisader:'shield',beammaker:'hammer',mortarworks:'bricks',paver:'bricks',aqueduct:'drop',weir:'drop',noria:'drop',icehouse:'drop',netmaker:'fish',pastry:'fruit',stonecarver:'chest',stainedglass:'glass',tapestry:'cloth',nailery:'hammer',clockmaker:'bell',illuminator:'scroll',furrier:'cloth',saddlery:'shield',basketmaker:'chest',orchard:'fruit',jamhouse:'fruit',creamery:'drop',cheesecave:'flame',surgeon:'cross',inn:'bed',tavern:'mug',hall:'hall',taxoffice:'coins',
+store:'chest',well:'well',dowse:'dowse',school:'tablet',infirmary:'cross',herbalist:'leaf',alumworks:'flame',tilemaker:'bricks',mint:'coins',bellfoundry:'bell',farrier:'horseshoe',guildhall:'hammer',tilt:'flag',poststation:'road',walls:'shield',bathhouse:'drop',bridgewright:'road',gatesmith:'shield',plasterer:'tub',gravecarver:'scroll',palisader:'shield',beammaker:'hammer',mortarworks:'bricks',paver:'bricks',aqueduct:'drop',weir:'drop',noria:'drop',icehouse:'drop',netmaker:'fish',pastry:'fruit',stonecarver:'chest',stainedglass:'glass',tapestry:'cloth',nailery:'hammer',clockmaker:'bell',illuminator:'scroll',furrier:'cloth',saddlery:'shield',basketmaker:'chest',orchard:'fruit',jamhouse:'fruit',creamery:'drop',cheesecave:'flame',surgeon:'cross',inn:'bed',tavern:'mug',hall:'hall',taxoffice:'coins',
 chapel:'chapel',church:'church',parish:'church',abbey:'abbey',cathedral:'cathedral',plaza:'fountain',flowers:'flowers',statue:'statue',swing:'swing',washhouse:'tub',games:'dice',carousel:'carousel',
 watchtower:'tower',barracks:'swords',armory:'shield',bowyer:'bow',stable:'horseshoe'};
 const ICTINT={tools:'#b9c4cf',zone:'#d6ad4e',prod:'#8fbf6a',shop:'#d9a05b',serv:'#6fb0d6',sacred:'#d8cdf0',deco:'#e49ac0',fun:'#f0c05a',def:'#c9694f'};
