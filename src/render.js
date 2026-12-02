@@ -2925,7 +2925,7 @@ $('edicts').addEventListener('click',ev=>{const bt=ev.target.closest&&ev.target.
 addEventListener('keydown',ev=>{if(ev.key==='Escape'&&!$('edicts').hidden)openEdicts(false);});
 
 // ---------- commercio: registro delle rotte (v44) ----------
-let tradeCache='';
+let tradeCache='',tradeSetOpen=false;
 const TDIR={w:'⬅',n:'⬆',e:'➡',s:'⬇'};
 const tgood=(k,q,p)=>`${Sim.TGN[k]}${q?' ×'+q:''}${p?' ('+p+')':''}`;
 // v179.2: ogni merce è un gettone con icona, nome e prezzo; in ordine di valore, quelle più pregiate per prime
@@ -2934,7 +2934,31 @@ const tierStars=n=>'<span class="trTier" title="Livello del paese: più è alto,
 const daysTxt=sec=>{const d=sec/Sim.DAY;return d<0.5?'poche ore':d<1.5?'circa 1 giorno':'circa '+Math.round(d)+' giorni';};
 function tradeRule(){
   const K=Sim.T_KEEP,T=Sim.T_TARGET;
-  return `Il paese vende ciò che supera la scorta da tenere (legno ${K.wood}, pietra ${K.stone}, ferro ${K.iron}, assi ${K.planks}; per cibo, attrezzi e abiti il fabbisogno delle case più ${K.tools}-${K.bread} pezzi) e compra ciò che manca (legno sotto ${T.wood}, pietra ${T.stone}, ferro ${T.iron}, assi ${T.planks} e solo con una falegnameria; attrezzi, pane, tessuto e abiti per gli scaffali della merceria, pesce e carne per le case secondo il bisogno). Al massimo ${Sim.VISIT_CAP} pezzi per merce a visita, e spende al massimo metà della cassa.`;
+  return `Il paese vende ciò che supera la scorta da tenere (legno ${K.wood}, pietra ${K.stone}, ferro ${K.iron}, assi ${K.planks}; per cibo, attrezzi e abiti il fabbisogno delle case più ${K.tools}-${K.bread} pezzi) e compra ciò che manca (legno sotto ${T.wood}, pietra ${T.stone}, ferro ${T.iron}, assi ${T.planks} e solo con una falegnameria; attrezzi, pane, tessuto e abiti per gli scaffali della merceria, pesce e carne per le case secondo il bisogno). Le scelte che fai in «Cosa commerciare» hanno la precedenza su queste regole. Al massimo ${Sim.VISIT_CAP} pezzi per merce a visita, e spende al massimo metà della cassa.`;
+}
+// v190: «Cosa commerciare»: per ogni merce il giocatore può indicare da che quantità vendere e fino a quale comprare; senza scelta decide il paese
+const trStep=(v,up)=>{const a=up?v:v-1;return a>=50?10:a>=10?5:1;};
+function trCtl(g,d,cfg,def,can){
+  if(!can)return '<span class="trNo">—</span>';
+  const v=cfg[d],lab=v===null?`<b class="auto" title="Decide il paese (${d==='sell'?'vende sopra':'compra fino a'} ${def})">auto ${def}</b>`:v===-1?'<b class="no">mai</b>':`<b class="set">${v}</b>`;
+  const at=`data-tg="${g}" data-td="${d}"`;
+  return `<span class="trCt"><button type="button" ${at} data-ta="-" title="Meno">−</button>${lab}<button type="button" ${at} data-ta="+" title="Più">+</button><button type="button" ${at} data-ta="auto" title="Torna all'automatico"${v===null?' disabled':''}>⟲</button></span>`;
+}
+function tradeSetHtml(){
+  const goods=Sim.tradeGoodsAll(),T=Object.values(Sim.TOWNS);
+  const buyer=k=>T.some(t=>k in t.buys),seller=k=>T.some(t=>k in t.sells);
+  const nSet=goods.filter(k=>{const c=Sim.tradeSetGet(k);return c.sell!==null||c.buy!==null;}).length;
+  let h=`<div class="trSet"><button class="btn${tradeSetOpen?'':' off'}" type="button" data-tset="1">Cosa commerciare: ${nSet?nSet+' scelte tue':'tutto automatico'} ${tradeSetOpen?'▲':'▼'}</button>`;
+  if(tradeSetOpen){
+    const ord=goods.sort((a,b)=>(seller(b)?1:0)-(seller(a)?1:0)||Sim.TGN[a].localeCompare(Sim.TGN[b]));
+    h+=`<p class="trRule">Per ogni merce scrivi tu da quanti pezzi il paese <b>vende</b> (tiene almeno quel numero) e fino a quanti <b>compra</b>. «auto» lascia decidere al paese; «mai» la esclude; ⟲ torna all'automatico. Per cibo, attrezzi e abiti il fabbisogno delle case resta sempre da parte.</p><div class="trSetG"><div class="h"></div><div class="h">In scorta</div><div class="h">Vendi sopra</div><div class="h">Compra fino a</div>`;
+    for(const k of ord){
+      const c=Sim.tradeSetGet(k),own=Math.floor(S.stock[k]||0);
+      h+=`<div class="n"><svg class="tgi" viewBox="0 0 32 32" aria-hidden="true">${ICG[GOODIC[k]]||ICG.chest}</svg>${Sim.TGN[k]}</div><div class="q">${own}</div><div>${trCtl(k,'sell',c,c.keep,buyer(k))}</div><div>${trCtl(k,'buy',c,c.target,seller(k))}</div>`;
+    }
+    h+='</div>';
+  }
+  return h+'</div>';
 }
 function renderTrade(force){
   if($('trade').hidden)return;
@@ -2946,6 +2970,7 @@ function renderTrade(force){
     h+=`<div class="trTax"><b>Aliquota delle tasse</b> `+['low','normal','high'].map(k=>`<button class="btn${R===k?'':' off'}" type="button" data-trate="${k}" title="${Sim.TAX_RATES[k].join(', ')} d'argento a settimana per livello">${N[k]}</button>`).join('')+` <small>${D[R]}</small></div>`;
     const fc=Sim.taxForecast(),rows=(S.ledger&&S.ledger.rows)||[];
     h+=`<div class="trLedger"><h4>Bilancio settimanale della cassa</h4><p class="trRule">Previsione: tasse attese ${Sim.money(fc.expect)} a settimana contro stipendi per ${Sim.money(fc.wages)}${fc.cover!==null?` (copertura ${Math.round(fc.cover*100)}%)`:''}.</p>`+(rows.length?`<table><tr><th>Sett.</th><th>Tasse</th><th>Commercio</th><th>Stipendi</th><th>Altre spese</th><th>Saldo</th></tr>`+rows.map(r=>`<tr><td>${r.wk}</td><td>+${r.tax}</td><td>+${r.trade-r.spent}</td><td>−${r.wages}</td><td>−${r.buy+r.hired+Math.max(0,-r.other)}</td><td><b>${r.net>=0?'+':'−'}${Math.abs(r.net)}</b></td></tr>`).join('')+`</table>`:'<p class="trRule">Il primo bilancio arriva dopo una settimana.</p>')+`</div>`;}
+  h+=tradeSetHtml();
   h+=`<p class="trRule">${tradeRule()}</p>`;
   if(!st.ok)h+=`<div class="trWarn">${esc(st.why)}</div>`;
   h+=Sim.ROUTE_IDS.map(id=>{
@@ -2981,7 +3006,18 @@ $('trade').addEventListener('click',ev=>{
   const tr=ev.target.closest&&ev.target.closest('[data-trate]');
   if(tr){Sim.setTaxRate(tr.getAttribute('data-trate'));renderTrade(true);return;}
   const op=ev.target.closest&&ev.target.closest('[data-topt]');
-  if(op){const k=op.getAttribute('data-topt');Sim.setTradeOpt(k,!S.tradeOpt[k]);renderTrade(true);}
+  if(op){const k=op.getAttribute('data-topt');Sim.setTradeOpt(k,!S.tradeOpt[k]);renderTrade(true);return;}
+  if(ev.target.closest&&ev.target.closest('[data-tset]')){tradeSetOpen=!tradeSetOpen;renderTrade(true);return;}
+  const tg=ev.target.closest&&ev.target.closest('[data-tg]');
+  if(tg&&!tg.disabled){
+    const g=tg.getAttribute('data-tg'),d=tg.getAttribute('data-td'),a=tg.getAttribute('data-ta'),c=Sim.tradeSetGet(g);
+    const cur=c[d],base=cur===null?(d==='sell'?c.keep:c.target):cur;
+    if(a==='auto')Sim.setTradeGood(g,d,null);
+    else if(a==='+')Sim.setTradeGood(g,d,cur===-1?0:Math.min(Sim.TRADE_MAX,base+trStep(base,true)));
+    else Sim.setTradeGood(g,d,cur===-1?-1:base<=0?-1:Math.max(0,base-trStep(base,false)));
+    renderTrade(true);
+    return;
+  }
 });
 addEventListener('keydown',ev=>{if(ev.key==='Escape'&&!$('trade').hidden)openTrade(false);});
 

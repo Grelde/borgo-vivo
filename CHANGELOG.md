@@ -1,6 +1,12 @@
 # Changelog
 
-## v190 – 2026-12-02
+## v191 – 2026-12-02
+Funzione nuova: **scegli tu cosa commerciare.**
+- Nel registro delle rotte (clic sui Denari) c'è un nuovo pannello **«Cosa commerciare»**. Per ogni merce che i paesi comprano o vendono indichi da quanti pezzi il paese **vende** («Vendi sopra N»: tiene almeno N pezzi) e fino a quanti **compra** («Compra fino a N»). **auto** lascia decidere al paese come prima, **mai** esclude la merce, **⟲** torna all'automatico. − e + cambiano il valore (a passi di 1, 5, 10).
+- La scelta del giocatore ha la precedenza sulle regole automatiche: vale anche per le assi senza falegnameria e per gli abiti o gli attrezzi senza bisogno delle case; per cibo, attrezzi e abiti il fabbisogno delle case resta comunque da parte. Si compra solo se c'è posto in un Magazzino o negli scaffali della Merceria. Restano il limite di pezzi a visita e la metà della cassa a visita.
+- Le scelte (`S.tradeSet`) si salvano; i vecchi salvataggi partono tutti in automatico e i valori non validi vengono ripuliti.
+- Test: `tests/commercio-scelte.js` (SCELTE_OK). Non verificato nel gioco vero in un browser (solo screenshot del pannello con DOM finto).
+
 Filiera dell'acqua e del sapone: Bagni pubblici.
 - **Bagni pubblici** (Vita, titolo 6, dopo lavatoio e acquedotto; vicino all'acqua): un bagnino al lavoro scalda l'acqua. **Ogni giorno bruciano 3 legni e usano 1 sapone** del magazzino (il sapone viene dal saponificio, titolo 4).
 - Nei giorni caldi **le case entro 45 celle si ammalano il 30% in meno** e **chi abita in una casa di livello 2 o più ha 3 di gioia in più**. Senza legno o sapone restano freddi.

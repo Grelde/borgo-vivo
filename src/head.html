@@ -172,6 +172,21 @@ body{margin:0;background:var(--ink);color:var(--parch);font:16px/1.35 var(--seri
 .trChip.rich{box-shadow:0 0 0 1px #c9922a inset;font-weight:bold}
 .trChip .tgi{width:22px;height:22px;border-radius:50%;background:radial-gradient(#fff6d6,#d9bf80);border:1px solid #6b4a2b;padding:2px;box-sizing:border-box}
 .trChip b{display:inline-block;min-width:18px;text-align:center;margin:0 2px 0 1px;padding:0 5px;border-radius:9px;background:#5a3c1c;color:#fff0cc;font:bold 11px/17px Georgia,serif}
+.trSet{margin:0 0 8px}
+.trSet>.btn{width:100%;text-align:left}
+.trSetG{display:grid;grid-template-columns:minmax(110px,1.3fr) 56px minmax(120px,1fr) minmax(120px,1fr);gap:3px 6px;align-items:center;font-size:12px;margin-top:4px;max-height:300px;overflow:auto;padding-right:4px}
+.trSetG .h{font-weight:bold;color:#5a3c1c;font-size:11px;position:sticky;top:0;background:#e3cf98;padding:2px 0;z-index:1}
+.trSetG .n{display:flex;align-items:center;gap:5px}
+.trSetG .n .tgi{width:22px;height:22px;border-radius:50%;background:radial-gradient(#fff6d6,#d9bf80);border:1px solid #6b4a2b;padding:2px;box-sizing:border-box;flex:none}
+.trSetG .q{text-align:center}
+.trCt{display:inline-flex;align-items:center;gap:2px}
+.trCt button{width:22px;height:22px;padding:0;border:1px solid #6b4a2b;border-radius:4px;background:#f6e7b9;color:#3a2812;font:bold 13px/1 Georgia,serif;cursor:pointer}
+.trCt button:disabled{opacity:.35;cursor:default}
+.trCt b{display:inline-block;min-width:54px;text-align:center;font-size:12px;border-radius:9px;padding:1px 4px;background:rgba(90,60,25,.12);color:#5a3c1c}
+.trCt b.set{background:#5a3c1c;color:#fff0cc}
+.trCt b.no{background:#8c2f23;color:#fff0cc}
+.trNo{opacity:.4;padding-left:20px}
+@media (max-width:560px){.trSetG{grid-template-columns:1fr 40px 1fr 1fr;font-size:11px}.trCt b{min-width:40px}}
 .trTier{font-size:13px;color:#b8861b;letter-spacing:1px;margin-left:4px;white-space:nowrap}
 .trTier i{font-style:normal;color:rgba(90,60,25,.3)}
 .trLog h4{margin:10px 0 4px;font-family:Georgia,serif;font-size:14px;color:#4a2f12}
