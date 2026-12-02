@@ -1,5 +1,13 @@
 # Changelog
 
+## v194 – 2026-12-02
+Filiera della difesa e della festa: Lizza per i tornei.
+- **Lizza per i tornei** (Difesa, titolo 6, dopo scuderia e armeria): con un maestro d'armi al lavoro e **in magazzino un cavallo, un'armatura e un arazzo** (non si consumano) è pronta. Viene da scuderia, armeria e arazziere (titolo 5, 4 e 6).
+- **Ogni 10 giorni si tiene un torneo**: per 2 giorni **tutti gli abitanti hanno 4 di gioia in più** e la Curia concede **mezzo Favore**.
+- Ceti: luogo di lavoro del livello 4 e bisogno «Statue, feste, tornei e opere d'arte» del livello 5.
+- Modello 3D con campo recintato, tribuna con stendardi e barriera, scheda e icona. Test: `tests/lizza.js`.
+- Non verificato in un browser WebGL (modello 3D e scheda).
+
 ## v193 – 2026-12-02
 Filiera del commercio e dei cavalli: Stazione di posta.
 - **Stazione di posta** (Commercio, titolo 6, dopo la locanda): con un corriere al lavoro e **almeno un cavallo e una sella nel magazzino** (non si consumano) è attiva. Cavalli e selle vengono da scuderia e sellaio (titolo 5 e 6).
