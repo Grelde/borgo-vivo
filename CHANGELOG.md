@@ -1,5 +1,13 @@
 # Changelog
 
+## v190 – 2026-12-02
+Filiera dell'acqua e del sapone: Bagni pubblici.
+- **Bagni pubblici** (Vita, titolo 6, dopo lavatoio e acquedotto; vicino all'acqua): un bagnino al lavoro scalda l'acqua. **Ogni giorno bruciano 3 legni e usano 1 sapone** del magazzino (il sapone viene dal saponificio, titolo 4).
+- Nei giorni caldi **le case entro 45 celle si ammalano il 30% in meno** e **chi abita in una casa di livello 2 o più ha 3 di gioia in più**. Senza legno o sapone restano freddi.
+- Ceti: luogo di lavoro del livello 3 e bisogno «Cure» del livello 4 (insieme a erborista, cerusico, ospizio).
+- Modello 3D con vasca, camino e legna, scheda e icona. Test: `tests/bagni.js`.
+- Non verificato in un browser WebGL (modello 3D e scheda).
+
 ## v189 – 2026-12-01
 Agricoltura: stima della grandezza della zona dei campi mentre si disegna, e ceti dei tre ultimi edifici.
 - **Stima della zona agricola:** con lo strumento «Agricolo» trascinando compare il suggerimento con le misure della selezione, le celle coltivabili (acqua, alberi, rocce, strade ed edifici non contano; la terra è pesata con la fertilità), il totale della zona agricola, **quanti abitanti nutre** (anche con il maggese) e quante celle servono per gli abitanti di oggi e **previsti** (capienza delle case): troppo piccola, un po' scarsa, adatta, ampia o molto più grande del necessario. Al rilascio la stessa stima compare in un avviso (anche sul telefono).
