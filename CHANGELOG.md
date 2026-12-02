@@ -1,5 +1,13 @@
 # Changelog
 
+## v195 – 2026-12-02
+Filiera dei mestieri e dei cantieri: Gilda dei mastri costruttori.
+- **Gilda dei mastri costruttori** (Commercio, titolo 6, dopo merceria e ufficio delle tasse): con un capomastro al lavoro rinnova ogni **6 giorni** il suo statuto usando **1 scultura e 1 trave** del magazzino (scalpellino e bottega delle travi, titolo 4 e 6).
+- Finché lo statuto vale **i cantieri avanzano il 30% più in fretta** e **i nuovi edifici costano il 10% in meno di legno e pietra (arrotondato)**.
+- Ceti: luogo di lavoro del livello 4.
+- Modello 3D con sede in pietra, insegna con squadra e compasso, pietre e travi, scheda e icona. Test: `tests/gilda.js`.
+- Non verificato in un browser WebGL (modello 3D e scheda).
+
 ## v194 – 2026-12-02
 Filiera della difesa e della festa: Lizza per i tornei.
 - **Lizza per i tornei** (Difesa, titolo 6, dopo scuderia e armeria): con un maestro d'armi al lavoro e **in magazzino un cavallo, un'armatura e un arazzo** (non si consumano) è pronta. Viene da scuderia, armeria e arazziere (titolo 5, 4 e 6).
