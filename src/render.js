@@ -13,10 +13,15 @@ if(COARSE)document.body.classList.add('touch');
 const $=id=>document.getElementById(id);
 const cv=$('cv');
 let renderer;
-try{renderer=new THREE.WebGLRenderer({canvas:cv,antialias:true});}
+try{renderer=new THREE.WebGLRenderer({canvas:cv,antialias:(window.devicePixelRatio||1)<2});}
 catch(e){const d=document.createElement('div');d.id='nogl';d.className='panel';d.textContent='Il tuo browser non supporta WebGL: il gioco 3D non può partire.';$('app').appendChild(d);return;}
-renderer.setPixelRatio(Math.min(window.devicePixelRatio||1,COARSE?1.5:2));
+let PR=Math.min(window.devicePixelRatio||1,COARSE?1.5:2);
+renderer.setPixelRatio(PR);
 renderer.shadowMap.enabled=true;renderer.shadowMap.type=THREE.PCFSoftShadowMap;
+// v200 (lag): la camera d'ombra è fissa, quindi la mappa delle ombre si ridisegna solo ogni SH_EVERY frame invece che a ogni frame (ogni mesh con ombra costava due passaggi)
+renderer.shadowMap.autoUpdate=false;let shN=0,SH_EVERY=3;
+// v200 (lag): risoluzione adattiva. Se il frame resta lento (media oltre 30 ms per 90 frame) scende il pixel ratio a gradini di 0,25 fino a 1; poi le ombre si aggiornano più di rado. Non risale mai (niente oscillazioni)
+let perfEma=16,perfSlow=0;
 const SKY=0xbcd0de;
 const scene=new THREE.Scene();scene.background=new THREE.Color(SKY);scene.fog=new THREE.Fog(SKY,170,420);
 const camera=new THREE.PerspectiveCamera(46,1,1,800);
@@ -4616,7 +4621,8 @@ showStory();
 let last=performance.now(),clock=0;
 function frame(now){requestAnimationFrame(frame);try{frame2(now);}catch(e){console.error(e);}}
 function frame2(now){
-  const dt=Math.min(0.1,(now-last)/1000);last=now;clock+=dt;
+  const raw=now-last;const dt=Math.min(0.1,raw/1000);last=now;clock+=dt;
+  if(raw<250){perfEma+=(raw-perfEma)*0.05;if(perfEma>30){if(++perfSlow>=90){perfSlow=0;if(PR>1.01){PR=Math.max(1,PR-0.25);renderer.setPixelRatio(PR);resize();}else if(SH_EVERY<6)SH_EVERY=6;perfEma=22;}}else perfSlow=0;}
   if(started&&speed>0){let rem=dt*speed;while(rem>0){const d=Math.min(0.05,rem);Sim.step(d);rem-=d;}}
   if(started&&now-lastAuto>60000){lastAuto=now;autoSave(false);}
   updateCam(dt);
@@ -4670,6 +4676,7 @@ function frame2(now){
   if(snow.visible){const pa=snowG.attributes.position.array;for(let i=0;i<SNOWN;i++){pa[i*3+1]-=dt*(5+(i%5));pa[i*3]+=Math.sin(clock+i)*dt*0.6;if(pa[i*3+1]<0)pa[i*3+1]=55;}snowG.attributes.position.needsUpdate=true;snow.position.set(cam.x,0,cam.z);}
   {const f=((S.t+6)%Sim.DAY)/Sim.DAY;const T=Sim.TL;let Lh;if(f<T.nAm)Lh=0;else if(f<T.dawn)Lh=(f-T.nAm)/(T.dawn-T.nAm);else if(f<T.eve)Lh=1;else if(f<T.nPm)Lh=1-(f-T.eve)/(T.nPm-T.eve);else Lh=0;
    hemi.intensity=0.32+0.53*Lh;sun.intensity=0.08+0.77*Lh;skyC.copy(NIGHT).lerp(DAYC,Lh);scene.background.copy(skyC);scene.fog.color.copy(skyC);}
+  if(shN++%SH_EVERY===0)renderer.shadowMap.needsUpdate=true;
   renderer.render(scene,camera);
 }
 requestAnimationFrame(frame);

@@ -1,5 +1,12 @@
 # Changelog
 
+## v200 – 2026-12-02
+Prestazioni: meno lag nel disegno (solo grafica, nessun cambio di regole).
+- **Ombre ogni 3 frame:** la camera d'ombra è fissa sulla mappa e ogni mesh con ombra costava due passaggi di disegno per frame; ora la mappa delle ombre si ridisegna a un frame su tre (`SH_EVERY`). Le ombre dei cittadini in movimento scattano un po' di più, quelle degli edifici non si notano.
+- **Risoluzione adattiva:** se la media del frame supera 30 ms per 90 frame di fila il pixel ratio scende di 0,25 alla volta fino a 1 (sugli schermi ad alta densità è il costo maggiore); a 1 le ombre passano a un frame su sei. Non risale mai, per evitare oscillazioni.
+- **Antialiasing solo dove serve:** disattivato con pixel ratio ≥ 2 (a quella densità i bordi seghettati non si vedono e costa molto).
+- Non misurato in un browser WebGL: i guadagni sono stimati, non verificati.
+
 ## v199 – 2026-12-02
 Cambio di regole: una casa sotto il 10% di condizione è inagibile.
 - **Inagibile:** a meno del 10% la casa non ha più posti (`capOf` = 0), nessuno ci va ad abitare e non si ripara più con gli attrezzi.
