@@ -1,5 +1,13 @@
 # Changelog
 
+## v192 – 2026-12-02
+Filiera della pietra e della difesa: Cinta muraria e porte.
+- **Cinta muraria e porte** (Difesa, titolo 6, dopo il fabbro di ferrate): un tratto di mura senza addetti. Costa **pietra, calce e assi** (con la malta si risparmia pietra come per le altre opere in pietra).
+- **La difesa contro le razzie sale del 15% per tratto** (al massimo 2 tratti). **Le case entro 60 celle hanno 2 di gioia in più** dal livello 2.
+- Ceti: bisogno «Sicurezza» del livello 4 (insieme a torre e caserma).
+- Modello 3D con mura merlate e due torri di porta, scheda e icona. Test: `tests/mura.js`.
+- Non verificato in un browser WebGL (modello 3D e scheda).
+
 ## v191 – 2026-12-02
 Funzione nuova: **scegli tu cosa commerciare.**
 - Nel registro delle rotte (clic sui Denari) c'è un nuovo pannello **«Cosa commerciare»**. Per ogni merce che i paesi comprano o vendono indichi da quanti pezzi il paese **vende** («Vendi sopra N»: tiene almeno N pezzi) e fino a quanti **compra** («Compra fino a N»). **auto** lascia decidere al paese come prima, **mai** esclude la merce, **⟲** torna all'automatico. − e + cambiano il valore (a passi di 1, 5, 10).
