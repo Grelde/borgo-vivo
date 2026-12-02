@@ -1,5 +1,15 @@
 # Changelog
 
+## v198 – 2026-12-02
+Cambio di regole: i difensori aspettano il nemico vicino al borgo, dopo le frecce delle torri, invece di andargli incontro in campo aperto.
+- **Difetto:** appena c'era un nemico in campo i guerrieri uscivano e lo inseguivano ovunque, e i cittadini vicini al nemico erano chiamati subito: combattevano da soli, lontano dalle torri, e morivano.
+- **I guerrieri aspettano:** escono dalla caserma ma vanno ad aspettare vicino all'edificio che il nemico vuole raggiungere (magazzino, centro, ovile, casa con animali), stato `mMuster` → `mWait`. Passano all'attacco (`mHunt`) solo quando un nemico arriva a `CHARGE_R` = 9 celle dalle case (`TOWNB`: case, magazzino, caserma, torri, piazza, granaio, locanda, pozzo): le torri (raggio `TOWER_R` = 24) hanno già cominciato a sparare. Attaccano solo chi è entro `ZONE_R` = 14 celle dal borgo (`FLEE_ZONE_R` = 30 per chi scappa col bottino); se non c'è più nessuno restano ad aspettare, e a fine minaccia tornano in caserma.
+- **I cittadini sono l'ultima risorsa:** si chiamano solo quando un nemico è già dentro il borgo (`INNER_R` = 4 celle), dopo `CIT_DELAY` = 3 s di carica e solo se non ci sono guerrieri o se i guerrieri hanno già perso un terzo delle forze. Nel confronto delle forze contano i punti ferita rimasti (le frecce e i primi scontri riducono il nemico).
+- **Il presidio** (v147) non cambia: il guerriero di guardia resta al bordo del suo lato e insegue come prima.
+- **Effetto misurato** (8 assalti su un borgo di prova, solo logica): senza torri cadono 0 combattenti (prima 5) e i briganti uccisi sono 29 (prima 28); con due torri cadono 7 (prima 9) e i briganti uccisi sono 40 (prima 40). Il prezzo dell'attesa è un po' più di bottino rubato (450 contro 350 senza torri, 250 contro 200 con le torri). Si compensa con più torri e con il recupero del bottino (v120).
+- **Test:** nuovo `tests/attesa.js` (17 controlli: attesa con nemico lontano e frecce già partite, carica vicino alle case, cittadini ultima risorsa, ritorno in caserma, niente inseguimento fuori zona). Aggiornato `tests/rifugio.js` (la chiamata alle armi richiede ora 3 secondi di carica). Restano le stesse mancanze di prima in `difesa` (1), `lupi` (5) ed `esercito` (3), già presenti nella v193.
+- Non verificato in un browser WebGL (solo la logica di simulazione).
+
 ## v197 – 2026-12-02
 Vista «Censimento degli edifici»: quanti edifici ci sono nel borgo, di che tipo e dove.
 - **Pulsante 🏘️** tra i comandi in alto a destra: apre il pannello «Censimento del borgo». In cima il totale (finiti e in cantiere) e quante case ci sono; sotto, gli edifici per categoria del menu di costruzione (Abitazioni, Produzione, Botteghe, Servizi, Chiesa, Decorazioni, Svago, Difesa, Altri edifici) e per tipo, con l'icona, il numero dei finiti e, se ce ne sono, quanti sono ancora **in cantiere** (+n). Le **case** stanno a parte e mostrano il dettaglio per livello (capanne, case, case a due piani…).

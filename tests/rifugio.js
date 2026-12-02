@@ -43,7 +43,7 @@ ok(!Sim.refugeAt(far),'fuori dal raggio non c\'è riparo (cella 0)');
 const adults=()=>Sim.villagers().filter(v=>!v.child&&!v.ill&&v.home&&!v.cleric);
 const draft=()=>{for(const g of [...Sim.guests()])if(g.mil)g.hp=0;
  const v=adults()[0];const e=T.newMil('raid','raider',v.cell,[],0,1);e.x=v.x;e.z=v.z;e.state='mSiege';Sim.guests().push(e);
- const R=S.raid;R.drafted=0;T.deployTick();const cit=Sim.guests().filter(g=>g.mil&&g.side==='mine'&&g.kind==='citizen').length;
+ const R=S.raid;R.drafted=0;for(let i=0;i<3;i++)T.deployTick();/*v194: i cittadini si chiamano dopo CIT_DELAY secondi di carica*/ const cit=Sim.guests().filter(g=>g.mil&&g.side==='mine'&&g.kind==='citizen').length;
  for(const g of [...Sim.guests()])if(g.mil&&g.side==='mine'){const vv=g.vid&&Sim.villagers().find(q=>q.id===g.vid);if(vv){vv.state='idle';vv.inside=false;vv.fid=0;}}
  Sim.guests().splice(0,Sim.guests().length,...Sim.guests().filter(g=>!g.mil));return cit;};
 {S.proj.c_refuge=true;const near=adults().filter(v=>Sim.refugeAt(v.cell)).length;ok(near>=1,'ci sono cittadini al riparo della torre ('+near+')');

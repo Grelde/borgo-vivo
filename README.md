@@ -33,6 +33,7 @@ node tests/avanzamento.js        # requisiti dei titoli e periodo di prova (gior
 node tests/difesa.js             # briganti di notte, cittadini/guerrieri/armati (1/3 · 1 · 5/3), armi, morti, salvataggio
 node tests/lupi.js              # branchi di lupi di notte (1/6), morsi, ferite che restano, Cerusico con addetto istruito
 node tests/bottino.js           # il bottino dei briganti caduti sulla via del ritorno viene recuperato dal popolo
+node tests/attesa.js            # i difensori aspettano il nemico vicino al borgo, dopo le frecce, e non vanno incontro in campo aperto
 node tests/guida.js              # guida dei cittadini: frasi per titolo, consigli urgenti, consigli spenti
 node tests/albero.js             # albero della conoscenza: rami, prerequisiti, acquisti in ordine, salvataggi vecchi
 ```
