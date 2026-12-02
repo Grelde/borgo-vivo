@@ -242,6 +242,24 @@ body{margin:0;background:var(--ink);color:var(--parch);font:16px/1.35 var(--seri
 #compass:focus-visible{outline:2px solid var(--gold);outline-offset:1px}
 #compRose{position:absolute;inset:0;width:100%;height:100%;pointer-events:none}
 #compN{position:absolute;left:50%;top:50%;font:700 10px/1 var(--disp);color:#ffb59c;transform:translate(-50%,-50%);pointer-events:none;text-shadow:0 1px 1px #000}
+#census{position:absolute;top:104px;right:60px;width:290px;max-width:calc(100% - 84px);max-height:calc(100% - 220px);display:flex;flex-direction:column;padding:10px 12px;z-index:3;box-sizing:border-box}
+#census[hidden]{display:none}
+#census h3{margin:0 0 4px;font:700 12px/1.2 var(--disp);letter-spacing:.1em;text-transform:uppercase;color:var(--gold)}
+#cenSum{font-size:13px;line-height:1.35;color:var(--parch2);margin:0 0 6px}
+#cenSum b{color:var(--parch)}
+#cenList{overflow-y:auto;min-height:0;flex:1 1 auto;margin:0 -4px;padding:0 4px}
+#cenList .cg{margin:8px 0 2px;padding-bottom:2px;border-bottom:1px solid var(--line);font:700 12px/1.2 var(--disp);letter-spacing:.06em;color:var(--parch);display:flex;justify-content:space-between;gap:8px}
+#cenList .cg i{display:inline-block;width:10px;height:10px;border-radius:2px;border:1px solid rgba(0,0,0,.45);margin-right:6px;vertical-align:-1px}
+#cenList .cg span{color:var(--gold)}
+#cenList .cr{display:flex;align-items:center;gap:8px;width:100%;box-sizing:border-box;margin:1px 0;padding:4px 6px;border:1px solid transparent;border-radius:4px;background:none;color:var(--parch2);font:inherit;font-size:13px;line-height:1.25;text-align:left;cursor:pointer}
+#cenList .cr:hover{background:rgba(255,235,190,.08)}
+#cenList .cr:focus-visible{outline:2px solid var(--gold);outline-offset:1px}
+#cenList .cr.sel{border-color:var(--gold);background:rgba(255,210,90,.14);color:var(--parch)}
+#cenList .cr .nm{flex:1 1 auto;min-width:0}
+#cenList .cr .n{font-weight:700;color:var(--parch);min-width:1.6em;text-align:right}
+#cenList .cr .w{font-size:11px;color:var(--muted)}
+#cenFoot{margin-top:8px}
+#cenFoot .btn{width:100%}
 #layers{position:absolute;top:104px;right:60px;width:262px;max-width:calc(100% - 84px);padding:10px 12px;z-index:3;box-sizing:border-box}
 #layers[hidden]{display:none}
 #layers h3{margin:0 0 6px;font:700 12px/1.2 var(--disp);letter-spacing:.1em;text-transform:uppercase;color:var(--gold)}
@@ -510,6 +528,12 @@ body{--sb:env(safe-area-inset-bottom,0px);--sl:env(safe-area-inset-left,0px);--s
   <div id="pop" hidden role="dialog" aria-label="Dettagli popolazione">
     <div class="cardBox" id="popBox"><h2>Il Borgo e la sua gente</h2><div class="popTabs"><button class="btn" type="button" data-tab="pop">Abitanti</button><button class="btn" type="button" data-tab="joy">Felicità</button><button class="btn" type="button" data-tab="food">Cibo</button><button class="btn" type="button" data-tab="res">Risorse</button></div><div id="popBody"></div><div class="acts"><button class="btn" id="popClose" type="button">Chiudi</button></div></div>
   </div>
+  <div id="census" class="panel" hidden aria-label="Censimento degli edifici">
+    <h3>Censimento del borgo</h3>
+    <div id="cenSum"></div>
+    <div id="cenList"></div>
+    <div id="cenFoot"><button class="btn sm" id="cenClr" type="button" hidden>✕ Togli l'evidenziazione</button></div>
+  </div>
   <div id="layers" class="panel" hidden aria-label="Layer della mappa">
     <h3>Layer della mappa</h3>
     <button class="btn lay" id="layFert" type="button" aria-pressed="false">🌾 Fertilità del suolo</button>
@@ -535,6 +559,7 @@ body{--sb:env(safe-area-inset-bottom,0px);--sl:env(safe-area-inset-left,0px);--s
     <button class="btn" id="attrBtn" title="Mappa dell'attrattiva (V): verde piacevole, rosso rumoroso">☺</button>
     <button class="btn" id="layBtn" title="Layer della mappa: fertilità del suolo, vento, corrente del fiume">🗺️</button>
     <button class="btn" id="ovBtn" title="Mappa del suolo (L): fertilità, giacimenti, falde acquifere">🌱</button>
+    <button class="btn" id="cenBtn" title="Censimento degli edifici: quanti ce ne sono, di che tipo, e dove" aria-label="Censimento degli edifici">🏘️</button>
   </div>
   <div id="sel" class="panel" hidden>
     <h3 id="selName"></h3>

@@ -1,5 +1,13 @@
 # Changelog
 
+## v197 – 2026-12-02
+Vista «Censimento degli edifici»: quanti edifici ci sono nel borgo, di che tipo e dove.
+- **Pulsante 🏘️** tra i comandi in alto a destra: apre il pannello «Censimento del borgo». In cima il totale (finiti e in cantiere) e quante case ci sono; sotto, gli edifici per categoria del menu di costruzione (Abitazioni, Produzione, Botteghe, Servizi, Chiesa, Decorazioni, Svago, Difesa, Altri edifici) e per tipo, con l'icona, il numero dei finiti e, se ce ne sono, quanti sono ancora **in cantiere** (+n). Le **case** stanno a parte e mostrano il dettaglio per livello (capanne, case, case a due piani…).
+- **Sulla mappa**, a pannello aperto, il terreno si scurisce e ogni edificio prende un'impronta del colore della sua categoria (tratteggiata se è un cantiere). Un clic su una riga **evidenzia quel tipo**: contorno oro, gli altri sbiadiscono, una freccia gialla sospesa sopra ogni edificio del tipo (si vede anche dietro gli altri), e la telecamera si porta sul primo. Altri clic sulla stessa riga passano all'edificio successivo; «✕ Togli l'evidenziazione» la cancella. Se l'ultimo edificio del tipo viene demolito, l'evidenziazione cade da sola.
+- Il pannello si aggiorna da solo mentre il borgo cresce. Aprire i **Layer 🗺️** chiude il censimento e viceversa (occupano lo stesso posto); chiudendolo la mappa torna normale. Nessuna scorciatoia da tastiera (le lettere sono quasi tutte occupate).
+- Solo lettura: non cambia regole, abitanti né salvataggi. `Sim.census()` (conteggi per tipo, case per livello, id degli edifici); la grafica sta in `src/render.js` (`refreshCensus`, `drawCensusGround`, `cenPick`). Test: `tests/censimento.js`, `tests/censimento-render.js`.
+- Non verificato in un browser WebGL (aspetto del pannello, delle impronte a terra e delle frecce; su telefono la larghezza del pannello).
+
 ## v196 – 2026-12-02
 Grafica: ogni mestiere si riconosce dalla sua insegna.
 - Gli edifici di lavoro erano spesso scatole con il tetto, difficili da distinguere. Ora **ogni mestiere ha sul davanti un'insegna con il suo simbolo**: pagnotta (forno), botte (bottaio, vinaio), boccale (birraio, taverna), incudine (fabbro, chiodaio), pesce (pescatore, affumicatore), formaggio (casaro), bobina (tessitore, filatore, cordaio), moneta (zecca, ufficio delle tasse), stivale (calzolaio), campana, orologio, libro, pergamena, candela, mattoni, tegole, ruota (carradore), ferro di cavallo (maniscalco, sellaio), scudo (armeria), arco (arcaio), croce (cerusico, ospizio), vasca (bagni), corno (posta), squadra e compasso (gilda), lancia (lizza) e altri: 57 simboli per 84 tipi di edificio.

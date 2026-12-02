@@ -4,6 +4,7 @@ const {N,CS,W,BT,PATH,S,SC}=Sim;
 const NOGATE={house:1,stall:1,flowers:1,statue:1,swing:1,washhouse:1,games:1,carousel:1,plaza:1,well:1,cemetery:1};
 const {tree,rock,ore,water,sap,road,dist,occ,wear,plev,field,door,attr,aq,aqK}=Sim.grids;const fert=Sim.env.fert; // v76: la fertilità 0-100 è quella dell'ambiente (v69)
 let attrOn=false,capNow=80,capStoneNow=80;
+let cenOn=false,cenSel='',cenIdx=0,cenSig='',cenBld=[];   // v197: vista «Censimento degli edifici»
 // v63: mappa del suolo (tasto L): 0 spenta, 1 fertilità, 2 giacimenti, 3 falde. Si accende da sola con gli strumenti che c'entrano (zone, guardaboschi, cava, miniera, pozzo, rabdomante)
 let ovMode=0;
 const OV_CTX={d1:1,d2:1,d4:1,d5:1,forester:1,quarry:2,mine:2,well:3,dowse:3};
@@ -152,6 +153,22 @@ function curveOn(c,test,w,style){
 // v63: mappa del suolo. Le falde si vedono solo dove sono state scoperte (aqK): il resto resta nascosto.
 const OV_FERT=['rgba(168,112,64,.46)','rgba(206,190,86,.34)','rgba(120,196,76,.36)','rgba(24,150,64,.58)'];
 function ovEff(){return ovMode||OV_CTX[tool]||0;}
+// v197: censimento. Colori per categoria del menu di costruzione (le case e il resto hanno il loro).
+const CEN_COL={home:'#e8d9a8',tools:'#b9c4cf',zone:'#d6ad4e',prod:'#8fbf6a',shop:'#d9a05b',serv:'#6fb0d6',sacred:'#d8cdf0',deco:'#e49ac0',fun:'#f0c05a',def:'#c9694f',other:'#a9a9a0'};
+const cenCat=t=>t==='house'?'home':CATOF[t]||'other';
+function cenRect(b){return b.type==='house'?[b.hx,b.hy,b.hw||3,b.hh||3]:[b.x,b.y,b.w,b.h];}
+// a terra: velo scuro, impronta colorata di ogni edificio (tratteggiata se è un cantiere); col tipo scelto gli altri sbiadiscono e lui prende un contorno oro
+function drawCensusGround(){
+  g.fillStyle='rgba(18,14,8,.38)';g.fillRect(0,0,TEX,TEX);
+  const B=Sim.buildings();
+  for(let pass=0;pass<2;pass++)for(const b of B.values()){
+    if(!BT[b.type])continue;const hot=!!cenSel&&b.type===cenSel;if(hot!==(pass===1))continue;
+    const [x,y,w,h]=cenRect(b);if(x===undefined||x!==x)continue;
+    const px=x*PX,py=y*PX,pw=w*PX,ph=h*PX,site=b.state!=='done';
+    g.globalAlpha=cenSel?(hot?.95:.28):.7;g.fillStyle=CEN_COL[cenCat(b.type)];g.fillRect(px,py,pw,ph);g.globalAlpha=1;
+    g.strokeStyle=hot?'#ffd23f':'rgba(20,14,8,.8)';g.lineWidth=hot?4:2;g.setLineDash(site?[8,6]:[]);g.strokeRect(px,py,pw,ph);g.setLineDash([]);
+  }
+}
 function drawSoilOverlay(m){
   if(!m)return;
   g.fillStyle='rgba(18,14,8,.14)';g.fillRect(0,0,TEX,TEX);
@@ -236,6 +253,7 @@ function drawGround(){
   g.fillStyle='rgba(150,118,76,.8)';
   for(let i=0;i<N*N;i++)if(door[i]&&!road[i]){g.beginPath();g.arc((i%N+.5)*PX,((i/N|0)+.5)*PX,PX*0.55,0,7);g.fill();}
   if(attrOn){for(let i=0;i<N*N;i++){const a=attr[i];if(Math.abs(a)<0.2)continue;g.fillStyle=a>0?`rgba(70,190,90,${Math.min(.5,a*.09)})`:`rgba(225,70,50,${Math.min(.55,-a*.1)})`;g.fillRect((i%N)*PX,((i/N)|0)*PX,PX,PX);}}
+  if(cenOn)drawCensusGround();
   {const pr=Sim.grids.prot;g.fillStyle='rgba(40,160,100,0.26)';for(let i=0;i<N*N;i++)if(pr[i]&&!water[i])g.fillRect((i%N)*PX-.5,((i/N)|0)*PX-.5,PX+1,PX+1);}   // v85: bosco protetto (velo verde)
   drawSoilOverlay(ovEff());
   g.strokeStyle='rgba(60,45,25,.55)';g.lineWidth=10;g.strokeRect(0,0,TEX,TEX);
@@ -3463,9 +3481,68 @@ function setLayer(k){
   $(k==='fert'?'layFert':k==='wind'?'layWind':'layFlow').classList.toggle('on',on);
   if(on){toast(LAYMSG[k]);dynT=0;if(k==='fert')fertDirty=true;}
 }
-function toggleLayers(){layOpen=!layOpen;$('layers').hidden=!layOpen;$('layBtn').classList.toggle('on',layOpen);refreshLayers();}
+function toggleLayers(){if(!layOpen&&cenOn)toggleCensus();layOpen=!layOpen;$('layers').hidden=!layOpen;$('layBtn').classList.toggle('on',layOpen);refreshLayers();}
 $('layBtn').addEventListener('click',toggleLayers);
 $('layFert').addEventListener('click',()=>setLayer('fert'));$('layWind').addEventListener('click',()=>setLayer('wind'));$('layFlow').addEventListener('click',()=>setLayer('flow'));
+// ---------- v197: Censimento degli edifici ----------
+// Pannello 🏘️: quanti edifici ci sono nel borgo, per categoria e per tipo (finiti e in cantiere), con le case a parte per livello.
+// Un clic su una riga evidenzia quel tipo sulla mappa (impronta oro + freccia sospesa) e porta la telecamera sul primo; altri clic passano al successivo.
+const cenGrp=new THREE.Group();scene.add(cenGrp);
+const cenMat=new THREE.MeshBasicMaterial({color:0xffd23f,depthTest:false,transparent:true,opacity:.95}),cenGeo=new THREE.ConeGeometry(.6,1.5,10);
+let cenBeaconN=0;
+function cenSetBeacons(ids){
+  while(cenGrp.children.length)cenGrp.remove(cenGrp.children[0]);cenBeaconN=0;
+  for(const id of ids){const e=ents.get(id);if(!e)continue;cenBeaconN++;const [cx,cz]=footCenter(e.b),m=new THREE.Mesh(cenGeo,cenMat);m.rotation.x=Math.PI;m.position.set(cx,5.4,cz);m.renderOrder=20;m.userData.y0=5.4;cenGrp.add(m);}
+}
+function cenAnim(){if(!cenGrp.children.length)return;const k=Math.sin(clock*4)*.35;for(const m of cenGrp.children)m.position.y=m.userData.y0+k;}
+function cenLevelTxt(h){const nm=Sim.LVNAME;const a=[];for(let l=1;l<h.byLevel.length;l++)if(h.byLevel[l])a.push(`${h.byLevel[l]} ${(nm[l-1]||'livello '+l).toLowerCase()}`);return a.join(', ');}
+function refreshCensus(force){
+  if(!cenOn)return;
+  const c=Sim.census();
+  // se il tipo scelto non esiste più (demolito) l'evidenziazione cade
+  if(cenSel&&!(cenSel==='house'?c.houses.done+c.houses.site:(c.byType[cenSel]||{done:0,site:0}).done+(c.byType[cenSel]||{done:0,site:0}).site)){cenSel='';cenIdx=0;}
+  const groups={};
+  const put=(cat,row)=>{(groups[cat]||(groups[cat]=[])).push(row);};
+  if(c.houses.done+c.houses.site)put('home',{type:'house',name:'Case',done:c.houses.done,site:c.houses.site,note:cenLevelTxt(c.houses)});
+  for(const t in c.byType){const o=c.byType[t];put(cenCat(t),{type:t,name:o.name,done:o.done,site:o.site,note:''});}
+  const order=['home'].concat(CATS.map(x=>x.id),['other']);
+  const label=id=>id==='home'?'Abitazioni':id==='other'?'Altri edifici':CATS.find(x=>x.id===id).label;
+  const sig=JSON.stringify([c.total,c.done,groups,cenSel]);
+  if(sig===cenSig&&!force)return;
+  cenSig=sig;groundDirty=true;
+  const nCat=order.filter(k=>groups[k]).length;
+  const nTypes=Object.values(groups).reduce((a,r)=>a+r.length,0);
+  $('cenSum').innerHTML=c.total?`<b>${c.total}</b> edifici in tutto (${c.done} finiti${c.site?`, ${c.site} in cantiere`:''}) in <b>${nTypes}</b> tipi.<br><b>${c.houses.done}</b> case abitate o pronte${c.houses.site?`, ${c.houses.site} in costruzione`:''}.`:'Nel borgo non c\'è ancora nessun edificio.';
+  const list=$('cenList'),keep=list.scrollTop;let h='';
+  for(const cat of order){const rows=groups[cat];if(!rows)continue;rows.sort((a,b)=>(b.done+b.site)-(a.done+a.site)||a.name.localeCompare(b.name,'it'));
+    const tot=rows.reduce((a,r)=>a+r.done+r.site,0);
+    h+=`<div class="cg"><div><i style="background:${CEN_COL[cat]}"></i>${esc(label(cat))}</div><span>${tot}</span></div>`;
+    for(const r of rows){const tl=TOOL[r.type];const ic=tl?toolIcon(tl,CATOF[r.type]):'';
+      h+=`<button class="cr${cenSel===r.type?' sel':''}" type="button" data-t="${esc(r.type)}" aria-pressed="${cenSel===r.type}">${ic}<span class="nm">${esc(r.name)}${r.note?`<br><span class="w">${esc(r.note)}</span>`:''}</span><span class="n">${r.done}</span>${r.site?`<span class="w" title="in cantiere">+${r.site}</span>`:''}</button>`;}
+  }
+  list.innerHTML=h;list.scrollTop=keep;
+  $('cenClr').hidden=!cenSel;
+  // le frecce seguono gli edifici del tipo scelto
+  cenBld=cenSel?(cenSel==='house'?[...Sim.buildings().values()].filter(b=>b.type==='house').map(b=>b.id):(c.byType[cenSel]||{ids:[]}).ids):[];
+  cenSetBeacons(cenBld);
+}
+function cenPick(t){
+  if(cenSel===t){cenIdx=(cenIdx+1)%Math.max(1,cenBld.length);}else{cenSel=t;cenIdx=0;}
+  refreshCensus(true);
+  const id=cenBld[cenIdx%Math.max(1,cenBld.length)],b=id&&Sim.buildings().get(id);
+  if(b){const [cx,cz]=footCenter(b);cam.x=cx;cam.z=cz;cam.goal=Math.min(cam.goal,46);}
+  groundDirty=true;
+}
+function toggleCensus(){
+  cenOn=!cenOn;$('census').hidden=!cenOn;$('cenBtn').classList.toggle('on',cenOn);
+  if(cenOn&&layOpen)toggleLayers();
+  if(!cenOn){cenSel='';cenBld=[];cenSetBeacons([]);}
+  cenSig='';groundDirty=true;refreshCensus(true);
+}
+$('cenBtn').addEventListener('click',toggleCensus);
+$('cenClr').addEventListener('click',()=>{cenSel='';cenIdx=0;refreshCensus(true);});
+$('cenList').addEventListener('click',ev=>{const r=ev.target.closest&&ev.target.closest('.cr');if(r)cenPick(r.dataset.t);});
+
 
 // ---------- velocità ----------
 let speed=1;
@@ -4015,7 +4092,7 @@ function updateHUD(){
   $('rDay').textContent=`${Sim.SEASONS[st.season]} ${st.day%Sim.SEASON_DAYS+1}/${Sim.SEASON_DAYS} · annata ${st.year} · ${PHN[st.ph]}`;
   $('rPop').textContent=`${st.pop}/${st.cap}`+(st.children?` (👶${st.children})`:'');$('rJobs').textContent=`${st.jobs}/${st.slots}`;$('rWork').textContent=`${st.working}/${st.jobs}`;$('rBarter').textContent=st.barters;
   $('rFire').textContent=`${st.fire}/${st.fireNeed}`;$('rSick').textContent=st.sick+(st.plague?' ☣':'');$('chipSick').classList.toggle('alert',st.sick>0);{const fi=Sim.faithInfo(),cf=$('chipFaith');if(cf){cf.hidden=!fi.active;if(fi.active)$('rFaith').textContent=Math.round(fi.faith)+' · '+fi.favors+(fi.favors===1?' Favore':' Favori');}}$('rWell').textContent=Math.round(st.avgJoy)+(st.unhappy?' · '+st.unhappy+' tristi':'');$('chipJoy').classList.toggle('alert',st.unhappy>0&&st.avgJoy<45);
-  renderPets();refreshLayers();refreshGuide(st);pollEnvoy();refreshPalette();if(!$('projects').hidden)renderProjects();else $('projBtn').classList.toggle('on',newProjects());refreshSel();if(cardId)renderCard();renderPop(st);renderTrade();renderGroupDetails();
+  refreshCensus();renderPets();refreshLayers();refreshGuide(st);pollEnvoy();refreshPalette();if(!$('projects').hidden)renderProjects();else $('projBtn').classList.toggle('on',newProjects());refreshSel();if(cardId)renderCard();renderPop(st);renderTrade();renderGroupDetails();
   for(const t of TOOLS)if(BT[t.id])toolBtns[t.id].classList.toggle('poor',!Sim.afford(t.id));
 }
 
@@ -4544,7 +4621,7 @@ function frame2(now){
   if(treesDirty)rebuildTrees();if(rocksDirty)rebuildRocks();if(sapsDirty)rebuildSaps();
   syncSpoils();
   if(groundDirty&&now-lastGround>350){drawGround();groundDirty=false;lastGround=now;}
-  envFrame(now);
+  envFrame(now);cenAnim();
   actTick();
   for(const e of ents.values()){
     const b=e.b,ud=e.body.userData;

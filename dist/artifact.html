@@ -242,6 +242,24 @@ body{margin:0;background:var(--ink);color:var(--parch);font:16px/1.35 var(--seri
 #compass:focus-visible{outline:2px solid var(--gold);outline-offset:1px}
 #compRose{position:absolute;inset:0;width:100%;height:100%;pointer-events:none}
 #compN{position:absolute;left:50%;top:50%;font:700 10px/1 var(--disp);color:#ffb59c;transform:translate(-50%,-50%);pointer-events:none;text-shadow:0 1px 1px #000}
+#census{position:absolute;top:104px;right:60px;width:290px;max-width:calc(100% - 84px);max-height:calc(100% - 220px);display:flex;flex-direction:column;padding:10px 12px;z-index:3;box-sizing:border-box}
+#census[hidden]{display:none}
+#census h3{margin:0 0 4px;font:700 12px/1.2 var(--disp);letter-spacing:.1em;text-transform:uppercase;color:var(--gold)}
+#cenSum{font-size:13px;line-height:1.35;color:var(--parch2);margin:0 0 6px}
+#cenSum b{color:var(--parch)}
+#cenList{overflow-y:auto;min-height:0;flex:1 1 auto;margin:0 -4px;padding:0 4px}
+#cenList .cg{margin:8px 0 2px;padding-bottom:2px;border-bottom:1px solid var(--line);font:700 12px/1.2 var(--disp);letter-spacing:.06em;color:var(--parch);display:flex;justify-content:space-between;gap:8px}
+#cenList .cg i{display:inline-block;width:10px;height:10px;border-radius:2px;border:1px solid rgba(0,0,0,.45);margin-right:6px;vertical-align:-1px}
+#cenList .cg span{color:var(--gold)}
+#cenList .cr{display:flex;align-items:center;gap:8px;width:100%;box-sizing:border-box;margin:1px 0;padding:4px 6px;border:1px solid transparent;border-radius:4px;background:none;color:var(--parch2);font:inherit;font-size:13px;line-height:1.25;text-align:left;cursor:pointer}
+#cenList .cr:hover{background:rgba(255,235,190,.08)}
+#cenList .cr:focus-visible{outline:2px solid var(--gold);outline-offset:1px}
+#cenList .cr.sel{border-color:var(--gold);background:rgba(255,210,90,.14);color:var(--parch)}
+#cenList .cr .nm{flex:1 1 auto;min-width:0}
+#cenList .cr .n{font-weight:700;color:var(--parch);min-width:1.6em;text-align:right}
+#cenList .cr .w{font-size:11px;color:var(--muted)}
+#cenFoot{margin-top:8px}
+#cenFoot .btn{width:100%}
 #layers{position:absolute;top:104px;right:60px;width:262px;max-width:calc(100% - 84px);padding:10px 12px;z-index:3;box-sizing:border-box}
 #layers[hidden]{display:none}
 #layers h3{margin:0 0 6px;font:700 12px/1.2 var(--disp);letter-spacing:.1em;text-transform:uppercase;color:var(--gold)}
@@ -466,7 +484,7 @@ body{--sb:env(safe-area-inset-bottom,0px);--sl:env(safe-area-inset-left,0px);--s
 <div id="app">
   <canvas id="cv" tabindex="0" aria-label="Mappa del borgo"></canvas>
   <div id="top">
-    <div class="panel brand">Borgo Vivo <small id="ver" title="Versione del gioco">v195</small></div>
+    <div class="panel brand">Borgo Vivo <small id="ver" title="Versione del gioco">v197</small></div>
             <div class="panel stats" id="statsBar">
       <div class="rg"><span class="rgh clk" role="button" tabindex="0" aria-expanded="false" title="Clicca per vedere anche il resto di questo gruppo">Risorse ▾</span><span class="chip" title="Legno nei magazzini">Legno <b id="rWood">0</b></span><span class="chip" title="Pietra nei magazzini">Pietra <b id="rStone">0</b></span><span class="rgx"><span class="chip" title="Ferro nei magazzini">Ferro <b id="rIron">0</b></span><span class="chip" title="Assi di legno prodotte dalla falegnameria: servono a molti cantieri">Assi <b id="rPlanks">0</b></span><span class="chip clk" id="chipRes" data-nopin="1" role="button" tabindex="0" title="La scheda con tutte le scorte: materiali, metalli, tessuti, cibo">Tutte le scorte ›</span><div class="rgd" data-d="res"></div></span></div>
       <div class="rg"><span class="rgh clk" role="button" tabindex="0" aria-expanded="false" title="Clicca per vedere anche il resto di questo gruppo">Dispensa ▾</span><span class="chip clk" id="chipFood" role="button" tabindex="0" title="Pane, pesce, carne e selvaggina nei Granai (il cibo nelle case non si conta) · clicca per vedere che cibi abbiamo">Cibo <b id="rFood">0</b></span><span class="rgx"><span class="chip" title="Grano nei granai · farina nei mulini">Grano·Farina <b id="rGrain">0</b></span><span class="chip" title="Legna da ardere nelle case · fabbisogno di tutte le case">Legna case <b id="rFire">0</b></span><div class="rgd" data-d="food"></div></span></div>
@@ -510,6 +528,12 @@ body{--sb:env(safe-area-inset-bottom,0px);--sl:env(safe-area-inset-left,0px);--s
   <div id="pop" hidden role="dialog" aria-label="Dettagli popolazione">
     <div class="cardBox" id="popBox"><h2>Il Borgo e la sua gente</h2><div class="popTabs"><button class="btn" type="button" data-tab="pop">Abitanti</button><button class="btn" type="button" data-tab="joy">Felicità</button><button class="btn" type="button" data-tab="food">Cibo</button><button class="btn" type="button" data-tab="res">Risorse</button></div><div id="popBody"></div><div class="acts"><button class="btn" id="popClose" type="button">Chiudi</button></div></div>
   </div>
+  <div id="census" class="panel" hidden aria-label="Censimento degli edifici">
+    <h3>Censimento del borgo</h3>
+    <div id="cenSum"></div>
+    <div id="cenList"></div>
+    <div id="cenFoot"><button class="btn sm" id="cenClr" type="button" hidden>✕ Togli l'evidenziazione</button></div>
+  </div>
   <div id="layers" class="panel" hidden aria-label="Layer della mappa">
     <h3>Layer della mappa</h3>
     <button class="btn lay" id="layFert" type="button" aria-pressed="false">🌾 Fertilità del suolo</button>
@@ -535,6 +559,7 @@ body{--sb:env(safe-area-inset-bottom,0px);--sl:env(safe-area-inset-left,0px);--s
     <button class="btn" id="attrBtn" title="Mappa dell'attrattiva (V): verde piacevole, rosso rumoroso">☺</button>
     <button class="btn" id="layBtn" title="Layer della mappa: fertilità del suolo, vento, corrente del fiume">🗺️</button>
     <button class="btn" id="ovBtn" title="Mappa del suolo (L): fertilità, giacimenti, falde acquifere">🌱</button>
+    <button class="btn" id="cenBtn" title="Censimento degli edifici: quanti ce ne sono, di che tipo, e dove" aria-label="Censimento degli edifici">🏘️</button>
   </div>
   <div id="sel" class="panel" hidden>
     <h3 id="selName"></h3>
@@ -6139,6 +6164,21 @@ function roleText(v){
   if(h){if(h.tailor)return 'Sarto';if(h.weave)return 'Tessitore';if(h.bake)return 'Panettiere';if(h.craft)return 'Artigiano';return h.dens?'Fa la spesa e le faccende di casa':h.crop==='veg'?"Cura l'orto":h.crop==='eggs'?'Alleva galline':h.crop==='wood'?'Raccoglie legna da ardere':'Alleva maiali e pecore';}
   return 'In cerca di una casa';
 }
+// v197: censimento degli edifici del borgo (sola lettura): per ogni tipo quanti sono finiti e quanti in cantiere; le case a parte, per livello.
+// «Edificio» = ogni voce di BT presente nella mappa degli edifici (comprese le dipendenze delle famiglie: banchi, fattorie, ovili).
+function census(){
+  const byType={},houses={done:0,site:0,byLevel:[0,0,0,0,0,0]};let done=0,site=0;
+  for(const b of buildings.values()){
+    if(!BT[b.type])continue;
+    const fin=b.state==='done';
+    if(fin)done++;else site++;
+    if(b.type==='house'){if(fin){houses.done++;houses.byLevel[Math.max(0,Math.min(5,(b.level|0)))]++;}else houses.site++;continue;}
+    const o=byType[b.type]||(byType[b.type]={type:b.type,name:BT[b.type].name,done:0,site:0,ids:[]});
+    if(fin)o.done++;else o.site++;
+    o.ids.push(b.id);
+  }
+  return {total:done+site,done,site,houses,byType};
+}
 function stats(){
   let houses=0,sites=0,slots=0,cap=0,food=0,farms=0,stalls=0,hungry=0,asum=0,amax=-99,herds=0,crafters=0,bakers=0,fishers=0,hunters=0,tools=0,weavers=0,tailors=0,clothes=0,wsum=0,fire=0,fireNeed=0;const built={},levels=[0,0,0,0,0,0];
   for(const b of buildings.values()){
@@ -6260,7 +6300,7 @@ function importState(d){
   for(const g of guests)hooks.villager(g);
   hooks.trees();hooks.rocks();hooks.saps();hooks.ground();
 }
-return {capMax,SEP_GRACE,HOST_GRACE,lvNext,isAspirant,jobLvOf,LVNAME,WORKLV,AMEN,LV_OTHER,CETO,LVMAX,LV_XP,LV_FIT,lvOf,lvFit,lvTick,lvLacks,amenOf,lordDayTick,lvHousing,MERGE_COST,capOf,MERGE_CAP,LV_JOY,FAIR_GUESTS,FAIR_FAVOR,FAIR_COIN_BASE,FAIR_COIN_RANK,banalityFee,courtFines,BANAL_FEE,BANAL_JOY,COURT_FINE,COURT_UNEASE,refugeAt,REFUGE_R,REFUGE_LOOT,bishopVisit,bishopVerdict,PORTICO_CAP,isSchoolB,schoolCapOf,BISHOP_EVERY,BISHOP_FIRST,acceptOffer,refuseOffer,acceptRequest,refuseRequest,favorExchange,reqText,staffed,dioNeed,CLERIC_BLD,PRIEST_COST,FAVOR_SHOP,REQ_POOL,MONK_FAVOR,FEST_ALE,SAC,faithInfo,curiaRate,faithTarget,FAV_BASE,FAITH_MIN,EXTRA_NAMES,OWN_VIA,paintNoCut,under,berriesRipe,berryRipeAt,capOf,PET_LIFE,petitionTick,acceptPetition,refusePetition,arriveFamily,famText,newPetition,MT,CT,CEN,dowse,soilOf,soilF,soilName,AQ_FIND_R,AQ_COST,TL,hpOf,surgeonOpen,HEAL_R,HEAL_CER,HEAL_HOME,FRATIO,raidPower,weaponsWanted,WEAPON_PER_POST,MIL_LV,MIL_NAMES,MIL_AT,milRank,ARMOR_HP,ARMOR_PER_POST,armorWanted,acceptAid,refuseAid,askGrace,graceList,GRACE_CD,GRACE_PAY_DAYS,GRACE_RANK,aidText,aidStatus,fameBonus,setPost,postGuard,towerManned,TOWER_POST,POST_BONUS,POST_NAMES,AID_RANK,AID_LIFE,AID_BASE,FAME_MAX,startHouseWork,mergeTick,trySpawnDense,owns,PROJ,BRANCHES,PROJ_NAMES,RANK_NAMES,RANK_NEEDS,WAR_NEEDS,GOV_NEED,GOV_WAR,GOV_JOY,GOV_SICK,GOV_HUNGER,GOV_BAD,GOV_POP,GOV_OLD,govGood,othersMet,projectState,buyProject,regnoInfo,msgCount,peekMsg,takeMsg,TOWER_R,TOWER_DPS,SIEGE_HOLD,lotOutline,claimLane,SAVE_FMT,exportState,importState,SHAPE_NAME,diagVal,setEdict,addCemetery,AGEY,YEARL,setZone,ZONED,SC,ROTD,dimsOf,entranceOf,inHouse,UPC,SEASONS,SEASON_DAYS,canDemolish,N,CS,W,BT,PATH,ROADT,S,GN,TYPES,TRADE,CAPS,LVNAME,MAXLV,QUAL5,WELL_R,CHURCH_R,SCHOOL_R,HEAL_R,DAY,STORE_CAP,BUFCAP,SAPLING_T,SCHOOL_CAP,EDUREQ,EDU_BLD,IMM_LIT,HIRE_COST,canWorkAt,eduBld,hireEducated,hireNeeded,hooks,init,step,canPlace,afford,place,demolishAt,removeBuilding,paintDistrict,paintRoad,ROAD_STONE,setWant,stats,roleText,attrLabel,hash,cx2w,cy2w,
+return {capMax,SEP_GRACE,HOST_GRACE,lvNext,isAspirant,jobLvOf,LVNAME,WORKLV,AMEN,LV_OTHER,CETO,LVMAX,LV_XP,LV_FIT,lvOf,lvFit,lvTick,lvLacks,amenOf,lordDayTick,lvHousing,MERGE_COST,capOf,MERGE_CAP,LV_JOY,FAIR_GUESTS,FAIR_FAVOR,FAIR_COIN_BASE,FAIR_COIN_RANK,banalityFee,courtFines,BANAL_FEE,BANAL_JOY,COURT_FINE,COURT_UNEASE,refugeAt,REFUGE_R,REFUGE_LOOT,bishopVisit,bishopVerdict,PORTICO_CAP,isSchoolB,schoolCapOf,BISHOP_EVERY,BISHOP_FIRST,acceptOffer,refuseOffer,acceptRequest,refuseRequest,favorExchange,reqText,staffed,dioNeed,CLERIC_BLD,PRIEST_COST,FAVOR_SHOP,REQ_POOL,MONK_FAVOR,FEST_ALE,SAC,faithInfo,curiaRate,faithTarget,FAV_BASE,FAITH_MIN,EXTRA_NAMES,OWN_VIA,paintNoCut,under,berriesRipe,berryRipeAt,capOf,PET_LIFE,petitionTick,acceptPetition,refusePetition,arriveFamily,famText,newPetition,MT,CT,CEN,dowse,soilOf,soilF,soilName,AQ_FIND_R,AQ_COST,TL,hpOf,surgeonOpen,HEAL_R,HEAL_CER,HEAL_HOME,FRATIO,raidPower,weaponsWanted,WEAPON_PER_POST,MIL_LV,MIL_NAMES,MIL_AT,milRank,ARMOR_HP,ARMOR_PER_POST,armorWanted,acceptAid,refuseAid,askGrace,graceList,GRACE_CD,GRACE_PAY_DAYS,GRACE_RANK,aidText,aidStatus,fameBonus,setPost,postGuard,towerManned,TOWER_POST,POST_BONUS,POST_NAMES,AID_RANK,AID_LIFE,AID_BASE,FAME_MAX,startHouseWork,mergeTick,trySpawnDense,owns,PROJ,BRANCHES,PROJ_NAMES,RANK_NAMES,RANK_NEEDS,WAR_NEEDS,GOV_NEED,GOV_WAR,GOV_JOY,GOV_SICK,GOV_HUNGER,GOV_BAD,GOV_POP,GOV_OLD,govGood,othersMet,projectState,buyProject,regnoInfo,msgCount,peekMsg,takeMsg,TOWER_R,TOWER_DPS,SIEGE_HOLD,lotOutline,claimLane,SAVE_FMT,exportState,importState,SHAPE_NAME,diagVal,setEdict,addCemetery,AGEY,YEARL,setZone,ZONED,SC,ROTD,dimsOf,entranceOf,inHouse,UPC,SEASONS,SEASON_DAYS,canDemolish,N,CS,W,BT,PATH,ROADT,S,GN,TYPES,TRADE,CAPS,LVNAME,MAXLV,QUAL5,WELL_R,CHURCH_R,SCHOOL_R,HEAL_R,DAY,STORE_CAP,BUFCAP,SAPLING_T,SCHOOL_CAP,EDUREQ,EDU_BLD,IMM_LIT,HIRE_COST,canWorkAt,eduBld,hireEducated,hireNeeded,hooks,init,step,canPlace,afford,place,demolishAt,removeBuilding,paintDistrict,paintRoad,ROAD_STONE,setWant,stats,census,roleText,attrLabel,hash,cx2w,cy2w,
   skillTick,jobCost,reg,DIS,TRADENAME,TRAITS,needsOf,commuteOf,COMMUTE_OK,NEEDS,NEED_LOW,skLevel,skPts,skMul,skSet,skFloorOf,SK_BONUS,SK_GRACE,SK_DECAY,SK_UP,SK_DAYS,SK_STEP,SKNAME,XPL,SKMAX,fuelNeed,dateStr,
   WS,PROD,FUN,OUTCAP,OUTK,workshopInfo,PLANK_CAP,SHELFCAP,MERC,costOf,siteReady,FEST,callFest,cancelFest,
   TOWNS,setTradeGood,tradeSetGet,tradeGoodsAll,TRADE_MAX,routeCostTxt,tradeHubs,ROUTE_IDS,TGN,T_KEEP,T_TARGET,VISIT_CAP,CARAVAN_GAP,COINS0,BUY_SHARE,WAGE_JOB,EDU_JOBS,CITY_RANK,WAGE_OWE_CAP,wageJob,wageOf,wagePayer,TAX_TABLE,TAX_WEEK,TAX_POUCH,WAGE,WAGE_SEC,SILVER_GOLD,TAX_MARGIN,MSELL,MSELL_KEEP,MSELL_LIM,taxOf,joyOf,CENTER_WEEK,CENTER_SHARE,centerCollect,TAX_RATES,TAX_JOY,setTaxRate,taxForecast,ledgerTick,money,taxActive,taxStats,taxDue,taxRefuses,merceryTakes,merceryBuy,merceryBuyer,jobless,kingJob,cityMakes,unlockRoute,setTradeOpt,tradeStatus,surplusOf,demandOf,needAll,
@@ -6277,6 +6317,7 @@ const {N,CS,W,BT,PATH,S,SC}=Sim;
 const NOGATE={house:1,stall:1,flowers:1,statue:1,swing:1,washhouse:1,games:1,carousel:1,plaza:1,well:1,cemetery:1};
 const {tree,rock,ore,water,sap,road,dist,occ,wear,plev,field,door,attr,aq,aqK}=Sim.grids;const fert=Sim.env.fert; // v76: la fertilità 0-100 è quella dell'ambiente (v69)
 let attrOn=false,capNow=80,capStoneNow=80;
+let cenOn=false,cenSel='',cenIdx=0,cenSig='',cenBld=[];   // v197: vista «Censimento degli edifici»
 // v63: mappa del suolo (tasto L): 0 spenta, 1 fertilità, 2 giacimenti, 3 falde. Si accende da sola con gli strumenti che c'entrano (zone, guardaboschi, cava, miniera, pozzo, rabdomante)
 let ovMode=0;
 const OV_CTX={d1:1,d2:1,d4:1,d5:1,forester:1,quarry:2,mine:2,well:3,dowse:3};
@@ -6425,6 +6466,22 @@ function curveOn(c,test,w,style){
 // v63: mappa del suolo. Le falde si vedono solo dove sono state scoperte (aqK): il resto resta nascosto.
 const OV_FERT=['rgba(168,112,64,.46)','rgba(206,190,86,.34)','rgba(120,196,76,.36)','rgba(24,150,64,.58)'];
 function ovEff(){return ovMode||OV_CTX[tool]||0;}
+// v197: censimento. Colori per categoria del menu di costruzione (le case e il resto hanno il loro).
+const CEN_COL={home:'#e8d9a8',tools:'#b9c4cf',zone:'#d6ad4e',prod:'#8fbf6a',shop:'#d9a05b',serv:'#6fb0d6',sacred:'#d8cdf0',deco:'#e49ac0',fun:'#f0c05a',def:'#c9694f',other:'#a9a9a0'};
+const cenCat=t=>t==='house'?'home':CATOF[t]||'other';
+function cenRect(b){return b.type==='house'?[b.hx,b.hy,b.hw||3,b.hh||3]:[b.x,b.y,b.w,b.h];}
+// a terra: velo scuro, impronta colorata di ogni edificio (tratteggiata se è un cantiere); col tipo scelto gli altri sbiadiscono e lui prende un contorno oro
+function drawCensusGround(){
+  g.fillStyle='rgba(18,14,8,.38)';g.fillRect(0,0,TEX,TEX);
+  const B=Sim.buildings();
+  for(let pass=0;pass<2;pass++)for(const b of B.values()){
+    if(!BT[b.type])continue;const hot=!!cenSel&&b.type===cenSel;if(hot!==(pass===1))continue;
+    const [x,y,w,h]=cenRect(b);if(x===undefined||x!==x)continue;
+    const px=x*PX,py=y*PX,pw=w*PX,ph=h*PX,site=b.state!=='done';
+    g.globalAlpha=cenSel?(hot?.95:.28):.7;g.fillStyle=CEN_COL[cenCat(b.type)];g.fillRect(px,py,pw,ph);g.globalAlpha=1;
+    g.strokeStyle=hot?'#ffd23f':'rgba(20,14,8,.8)';g.lineWidth=hot?4:2;g.setLineDash(site?[8,6]:[]);g.strokeRect(px,py,pw,ph);g.setLineDash([]);
+  }
+}
 function drawSoilOverlay(m){
   if(!m)return;
   g.fillStyle='rgba(18,14,8,.14)';g.fillRect(0,0,TEX,TEX);
@@ -6509,6 +6566,7 @@ function drawGround(){
   g.fillStyle='rgba(150,118,76,.8)';
   for(let i=0;i<N*N;i++)if(door[i]&&!road[i]){g.beginPath();g.arc((i%N+.5)*PX,((i/N|0)+.5)*PX,PX*0.55,0,7);g.fill();}
   if(attrOn){for(let i=0;i<N*N;i++){const a=attr[i];if(Math.abs(a)<0.2)continue;g.fillStyle=a>0?`rgba(70,190,90,${Math.min(.5,a*.09)})`:`rgba(225,70,50,${Math.min(.55,-a*.1)})`;g.fillRect((i%N)*PX,((i/N)|0)*PX,PX,PX);}}
+  if(cenOn)drawCensusGround();
   {const pr=Sim.grids.prot;g.fillStyle='rgba(40,160,100,0.26)';for(let i=0;i<N*N;i++)if(pr[i]&&!water[i])g.fillRect((i%N)*PX-.5,((i/N)|0)*PX-.5,PX+1,PX+1);}   // v85: bosco protetto (velo verde)
   drawSoilOverlay(ovEff());
   g.strokeStyle='rgba(60,45,25,.55)';g.lineWidth=10;g.strokeRect(0,0,TEX,TEX);
@@ -9736,9 +9794,68 @@ function setLayer(k){
   $(k==='fert'?'layFert':k==='wind'?'layWind':'layFlow').classList.toggle('on',on);
   if(on){toast(LAYMSG[k]);dynT=0;if(k==='fert')fertDirty=true;}
 }
-function toggleLayers(){layOpen=!layOpen;$('layers').hidden=!layOpen;$('layBtn').classList.toggle('on',layOpen);refreshLayers();}
+function toggleLayers(){if(!layOpen&&cenOn)toggleCensus();layOpen=!layOpen;$('layers').hidden=!layOpen;$('layBtn').classList.toggle('on',layOpen);refreshLayers();}
 $('layBtn').addEventListener('click',toggleLayers);
 $('layFert').addEventListener('click',()=>setLayer('fert'));$('layWind').addEventListener('click',()=>setLayer('wind'));$('layFlow').addEventListener('click',()=>setLayer('flow'));
+// ---------- v197: Censimento degli edifici ----------
+// Pannello 🏘️: quanti edifici ci sono nel borgo, per categoria e per tipo (finiti e in cantiere), con le case a parte per livello.
+// Un clic su una riga evidenzia quel tipo sulla mappa (impronta oro + freccia sospesa) e porta la telecamera sul primo; altri clic passano al successivo.
+const cenGrp=new THREE.Group();scene.add(cenGrp);
+const cenMat=new THREE.MeshBasicMaterial({color:0xffd23f,depthTest:false,transparent:true,opacity:.95}),cenGeo=new THREE.ConeGeometry(.6,1.5,10);
+let cenBeaconN=0;
+function cenSetBeacons(ids){
+  while(cenGrp.children.length)cenGrp.remove(cenGrp.children[0]);cenBeaconN=0;
+  for(const id of ids){const e=ents.get(id);if(!e)continue;cenBeaconN++;const [cx,cz]=footCenter(e.b),m=new THREE.Mesh(cenGeo,cenMat);m.rotation.x=Math.PI;m.position.set(cx,5.4,cz);m.renderOrder=20;m.userData.y0=5.4;cenGrp.add(m);}
+}
+function cenAnim(){if(!cenGrp.children.length)return;const k=Math.sin(clock*4)*.35;for(const m of cenGrp.children)m.position.y=m.userData.y0+k;}
+function cenLevelTxt(h){const nm=Sim.LVNAME;const a=[];for(let l=1;l<h.byLevel.length;l++)if(h.byLevel[l])a.push(`${h.byLevel[l]} ${(nm[l-1]||'livello '+l).toLowerCase()}`);return a.join(', ');}
+function refreshCensus(force){
+  if(!cenOn)return;
+  const c=Sim.census();
+  // se il tipo scelto non esiste più (demolito) l'evidenziazione cade
+  if(cenSel&&!(cenSel==='house'?c.houses.done+c.houses.site:(c.byType[cenSel]||{done:0,site:0}).done+(c.byType[cenSel]||{done:0,site:0}).site)){cenSel='';cenIdx=0;}
+  const groups={};
+  const put=(cat,row)=>{(groups[cat]||(groups[cat]=[])).push(row);};
+  if(c.houses.done+c.houses.site)put('home',{type:'house',name:'Case',done:c.houses.done,site:c.houses.site,note:cenLevelTxt(c.houses)});
+  for(const t in c.byType){const o=c.byType[t];put(cenCat(t),{type:t,name:o.name,done:o.done,site:o.site,note:''});}
+  const order=['home'].concat(CATS.map(x=>x.id),['other']);
+  const label=id=>id==='home'?'Abitazioni':id==='other'?'Altri edifici':CATS.find(x=>x.id===id).label;
+  const sig=JSON.stringify([c.total,c.done,groups,cenSel]);
+  if(sig===cenSig&&!force)return;
+  cenSig=sig;groundDirty=true;
+  const nCat=order.filter(k=>groups[k]).length;
+  const nTypes=Object.values(groups).reduce((a,r)=>a+r.length,0);
+  $('cenSum').innerHTML=c.total?`<b>${c.total}</b> edifici in tutto (${c.done} finiti${c.site?`, ${c.site} in cantiere`:''}) in <b>${nTypes}</b> tipi.<br><b>${c.houses.done}</b> case abitate o pronte${c.houses.site?`, ${c.houses.site} in costruzione`:''}.`:'Nel borgo non c\'è ancora nessun edificio.';
+  const list=$('cenList'),keep=list.scrollTop;let h='';
+  for(const cat of order){const rows=groups[cat];if(!rows)continue;rows.sort((a,b)=>(b.done+b.site)-(a.done+a.site)||a.name.localeCompare(b.name,'it'));
+    const tot=rows.reduce((a,r)=>a+r.done+r.site,0);
+    h+=`<div class="cg"><div><i style="background:${CEN_COL[cat]}"></i>${esc(label(cat))}</div><span>${tot}</span></div>`;
+    for(const r of rows){const tl=TOOL[r.type];const ic=tl?toolIcon(tl,CATOF[r.type]):'';
+      h+=`<button class="cr${cenSel===r.type?' sel':''}" type="button" data-t="${esc(r.type)}" aria-pressed="${cenSel===r.type}">${ic}<span class="nm">${esc(r.name)}${r.note?`<br><span class="w">${esc(r.note)}</span>`:''}</span><span class="n">${r.done}</span>${r.site?`<span class="w" title="in cantiere">+${r.site}</span>`:''}</button>`;}
+  }
+  list.innerHTML=h;list.scrollTop=keep;
+  $('cenClr').hidden=!cenSel;
+  // le frecce seguono gli edifici del tipo scelto
+  cenBld=cenSel?(cenSel==='house'?[...Sim.buildings().values()].filter(b=>b.type==='house').map(b=>b.id):(c.byType[cenSel]||{ids:[]}).ids):[];
+  cenSetBeacons(cenBld);
+}
+function cenPick(t){
+  if(cenSel===t){cenIdx=(cenIdx+1)%Math.max(1,cenBld.length);}else{cenSel=t;cenIdx=0;}
+  refreshCensus(true);
+  const id=cenBld[cenIdx%Math.max(1,cenBld.length)],b=id&&Sim.buildings().get(id);
+  if(b){const [cx,cz]=footCenter(b);cam.x=cx;cam.z=cz;cam.goal=Math.min(cam.goal,46);}
+  groundDirty=true;
+}
+function toggleCensus(){
+  cenOn=!cenOn;$('census').hidden=!cenOn;$('cenBtn').classList.toggle('on',cenOn);
+  if(cenOn&&layOpen)toggleLayers();
+  if(!cenOn){cenSel='';cenBld=[];cenSetBeacons([]);}
+  cenSig='';groundDirty=true;refreshCensus(true);
+}
+$('cenBtn').addEventListener('click',toggleCensus);
+$('cenClr').addEventListener('click',()=>{cenSel='';cenIdx=0;refreshCensus(true);});
+$('cenList').addEventListener('click',ev=>{const r=ev.target.closest&&ev.target.closest('.cr');if(r)cenPick(r.dataset.t);});
+
 
 // ---------- velocità ----------
 let speed=1;
@@ -10288,7 +10405,7 @@ function updateHUD(){
   $('rDay').textContent=`${Sim.SEASONS[st.season]} ${st.day%Sim.SEASON_DAYS+1}/${Sim.SEASON_DAYS} · annata ${st.year} · ${PHN[st.ph]}`;
   $('rPop').textContent=`${st.pop}/${st.cap}`+(st.children?` (👶${st.children})`:'');$('rJobs').textContent=`${st.jobs}/${st.slots}`;$('rWork').textContent=`${st.working}/${st.jobs}`;$('rBarter').textContent=st.barters;
   $('rFire').textContent=`${st.fire}/${st.fireNeed}`;$('rSick').textContent=st.sick+(st.plague?' ☣':'');$('chipSick').classList.toggle('alert',st.sick>0);{const fi=Sim.faithInfo(),cf=$('chipFaith');if(cf){cf.hidden=!fi.active;if(fi.active)$('rFaith').textContent=Math.round(fi.faith)+' · '+fi.favors+(fi.favors===1?' Favore':' Favori');}}$('rWell').textContent=Math.round(st.avgJoy)+(st.unhappy?' · '+st.unhappy+' tristi':'');$('chipJoy').classList.toggle('alert',st.unhappy>0&&st.avgJoy<45);
-  renderPets();refreshLayers();refreshGuide(st);pollEnvoy();refreshPalette();if(!$('projects').hidden)renderProjects();else $('projBtn').classList.toggle('on',newProjects());refreshSel();if(cardId)renderCard();renderPop(st);renderTrade();renderGroupDetails();
+  refreshCensus();renderPets();refreshLayers();refreshGuide(st);pollEnvoy();refreshPalette();if(!$('projects').hidden)renderProjects();else $('projBtn').classList.toggle('on',newProjects());refreshSel();if(cardId)renderCard();renderPop(st);renderTrade();renderGroupDetails();
   for(const t of TOOLS)if(BT[t.id])toolBtns[t.id].classList.toggle('poor',!Sim.afford(t.id));
 }
 
@@ -10817,7 +10934,7 @@ function frame2(now){
   if(treesDirty)rebuildTrees();if(rocksDirty)rebuildRocks();if(sapsDirty)rebuildSaps();
   syncSpoils();
   if(groundDirty&&now-lastGround>350){drawGround();groundDirty=false;lastGround=now;}
-  envFrame(now);
+  envFrame(now);cenAnim();
   actTick();
   for(const e of ents.values()){
     const b=e.b,ud=e.body.userData;
