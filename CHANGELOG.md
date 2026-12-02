@@ -1,5 +1,12 @@
 # Changelog
 
+## v199 – 2026-12-02
+Cambio di regole: una casa sotto il 10% di condizione è inagibile.
+- **Inagibile:** a meno del 10% la casa non ha più posti (`capOf` = 0), nessuno ci va ad abitare e non si ripara più con gli attrezzi.
+- **La famiglia decide:** si trasferisce insieme in una casa con posto; se non c'è, i membri trovano posto da soli dove possono, e chi resta senza casa **lascia il villaggio dopo un giorno**.
+- **Riparazione:** nella scheda compare «Ripara la casa in rovina»: è un cantiere (impalcatura, il costruttore porta i materiali) che costa più di una casa nuova (legno 8+2×livello, pietra dal livello 2, assi dal livello 4; la casa nuova costa 4 legno). A fine lavori la condizione torna al 70%.
+- Test: nuovo `tests/rovina.js`. Non verificato in un browser WebGL (bottone e impalcatura).
+
 ## v198 – 2026-12-02
 Cambio di regole: i difensori aspettano il nemico vicino al borgo, dopo le frecce delle torri, invece di andargli incontro in campo aperto.
 - **Difetto:** appena c'era un nemico in campo i guerrieri uscivano e lo inseguivano ovunque, e i cittadini vicini al nemico erano chiamati subito: combattevano da soli, lontano dalle torri, e morivano.

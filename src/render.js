@@ -750,7 +750,7 @@ const BUILD={
       const h=new THREE.Group();h.position.set(hx+(alongX?off*Math.cos(rotY):off*Math.sin(rotY)),0,hz+(alongX?-off*Math.sin(rotY):off*Math.cos(rotY)));
       h.rotation.y=rotY+((b.id*37)%100/100-.5)*.22;h.scale.set(alongX?sLong:sShort,1,alongX?sShort:sLong);houseLevel(h,b);g.add(h);
     }
-    if(b.work&&b.work.kind!=='up'){ // v57: lavori al giardino: picchetti sulle celle in cantiere e legname accatastato
+    if(b.work&&b.work.kind!=='up'&&b.work.kind!=='fix'){ // v57: lavori al giardino: picchetti sulle celle in cantiere e legname accatastato
       for(const c of (b.work.cells||[])){const px=Sim.cx2w(c%N)-fx,pz=Sim.cy2w((c/N)|0)-fz;for(const[dx,dz]of[[-.25,-.25],[.25,.25]])bx(g,.05,.45,.05,MAT.timber,px+dx,.22,pz+dz);bx(g,.5,.03,.03,MAT.timber,px,.34,pz-.25).rotation.y=.8;}
       const nw2=Math.min(5,b.got.wood),dxw2=Sim.cx2w(b.door%N)-fx,dzw2=Sim.cy2w((b.door/N)|0)-fz;
       for(let k=0;k<nw2;k++)bx(g,.5,.08,.1,MAT.timber,dxw2+.5,.06+Math.floor(k/3)*.1,dzw2+(k%3)*.14);
@@ -774,7 +774,7 @@ const BUILD={
         for(const sx of[-.28,.28])bx(g,.2,.26,.04,MAT.glass,q.x+sx*q.W*.5,.12+H2*.6,q.z+q.D/2-.06);
       }
     }
-    if(b.work&&b.work.kind==='up'){ // v56: impalcatura attorno alla casa mentre i costruttori lavorano: più traverse con l'avanzare dei lavori, e il materiale consegnato accatastato
+    if(b.work&&(b.work.kind==='up'||b.work.kind==='fix')){ // v56: impalcatura attorno alla casa mentre i costruttori lavorano: più traverse con l'avanzare dei lavori, e il materiale consegnato accatastato
       const hxw=b.hw*CS/2+.14,hzw=b.hh*CS/2+.14,pr=b.prog||0;
       for(const sx of[-1,1])for(const sz of[-1,1])bx(g,.07,1.5,.07,MAT.timber,hx+sx*hxw,.75,hz+sz*hzw);
       for(let k=0;k<=Math.min(3,Math.floor(pr*4));k++){const y=.4+k*.36;for(const sz of[-1,1])bx(g,hxw*2,.05,.05,MAT.timber,hx,y,hz+sz*hzw);for(const sx of[-1,1])bx(g,.05,.05,hzw*2,MAT.timber,hx+sx*hxw,y,hz);}
@@ -2644,7 +2644,7 @@ function refreshSel(){
     const rows=b.members.map(id=>{const v=VM(id);return v?`<div><span class="lk" data-v="${v.id}">${esc(v.name)}</span>${v.id===b.head?' ★':''} (${v.age|0} anni${v.schooled?', istruito':''}${isGuest(v)?', ospite':''}${(v.sepD|0)>=Sim.SEP_GRACE?', lontano dalla famiglia':''}${v.ill?', malato':''}): ${esc(Sim.roleText(v))}</div>`:'';}).join('');
     const need=b.level>=Sim.MAXLV?'':('Per migliorare: '+Math.min(3,b.level)+(b.level>1?' tipi':' tipo')+' di cibo, acqua, legna'+(b.level>=2?', chiesa':'')+(b.level>=3?', scuola vicina':'')+(b.level>=4?', zona di qualità ottima (attrattiva 3 o più)':'')+(()=>{const u=Sim.UPC[b.level+1];return u?`, materiali (legno ${u.wood}${u.stone?`, pietra ${u.stone}`:''}${u.planks?`, assi ${u.planks}`:''})`:'';})()+` (${Math.min(25,b.up)}/25)`);
     const shopTxt=b.craft?'Fabbro: lavora il ferro del magazzino e consuma legna.':b.bake?'Panettiere: cuoce il pane con farina e legna.':b.weave?'Tessitore: trasforma la lana in tessuto.':b.tailor?'Sarto: cuce abiti con il tessuto.':(b.pure?'Giardino fisso: non diventerà mai una bottega.':(b.crop==='wood'||b.level<3?(b.crop==='wood'?(specOf(b)?'Giardino di specializzazione: non diventa una bottega.':'Giardino della legna: non diventa una bottega.'):'Da livello 3 il giardino può diventare bottega: fabbro (serve una miniera) o tessitore (serve un ovile); da livello 4 sarto o panettiere (serve un mulino).'):'Può ancora diventare bottega salendo di livello o quando ci sono miniera, ovile o mulino.'));
-    const wk=b.work?`<div><b>Lavori in corso</b>: ${b.work.kind==='merge'?'nuova ala per unire due case':b.work.kind==='up'?'ampliamento della casa':b.work.kind==='garden'?'nuovo giardino':'ampliamento del giardino'} · materiali ${(b.got.wood||0)+(b.got.stone||0)}/${((b.cost||{}).wood||0)+((b.cost||{}).stone||0)} · avanzamento ${Math.round((b.prog||0)*100)}%</div>`:(b.gfull===false?'<div>Orto piccolo: dal livello 2 potrà farsi un giardino recintato (serve legna e un costruttore).</div>':'');
+    const wk=b.work?`<div><b>Lavori in corso</b>: ${b.work.kind==='merge'?'nuova ala per unire due case':b.work.kind==='fix'?'riparazione della casa in rovina':b.work.kind==='up'?'ampliamento della casa':b.work.kind==='garden'?'nuovo giardino':'ampliamento del giardino'} · materiali ${(b.got.wood||0)+(b.got.stone||0)}/${((b.cost||{}).wood||0)+((b.cost||{}).stone||0)} · avanzamento ${Math.round((b.prog||0)*100)}%</div>`:(b.gfull===false?'<div>Orto piccolo: dal livello 2 potrà farsi un giardino recintato (serve legna e un costruttore).</div>':'');
         {const det=(k,t,body)=>`<details class="hs" data-hs="${k}"${hsOpen[k]?' open':''}><summary>${t}</summary>${body}</details>`;
         const stocks=[['ortaggi',gd.veg],['uova',gd.eggs],['grano',gd.grain],['pesce',gd.fish],['carne',gd.meat],['selvaggina',gd.game|0],['bacche',gd.berries|0],['pane',gd.bread],['farina',gd.flour],['ferro',gd.iron],['attrezzi',gd.tools],['lana',gd.wool],['tessuto',gd.cloth],['abiti',gd.clothes]].filter(a=>a[1]>0).map(a=>`${a[0]} ${a[1]}`).join(' · ');
         list=wk+`<div><b>Giardino</b>: ${gtxt}</div>`
@@ -2850,6 +2850,7 @@ function refreshSel(){
   $('selZone').hidden=!(Sim.ZONED[b.type]&&b.state==='done');if(!$('selZone').hidden){$('zR').textContent=b.zone?b.zone.r:(b.type==='forester'?72:39);$('zSet').textContent=zoneEdit===b.id?'Clicca sulla mappa…':(b.zone?'Sposta zona':'Scegli sulla mappa');}$('wCount').textContent=b.want;
   $('selCem').hidden=!(Sim.SAC[b.type]&&b.state==='done'&&!b.cem&&Sim.owns('cemetery'));
   {const sf=$('selFav');sf.hidden=!(Sim.SAC[b.type]&&b.state==='done');if(!sf.hidden){const f=S.favors|0;$('favN').textContent=f;for(const bt of sf.querySelectorAll('[data-fav]'))bt.disabled=f<1;}}
+  {const rb=$('selFix');if(rb){const ru=b.type==='house'&&b.state==='done'&&b.cond<Sim.RUIN_AT&&!b.work;rb.hidden=!ru;if(ru){const c=Sim.ruinCost(b);rb.textContent='Ripara la casa in rovina (legno '+c.wood+(c.stone?', pietra '+c.stone:'')+(c.planks?', assi '+c.planks:'')+')';}}}
   $('selFest').hidden=!(b.type==='plaza'&&b.state==='done');
   // v74: assunzione da fuori di una persona istruita (solo se in edificio non c'è già un istruito)
   {const can=Sim.hireNeeded(b)&&!b.workers.some(id=>{const w=VM(id);return w&&w.schooled;});
@@ -2953,6 +2954,7 @@ $('selStore').addEventListener('change',ev=>{
   else{const k=t.getAttribute('data-k');if(k)Sim.setPolicy(sel,k,{on:t.checked});}
   refreshSel();
 });
+{const rb=$('selFix');if(rb)rb.addEventListener('click',()=>{const b=selB();if(!b)return;const r=Sim.repairRuin(b.id);toast(r.msg,!r.ok);refreshSel();});}
 $('selCem').addEventListener('click',()=>{const b=selB();if(!b||!Sim.SAC[b.type])return;const res=Sim.addCemetery(b.id);toast(res.ok?'Cantiere del cimitero avviato accanto alla chiesa.':(res.msg||'Non c\'è spazio per il cimitero'));refreshSel();});
 $('selList').addEventListener('toggle',ev=>{const d=ev.target;if(d&&d.dataset&&d.dataset.hs)hsOpen[d.dataset.hs]=d.open;},true);
 $('selFav').addEventListener('click',ev=>{const bt=ev.target.closest&&ev.target.closest('[data-fav]');if(!bt)return;const r=Sim.favorExchange(bt.getAttribute('data-fav'));toast(r.msg,!r.ok);refreshSel();});

@@ -484,7 +484,7 @@ body{--sb:env(safe-area-inset-bottom,0px);--sl:env(safe-area-inset-left,0px);--s
 <div id="app">
   <canvas id="cv" tabindex="0" aria-label="Mappa del borgo"></canvas>
   <div id="top">
-    <div class="panel brand">Borgo Vivo <small id="ver" title="Versione del gioco">v198</small></div>
+    <div class="panel brand">Borgo Vivo <small id="ver" title="Versione del gioco">v199</small></div>
             <div class="panel stats" id="statsBar">
       <div class="rg"><span class="rgh clk" role="button" tabindex="0" aria-expanded="false" title="Clicca per vedere anche il resto di questo gruppo">Risorse ▾</span><span class="chip" title="Legno nei magazzini">Legno <b id="rWood">0</b></span><span class="chip" title="Pietra nei magazzini">Pietra <b id="rStone">0</b></span><span class="rgx"><span class="chip" title="Ferro nei magazzini">Ferro <b id="rIron">0</b></span><span class="chip" title="Assi di legno prodotte dalla falegnameria: servono a molti cantieri">Assi <b id="rPlanks">0</b></span><span class="chip clk" id="chipRes" data-nopin="1" role="button" tabindex="0" title="La scheda con tutte le scorte: materiali, metalli, tessuti, cibo">Tutte le scorte ›</span><div class="rgd" data-d="res"></div></span></div>
       <div class="rg"><span class="rgh clk" role="button" tabindex="0" aria-expanded="false" title="Clicca per vedere anche il resto di questo gruppo">Dispensa ▾</span><span class="chip clk" id="chipFood" role="button" tabindex="0" title="Pane, pesce, carne e selvaggina nei Granai (il cibo nelle case non si conta) · clicca per vedere che cibi abbiamo">Cibo <b id="rFood">0</b></span><span class="rgx"><span class="chip" title="Grano nei granai · farina nei mulini">Grano·Farina <b id="rGrain">0</b></span><span class="chip" title="Legna da ardere nelle case · fabbisogno di tutte le case">Legna case <b id="rFire">0</b></span><div class="rgd" data-d="food"></div></span></div>
@@ -568,6 +568,7 @@ body{--sb:env(safe-area-inset-bottom,0px);--sl:env(safe-area-inset-left,0px);--s
     <div class="jobs" id="selJobs"><span>Lavoratori</span><button class="btn sm" id="wMinus" aria-label="Meno lavoratori">−</button><b id="wCount">0</b><button class="btn sm" id="wPlus" aria-label="Più lavoratori">+</button></div>
     <div class="jobs" id="selZone" hidden><span>Zona di lavoro</span><button class="btn sm" id="zSet">Scegli sulla mappa</button><button class="btn sm" id="zMinus" aria-label="Zona più piccola">−</button><b id="zR">0</b><button class="btn sm" id="zPlus" aria-label="Zona più grande">+</button><button class="btn sm" id="zReset" title="Torna alla zona attorno all'edificio">↺</button></div>
     <div class="jobs" id="selFav" hidden><span>Favori <b id="favN">0</b></span><button class="btn sm" type="button" data-fav="wood" title="1 Favore: 10 legno">→ legno</button><button class="btn sm" type="button" data-fav="stone" title="1 Favore: 8 pietra">→ pietra</button><button class="btn sm" type="button" data-fav="planks" title="1 Favore: 2 assi">→ assi</button></div>
+    <button class="btn" id="selFix" hidden>Ripara la casa in rovina</button>
     <button class="btn" id="selCem" hidden>Costruisci il Cimitero (legno 6, pietra 10)</button>
     <button class="btn" id="selFest" hidden>Indici la festa di paese</button>
     <button class="btn" id="selHire" hidden>Assumi un istruito da fuori</button>
@@ -870,7 +871,8 @@ function setFine(arr,cx,cy,val,k){const x=cx*SC+((hash(cx,cy+k)*SC)|0),y=cy*SC+(
 function blob(arr,cx,cy,r,val){const M=N/SC;for(let y=0;y<M;y++)for(let x=0;x<M;x++){if(Math.hypot(x-cx,y-cy)<=r*(0.75+hash(x,y)*0.45)&&hash(x+9,y+4)>0.2)setFine(arr,x,y,val,3);}}
 function buildSAT(f){const T=new Int32Array((N+1)*(N+1));for(let y=0;y<N;y++){let row=0;for(let x=0;x<N;x++){row+=f(y*N+x);T[(y+1)*(N+1)+x+1]=T[y*(N+1)+x+1]+row;}}return T;}
 function rect(T,x,y,w,h){const x0=Math.max(0,x),y0=Math.max(0,y),x1=Math.min(N,x+w),y1=Math.min(N,y+h);if(x1<=x0||y1<=y0)return 0;return T[y1*(N+1)+x1]-T[y0*(N+1)+x1]-T[y1*(N+1)+x0]+T[y0*(N+1)+x0];}
-const capOf=b=>CAPS[b.level-1]+MERGE_CAP*(b.merged|0);
+const RUIN_AT=10; // v199: sotto il 10% di condizione la casa è inagibile (0 posti)
+const capOf=b=>b.cond<RUIN_AT?0:CAPS[b.level-1]+MERGE_CAP*(b.merged|0);
 // v180: oltre i posti restano solo i bambini nati in casa; con l'editto «ospitalità obbligatoria» ogni casa accoglie un adulto in più (ospite)
 const capMax=b=>capOf(b)+(S.edicts&&S.edicts.hosting?1:0);
 const SEP_GRACE=2,SEP_PEN=12,HOST_GRACE=4,HOST_PEN=8; // giorni di tolleranza e punti di felicità persi
@@ -1781,7 +1783,7 @@ function condF(b){
   if(!maintainable(b))return 1;const c=condOf(b);
   if(c>=WORN_AT)return 1;if(c>=30)return 0.85;if(c>0)return 0.6;return diffOf().min;
 }
-function condLabel(b){const c=condOf(b);return c>=80?'ottimo':c>=WORN_AT?'buono':c>=30?'logoro':c>0?'in rovina':'a pezzi';}
+function condLabel(b){const c=condOf(b);if(b.type==='house'&&c<RUIN_AT)return 'inagibile';return c>=80?'ottimo':c>=WORN_AT?'buono':c>=30?'logoro':c>0?'in rovina':'a pezzi';}
 // v70: la taverna con addetti serve un boccale (vino, altrimenti birra) al giorno: finché ne ha, chi abita vicino è più contento
 function drinkTick(){
   for(const b of buildings.values()){
@@ -1793,14 +1795,40 @@ function drinkTick(){
     else if(S.stock.beer>=1){S.stock.beer--;b.drink=S.t+DAY;S.drunk=(S.drunk|0)+1;}
   }
 }
+// v199: casa in rovina (<10%): la famiglia si trasferisce in un'altra casa con posto; se non c'è, dopo un giorno lascia il villaggio.
+const ruinCost=b=>({wood:8+2*(b.level|0),stone:b.level>=2?b.level|0:0,planks:b.level>=4?2:0}); // più cara di una casa nuova (4 legno)
+function evacuate(b){
+  b.evacT=S.t+DAY*0.2;
+  const m=b.members.map(id=>vmap.get(id)).filter(Boolean);if(!m.length)return;
+  const ok=h2=>h2!==b&&h2.type==='house'&&h2.state==='done'&&!h2.work&&capOf(h2)>0&&h2.attr>-4.5;
+  let best=null,bs=-1e9;
+  for(const h2 of buildings.values()){if(!ok(h2)||capOf(h2)-h2.members.length<m.length)continue;const d=cellDist(h2.cell,b.cell),sc=-d*0.02+fitScore(h2,m[0]);if(sc>bs){bs=sc;best=h2;}}
+  if(best){for(const v of m)transfer(v,b,best,'La casa è in rovina e inagibile: la famiglia si trasferisce in un\'altra casa.');S.moves++;b.evacWait=0;tell('ruinMove','Una casa in rovina è stata lasciata: la famiglia si è trasferita in un\'altra casa. Si può ripararla (costa più di una casa nuova).','bad');return;}
+  // nessuna casa per tutti: chi trova posto da solo va, gli altri aspettano un giorno e poi se ne vanno
+  const left=[];
+  for(const v of m){let b2=null,s2=-1e9;for(const h2 of buildings.values()){if(!ok(h2)||capOf(h2)-h2.members.length<1)continue;const sc=fitScore(h2,v)+(h2.members.some(id=>{const o=vmap.get(id);return o&&o.fam===v.fam;})?3:0)-cellDist(h2.cell,b.cell)*0.02;if(sc>s2){s2=sc;b2=h2;}}
+    if(b2)transfer(v,b,b2,'La casa è in rovina e inagibile: si trasferisce in un\'altra casa.');else left.push(v);}
+  if(!left.length){b.evacWait=0;return;}
+  if(!b.evacWait)b.evacWait=S.t;
+  if(S.t-b.evacWait>=DAY){for(const v of left){logV(v,'La casa è in rovina e non c\'è un\'altra casa: la famiglia lascia il villaggio.');killV(v,'left');}b.evacWait=0;tell('ruinLeft','Una famiglia ha lasciato il villaggio: la casa era in rovina e non c\'era posto altrove. Ripara le case prima che cadano sotto il 10%.','bad');}
+}
+function repairRuin(id){
+  const b=buildings.get(id);if(!b||b.type!=='house'||b.state!=='done')return {ok:false,msg:'Non è una casa.'};
+  if(!(b.cond<RUIN_AT))return {ok:false,msg:'La casa non è in rovina.'};
+  if(b.work)return {ok:false,msg:'Ci sono già lavori in corso.'};
+  const c=ruinCost(b);
+  if(uncommitted('wood')<c.wood||uncommitted('stone')<c.stone||uncommitted('planks')<c.planks)return {ok:false,msg:'Mancano i materiali nel magazzino (legno '+c.wood+(c.stone?', pietra '+c.stone:'')+(c.planks?', assi '+c.planks:'')+').'};
+  startHouseWork(b,'fix',c,18+4*(b.level|0));return {ok:true,msg:'Cantiere di riparazione avviato: un costruttore porterà i materiali.'};
+}
 function maintTick(){
   const D=diffOf(),r=D.decay*0.5/DAY;
   for(const b of [...buildings.values()]){
     if(!maintainable(b))continue;
     if(b.cond===undefined)b.cond=100;
-    b.cond=Math.max(0,b.cond-r*(b.tiled?TILE_DECAY:1)*(1-NAIL_REP*nailCover()));
+    if(!(b.work&&b.work.kind==='fix'))b.cond=Math.max(0,b.cond-r*(b.tiled?TILE_DECAY:1)*(1-NAIL_REP*nailCover()));
+    if(b.type==='house'&&b.cond<RUIN_AT&&b.members.length&&S.t>=(b.evacT||0))evacuate(b);
     // le famiglie riparano la propria casa con gli attrezzi che hanno
-    if(b.type==='house'&&b.goods.tools>=1&&b.cond<REPAIR_BELOW&&(b.fixAt||0)<=S.t){b.goods.tools--;b.cond=Math.min(100,b.cond+REPAIR_AMT);b.fixAt=S.t+10;S.repairs=(S.repairs|0)+1;}
+    if(b.type==='house'&&b.goods.tools>=1&&b.cond>=RUIN_AT&&b.cond<REPAIR_BELOW&&(b.fixAt||0)<=S.t){b.goods.tools--;b.cond=Math.min(100,b.cond+REPAIR_AMT);b.fixAt=S.t+10;S.repairs=(S.repairs|0)+1;}
     if(b.cond>=WORN_AT)b.warn=false;
     if(b.cond<WARN_AT&&!b.warn){b.warn=true;hooks.toast((BT[b.type].name)+(b.type==='house'?' di una famiglia':'')+' è in rovina: servono attrezzi del fabbro per ripararla'+(D.ruin?', o crollerà.':'.'),'bad');}
     if(b.cond<=0&&D.ruin){hooks.toast((BT[b.type].name)+' è crollata per mancanza di manutenzione.','bad');S.ruined=(S.ruined|0)+1;removeBuilding(b.id,true);}
@@ -1911,7 +1939,7 @@ function tryRepair(v){
   let best=null,bs=1e9;
   for(const b of buildings.values()){
     if(!maintainable(b)||b.type==='house'&&b.goods.tools>=1)continue;
-    const c=condOf(b);if(c>=REPAIR_BELOW||(b.fixUntil||0)>S.t)continue;
+    const c=condOf(b);if(c>=REPAIR_BELOW||(b.type==='house'&&c<RUIN_AT)||(b.fixUntil||0)>S.t)continue;
     const sc=c+cellDist(v.cell,b.cell)*0.15;if(sc<bs){bs=sc;best=b;}
   }
   if(!best||!route(v,best.cell,best.id))return false;
@@ -4297,7 +4325,8 @@ function startHouseWork(b,kind,cost,time,extra){
 function endWork(b){b.work=null;b.cost=null;b.prog=1;b.got=mkMat();b.fly=mkMat();}
 function workDone(b){
   const w=b.work;endWork(b);
-  if(w.kind==='up'){
+  if(w.kind==='fix'){b.cond=70;b.warn=false;b.evacWait=0;S.repairs=(S.repairs|0)+1;acc.attr=99;tell('fixed','Una casa in rovina è stata riparata dai costruttori: può di nuovo ospitare una famiglia.');}
+  else if(w.kind==='up'){
     b.level++;b.up=0;chooseTier(b);hooks.upgraded(b);acc.attr=99;
     tell('upg','Una casa è stata migliorata dai costruttori: più spazio per la famiglia e nuove attività nel giardino.');
   }
@@ -6330,7 +6359,7 @@ function importState(d){
   for(const g of guests)hooks.villager(g);
   hooks.trees();hooks.rocks();hooks.saps();hooks.ground();
 }
-return {capMax,SEP_GRACE,HOST_GRACE,lvNext,isAspirant,jobLvOf,LVNAME,WORKLV,AMEN,LV_OTHER,CETO,LVMAX,LV_XP,LV_FIT,lvOf,lvFit,lvTick,lvLacks,amenOf,lordDayTick,lvHousing,MERGE_COST,capOf,MERGE_CAP,LV_JOY,FAIR_GUESTS,FAIR_FAVOR,FAIR_COIN_BASE,FAIR_COIN_RANK,banalityFee,courtFines,BANAL_FEE,BANAL_JOY,COURT_FINE,COURT_UNEASE,refugeAt,REFUGE_R,REFUGE_LOOT,bishopVisit,bishopVerdict,PORTICO_CAP,isSchoolB,schoolCapOf,BISHOP_EVERY,BISHOP_FIRST,acceptOffer,refuseOffer,acceptRequest,refuseRequest,favorExchange,reqText,staffed,dioNeed,CLERIC_BLD,PRIEST_COST,FAVOR_SHOP,REQ_POOL,MONK_FAVOR,FEST_ALE,SAC,faithInfo,curiaRate,faithTarget,FAV_BASE,FAITH_MIN,EXTRA_NAMES,OWN_VIA,paintNoCut,under,berriesRipe,berryRipeAt,capOf,PET_LIFE,petitionTick,acceptPetition,refusePetition,arriveFamily,famText,newPetition,MT,CT,CEN,dowse,soilOf,soilF,soilName,AQ_FIND_R,AQ_COST,TL,hpOf,surgeonOpen,HEAL_R,HEAL_CER,HEAL_HOME,FRATIO,raidPower,weaponsWanted,WEAPON_PER_POST,MIL_LV,MIL_NAMES,MIL_AT,milRank,ARMOR_HP,ARMOR_PER_POST,armorWanted,acceptAid,refuseAid,askGrace,graceList,GRACE_CD,GRACE_PAY_DAYS,GRACE_RANK,aidText,aidStatus,fameBonus,setPost,postGuard,towerManned,TOWER_POST,POST_BONUS,POST_NAMES,AID_RANK,AID_LIFE,AID_BASE,FAME_MAX,startHouseWork,mergeTick,trySpawnDense,owns,PROJ,BRANCHES,PROJ_NAMES,RANK_NAMES,RANK_NEEDS,WAR_NEEDS,GOV_NEED,GOV_WAR,GOV_JOY,GOV_SICK,GOV_HUNGER,GOV_BAD,GOV_POP,GOV_OLD,govGood,othersMet,projectState,buyProject,regnoInfo,msgCount,peekMsg,takeMsg,TOWER_R,TOWER_DPS,SIEGE_HOLD,lotOutline,claimLane,SAVE_FMT,exportState,importState,SHAPE_NAME,diagVal,setEdict,addCemetery,AGEY,YEARL,setZone,ZONED,SC,ROTD,dimsOf,entranceOf,inHouse,UPC,SEASONS,SEASON_DAYS,canDemolish,N,CS,W,BT,PATH,ROADT,S,GN,TYPES,TRADE,CAPS,LVNAME,MAXLV,QUAL5,WELL_R,CHURCH_R,SCHOOL_R,HEAL_R,DAY,STORE_CAP,BUFCAP,SAPLING_T,SCHOOL_CAP,EDUREQ,EDU_BLD,IMM_LIT,HIRE_COST,canWorkAt,eduBld,hireEducated,hireNeeded,hooks,init,step,canPlace,afford,place,demolishAt,removeBuilding,paintDistrict,paintRoad,ROAD_STONE,setWant,stats,census,roleText,attrLabel,hash,cx2w,cy2w,
+return {RUIN_AT,ruinCost,repairRuin,capMax,SEP_GRACE,HOST_GRACE,lvNext,isAspirant,jobLvOf,LVNAME,WORKLV,AMEN,LV_OTHER,CETO,LVMAX,LV_XP,LV_FIT,lvOf,lvFit,lvTick,lvLacks,amenOf,lordDayTick,lvHousing,MERGE_COST,capOf,MERGE_CAP,LV_JOY,FAIR_GUESTS,FAIR_FAVOR,FAIR_COIN_BASE,FAIR_COIN_RANK,banalityFee,courtFines,BANAL_FEE,BANAL_JOY,COURT_FINE,COURT_UNEASE,refugeAt,REFUGE_R,REFUGE_LOOT,bishopVisit,bishopVerdict,PORTICO_CAP,isSchoolB,schoolCapOf,BISHOP_EVERY,BISHOP_FIRST,acceptOffer,refuseOffer,acceptRequest,refuseRequest,favorExchange,reqText,staffed,dioNeed,CLERIC_BLD,PRIEST_COST,FAVOR_SHOP,REQ_POOL,MONK_FAVOR,FEST_ALE,SAC,faithInfo,curiaRate,faithTarget,FAV_BASE,FAITH_MIN,EXTRA_NAMES,OWN_VIA,paintNoCut,under,berriesRipe,berryRipeAt,capOf,PET_LIFE,petitionTick,acceptPetition,refusePetition,arriveFamily,famText,newPetition,MT,CT,CEN,dowse,soilOf,soilF,soilName,AQ_FIND_R,AQ_COST,TL,hpOf,surgeonOpen,HEAL_R,HEAL_CER,HEAL_HOME,FRATIO,raidPower,weaponsWanted,WEAPON_PER_POST,MIL_LV,MIL_NAMES,MIL_AT,milRank,ARMOR_HP,ARMOR_PER_POST,armorWanted,acceptAid,refuseAid,askGrace,graceList,GRACE_CD,GRACE_PAY_DAYS,GRACE_RANK,aidText,aidStatus,fameBonus,setPost,postGuard,towerManned,TOWER_POST,POST_BONUS,POST_NAMES,AID_RANK,AID_LIFE,AID_BASE,FAME_MAX,startHouseWork,mergeTick,trySpawnDense,owns,PROJ,BRANCHES,PROJ_NAMES,RANK_NAMES,RANK_NEEDS,WAR_NEEDS,GOV_NEED,GOV_WAR,GOV_JOY,GOV_SICK,GOV_HUNGER,GOV_BAD,GOV_POP,GOV_OLD,govGood,othersMet,projectState,buyProject,regnoInfo,msgCount,peekMsg,takeMsg,TOWER_R,TOWER_DPS,SIEGE_HOLD,lotOutline,claimLane,SAVE_FMT,exportState,importState,SHAPE_NAME,diagVal,setEdict,addCemetery,AGEY,YEARL,setZone,ZONED,SC,ROTD,dimsOf,entranceOf,inHouse,UPC,SEASONS,SEASON_DAYS,canDemolish,N,CS,W,BT,PATH,ROADT,S,GN,TYPES,TRADE,CAPS,LVNAME,MAXLV,QUAL5,WELL_R,CHURCH_R,SCHOOL_R,HEAL_R,DAY,STORE_CAP,BUFCAP,SAPLING_T,SCHOOL_CAP,EDUREQ,EDU_BLD,IMM_LIT,HIRE_COST,canWorkAt,eduBld,hireEducated,hireNeeded,hooks,init,step,canPlace,afford,place,demolishAt,removeBuilding,paintDistrict,paintRoad,ROAD_STONE,setWant,stats,census,roleText,attrLabel,hash,cx2w,cy2w,
   skillTick,jobCost,reg,DIS,TRADENAME,TRAITS,needsOf,commuteOf,COMMUTE_OK,NEEDS,NEED_LOW,skLevel,skPts,skMul,skSet,skFloorOf,SK_BONUS,SK_GRACE,SK_DECAY,SK_UP,SK_DAYS,SK_STEP,SKNAME,XPL,SKMAX,fuelNeed,dateStr,
   WS,PROD,FUN,OUTCAP,OUTK,workshopInfo,PLANK_CAP,SHELFCAP,MERC,costOf,siteReady,FEST,callFest,cancelFest,
   TOWNS,setTradeGood,tradeSetGet,tradeGoodsAll,TRADE_MAX,routeCostTxt,tradeHubs,ROUTE_IDS,TGN,T_KEEP,T_TARGET,VISIT_CAP,CARAVAN_GAP,COINS0,BUY_SHARE,WAGE_JOB,EDU_JOBS,CITY_RANK,WAGE_OWE_CAP,wageJob,wageOf,wagePayer,TAX_TABLE,TAX_WEEK,TAX_POUCH,WAGE,WAGE_SEC,SILVER_GOLD,TAX_MARGIN,MSELL,MSELL_KEEP,MSELL_LIM,taxOf,joyOf,CENTER_WEEK,CENTER_SHARE,centerCollect,TAX_RATES,TAX_JOY,setTaxRate,taxForecast,ledgerTick,money,taxActive,taxStats,taxDue,taxRefuses,merceryTakes,merceryBuy,merceryBuyer,jobless,kingJob,cityMakes,unlockRoute,setTradeOpt,tradeStatus,surplusOf,demandOf,needAll,
@@ -7093,7 +7122,7 @@ const BUILD={
       const h=new THREE.Group();h.position.set(hx+(alongX?off*Math.cos(rotY):off*Math.sin(rotY)),0,hz+(alongX?-off*Math.sin(rotY):off*Math.cos(rotY)));
       h.rotation.y=rotY+((b.id*37)%100/100-.5)*.22;h.scale.set(alongX?sLong:sShort,1,alongX?sShort:sLong);houseLevel(h,b);g.add(h);
     }
-    if(b.work&&b.work.kind!=='up'){ // v57: lavori al giardino: picchetti sulle celle in cantiere e legname accatastato
+    if(b.work&&b.work.kind!=='up'&&b.work.kind!=='fix'){ // v57: lavori al giardino: picchetti sulle celle in cantiere e legname accatastato
       for(const c of (b.work.cells||[])){const px=Sim.cx2w(c%N)-fx,pz=Sim.cy2w((c/N)|0)-fz;for(const[dx,dz]of[[-.25,-.25],[.25,.25]])bx(g,.05,.45,.05,MAT.timber,px+dx,.22,pz+dz);bx(g,.5,.03,.03,MAT.timber,px,.34,pz-.25).rotation.y=.8;}
       const nw2=Math.min(5,b.got.wood),dxw2=Sim.cx2w(b.door%N)-fx,dzw2=Sim.cy2w((b.door/N)|0)-fz;
       for(let k=0;k<nw2;k++)bx(g,.5,.08,.1,MAT.timber,dxw2+.5,.06+Math.floor(k/3)*.1,dzw2+(k%3)*.14);
@@ -7117,7 +7146,7 @@ const BUILD={
         for(const sx of[-.28,.28])bx(g,.2,.26,.04,MAT.glass,q.x+sx*q.W*.5,.12+H2*.6,q.z+q.D/2-.06);
       }
     }
-    if(b.work&&b.work.kind==='up'){ // v56: impalcatura attorno alla casa mentre i costruttori lavorano: più traverse con l'avanzare dei lavori, e il materiale consegnato accatastato
+    if(b.work&&(b.work.kind==='up'||b.work.kind==='fix')){ // v56: impalcatura attorno alla casa mentre i costruttori lavorano: più traverse con l'avanzare dei lavori, e il materiale consegnato accatastato
       const hxw=b.hw*CS/2+.14,hzw=b.hh*CS/2+.14,pr=b.prog||0;
       for(const sx of[-1,1])for(const sz of[-1,1])bx(g,.07,1.5,.07,MAT.timber,hx+sx*hxw,.75,hz+sz*hzw);
       for(let k=0;k<=Math.min(3,Math.floor(pr*4));k++){const y=.4+k*.36;for(const sz of[-1,1])bx(g,hxw*2,.05,.05,MAT.timber,hx,y,hz+sz*hzw);for(const sx of[-1,1])bx(g,.05,.05,hzw*2,MAT.timber,hx+sx*hxw,y,hz);}
@@ -8987,7 +9016,7 @@ function refreshSel(){
     const rows=b.members.map(id=>{const v=VM(id);return v?`<div><span class="lk" data-v="${v.id}">${esc(v.name)}</span>${v.id===b.head?' ★':''} (${v.age|0} anni${v.schooled?', istruito':''}${isGuest(v)?', ospite':''}${(v.sepD|0)>=Sim.SEP_GRACE?', lontano dalla famiglia':''}${v.ill?', malato':''}): ${esc(Sim.roleText(v))}</div>`:'';}).join('');
     const need=b.level>=Sim.MAXLV?'':('Per migliorare: '+Math.min(3,b.level)+(b.level>1?' tipi':' tipo')+' di cibo, acqua, legna'+(b.level>=2?', chiesa':'')+(b.level>=3?', scuola vicina':'')+(b.level>=4?', zona di qualità ottima (attrattiva 3 o più)':'')+(()=>{const u=Sim.UPC[b.level+1];return u?`, materiali (legno ${u.wood}${u.stone?`, pietra ${u.stone}`:''}${u.planks?`, assi ${u.planks}`:''})`:'';})()+` (${Math.min(25,b.up)}/25)`);
     const shopTxt=b.craft?'Fabbro: lavora il ferro del magazzino e consuma legna.':b.bake?'Panettiere: cuoce il pane con farina e legna.':b.weave?'Tessitore: trasforma la lana in tessuto.':b.tailor?'Sarto: cuce abiti con il tessuto.':(b.pure?'Giardino fisso: non diventerà mai una bottega.':(b.crop==='wood'||b.level<3?(b.crop==='wood'?(specOf(b)?'Giardino di specializzazione: non diventa una bottega.':'Giardino della legna: non diventa una bottega.'):'Da livello 3 il giardino può diventare bottega: fabbro (serve una miniera) o tessitore (serve un ovile); da livello 4 sarto o panettiere (serve un mulino).'):'Può ancora diventare bottega salendo di livello o quando ci sono miniera, ovile o mulino.'));
-    const wk=b.work?`<div><b>Lavori in corso</b>: ${b.work.kind==='merge'?'nuova ala per unire due case':b.work.kind==='up'?'ampliamento della casa':b.work.kind==='garden'?'nuovo giardino':'ampliamento del giardino'} · materiali ${(b.got.wood||0)+(b.got.stone||0)}/${((b.cost||{}).wood||0)+((b.cost||{}).stone||0)} · avanzamento ${Math.round((b.prog||0)*100)}%</div>`:(b.gfull===false?'<div>Orto piccolo: dal livello 2 potrà farsi un giardino recintato (serve legna e un costruttore).</div>':'');
+    const wk=b.work?`<div><b>Lavori in corso</b>: ${b.work.kind==='merge'?'nuova ala per unire due case':b.work.kind==='fix'?'riparazione della casa in rovina':b.work.kind==='up'?'ampliamento della casa':b.work.kind==='garden'?'nuovo giardino':'ampliamento del giardino'} · materiali ${(b.got.wood||0)+(b.got.stone||0)}/${((b.cost||{}).wood||0)+((b.cost||{}).stone||0)} · avanzamento ${Math.round((b.prog||0)*100)}%</div>`:(b.gfull===false?'<div>Orto piccolo: dal livello 2 potrà farsi un giardino recintato (serve legna e un costruttore).</div>':'');
         {const det=(k,t,body)=>`<details class="hs" data-hs="${k}"${hsOpen[k]?' open':''}><summary>${t}</summary>${body}</details>`;
         const stocks=[['ortaggi',gd.veg],['uova',gd.eggs],['grano',gd.grain],['pesce',gd.fish],['carne',gd.meat],['selvaggina',gd.game|0],['bacche',gd.berries|0],['pane',gd.bread],['farina',gd.flour],['ferro',gd.iron],['attrezzi',gd.tools],['lana',gd.wool],['tessuto',gd.cloth],['abiti',gd.clothes]].filter(a=>a[1]>0).map(a=>`${a[0]} ${a[1]}`).join(' · ');
         list=wk+`<div><b>Giardino</b>: ${gtxt}</div>`
@@ -9193,6 +9222,7 @@ function refreshSel(){
   $('selZone').hidden=!(Sim.ZONED[b.type]&&b.state==='done');if(!$('selZone').hidden){$('zR').textContent=b.zone?b.zone.r:(b.type==='forester'?72:39);$('zSet').textContent=zoneEdit===b.id?'Clicca sulla mappa…':(b.zone?'Sposta zona':'Scegli sulla mappa');}$('wCount').textContent=b.want;
   $('selCem').hidden=!(Sim.SAC[b.type]&&b.state==='done'&&!b.cem&&Sim.owns('cemetery'));
   {const sf=$('selFav');sf.hidden=!(Sim.SAC[b.type]&&b.state==='done');if(!sf.hidden){const f=S.favors|0;$('favN').textContent=f;for(const bt of sf.querySelectorAll('[data-fav]'))bt.disabled=f<1;}}
+  {const rb=$('selFix');if(rb){const ru=b.type==='house'&&b.state==='done'&&b.cond<Sim.RUIN_AT&&!b.work;rb.hidden=!ru;if(ru){const c=Sim.ruinCost(b);rb.textContent='Ripara la casa in rovina (legno '+c.wood+(c.stone?', pietra '+c.stone:'')+(c.planks?', assi '+c.planks:'')+')';}}}
   $('selFest').hidden=!(b.type==='plaza'&&b.state==='done');
   // v74: assunzione da fuori di una persona istruita (solo se in edificio non c'è già un istruito)
   {const can=Sim.hireNeeded(b)&&!b.workers.some(id=>{const w=VM(id);return w&&w.schooled;});
@@ -9296,6 +9326,7 @@ $('selStore').addEventListener('change',ev=>{
   else{const k=t.getAttribute('data-k');if(k)Sim.setPolicy(sel,k,{on:t.checked});}
   refreshSel();
 });
+{const rb=$('selFix');if(rb)rb.addEventListener('click',()=>{const b=selB();if(!b)return;const r=Sim.repairRuin(b.id);toast(r.msg,!r.ok);refreshSel();});}
 $('selCem').addEventListener('click',()=>{const b=selB();if(!b||!Sim.SAC[b.type])return;const res=Sim.addCemetery(b.id);toast(res.ok?'Cantiere del cimitero avviato accanto alla chiesa.':(res.msg||'Non c\'è spazio per il cimitero'));refreshSel();});
 $('selList').addEventListener('toggle',ev=>{const d=ev.target;if(d&&d.dataset&&d.dataset.hs)hsOpen[d.dataset.hs]=d.open;},true);
 $('selFav').addEventListener('click',ev=>{const bt=ev.target.closest&&ev.target.closest('[data-fav]');if(!bt)return;const r=Sim.favorExchange(bt.getAttribute('data-fav'));toast(r.msg,!r.ok);refreshSel();});

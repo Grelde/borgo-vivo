@@ -18,6 +18,7 @@ Suolo e falde (v76): la fertilità `fert` 0-100 dell'ambiente (v69) ora conta: `
 
 ## 2. Case, giardini e specializzazioni
 v121: la fusione è un cantiere (nuova ala costruita sul terreno dell'altra casa, `b.wing`). v115: capienza 3/4/5 fino al livello 3, poi fissa; +2 posti per ogni fusione; benessere per livello (`LV_JOY`).
+v199: casa sotto il 10% di condizione inagibile (`RUIN_AT`): la famiglia si trasferisce o lascia il villaggio; riparazione come cantiere `fix` più cara di una casa nuova (`ruinCost`).
 v183: dal livello 3 in poi il miglioramento della casa richiede anche le assi (livello 4: 3, livello 5: 5; `UPC`).
 v180: posti oltre il limite solo per bambini e ospiti; editto «ospitalità obbligatoria» (+1 adulto per casa); famiglie divise e ospitalità lunga pesano sulla felicità (`capMax`, `sepD`, `guestD`).
 v160: giardini di specializzazione pesca/caccia/bacche con sola grafica specialistica; bacche assegnate alla nascita; vedi `docs/giardini.md`.
