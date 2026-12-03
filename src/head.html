@@ -488,6 +488,10 @@ body #petBox{top:calc((var(--ptop) + 8px + var(--st,0px))/var(--ui))}
 body #camctl,body #lvl,body #layers,body #petBox,body #sel,body #cats,body #tools,body #pbar,body #ovLeg{zoom:var(--ui)}
 /* la colonna dei pulsanti va a capo in più colonne invece di uscire dallo schermo (iPad, telefono in orizzontale) */
 body #camctl{flex-wrap:wrap;align-content:flex-end;max-height:calc((100dvh - var(--ptop) - var(--st,0px) - 150px)/var(--ui))}
+/* v201.1: anche i messaggi (toast), le finestre (progetti, schede, messo, opzioni) e le schede flottanti seguono la dimensione scelta; la barra in alto no */
+body #toast,body #hint,body .edBox,body .cardBox,body #story .box,body #modal .box{zoom:var(--ui)}
+body .edBox,body .cardBox{max-height:calc(90dvh/var(--ui))}
+@media (pointer:coarse),(max-width:640px){body #toast{top:calc((var(--ptop) + 48px + var(--st,0px))/var(--ui))}}
 #opts{position:absolute;inset:0;z-index:42;display:flex;align-items:center;justify-content:center;background:rgba(12,8,3,.62);padding:12px}
 #opts[hidden]{display:none}
 #opts .edBox{width:min(460px,100%)}

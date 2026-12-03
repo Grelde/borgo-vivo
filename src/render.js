@@ -2611,7 +2611,7 @@ let uiMode='auto';try{uiMode=localStorage.getItem('bv_ui')||'auto';}catch(e){}
 if(!UI_V[uiMode])uiMode='auto';
 function uiVal(){if(uiMode!=='auto')return UI_V[uiMode];const w=window.innerWidth||1000,hh=window.innerHeight||700,sh=Math.min(w,hh);
   if(COARSE)return sh<520?UI_V.compact:.85;return w<640?.85:1;}
-function uiZoom(el){const bs=document.body&&document.body.style;const z=bs&&bs.getPropertyValue?parseFloat(bs.getPropertyValue('--ui')):1;return (el&&el.id&&el.id!=='popBox'&&z>0)?z:1;}
+function uiZoom(el){const bs=document.body&&document.body.style;const z=bs&&bs.getPropertyValue?parseFloat(bs.getPropertyValue('--ui')):1;return (el&&el.id&&z>0)?z:1;}
 function applyUi(){
   const bs=document.body&&document.body.style;if(bs&&bs.setProperty)bs.setProperty('--ui',String(uiVal()));
   for(const b of (document.querySelectorAll?document.querySelectorAll('#optUi [data-ui]'):[]))if(b.getAttribute)b.setAttribute('aria-pressed',String(b.getAttribute('data-ui')===uiMode));

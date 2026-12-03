@@ -22,6 +22,9 @@ const VIEW=[['telefono in piedi',412,915,true],['telefono in orizzontale',915,41
       ok(r.minT>=r.topB-2,`${tag}: la colonna non copre la barra in alto (${Math.round(r.minT)} ≥ ${Math.round(r.topB)})`);
       if(touch)ok(r.maxB<=r.toolsT+2||r.minL>=0,`${tag}: pulsante ≈ ${Math.round(r.w)}px`);
       if(touch&&v===.78&&shots&&nome!=='schermo grande')await pg.screenshot({path:shots.replace('.png','-'+nome.replace(/ /g,'_')+'.png')});
+      const d=await pg.evaluate(()=>{document.getElementById('projects').hidden=false;const t=document.getElementById('toast');t.textContent='Messaggio di prova abbastanza lungo da andare a capo su uno schermo stretto';t.classList.add('show');const e=document.querySelector('#projects .edBox').getBoundingClientRect(),q=t.getBoundingClientRect(),l=document.getElementById('lvl').getBoundingClientRect();return {ew:e.width,eh:e.height,el:e.left,et:e.top,tl:q.left,tr:q.right,tw:q.width,lw:l.width,vw:innerWidth,vh:innerHeight};});
+      ok(d.el>=-0.5&&d.et>=-0.5&&d.ew<=d.vw+0.5&&d.eh<=d.vh+0.5,`${tag}: la finestra dei progetti sta nello schermo (${Math.round(d.ew)}×${Math.round(d.eh)} su ${d.vw}×${d.vh})`);
+      ok(d.tl>=-0.5&&d.tr<=d.vw+0.5,`${tag}: il messaggio sta nello schermo (${Math.round(d.tw)}px), scheda dei livelli ${Math.round(d.lw)}px`);
       ok(!errs.length,tag+': nessun errore '+errs.join('|'));
       await ctx.close();
     }
