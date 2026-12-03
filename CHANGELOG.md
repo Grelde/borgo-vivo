@@ -1,5 +1,12 @@
 # Changelog
 
+## v202.4 – 2026-12-03
+Correzione: la Carbonaia restava ferma con poco legno anche quando servivano pece e potassa, e il carbone non si vedeva nella scheda Risorse.
+- **Quando lavora la Carbonaia:** serve legno nel magazzino (almeno 3) e, in più, o il legno è abbondante (30 o più), o c'è un cliente che aspetta: carbone alla fonderia (sotto 6), **pece** al cantiere navale (sotto 4), **potassa** al saponificio o alla vetreria (sotto 4). Prima contavano solo il legno abbondante e la fonderia: senza fonderia e con meno di 30 legni la carbonaia non partiva mai e l'addetto andava ad aiutare un'altra famiglia, e pece e potassa (che escono dalla carbonaia, una ogni 2 e una ogni 3 cicli) non arrivavano. Fornaci, vasaio, tegolaio e simili usano il legno se manca il carbone, quindi non la fanno partire.
+- **Scheda Risorse:** con una Carbonaia costruita il Carbone compare sempre, anche a zero (prima la riga spariva finché non ce n'era almeno uno).
+- Il pannello Osserva della Carbonaia ora spiega cosa serve per partire.
+- Test: nuovo `tests/carbonaia.js` (la carbonaia resta ferma senza clienti e con poco legno; parte per fonderia, cantiere navale, saponificio o vetreria).
+
 ## v202.1 – 2026-12-03
 Correzione della v202: la griglia che si vedeva davvero era quella dei **livelli informativi**, che nella v202 non avevo toccato.
 - **Perché non si vedeva la differenza:** scegliendo la zona residenziale, agricola o forestale (e pozzo, cava, miniera) il gioco accende da solo la mappa della **fertilità del suolo** (o delle falde), disegnata con un quadratino per cella: bordi a gradini e fughe tra le celle su tutto il terreno. La v202 aveva ammorbidito zone, sponde, strade ed edifici, non questi livelli.

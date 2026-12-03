@@ -4145,8 +4145,9 @@ function popFood(st){
 function popRes(st){
   const S2=Sim.S;let h='';const cap=Sim.stats();
   const seen=new Set();
+  let hasCharcoal=false;for(const b of Sim.buildings().values())if(b.type==='charcoal'&&b.state==='done'){hasCharcoal=true;break;} // v202.4: con una Carbonaia il Carbone si vede sempre, anche a zero
   for(const [n,ks] of STK_GROUPS){
-    const rows=ks.filter(k=>STKNAME[k]&&((S2.stock[k]||0)>0||['wood','stone','iron','planks','clay','bricks','bars'].includes(k)));
+    const rows=ks.filter(k=>STKNAME[k]&&((S2.stock[k]||0)>0||['wood','stone','iron','planks','clay','bricks','bars'].includes(k)||(k==='charcoal'&&hasCharcoal)));
     if(!rows.length)continue;let tot=0;let body='';
     for(const k of rows){seen.add(k);const v=Math.floor(S2.stock[k]||0);tot+=v;body+=popRow(`<span style="opacity:${v?1:.45}">${STKNAME[k]}</span>`,`<span style="opacity:${v?1:.45}">${v}</span>`);}
     h+=`<h4>${n} · ${tot}</h4>`+body;
