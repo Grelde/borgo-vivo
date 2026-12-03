@@ -9,17 +9,22 @@ let cenOn=false,cenSel='',cenIdx=0,cenSig='',cenBld=[];   // v197: vista «Censi
 let ovMode=0;
 const OV_CTX={d1:1,d2:1,d4:1,d5:1,forester:1,quarry:2,mine:2,well:3,dowse:3};
 const COARSE=!!(window.matchMedia&&matchMedia('(pointer:coarse)').matches);
+// v201: grafica leggera (opzioni) e rilevamento delle ricariche inattese del browser (su iPad Safari ricarica la pagina quando finisce la memoria)
+let LITE=false,CRASHED=false,crashN=0;
+try{LITE=localStorage.getItem('bv_lite')==='1';if(sessionStorage.getItem('bv_run')==='1'){CRASHED=true;crashN=(+localStorage.getItem('bv_crash')||0)+1;localStorage.setItem('bv_crash',String(crashN));localStorage.setItem('bv_crashT',sessionStorage.getItem('bv_runT')||'');if(crashN>=2&&!LITE){LITE=true;localStorage.setItem('bv_lite','1');}}sessionStorage.setItem('bv_run','1');}catch(e){}
+addEventListener('pagehide',()=>{try{sessionStorage.removeItem('bv_run');}catch(e){}});
+setInterval(()=>{try{sessionStorage.setItem('bv_runT',String(Math.round(performance.now()/1000)));}catch(e){}},5000);
 if(COARSE)document.body.classList.add('touch');
 const $=id=>document.getElementById(id);
 const cv=$('cv');
 let renderer;
-try{renderer=new THREE.WebGLRenderer({canvas:cv,antialias:(window.devicePixelRatio||1)<2});}
+try{renderer=new THREE.WebGLRenderer({canvas:cv,antialias:!LITE&&(window.devicePixelRatio||1)<2});}
 catch(e){const d=document.createElement('div');d.id='nogl';d.className='panel';d.textContent='Il tuo browser non supporta WebGL: il gioco 3D non può partire.';$('app').appendChild(d);return;}
-let PR=Math.min(window.devicePixelRatio||1,COARSE?1.5:2);
+let PR=LITE?1:Math.min(window.devicePixelRatio||1,COARSE?1.5:2);
 renderer.setPixelRatio(PR);
 renderer.shadowMap.enabled=true;renderer.shadowMap.type=THREE.PCFSoftShadowMap;
 // v200 (lag): la camera d'ombra è fissa, quindi la mappa delle ombre si ridisegna solo ogni SH_EVERY frame invece che a ogni frame (ogni mesh con ombra costava due passaggi)
-renderer.shadowMap.autoUpdate=false;let shN=0,SH_EVERY=3;
+renderer.shadowMap.autoUpdate=false;let shN=0,SH_EVERY=LITE?6:3;
 // v200 (lag): risoluzione adattiva. Se il frame resta lento (media oltre 30 ms per 90 frame) scende il pixel ratio a gradini di 0,25 fino a 1; poi le ombre si aggiornano più di rado. Non risale mai (niente oscillazioni)
 let perfEma=16,perfSlow=0;
 const SKY=0xbcd0de;
@@ -28,7 +33,7 @@ const camera=new THREE.PerspectiveCamera(46,1,1,800);
 const hemi=new THREE.HemisphereLight(0xdfeaff,0x6f5d3d,0.85);scene.add(hemi);
 const NIGHT=new THREE.Color(0x1a2338),DAYC=new THREE.Color(SKY),skyC=new THREE.Color();
 const sun=new THREE.DirectionalLight(0xfff1d2,0.85);sun.position.set(-50,90,35);sun.castShadow=true;
-sun.shadow.mapSize.set(COARSE?1024:2048,COARSE?1024:2048);const sc=sun.shadow.camera;sc.left=-82;sc.right=82;sc.top=82;sc.bottom=-82;sc.near=10;sc.far=260;sun.shadow.bias=-0.0006;scene.add(sun);
+sun.shadow.mapSize.set(LITE?512:COARSE?1024:2048,LITE?512:COARSE?1024:2048);const sc=sun.shadow.camera;sc.left=-82;sc.right=82;sc.top=82;sc.bottom=-82;sc.near=10;sc.far=260;sun.shadow.bias=-0.0006;scene.add(sun);
 
 // ---------- neve ----------
 const SNOWN=700,snowP=new Float32Array(SNOWN*3);
@@ -36,7 +41,7 @@ for(let i=0;i<SNOWN;i++){snowP[i*3]=(Math.random()-.5)*130;snowP[i*3+1]=Math.ran
 const snowG=new THREE.BufferGeometry();snowG.setAttribute('position',new THREE.BufferAttribute(snowP,3));
 const snow=new THREE.Points(snowG,new THREE.PointsMaterial({color:0xffffff,size:.45,transparent:true,opacity:.9}));snow.frustumCulled=false;snow.visible=false;scene.add(snow);
 // ---------- terreno ----------
-const TEX=N>200?(COARSE?2048:3072):2048,PX=TEX/N,TK2=TEX/1024;   // v77: mappa 128×128 tile: texture più grande (8 px a cella)
+const TEX=LITE?1024:N>200?(COARSE?2048:3072):2048,PX=TEX/N,TK2=TEX/1024;   // v77: mappa 128×128 tile: texture più grande (8 px a cella)
 const base=document.createElement('canvas');base.width=base.height=TEX;
 (function(){
   const g=base.getContext('2d');g.fillStyle='#6f8f45';g.fillRect(0,0,TEX,TEX);
@@ -2521,6 +2526,8 @@ cathedral:'<path class="a" d="M3 28V16l5-4 5 4v12ZM13 28V8l3-5 3 5v20ZM19 28V16l
 tower:'<path class="a" d="M9 28V10h14v18Z"/><path class="s" d="M7 10V5h3v3h4V5h4v3h4V5h3v5M14 28v-6h4v6"/>',
 swords:'<path class="s" d="M6 26 22 6M26 26 10 6M5 22l5 5M27 22l-5 5"/>',
 shield:'<path class="a" d="M6 6h20v10c0 6-5 10-10 12C11 26 6 22 6 16Z"/><path class="s" d="M16 6v22M6 14h20"/>',
+flag:'<path class="s" d="M8 28V5"/><path class="a" d="M8 6h17l-4 5 4 5H8Z"/>',
+tablet:'<rect class="a" x="6" y="5" width="20" height="22" rx="2"/><path class="s" d="M10 11h12M10 16h12M10 21h7"/>',
 horseshoe:'<path class="s" d="M9 27c-8-10-3-22 7-22s15 12 7 22M9 27h4M19 27h4"/>',
 windmill:'<path class="a" d="M12 28 14 14h4l2 14Z"/><path class="s" d="M16 14 6 8M16 14 26 20M16 14 22 4M16 14 10 24"/>',
 silo:'<path class="a" d="M8 28V12c0-5 16-5 16 0v16Z"/><path class="s" d="M8 17h16M8 22h16"/>',
@@ -2576,7 +2583,7 @@ for(const id in CHIPIC){const b=$(id),chip=b&&b.parentNode;if(!chip||!chip.inser
 {const KEY='bv_panelpos';let pos={};try{pos=JSON.parse(localStorage.getItem(KEY)||'{}')||{};}catch(e){}
  const save=()=>{try{localStorage.setItem(KEY,JSON.stringify(pos));}catch(e){}};
  const clamp=(el,x,y)=>{const r=el.getBoundingClientRect(),W=window.innerWidth||1000,H=window.innerHeight||700;return [Math.max(4,Math.min(W-Math.min(r.width,W)-4,x)),Math.max(4,Math.min(H-40,y))];};
- const place=(el,x,y)=>{[x,y]=clamp(el,x,y);el.classList.add('moved');el.style.left=x+'px';el.style.top=y+'px';};
+ const place=(el,x,y)=>{[x,y]=clamp(el,x,y);const z=(typeof uiZoom==='function'&&uiZoom(el))||1;el.classList.add('moved');el.style.left=(x/z)+'px';el.style.top=(y/z)+'px';};
  const reset=el=>{el.classList.remove('moved');el.style.left='';el.style.top='';};
  for(const [pid,hsel] of [['lvl','h2'],['layers','h3'],['sel','h3'],['popBox','h2']]){const el=document.getElementById(pid);const h=el&&el.querySelector&&el.querySelector(hsel);if(!h||!h.addEventListener)continue;
    h.classList.add('dragH');h.title=(h.title?h.title+' · ':'')+'Trascina per spostare; doppio clic per rimettere a posto';
@@ -2598,6 +2605,36 @@ function renderSubs(){const box=$('subs'),cat=CATS.find(x=>x.id===curCat);box.in
   for(const n of ['',...cat.subs.map(x=>x[0])]){const b=document.createElement('button');b.type='button';b.className='btn sm'+(n===curSub?' on':'');b.textContent=n||'Tutte';b.addEventListener('click',()=>{curSub=n;setCat(curCat);});box.appendChild(b);}}
 for(const c of CATS){const b=document.createElement('button');b.className='btn sm';b.type='button';b.textContent=c.label;b.addEventListener('click',()=>setCat(c.id));$('catBtns').appendChild(b);catBtns[c.id]=b;}
 let tool='select';const toolBtns={};let drag=null,hover=null,pend=false;
+// v201: opzioni del gioco: dimensione dei pannelli (non la barra in alto) e grafica leggera
+const UI_V={normal:1,compact:.78,min:.62};
+let uiMode='auto';try{uiMode=localStorage.getItem('bv_ui')||'auto';}catch(e){}
+if(!UI_V[uiMode])uiMode='auto';
+function uiVal(){if(uiMode!=='auto')return UI_V[uiMode];const w=window.innerWidth||1000,hh=window.innerHeight||700,sh=Math.min(w,hh);
+  if(COARSE)return sh<520?UI_V.compact:.85;return w<640?.85:1;}
+function uiZoom(el){const bs=document.body&&document.body.style;const z=bs&&bs.getPropertyValue?parseFloat(bs.getPropertyValue('--ui')):1;return (el&&el.id&&el.id!=='popBox'&&z>0)?z:1;}
+function applyUi(){
+  const bs=document.body&&document.body.style;if(bs&&bs.setProperty)bs.setProperty('--ui',String(uiVal()));
+  for(const b of (document.querySelectorAll?document.querySelectorAll('#optUi [data-ui]'):[]))if(b.getAttribute)b.setAttribute('aria-pressed',String(b.getAttribute('data-ui')===uiMode));
+  const nt=$('optUiNote');if(nt)nt.textContent='Ora: '+Math.round(uiVal()*100)+'% della grandezza normale'+(uiMode==='auto'?' (scelta in base allo schermo)':'')+'.';
+  for(const id of ['lvl','layers','sel']){const el=document.getElementById(id);if(el&&el.__restore)el.__restore();}
+}
+function applyLite(){
+  const b=$('optLite');if(b){b.textContent='Grafica leggera: '+(LITE?'sì':'no');b.setAttribute('aria-pressed',String(LITE));}
+  PR=LITE?1:Math.min(window.devicePixelRatio||1,COARSE?1.5:2);renderer.setPixelRatio(PR);if(typeof resize==='function')resize();
+  SH_EVERY=LITE?6:3;
+  try{const m=LITE?512:COARSE?1024:2048;if(sun.shadow.mapSize.x!==m){sun.shadow.mapSize.set(m,m);if(sun.shadow.map){sun.shadow.map.dispose();sun.shadow.map=null;}}renderer.shadowMap.needsUpdate=true;}catch(e){}
+}
+function openOpts(v){
+  $('opts').hidden=!v;if(!v)return;applyUi();
+  const t=+(localStorage.getItem('bv_crash')||0),s=localStorage.getItem('bv_crashT');
+  $('optCrash').textContent=t?`Il browser ha ricaricato la pagina da solo ${t} volt${t===1?'a':'e'}${s?' (l\'ultima dopo circa '+s+' secondi di gioco)':''}. Di solito succede quando finisce la memoria: la grafica leggera aiuta.`:'';
+}
+$('optBtn').addEventListener('click',()=>openOpts($('opts').hidden));
+$('optClose').addEventListener('click',()=>openOpts(false));
+$('opts').addEventListener('click',ev=>{if(ev.target===$('opts'))openOpts(false);const b=ev.target.closest&&ev.target.closest('[data-ui]');if(b){uiMode=b.getAttribute('data-ui');try{localStorage.setItem('bv_ui',uiMode);}catch(e){}applyUi();}});
+$('optLite').addEventListener('click',()=>{LITE=!LITE;try{localStorage.setItem('bv_lite',LITE?'1':'0');}catch(e){}applyLite();toast(LITE?'Grafica leggera attiva. Ricarica la pagina per rimpicciolire anche il terreno.':'Grafica normale: ricarica la pagina per rimettere il terreno nitido.');});
+addEventListener('resize',()=>{if(uiMode==='auto')applyUi();});
+applyUi();
 // v173: i materiali di cantiere si riconoscono dal disegno (non solo dal colore): legno = tronco, pietra = massi, assi = tavole, mattoni = muro, calce = sacco
 const MATGL={wood:['log','Legno'],stone:['rocks','Pietra'],planks:['pl','Assi'],bricks:['bricks','Mattoni'],lime:['sk','Calce']};
 const MATSVG={pl:'<rect class="a" x="3" y="6" width="26" height="5"/><rect class="a" x="3" y="13" width="26" height="5"/><rect class="a" x="3" y="20" width="26" height="5"/>',sk:'<path class="a" d="M11 6h10l-2 4c6 3 8 9 7 15H6c-1-6 1-12 7-15Z"/><path class="s" d="M11 10h10"/>'};
@@ -2870,8 +2907,8 @@ const STKNAME={weapons:'Armi',armor:'Armature',wood:'Legno',stone:'Pietra',iron:
 // v172: il pannello di Magazzino e Granaio ripensato: merci a riquadri con disegno (non più 70 righe di casella e numero), gruppi chiusi di base con riepilogo,
 // filtro (tutte / con scorte / accettate), azioni «tutte/nessuna» per gruppo e una sola barra di modifica (accettazione e massimale) per la merce toccata
 const STK_GROUPS=[
-['Materiali da costruzione',['wood','stone','planks','beams','stakes','clay','bricks','tiles','lime','mortar','slabs','pipes','nails']],
-['Metalli e armi',['iron','bars','tools','weapons','armor','hshoes','bells','clock']],
+['Materiali da costruzione',['wood','stone','planks','beams','stakes','clay','bricks','tiles','lime','mortar','slabs','pipes','nails','plaster']],
+['Metalli e armi',['iron','bars','tools','weapons','armor','hshoes','bells','clock','grilles']],
 ['Tessuti, pelli e corde',['cloth','clothes','rope','hides','leather','shoes','furs','tapestries','saddles','nets','baskets']],
 ['Cibo',['grain','flour','bread','fish','meat','game','cured','cheese','aged','butter','fruit','preserves','honey','sweets','oil','salt']],
 ['Bevande',['beer','wine','spirits','mead']],
@@ -2894,7 +2931,7 @@ ICG.scroll='<path class="a" d="M7 6h18v18c0 3-3 3-5 3H9c-3 0-3-3-3-5V8"/><path c
 ICG.horse='<path class="a" d="M5 25c0-9 3-14 9-16l3-4 2 4c5 1 8 5 8 10v6h-4v-5l-3-2-4 3v4h-4v-4l-3 4Z"/>';
 ICG.wax='<path class="a" d="M9 10h14l-2 16H11Z"/><path class="s" d="M9 15h14"/>';
 ICG.honey='<path class="a" d="M16 4 26 10v12L16 28 6 22V10Z"/><path class="s" d="M6 16h20M11 7l10 18"/>';
-const GOODIC={charcoal:'flame',wood:'log',stone:'rocks',planks:'planks',beams:'planks',stakes:'nail',clay:'pot',bricks:'bricks',tiles:'roof',lime:'sack',mortar:'bricks',slabs:'rocks',pipes:'pipe',nails:'nail',
+const GOODIC={charcoal:'flame',plaster:'sack',grilles:'nail',wood:'log',stone:'rocks',planks:'planks',beams:'planks',stakes:'nail',clay:'pot',bricks:'bricks',tiles:'roof',lime:'sack',mortar:'bricks',slabs:'rocks',pipes:'pipe',nails:'nail',
 iron:'ingot',bars:'ingot',tools:'hammer',weapons:'swords',armor:'shield',hshoes:'horseshoe',bells:'bell',clock:'clock',
 cloth:'cloth',clothes:'needle',rope:'rope',hides:'hide',leather:'hide',shoes:'shoe',furs:'hide',tapestries:'cloth',saddles:'horseshoe',nets:'net',baskets:'basket',
 grain:'wheat',flour:'sack',bread:'loaf',fish:'fish',meat:'meat',game:'bow',cured:'smoke',cheese:'cheese',aged:'cheese',butter:'cheese',fruit:'apple',preserves:'pot',honey:'honey',sweets:'apple',oil:'drop',salt:'salt',
@@ -4618,13 +4655,15 @@ function begin(mode,sea){
   palKey='';refreshPalette();showLevel();openEnvoy(INTRO);
 }
 showStory();
+if(LITE)applyLite();
+if(CRASHED){const best=newestSave();if(best){try{applySave(best);setTimeout(()=>toast('Il browser ha ricaricato la pagina da solo: ho ripreso dall\'ultimo salvataggio automatico.'+(crashN>=2?' Ho acceso la grafica leggera (⚙ Opzioni).':''),true),700);}catch(e){console.error(e);}}}
 let last=performance.now(),clock=0;
 function frame(now){requestAnimationFrame(frame);try{frame2(now);}catch(e){console.error(e);}}
 function frame2(now){
   const raw=now-last;const dt=Math.min(0.1,raw/1000);last=now;clock+=dt;
   if(raw<250){perfEma+=(raw-perfEma)*0.05;if(perfEma>30){if(++perfSlow>=90){perfSlow=0;if(PR>1.01){PR=Math.max(1,PR-0.25);renderer.setPixelRatio(PR);resize();}else if(SH_EVERY<6)SH_EVERY=6;perfEma=22;}}else perfSlow=0;}
   if(started&&speed>0){let rem=dt*speed;while(rem>0){const d=Math.min(0.05,rem);Sim.step(d);rem-=d;}}
-  if(started&&now-lastAuto>60000){lastAuto=now;autoSave(false);}
+  if(started&&now-lastAuto>(COARSE?20000:60000)){lastAuto=now;autoSave(false);}
   updateCam(dt);
   if(treesDirty)rebuildTrees();if(rocksDirty)rebuildRocks();if(sapsDirty)rebuildSaps();
   syncSpoils();

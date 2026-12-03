@@ -480,6 +480,22 @@ body{--sb:env(safe-area-inset-bottom,0px);--sl:env(safe-area-inset-left,0px);--s
 .popList .row{border-bottom:1px dotted rgba(90,60,25,.3);padding:3px 0}
 .popList .row:last-child{border-bottom:0}
 .popTip{margin:8px 0 0;padding:6px 8px;border-left:3px solid #8c2f23;background:rgba(255,230,170,.5);font-size:14px;line-height:1.35}
+/* ===== v201: pannelli ridimensionabili (--ui) e colonna dei pulsanti che non esce più dallo schermo ===== */
+body{--ui:1;--ptop:104px}
+@media (max-height:480px) and (pointer:coarse),(max-height:480px) and (max-width:900px){body{--ptop:52px}}
+body #lvl,body #camctl,body #layers{top:calc((var(--ptop) + var(--st,0px))/var(--ui))}
+body #petBox{top:calc((var(--ptop) + 8px + var(--st,0px))/var(--ui))}
+body #camctl,body #lvl,body #layers,body #petBox,body #sel,body #cats,body #tools,body #pbar,body #ovLeg{zoom:var(--ui)}
+/* la colonna dei pulsanti va a capo in più colonne invece di uscire dallo schermo (iPad, telefono in orizzontale) */
+body #camctl{flex-wrap:wrap;align-content:flex-end;max-height:calc((100dvh - var(--ptop) - var(--st,0px) - 150px)/var(--ui))}
+#opts{position:absolute;inset:0;z-index:42;display:flex;align-items:center;justify-content:center;background:rgba(12,8,3,.62);padding:12px}
+#opts[hidden]{display:none}
+#opts .edBox{width:min(460px,100%)}
+#opts h4{margin:12px 0 6px;font:700 12px var(--disp);letter-spacing:.1em;text-transform:uppercase;color:#7a2a1c;border-bottom:1px solid rgba(90,60,25,.35);padding-bottom:2px}
+.optRow{display:flex;flex-wrap:wrap;gap:6px}.optRow .btn{flex:1 1 auto;min-height:40px;background:#5a3c1c;color:#fff0cc;border-color:#3a2410}
+.optRow .btn.on,.optRow .btn[aria-pressed="true"]{background:#8c2f23;border-color:#3a1008}
+.optNote{margin:6px 0 0;font-size:13px;line-height:1.35;opacity:.85}
+#optBtn{min-width:40px}
 </style>
 <div id="app">
   <canvas id="cv" tabindex="0" aria-label="Mappa del borgo"></canvas>
@@ -499,6 +515,7 @@ body{--sb:env(safe-area-inset-bottom,0px);--sl:env(safe-area-inset-left,0px);--s
       <button class="btn sm" id="musPrev" title="Brano precedente" aria-label="Brano precedente">⏮</button>
       <button class="btn sm on" id="musBtn" title="Musica">♪</button>
       <button class="btn sm" id="musNext" title="Brano successivo" aria-label="Brano successivo">⏭</button>
+      <button class="btn sm" id="optBtn" type="button" title="Opzioni: dimensione dei pannelli, grafica leggera" aria-label="Opzioni">⚙</button>
       <span id="musName" aria-live="polite"></span>
       <input type="range" id="musVol" min="0" max="1" step="0.05" value="0.5" aria-label="Volume musica" style="width:70px;accent-color:#d6ad4e">
     </div>
@@ -515,6 +532,17 @@ body{--sb:env(safe-area-inset-bottom,0px);--sl:env(safe-area-inset-left,0px);--s
   </div>
   <div id="projects" hidden role="dialog" aria-label="Progetti del Re">
     <div class="edBox"><h2>Progetti del Re</h2><p class="sub">Ogni progetto è un edificio, una zona o un editto che il Re ti permette di usare. Si comprano con le risorse del paese.</p><div id="prTop"></div><div id="prBody"><nav id="prNav" aria-label="Rami dei progetti"></nav><div id="prMain"></div></div><button class="btn x" id="prClose" type="button">Chiudi</button></div>
+  </div>
+  <div id="opts" hidden role="dialog" aria-label="Opzioni">
+    <div class="edBox"><h2>Opzioni</h2><p class="sub">La barra in alto resta com'è: cambiano solo i pannelli e i pulsanti sopra la mappa.</p>
+      <h4>Dimensione dei pannelli</h4>
+      <div class="optRow" id="optUi"><button class="btn" type="button" data-ui="auto">Automatica</button><button class="btn" type="button" data-ui="normal">Normale</button><button class="btn" type="button" data-ui="compact">Compatta</button><button class="btn" type="button" data-ui="min">Minima</button></div>
+      <p class="optNote" id="optUiNote"></p>
+      <h4>Grafica</h4>
+      <div class="optRow"><button class="btn" type="button" id="optLite" aria-pressed="false">Grafica leggera: no</button></div>
+      <p class="optNote">Meno nitida ma più leggera: utile se il browser del telefono o del tablet ricarica la pagina da solo. Per la massima leggerezza ricarica la pagina (la partita si salva da sola).</p>
+      <p class="optNote" id="optCrash"></p>
+      <button class="btn x" id="optClose" type="button">Chiudi</button></div>
   </div>
   <div id="libro" hidden role="dialog" aria-label="Libro del Borgo">
     <div class="edBox"><h2>Libro del Borgo</h2><p class="sub">Cerca come si fa una cosa: un cibo, un mestiere, un edificio.</p><input id="libroQ" type="search" placeholder="Cerca… (es. conserve, sale, formaggio, mulino)" autocomplete="off" autocapitalize="off" spellcheck="false" aria-label="Cerca nel Libro del Borgo"><div id="libroN"></div><div id="libroList"></div><button class="btn x" id="libroClose" type="button">Chiudi</button></div>

@@ -1,5 +1,14 @@
 # Changelog
 
+## v201 – 2026-12-03
+Telefono e tablet: pannelli ridimensionabili, opzioni, protezione dalle ricariche del browser.
+- **Colonna dei pulsanti a destra** (bussola, ruota, zoom, progetti, libro…): non esce più dallo schermo. Se non c'è abbastanza altezza va a capo in più colonne (prima su iPad restava tagliata e non scorreva; sul telefono in orizzontale era un blocco enorme).
+- **⚙ Opzioni** (nella barra in alto, accanto alla musica): **dimensione dei pannelli** Automatica / Normale / Compatta / Minima. Cambia colonna dei pulsanti, scheda dell'edificio, obiettivi, livelli, menu di costruzione e categorie; la barra in alto resta com'è. In Automatica: telefono 78%, tablet 85%, computer 100%. La scelta si ricorda. Le schede spostate a mano restano al loro posto anche con la nuova scala.
+- **Grafica leggera** (opzione): risoluzione 1×, niente antialias, ombre più piccole e più rade e, dopo aver ricaricato, terreno a 1024 px invece di 2048. Per i dispositivi con poca memoria.
+- **Ricariche inattese del browser** (iPad: «si riavvia ogni 30 secondi»): non è il gioco a ricaricarsi (nel codice non c'è nessun reload); di solito è Safari che chiude la pagina quando finisce la memoria. Ora il gioco se ne accorge: riprende da solo dall'ultimo salvataggio automatico, su touch salva ogni 20 secondi invece di 60, dopo due ricariche accende da sé la grafica leggera, e in ⚙ Opzioni scrive quante volte è successo e dopo quanti secondi di gioco.
+- Sistemati i test che altre versioni avevano lasciato rossi: disegni mancanti per Lizza e Scuola, merci Intonaco e Grate senza gruppo.
+- Test: `tests/mobile-ui.js` (telefono in piedi e in orizzontale, iPad, schermo grande, tre dimensioni). Non verificato su un vero iPad/Pixel né con WebGL.
+
 ## v200 – 2026-12-02
 Prestazioni: meno lag nel disegno (solo grafica, nessun cambio di regole).
 - **Ombre ogni 3 frame:** la camera d'ombra è fissa sulla mappa e ogni mesh con ombra costava due passaggi di disegno per frame; ora la mappa delle ombre si ridisegna a un frame su tre (`SH_EVERY`). Le ombre dei cittadini in movimento scattano un po' di più, quelle degli edifici non si notano.
