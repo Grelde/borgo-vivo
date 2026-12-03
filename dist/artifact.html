@@ -504,7 +504,7 @@ body .edBox,body .cardBox{max-height:calc(90dvh/var(--ui))}
 <div id="app">
   <canvas id="cv" tabindex="0" aria-label="Mappa del borgo"></canvas>
   <div id="top">
-    <div class="panel brand">Borgo Vivo <small id="ver" title="Versione del gioco">v201.1</small></div>
+    <div class="panel brand">Borgo Vivo <small id="ver" title="Versione del gioco">v202</small></div>
             <div class="panel stats" id="statsBar">
       <div class="rg"><span class="rgh clk" role="button" tabindex="0" aria-expanded="false" title="Clicca per vedere anche il resto di questo gruppo">Risorse ▾</span><span class="chip" title="Legno nei magazzini">Legno <b id="rWood">0</b></span><span class="chip" title="Pietra nei magazzini">Pietra <b id="rStone">0</b></span><span class="rgx"><span class="chip" title="Ferro nei magazzini">Ferro <b id="rIron">0</b></span><span class="chip" title="Assi di legno prodotte dalla falegnameria: servono a molti cantieri">Assi <b id="rPlanks">0</b></span><span class="chip clk" id="chipRes" data-nopin="1" role="button" tabindex="0" title="La scheda con tutte le scorte: materiali, metalli, tessuti, cibo">Tutte le scorte ›</span><div class="rgd" data-d="res"></div></span></div>
       <div class="rg"><span class="rgh clk" role="button" tabindex="0" aria-expanded="false" title="Clicca per vedere anche il resto di questo gruppo">Dispensa ▾</span><span class="chip clk" id="chipFood" role="button" tabindex="0" title="Pane, pesce, carne e selvaggina nei Granai (il cibo nelle case non si conta) · clicca per vedere che cibi abbiamo">Cibo <b id="rFood">0</b></span><span class="rgx"><span class="chip" title="Grano nei granai · farina nei mulini">Grano·Farina <b id="rGrain">0</b></span><span class="chip" title="Legna da ardere nelle case · fabbisogno di tutte le case">Legna case <b id="rFire">0</b></span><div class="rgd" data-d="food"></div></span></div>
@@ -6497,11 +6497,54 @@ function zoneIcon(i,kind,wx,wz){
   sp.material.map=zoneTex[kind];sp.position.set(wx,2.2,wz);sp.visible=true;
 }
 function hideZoneIcons(from){for(let i=from;i<zonePool.length;i++)zonePool[i].visible=false;}
+// v202: contorni morbidi. Si prende il bordo delle celle che passano la prova, lo si concatena in anelli, si irregolarizza un poco ogni vertice
+// (rumore deterministico dal seme) e si arrotondano gli angoli (Chaikin): zone, sponde e impronte non hanno più i bordi a blocchetti.
+// La simulazione resta a celle: il disegno si scosta dal bordo vero di meno di mezza cella.
+function softLoops(test,amp,iters){
+  amp=amp===undefined?.16:amp;iters=iters===undefined?2:iters;
+  if(LITE)iters=Math.min(iters,1);   // grafica leggera: metà dei punti, il contorno resta morbido
+  const W1=N+1,out=new Map();
+  const add=(x0,y0,x1,y1)=>{const k=y0*W1+x0;let l=out.get(k);if(!l){l=[];out.set(k,l);}l.push(y1*W1+x1);};
+  for(let i=0;i<N*N;i++){
+    if(!test(i))continue;const x=i%N,y=(i/N)|0;
+    // senso orario sullo schermo: l'interno sta a destra del percorso (i buchi vengono col senso opposto)
+    if(y===0||!test(i-N))add(x,y,x+1,y);
+    if(x===N-1||!test(i+1))add(x+1,y,x+1,y+1);
+    if(y===N-1||!test(i+N))add(x+1,y+1,x,y+1);
+    if(x===0||!test(i-1))add(x,y+1,x,y);
+  }
+  const loops=[];
+  for(const [s,l0] of out){
+    while(l0.length){
+      const pts=[];let cur=s,guard=0;
+      do{
+        const l=out.get(cur);if(!l||!l.length)break;
+        const x=cur%W1,y=(cur/W1)|0;
+        pts.push([x+(Sim.hash(cur,7)-.5)*2*amp,y+(Sim.hash(cur,8)-.5)*2*amp]);
+        cur=l.pop();
+      }while(cur!==s&&++guard<400000);
+      if(pts.length<3)continue;
+      let P=pts;
+      for(let it=0;it<iters;it++){
+        const Q=[];
+        for(let k=0;k<P.length;k++){const a=P[k],b=P[(k+1)%P.length];
+          Q.push([.75*a[0]+.25*b[0],.75*a[1]+.25*b[1]],[.25*a[0]+.75*b[0],.25*a[1]+.75*b[1]]);}
+        P=Q;
+      }
+      loops.push(P);
+    }
+  }
+  return loops;
+}
+function traceLoops(c,loops){
+  c.beginPath();
+  for(const L of loops){c.moveTo(L[0][0]*PX,L[0][1]*PX);for(let k=1;k<L.length;k++)c.lineTo(L[k][0]*PX,L[k][1]*PX);c.closePath();}
+}
 function drawZones(){
   const noisy=[];for(const b of Sim.buildings().values())if(b.type==='wood'||b.type==='quarry'||b.type==='mine')noisy.push(b);
-  let n=0;
+  let n=0;const kd=new Uint8Array(N*N);
   for(let i=0;i<N*N;i++){
-    const x=i%N,y=(i/N)|0,x0=x*PX,y0=y*PX;
+    const x=i%N,y=(i/N)|0;
     let kind=0;
     if(tree[i]){
       let c=0;for(let dy=-4;dy<=4;dy++)for(let dx=-4;dx<=4;dx++){const nx=x+dx,ny=y+dy;if(nx>=0&&ny>=0&&nx<N&&ny<N&&tree[ny*N+nx])c++;}
@@ -6510,12 +6553,16 @@ function drawZones(){
       outer:for(let dy=-2;dy<=2;dy++)for(let dx=-2;dx<=2;dx++){const nx=x+dx,ny=y+dy;if(nx>=0&&ny>=0&&nx<N&&ny<N&&water[ny*N+nx]===1){kind=2;break outer;}}
     }
     if(!kind)continue;
-    g.fillStyle=kind===1?'rgba(224,112,28,0.34)':'rgba(60,150,230,0.42)';g.fillRect(x0,y0,PX,PX);
+    kd[i]=kind;   // v202: il colore si stende dopo, a contorno morbido
     if(n<400&&((kind===1&&x%12===1&&y%12===1)||(kind===2&&(x*3+y*5)%15===0))){
       zoneIcon(n,kind,Sim.cx2w(x)+(kind===1?.5:0),Sim.cy2w(y)+(kind===1?.5:0));n++;
     }
   }
   hideZoneIcons(n);
+  for(let k=1;k<=2;k++){
+    const lp=softLoops(i=>kd[i]===k,.2,2);if(!lp.length)continue;
+    g.fillStyle=k===1?'rgba(224,112,28,0.34)':'rgba(60,150,230,0.42)';traceLoops(g,lp);g.fill();
+  }
 }
 // strisce che seguono le celle collegate: cerchio per cella e segmento verso i vicini
 const NB=[[1,0],[0,1],[1,1],[-1,1]];
@@ -6613,27 +6660,22 @@ function drawGround(){
   else if(SN===2){g.fillStyle='rgba(196,120,40,0.22)';g.fillRect(0,0,TEX,TEX);}
   else if(SN===1){g.fillStyle='rgba(214,196,64,0.12)';g.fillRect(0,0,TEX,TEX);}
   else{g.fillStyle='rgba(120,220,120,0.10)';g.fillRect(0,0,TEX,TEX);}
-  for(let i=0;i<N*N;i++){const w=water[i];if(!w)continue;const x0=(i%N)*PX,y0=((i/N)|0)*PX;
-    g.fillStyle=w===3?'rgb(34,78,122)':w===2?'rgba(120,150,150,0.95)':S.frozen?'rgb(190,218,234)':'rgb(52,96,128)';g.fillRect(x0-1,y0-1,PX+2,PX+2);   // v77: il mare (3) è più scuro e non gela
-    continue;
-    if(w===1&&S.frozen&&Sim.hash(i,43)<.4){g.strokeStyle='rgba(255,255,255,.75)';g.lineWidth=1.5;g.beginPath();g.moveTo(x0+2,y0+Sim.hash(i,44)*PX);g.lineTo(x0+PX-2,y0+Sim.hash(i,45)*PX);g.stroke();}
-    else if(w===1&&Sim.hash(i,41)<.35){g.fillStyle='rgba(170,210,230,.35)';g.fillRect(x0+3,y0+PX*0.4,PX*0.6,2);}
-    if(w===2){g.fillStyle='rgba(160,140,100,.8)';for(let k=0;k<3;k++)g.fillRect(x0+2+k*5,y0+k*4+1,5,3);}}
+  // v202: sponde morbide. Prima tutta l'acqua nel colore del lago, poi il guado e il mare sopra, con lo stesso contorno (stesso rumore sui vertici: niente fessure)
+  {const wl=softLoops(i=>water[i]>0,.2,2);
+   if(wl.length){g.fillStyle=S.frozen?'rgb(190,218,234)':'rgb(52,96,128)';traceLoops(g,wl);g.fill();}
+   for(const wv of [2,3]){const l2=softLoops(i=>water[i]===wv,.2,2);if(!l2.length)continue;
+     g.fillStyle=wv===3?'rgb(34,78,122)':'rgba(120,150,150,0.95)';traceLoops(g,l2);g.fill();}}   // v77: il mare (3) è più scuro e non gela
   for(let i=0;i<N*N;i++){const w=water[i];if(!w)continue;const x0=(i%N)*PX,y0=((i/N)|0)*PX;
     if(w===1&&S.frozen&&Sim.hash(i,43)<.12){g.strokeStyle='rgba(255,255,255,.75)';g.lineWidth=2;g.beginPath();g.moveTo(x0+2,y0+Sim.hash(i,44)*PX);g.lineTo(x0+PX*3,y0+Sim.hash(i,45)*PX);g.stroke();}
     else if(w===1&&!S.frozen&&Sim.hash(i,41)<.07){g.fillStyle='rgba(170,210,230,.35)';g.fillRect(x0+3,y0+PX*0.4,PX*2.2,3);}
     if(w===2&&Sim.hash(i,46)<.25){g.fillStyle='rgba(160,140,100,.8)';g.fillRect(x0+1,y0+2,PX*1.6,PX*.7);}}
-  for(let t=1;t<=6;t++){
-    g.fillStyle=DFILL[t];
-    for(let i=0;i<N*N;i++)if(dist[i]===t)g.fillRect((i%N)*PX,((i/N)|0)*PX,PX,PX);
-    g.strokeStyle=DLINE[t];g.lineWidth=3;g.setLineDash([12,9]);g.beginPath();
-    for(let i=0;i<N*N;i++){if(dist[i]!==t)continue;const x=i%N,y=(i/N)|0,px=x*PX,py=y*PX;
-      if(y===0||dist[i-N]!==t){g.moveTo(px,py);g.lineTo(px+PX,py);}
-      if(y===N-1||dist[i+N]!==t){g.moveTo(px,py+PX);g.lineTo(px+PX,py+PX);}
-      if(x===0||dist[i-1]!==t){g.moveTo(px,py);g.lineTo(px,py+PX);}
-      if(x===N-1||dist[i+1]!==t){g.moveTo(px+PX,py);g.lineTo(px+PX,py+PX);}}
-    g.stroke();g.setLineDash([]);
-  }
+  // v202: zone a contorno morbido (prima blocchetti e bordo a scaletta)
+  {const hasD=[];for(let i=0;i<N*N;i++)if(dist[i]>=1&&dist[i]<=6)hasD[dist[i]]=true;
+   for(let t=1;t<=6;t++){
+    if(!hasD[t])continue;const lp=softLoops(i=>dist[i]===t,.22,2);if(!lp.length)continue;
+    g.fillStyle=DFILL[t];traceLoops(g,lp);g.fill();
+    g.strokeStyle=DLINE[t];g.lineWidth=3;g.setLineDash([12,9]);g.stroke();g.setLineDash([]);
+   }}
   for(let i=0;i<N*N;i++){
     if(!field[i])continue;const x0=(i%N)*PX,y0=((i/N)|0)*PX;
     const fb=Sim.buildings().get(field[i]),fk=fb&&(fb.type==='farm'?Sim.fieldCrop(fb,i):fb.crop);
@@ -6644,7 +6686,7 @@ function drawGround(){
   g.fillStyle='rgba(88,66,40,0.5)';
   // v45.1: il terreno dei giardini segue il contorno (diagonale dove il bordo era a scaletta); le altre celle occupate restano quadrate
   const gard=new Set(),hv=[];for(const b of Sim.buildings().values())if(b.type==='house'&&b.gcells&&!b.dens){hv.push(b);for(const c of b.gcells)gard.add(c);for(const c of (b.ext||[]))gard.add(c);}
-  for(let i=0;i<N*N;i++)if(occ[i]&&!gard.has(i))g.fillRect((i%N)*PX-1,((i/N)|0)*PX-1,PX+2,PX+2);
+  {const ol0=softLoops(i=>occ[i]&&!gard.has(i),.12,1);if(ol0.length){traceLoops(g,ol0);g.fill();}}   // v202: impronta morbida sotto gli edifici
   for(const b of hv){const ol=Sim.lotOutline(b);g.beginPath();
     for(const loop of ol.loops){g.moveTo(loop[0].x0*PX,loop[0].y0*PX);for(const e of loop)g.lineTo(e.x1*PX,e.y1*PX);g.closePath();}
     g.fill();}
@@ -6659,7 +6701,9 @@ function drawGround(){
   }
   g.lineCap='round';g.lineJoin='round';
   // strade tracciate dal giocatore: tre quarti di tile
-  stripOn(g,i=>road[i]===1,PX*1.15,'rgb(141,128,108)');
+  // v202: le strade seguono curve morbide (come i sentieri) con un orlo più scuro, non più spezzate sui centri delle celle
+  curveOn(g,i=>road[i]===1,PX*1.5,'rgb(116,105,88)');
+  curveOn(g,i=>road[i]===1,PX*1.15,'rgb(141,128,108)');
   for(let i=0;i<N*N;i++){
     if(!road[i])continue;const x0=(i%N)*PX,y0=((i/N)|0)*PX;
     for(let k=0;k<2;k++){g.fillStyle=Sim.hash(i,k+10)<.5?'rgba(180,168,146,.8)':'rgba(96,86,70,.7)';g.fillRect(x0+Sim.hash(i,k+20)*PX*.8,y0+Sim.hash(i,k+30)*PX*.8,2,2);}
@@ -6668,7 +6712,7 @@ function drawGround(){
   for(let i=0;i<N*N;i++)if(door[i]&&!road[i]){g.beginPath();g.arc((i%N+.5)*PX,((i/N|0)+.5)*PX,PX*0.55,0,7);g.fill();}
   if(attrOn){for(let i=0;i<N*N;i++){const a=attr[i];if(Math.abs(a)<0.2)continue;g.fillStyle=a>0?`rgba(70,190,90,${Math.min(.5,a*.09)})`:`rgba(225,70,50,${Math.min(.55,-a*.1)})`;g.fillRect((i%N)*PX,((i/N)|0)*PX,PX,PX);}}
   if(cenOn)drawCensusGround();
-  {const pr=Sim.grids.prot;g.fillStyle='rgba(40,160,100,0.26)';for(let i=0;i<N*N;i++)if(pr[i]&&!water[i])g.fillRect((i%N)*PX-.5,((i/N)|0)*PX-.5,PX+1,PX+1);}   // v85: bosco protetto (velo verde)
+  {const pr=Sim.grids.prot;g.fillStyle='rgba(40,160,100,0.26)';const pl=softLoops(i=>pr[i]&&!water[i],.2,2);if(pl.length){traceLoops(g,pl);g.fill();}}   // v85: bosco protetto (velo verde); v202: contorno morbido
   drawSoilOverlay(ovEff());
   g.strokeStyle='rgba(60,45,25,.55)';g.lineWidth=10;g.strokeRect(0,0,TEX,TEX);
   gtex.needsUpdate=true;
@@ -8503,9 +8547,17 @@ function workScene(v,m,dt){
 }
 // @@ANIM-FINE
 const ents=new Map(),pickables=[];
+// v202: edifici non più incollati agli assi. Ogni edificio ordinario prende una piccola rotazione propria (stabile: dipende dal seme e dal numero dell'edificio),
+// come una costruzione fatta a mano. Solo grafica: occupazione, ingresso e cantiere restano sulle celle. Restano dritti i pezzi che devono combaciare
+// con altri (mura, acquedotto, chiusa, ruota, giardini e piazze) e le costruzioni molto grandi.
+const NOFREE=new Set(['walls','aqueduct','weir','noria','plaza','flowers','statue','well','stall','tent','orchard','fishpond','cemetery','tilt','games','carousel','swing','washhouse','watchtower','church','chapel','parish','abbey','cathedral','hall','guildhall','poststation','inn','tavern','bathhouse']);
+function freeYaw(b){
+  if(NOFREE.has(b.type)||Math.max(b.w|0,b.h|0)>7)return 0;
+  return (Sim.hash((b.id|0)*3+1,91)-.5)*2*(b.type==='house'?.03:.07);
+}
 function mountBody(e){
   const b=e.b;if(e.body)e.root.remove(e.body);
-  e.body=withSign(BUILD[b.type](b),b);if(b.type!=='house'&&b.rot)e.body.rotation.y=-b.rot*Math.PI/2;e.root.add(e.body);animSetup(e);
+  e.body=withSign(BUILD[b.type](b),b);if(b.type!=='house'&&b.rot)e.body.rotation.y=-b.rot*Math.PI/2;e.body.rotation.y+=freeYaw(b);e.root.add(e.body);animSetup(e);
   for(let i=pickables.length-1;i>=0;i--)if(pickables[i].userData.bid===b.id&&pickables[i]!==e.hit)pickables.splice(i,1);
   e.body.traverse(o=>{if(o.isMesh){o.userData.bid=b.id;pickables.push(o);}});
 }
@@ -11090,7 +11142,12 @@ function frame2(now){
   for(const e of ents.values()){const b=e.b;if(b.type!=='house'||b.state!=='done')continue;smokeTick(e,dt,homeIn.get(b.id)>0);}
   for(const v of Sim.villagers().concat(Sim.guests())){
     const m=vms.get(v.id);if(!m)continue;
-    m.gp.visible=!v.inside&&!hiddenIn(v);m.gp.position.set(v.x,v.moving?Math.abs(Math.sin(clock*11+v.id))*0.07:0,v.z);m.gp.rotation.y=v.fa;
+    // v202: andatura libera. Chi cammina si sposta di lato rispetto alla direzione (corsia propria + lieve ondeggiare), così non marciano tutti sul centro delle celle.
+    // Ferma o al lavoro lo scarto rientra a zero: ingressi e postazioni restano al loro posto. Solo grafica.
+    const latT=v.moving&&!v.guest?((Sim.hash(v.id|0,61)-.5)*.34+Math.sin(clock*1.3+(v.id|0))*.04):0;
+    m.lat=(m.lat||0)+(latT-(m.lat||0))*Math.min(1,dt*5);
+    const fa0=v.fa||0,lx=Math.cos(fa0)*m.lat,lz=-Math.sin(fa0)*m.lat;
+    m.gp.visible=!v.inside&&!hiddenIn(v);m.gp.position.set(v.x+lx,v.moving?Math.abs(Math.sin(clock*11+v.id))*0.07:0,v.z+lz);m.gp.rotation.y=v.fa;
     if(!v.guest&&!v.mil)workScene(v,m,dt);
     if(v.age!==undefined&&!v.guest){const k=0.8*(0.62+0.38*Math.min(1,v.age/14));if(m.k!==k){m.k=k;m.gp.scale.setScalar(k);}}
     if(v.mil&&m.hpb)m.hpb.scale.x=.55*Math.max(.03,v.hp/v.mhp);
