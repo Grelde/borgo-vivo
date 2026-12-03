@@ -2755,12 +2755,25 @@ function select(id){sel=id;zoneEdit=null;selCacheList=null;const b=id&&Sim.build
   if(!b){zoneRing.visible=false;zoneDot.visible=false;$('sel').hidden=true;ring.visible=false;return;}
   $('sel').hidden=false;ring.visible=true;const [cx,cz]=footCenter(b);ring.position.set(cx,.12,cz);const r=Math.max(b.w,b.h)*CS*.78;ring.scale.set(r,r,1);
   refreshSel();}
+// v202: cosa manca al completamento di un cantiere (edificio in costruzione o lavoro su una casa): materiali consegnati/serve, in viaggio, % lavori e operai
+function siteHtml(b){
+  const sc=b.cost||Sim.costOf(b.type),ks=Sim.MATS.filter(k=>sc[k]);
+  let need=0,got=0;const miss=[];
+  const rows=ks.map(k=>{const n=sc[k],g=Math.min(b.got[k]|0,n),fl=Math.min((b.fly&&b.fly[k])|0,Math.max(0,n-g)),m=n-g;need+=n;got+=g;if(m)miss.push(`${m} ${MATGL[k][1].toLowerCase()}`);
+    const ic=`<svg class="mi m-${k}" viewBox="0 0 32 32" aria-hidden="true">${MATSVG[MATGL[k][0]]||ICG[MATGL[k][0]]}</svg>`;
+    return `<div class="sRow${m?' no':' ok'}">${ic}<span class="sN">${MATGL[k][1]}</span><span class="sQ">${g}/${n}${m?'':' ✓'}</span><span class="sB"><i style="width:${Math.round(g/n*100)}%"></i></span>${m?`<small>mancano ${m}${fl?` · ${fl} in viaggio`:''}</small>`:''}</div>`;}).join('');
+  const nb=Sim.villagers().filter(v=>v.state==='build'&&v.target===b.id).length,pm=need?Math.round(got/need*100):100,pw=Math.round((b.prog||0)*100);
+  return `<div class="sBars"><div>Materiali <b>${pm}%</b><span class="sB"><i style="width:${pm}%"></i></span></div><div>Lavori <b>${pw}%</b><span class="sB w"><i style="width:${pw}%"></i></span></div></div>${rows}`
+    +(miss.length?`<div class="sMiss"><b>Mancano:</b> ${miss.join(', ')}</div>`:'<div class="sMiss ok">Materiali completi: restano solo i lavori.</div>')
+    +(miss.length&&pw>=pm?'<div class="sNote">I lavori si fermano finché non arrivano altri materiali.</div>':'')
+    +`<div class="sNote">Operai al lavoro: ${nb}${nb?'':' (servono operai)'}</div>`;
+}
 function refreshSel(){
   const b=sel&&Sim.buildings().get(sel);if(!b)return;const t=BT[b.type];
   let name=t.name,info='',list='';
   const VM=id=>Sim.villagers().find(v=>v.id===id);
   const stt=Sim.stats();
-  if(b.state==='site'){const sc=b.cost||Sim.costOf(b.type),need=Sim.MATS.reduce((a,k)=>a+(sc[k]||0),0),got=Sim.MATS.reduce((a,k)=>a+(b.got[k]|0),0);info=(b.prog>0?`In costruzione: ${Math.round(b.prog*100)}%`:`Cantiere: materiali portati ${got}/${need}${[['planks','assi'],['bricks','mattoni'],['lime','calce']].filter(([k])=>sc[k]).map(([k,n])=>` (${n} ${b.got[k]|0}/${sc[k]})`).join('')}`)+(()=>{const nb=Sim.villagers().filter(v=>v.state==='build'&&v.target===b.id).length;const full=Sim.siteReady(b);return full?` · operai al lavoro: ${nb}${nb?'':' (servono operai)'}`:'';})()+(S.ph==='work'?'':' · i lavori riprendono al mattino');}
+  if(b.state==='site'){const sc=b.cost||Sim.costOf(b.type),need=Sim.MATS.reduce((a,k)=>a+(sc[k]||0),0),got=Sim.MATS.reduce((a,k)=>a+Math.min(b.got[k]|0,sc[k]||0),0);info=`${b.prog>0?'In costruzione':'Cantiere'}: lavori al ${Math.round(b.prog*100)}% · materiali al ${need?Math.round(got/need*100):100}%`+(S.ph==='work'?'':' · i lavori riprendono al mattino');list=siteHtml(b);}
   else if(b.type==='house'){
     name=Sim.LVNAME[b.level-1];let gtxt='';const cap=Sim.capOf(b),fl=b.flags,gd=b.goods,fn=Sim.fuelNeed();
     const hd=b.head&&VM(b.head);
@@ -2776,7 +2789,7 @@ function refreshSel(){
     const rows=b.members.map(id=>{const v=VM(id);return v?`<div><span class="lk" data-v="${v.id}">${esc(v.name)}</span>${v.id===b.head?' ★':''} (${v.age|0} anni${v.schooled?', istruito':''}${isGuest(v)?', ospite':''}${(v.sepD|0)>=Sim.SEP_GRACE?', lontano dalla famiglia':''}${v.ill?', malato':''}): ${esc(Sim.roleText(v))}</div>`:'';}).join('');
     const need=b.level>=Sim.MAXLV?'':('Per migliorare: '+Math.min(3,b.level)+(b.level>1?' tipi':' tipo')+' di cibo, acqua, legna'+(b.level>=2?', chiesa':'')+(b.level>=3?', scuola vicina':'')+(b.level>=4?', zona di qualità ottima (attrattiva 3 o più)':'')+(()=>{const u=Sim.UPC[b.level+1];return u?`, materiali (legno ${u.wood}${u.stone?`, pietra ${u.stone}`:''}${u.planks?`, assi ${u.planks}`:''})`:'';})()+` (${Math.min(25,b.up)}/25)`);
     const shopTxt=b.craft?'Fabbro: lavora il ferro del magazzino e consuma legna.':b.bake?'Panettiere: cuoce il pane con farina e legna.':b.weave?'Tessitore: trasforma la lana in tessuto.':b.tailor?'Sarto: cuce abiti con il tessuto.':(b.pure?'Giardino fisso: non diventerà mai una bottega.':(b.crop==='wood'||b.level<3?(b.crop==='wood'?(specOf(b)?'Giardino di specializzazione: non diventa una bottega.':'Giardino della legna: non diventa una bottega.'):'Da livello 3 il giardino può diventare bottega: fabbro (serve una miniera) o tessitore (serve un ovile); da livello 4 sarto o panettiere (serve un mulino).'):'Può ancora diventare bottega salendo di livello o quando ci sono miniera, ovile o mulino.'));
-    const wk=b.work?`<div><b>Lavori in corso</b>: ${b.work.kind==='merge'?'nuova ala per unire due case':b.work.kind==='fix'?'riparazione della casa in rovina':b.work.kind==='up'?'ampliamento della casa':b.work.kind==='garden'?'nuovo giardino':'ampliamento del giardino'} · materiali ${(b.got.wood||0)+(b.got.stone||0)}/${((b.cost||{}).wood||0)+((b.cost||{}).stone||0)} · avanzamento ${Math.round((b.prog||0)*100)}%</div>`:(b.gfull===false?'<div>Orto piccolo: dal livello 2 potrà farsi un giardino recintato (serve legna e un costruttore).</div>':'');
+    const wk=b.work?`<div><b>Lavori in corso</b>: ${b.work.kind==='merge'?'nuova ala per unire due case':b.work.kind==='fix'?'riparazione della casa in rovina':b.work.kind==='up'?'ampliamento della casa':b.work.kind==='garden'?'nuovo giardino':'ampliamento del giardino'}</div>`+siteHtml(b):(b.gfull===false?'<div>Orto piccolo: dal livello 2 potrà farsi un giardino recintato (serve legna e un costruttore).</div>':'');
         {const det=(k,t,body)=>`<details class="hs" data-hs="${k}"${hsOpen[k]?' open':''}><summary>${t}</summary>${body}</details>`;
         const stocks=[['ortaggi',gd.veg],['uova',gd.eggs],['grano',gd.grain],['pesce',gd.fish],['carne',gd.meat],['selvaggina',gd.game|0],['bacche',gd.berries|0],['pane',gd.bread],['farina',gd.flour],['ferro',gd.iron],['attrezzi',gd.tools],['lana',gd.wool],['tessuto',gd.cloth],['abiti',gd.clothes]].filter(a=>a[1]>0).map(a=>`${a[0]} ${a[1]}`).join(' · ');
         list=wk+`<div><b>Giardino</b>: ${gtxt}</div>`

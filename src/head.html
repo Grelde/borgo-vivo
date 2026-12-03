@@ -492,6 +492,10 @@ body #camctl{flex-wrap:wrap;align-content:flex-end;max-height:calc((100dvh - var
 body #toast,body #hint,body .edBox,body .cardBox,body #story .box,body #modal .box{zoom:var(--ui)}
 body .edBox,body .cardBox{max-height:calc(90dvh/var(--ui))}
 @media (pointer:coarse),(max-width:640px){body #toast{top:calc((var(--ptop) + 48px + var(--st,0px))/var(--ui))}}
+#sel .sBars{display:grid;grid-template-columns:1fr 1fr;gap:6px 14px;margin:2px 0 6px;font-size:13px}#sel .sBars>div{display:flex;flex-wrap:wrap;gap:2px 6px;align-items:center}
+#sel .sB{flex:1 0 100%;display:block;height:6px;border-radius:3px;background:rgba(255,255,255,.16);overflow:hidden}#sel .sB i{display:block;height:100%;background:var(--gold,#d6ad4e)}#sel .sB.w i{background:#7fb36a}
+#sel .sRow{display:grid;grid-template-columns:20px 1fr auto;gap:0 6px;align-items:center;margin:4px 0;font-size:14px}#sel .sRow .sB{grid-column:2/4}#sel .sRow small{grid-column:2/4;color:#f0a090;font-size:12px}#sel .sRow.ok .sQ{color:#a9d48f}#sel .sRow.no .sQ{color:#f4d58a;font-weight:bold}
+#sel .sMiss{margin:6px 0 2px;color:#f4d58a}#sel .sMiss.ok{color:#a9d48f}#sel .sNote{font-size:12px;opacity:.8;margin-top:2px}
 #opts{position:absolute;inset:0;z-index:42;display:flex;align-items:center;justify-content:center;background:rgba(12,8,3,.62);padding:12px}
 #opts[hidden]{display:none}
 #opts .edBox{width:min(460px,100%)}

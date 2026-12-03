@@ -7,6 +7,7 @@ Correzione della v202: la griglia che si vedeva davvero era quella dei **livelli
 - **Campi coltivati:** la terra ha il contorno morbido (come le zone) e i solchi si accorciano ai bordi esterni.
 - **Anteprima di piazzamento** (edifici, zone, strade): scivola verso la cella invece di saltare da una all'altra. Resta un rettangolo per le zone, perché è il gesto di disegno. La posizione vera dell'edificio resta sulla cella (regola di gioco invariata).
 - Test: `tests/gridless-render.js` ora copre anche i livelli morbidi. Non verificato di nuovo in un browser dopo questa modifica.
+- Cantieri leggibili (v202.2): la scheda di un edificio in costruzione (e di una casa con lavori in corso) mostra **cosa manca**: barre «Materiali %» e «Lavori %», per ogni materiale (legno, pietra, assi, mattoni, calce, con il suo disegno) i pezzi consegnati sul totale, quanti sono già in viaggio e quanti mancano, la riga «Mancano: …», l'avviso quando i lavori sono fermi in attesa di materiali e il numero di operai al lavoro. Test: `tests/cantiere.js`. Non verificato in un browser con WebGL.
 
 ## v202 – 2026-12-03
 Aspetto organico («gridless»): il gioco non mostra più la griglia. Solo grafica: la simulazione resta a celle (occupazione, percorsi, zone, ingressi), nessuna regola cambia.
