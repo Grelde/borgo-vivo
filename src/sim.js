@@ -3742,7 +3742,7 @@ function workDone(b){
   }
   else if(w.kind==='merge'){ // v121: la casa unita è finita: l'ala nuova resta come parte della casa, il giardino dell'altra casa si aggiunge al suo
     b.wing=(b.wing||[]).concat([w.wing]);b.ext=b.ext.concat(w.cells);b.merged=(b.merged|0)+1;b.cells=lotCells(b);
-    occStamp++;acc.attr=99;hooks.ground();
+    occStamp++;acc.attr=99;hooks.ground();hooks.regarden(b);
     tell('merged','Due case del centro sono state unite: i costruttori hanno finito la nuova ala e il giardino è diventato uno solo, più grande.');
   }
   else if(w.kind==='garden'||w.kind==='ext'){
