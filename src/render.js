@@ -226,11 +226,39 @@ function drawCensusGround(){
     g.strokeStyle=hot?'#ffd23f':'rgba(20,14,8,.8)';g.lineWidth=hot?4:2;g.setLineDash(site?[8,6]:[]);g.strokeRect(px,py,pw,ph);g.setLineDash([]);
   }
 }
+// v202.1: livelli informativi senza quadratini. Il valore di ogni cella diventa un pixel di una piccola immagine N×N (colore e trasparenza), si sfuma con un filtro 3×3
+// (sul colore premoltiplicato, così i colori vicini si fondono) e si ingrandisce con interpolazione: niente gradini né fughe tra le celle. fn(i) dà [r,g,b,a 0-1] o null.
+let smallCv=null;
+function smoothLayer(fn,blur){
+  if(!smallCv){smallCv=document.createElement('canvas');smallCv.width=smallCv.height=N;}
+  const sc=smallCv.getContext('2d'),img=sc.createImageData(N,N),n=N*N;
+  let P=new Float32Array(n*4),any=false;
+  for(let i=0;i<n;i++){const c=fn(i);if(!c)continue;const a=c[3];P[i*4]=c[0]*a;P[i*4+1]=c[1]*a;P[i*4+2]=c[2]*a;P[i*4+3]=a;any=true;}
+  if(!any)return;
+  for(let it=0;it<(blur===undefined?1:blur);it++){
+    const Q=new Float32Array(n*4);
+    for(let y=0;y<N;y++)for(let x=0;x<N;x++){
+      const o=(y*N+x)*4;let w=0;
+      for(let dy=-1;dy<=1;dy++){const yy=y+dy;if(yy<0||yy>=N)continue;
+        for(let dx=-1;dx<=1;dx++){const xx=x+dx;if(xx<0||xx>=N)continue;
+          const k=(dy?1:2)*(dx?1:2),q=(yy*N+xx)*4;w+=k;
+          Q[o]+=P[q]*k;Q[o+1]+=P[q+1]*k;Q[o+2]+=P[q+2]*k;Q[o+3]+=P[q+3]*k;}}
+      Q[o]/=w;Q[o+1]/=w;Q[o+2]/=w;Q[o+3]/=w;
+    }
+    P=Q;
+  }
+  const d=img.data;
+  for(let i=0;i<n;i++){const a=P[i*4+3];if(a<.002)continue;d[i*4]=P[i*4]/a;d[i*4+1]=P[i*4+1]/a;d[i*4+2]=P[i*4+2]/a;d[i*4+3]=Math.min(255,a*255);}
+  sc.putImageData(img,0,0);
+  g.imageSmoothingEnabled=true;try{g.imageSmoothingQuality='high';}catch(e){}
+  g.drawImage(smallCv,0,0,TEX,TEX);
+}
+const OV_FERT_C=[[168,112,64,.46],[206,190,86,.34],[120,196,76,.36],[24,150,64,.58]];
 function drawSoilOverlay(m){
   if(!m)return;
   g.fillStyle='rgba(18,14,8,.14)';g.fillRect(0,0,TEX,TEX);
-  if(m===1){for(let i=0;i<N*N;i++){if(water[i])continue;g.fillStyle=OV_FERT[fert[i]<25?0:fert[i]<45?1:fert[i]<Sim.env.FERT_HIGH?2:3];g.fillRect((i%N)*PX-.5,((i/N)|0)*PX-.5,PX+1,PX+1);}}
-  else if(m===3){g.fillStyle='rgba(66,148,242,.46)';for(let i=0;i<N*N;i++)if(aqK[i]&&!water[i])g.fillRect((i%N)*PX-.5,((i/N)|0)*PX-.5,PX+1,PX+1);}
+  if(m===1){smoothLayer(i=>water[i]?null:OV_FERT_C[fert[i]<25?0:fert[i]<45?1:fert[i]<Sim.env.FERT_HIGH?2:3],2);}   // v202.1: campo morbido, non più quadratini
+  else if(m===3){const A=[66,148,242,.46];smoothLayer(i=>aqK[i]&&!water[i]?A:null,2);}
   else if(m===2){
     for(let i=0;i<N*N;i++){const r=rock[i],o=ore[i];if(!r&&!o)continue;
       g.fillStyle=r?(r<=6?'rgba(176,176,170,.85)':r>=13?'rgba(255,214,66,.96)':'rgba(238,238,228,.92)'):(o<=6?'rgba(150,104,72,.88)':o>=13?'rgba(255,52,44,.96)':'rgba(226,116,50,.92)');
@@ -272,11 +300,15 @@ function drawGround(){
     g.fillStyle=DFILL[t];traceLoops(g,lp);g.fill();
     g.strokeStyle=DLINE[t];g.lineWidth=3;g.setLineDash([12,9]);g.stroke();g.setLineDash([]);
    }}
+  // v202.1: terra dei campi con contorno morbido; i solchi (strisce di coltura) si accorciano ai bordi esterni
+  {const fk0=new Uint8Array(N*N),bB=Sim.buildings();
+   for(let i=0;i<N*N;i++){if(!field[i])continue;const fb=bB.get(field[i]),k=fb&&(fb.type==='farm'?Sim.fieldCrop(fb,i):fb.crop);fk0[i]=k==='fallow'?2:1;}
+   for(let k=1;k<=2;k++){const lp=softLoops(i=>fk0[i]===k,.18,2);if(!lp.length)continue;g.fillStyle=k===2?'rgba(118,112,60,0.92)':'rgba(122,88,48,0.92)';traceLoops(g,lp);g.fill();}}
   for(let i=0;i<N*N;i++){
-    if(!field[i])continue;const x0=(i%N)*PX,y0=((i/N)|0)*PX;
+    if(!field[i])continue;let x0=(i%N)*PX,y0=((i/N)|0)*PX,wS=PX+.5;
     const fb=Sim.buildings().get(field[i]),fk=fb&&(fb.type==='farm'?Sim.fieldCrop(fb,i):fb.crop);
-    g.fillStyle=fk==='fallow'?'rgba(118,112,60,0.92)':'rgba(122,88,48,0.92)';g.fillRect(x0,y0,PX+.5,PX+.5);
-    g.fillStyle=fk==='fallow'?'rgba(104,150,64,.6)':((i/N|0)%2)?'rgba(84,60,32,.55)':fk==='flax'?'rgba(110,140,196,.55)':fk==='hemp'?'rgba(96,150,70,.55)':fk==='dye'?'rgba(150,70,110,.55)':fk==='vine'?'rgba(110,60,120,.55)':'rgba(206,178,86,.4)';g.fillRect(x0,y0+PX*.2,PX+.5,PX*.35);
+    if((i%N)===0||!field[i-1]){x0+=PX*.25;wS-=PX*.25;}if((i%N)===N-1||!field[i+1])wS-=PX*.25;
+    g.fillStyle=fk==='fallow'?'rgba(104,150,64,.6)':((i/N|0)%2)?'rgba(84,60,32,.55)':fk==='flax'?'rgba(110,140,196,.55)':fk==='hemp'?'rgba(96,150,70,.55)':fk==='dye'?'rgba(150,70,110,.55)':fk==='vine'?'rgba(110,60,120,.55)':'rgba(206,178,86,.4)';g.fillRect(x0,y0+PX*.2,wS,PX*.35);
   }
   if(zonesOn)drawZones();
   g.fillStyle='rgba(88,66,40,0.5)';
@@ -306,7 +338,7 @@ function drawGround(){
   }
   g.fillStyle='rgba(150,118,76,.8)';
   for(let i=0;i<N*N;i++)if(door[i]&&!road[i]){g.beginPath();g.arc((i%N+.5)*PX,((i/N|0)+.5)*PX,PX*0.55,0,7);g.fill();}
-  if(attrOn){for(let i=0;i<N*N;i++){const a=attr[i];if(Math.abs(a)<0.2)continue;g.fillStyle=a>0?`rgba(70,190,90,${Math.min(.5,a*.09)})`:`rgba(225,70,50,${Math.min(.55,-a*.1)})`;g.fillRect((i%N)*PX,((i/N)|0)*PX,PX,PX);}}
+  if(attrOn)smoothLayer(i=>{const a=attr[i];if(Math.abs(a)<0.2)return null;return a>0?[70,190,90,Math.min(.5,a*.09)]:[225,70,50,Math.min(.55,-a*.1)];},2);   // v202.1: morbido
   if(cenOn)drawCensusGround();
   {const pr=Sim.grids.prot;g.fillStyle='rgba(40,160,100,0.26)';const pl=softLoops(i=>pr[i]&&!water[i],.2,2);if(pl.length){traceLoops(g,pl);g.fill();}}   // v85: bosco protetto (velo verde); v202: contorno morbido
   drawSoilOverlay(ovEff());
@@ -2337,8 +2369,14 @@ function showArrow(type,x,y,r,ok){
   arrow.visible=true;arrow.position.set(Sim.cx2w(ex),0.05,Sim.cy2w(ey));arrow.rotation.y=Math.atan2(f[1],-f[0]);
   arrow.children[0].material.color.setHex(ok?0xffd34d:0xff6a4d);
 }
+// v202.1: l'anteprima non salta di cella in cella ma scivola verso la posizione (se è ferma da più di un attimo riparte da lì)
+let ghostT=0;
 function setGhost(x0,y0,w,h,ok,tall,color){
-  ghost.visible=true;ghost.scale.set(w*CS,tall,h*CS);ghost.position.set((x0+w/2)*CS-W/2,tall/2+0.05,(y0+h/2)*CS-W/2);
+  const now=performance.now(),snap=now-ghostT>120;ghostT=now;
+  const tx=(x0+w/2)*CS-W/2,tz=(y0+h/2)*CS-W/2,k=snap?1:.4;
+  ghost.visible=true;
+  ghost.scale.set(snap?w*CS:ghost.scale.x+(w*CS-ghost.scale.x)*k,tall,snap?h*CS:ghost.scale.z+(h*CS-ghost.scale.z)*k);
+  ghost.position.set(snap?tx:ghost.position.x+(tx-ghost.position.x)*k,tall/2+0.05,snap?tz:ghost.position.z+(tz-ghost.position.z)*k);
   ghost.material.color.setHex(color||(ok?0x66cc66:0xd9553f));
 }
 

@@ -3,12 +3,16 @@
 const mk=()=>new Proxy(function(){},{get:(t,k)=>{if(k===Symbol.toPrimitive)return()=>0;if(k==='length')return 0;if(k==='then')return undefined;return mk();},apply:()=>mk(),construct:()=>mk(),set:()=>true});
 global.THREE=new Proxy({},{get:(t,k)=>mk()});
 // contesto 2D che registra i tracciati: conta i segmenti e le coordinate non valide
+let lastImg=null,imgDraws=0;
 const rec={moves:0,lines:0,bad:0,fills:0,strokes:0,minX:1e9,maxX:-1e9,minY:1e9,maxY:-1e9};
 const note=(x,y)=>{if(!isFinite(x)||!isFinite(y)){rec.bad++;return;}rec.minX=Math.min(rec.minX,x);rec.maxX=Math.max(rec.maxX,x);rec.minY=Math.min(rec.minY,y);rec.maxY=Math.max(rec.maxY,y);};
 const ctx2d=new Proxy({},{get:(t,k)=>{
   if(k==='moveTo')return(x,y)=>{rec.moves++;note(x,y);};
   if(k==='lineTo')return(x,y)=>{rec.lines++;note(x,y);};
   if(k==='fill')return()=>{rec.fills++;};
+  if(k==='createImageData')return(w,h)=>({data:new Uint8ClampedArray(w*h*4),width:w,height:h});
+  if(k==='putImageData')return(im)=>{lastImg=im;};
+  if(k==='drawImage')return()=>{imgDraws++;};
   if(k==='stroke')return()=>{rec.strokes++;};
   if(k===Symbol.toPrimitive)return()=>0;if(k==='then')return undefined;
   return()=>mk();},set:()=>true});
@@ -24,7 +28,7 @@ global.performance=require('perf_hooks').performance;
 global.ResizeObserver=class{observe(){}};
 process.on('uncaughtException',e=>{console.log('ERRORE',e.stack);process.exit(1)});
 const fs=require('fs');
-eval(fs.readFileSync(__dirname+'/../dist/all.js','utf8').replace('requestAnimationFrame(frame);\n})();','global.__begin=begin;global.__soft=softLoops;global.__free=freeYaw;global.__ents=ents;global.__draw=drawGround;global.__tex=()=>TEX;global.__NOFREE=NOFREE;\n})();')+';global.Sim=Sim;');
+eval(fs.readFileSync(__dirname+'/../dist/all.js','utf8').replace('requestAnimationFrame(frame);\n})();','global.__begin=begin;global.__soft=softLoops;global.__free=freeYaw;global.__ents=ents;global.__draw=drawGround;global.__tex=()=>TEX;global.__layer=smoothLayer;global.__NOFREE=NOFREE;\n})();')+';global.Sim=Sim;');
 let fails=0;const ok=(c,m)=>{console.log((c?'  ok ':'  ERRORE ')+m);if(!c)fails++;};
 const area=L=>{let a=0;for(let k=0;k<L.length;k++){const p=L[k],q=L[(k+1)%L.length];a+=p[0]*q[1]-q[0]*p[1];}return a/2;};
 __begin('river');
@@ -74,6 +78,24 @@ console.log('rotazione libera');
   for(const t of ['walls','aqueduct','weir','noria','plaza','well','church'])ok(__free(fake(t,9,6,6))===0,t+' resta dritto');
   ok(__free(fake('smithy',9,24,30))===0,'le costruzioni molto grandi restano dritte');
   ok(Object.keys(Sim.BT).filter(k=>__NOFREE.has(k)&&!Sim.BT[k]).length===0,'la lista dei pezzi dritti non ha tipi sconosciuti');
+}
+
+// 2b) livelli informativi morbidi (fertilità, falde, attrattiva)
+console.log('livelli morbidi');
+{
+  const g=Sim.grids,n=Math.sqrt(g.dist.length);
+  const A=[24,150,64,.58],on=new Set();for(let y=40;y<46;y++)for(let x=40;x<46;x++)on.add(y*n+x);
+  const d0=imgDraws;__layer(i=>on.has(i)?A:null,2);
+  ok(imgDraws===d0+1,'il livello si ingrandisce con un solo drawImage');
+  const d=lastImg.data,al=(x,y)=>d[(y*n+x)*4+3];
+  ok(Math.abs(al(43,43)-.58*255)<6,'dentro la macchia l\'opacità resta quella del livello, 0,58 ('+al(43,43)+' su 255)');
+  ok(al(30,30)===0,'lontano dalla macchia è trasparente');
+  const e=[al(39,43),al(40,43),al(41,43),al(42,43)];
+  ok(e[0]>0&&e[0]<e[1]&&e[1]<e[2]&&e[2]<=e[3],'al bordo la trasparenza sale a gradini sfumati, non di colpo ('+e.join(',')+')');
+  ok(d[(43*n+43)*4]===24&&d[(43*n+43)*4+1]===150,'il colore resta quello giusto (non scurito dalla sfumatura)');
+  const before=imgDraws;__layer(()=>null);ok(imgDraws===before,'livello vuoto: non disegna nulla');
+  // le celle di fertilità/attrattiva reali non danno errori
+  __layer(i=>({0:null}[0]));ok(true,'funzione che dà sempre null accettata');
 }
 
 // 3) disegno del terreno con zone, sponde e impronte

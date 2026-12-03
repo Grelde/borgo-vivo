@@ -1,5 +1,13 @@
 # Changelog
 
+## v202.1 – 2026-12-03
+Correzione della v202: la griglia che si vedeva davvero era quella dei **livelli informativi**, che nella v202 non avevo toccato.
+- **Perché non si vedeva la differenza:** scegliendo la zona residenziale, agricola o forestale (e pozzo, cava, miniera) il gioco accende da solo la mappa della **fertilità del suolo** (o delle falde), disegnata con un quadratino per cella: bordi a gradini e fughe tra le celle su tutto il terreno. La v202 aveva ammorbidito zone, sponde, strade ed edifici, non questi livelli.
+- **Livelli morbidi** (`smoothLayer`): fertilità, falde acquifere e attrattiva diventano un campo continuo (un pixel per cella, sfumato con un filtro 3×3 sul colore premoltiplicato e ingrandito con interpolazione): niente più quadratini né fughe.
+- **Campi coltivati:** la terra ha il contorno morbido (come le zone) e i solchi si accorciano ai bordi esterni.
+- **Anteprima di piazzamento** (edifici, zone, strade): scivola verso la cella invece di saltare da una all'altra. Resta un rettangolo per le zone, perché è il gesto di disegno. La posizione vera dell'edificio resta sulla cella (regola di gioco invariata).
+- Test: `tests/gridless-render.js` ora copre anche i livelli morbidi. Non verificato di nuovo in un browser dopo questa modifica.
+
 ## v202 – 2026-12-03
 Aspetto organico («gridless»): il gioco non mostra più la griglia. Solo grafica: la simulazione resta a celle (occupazione, percorsi, zone, ingressi), nessuna regola cambia.
 - **Zone disegnate** (residenziale, agricola, mercato, pascolo…): niente più blocchetti e bordo a scaletta. Il contorno è una curva morbida e irregolare (`softLoops` in `src/render.js`: bordo delle celle concatenato in anelli, rumore deterministico sui vertici dal seme, angoli arrotondati) con lo stesso riempimento e il bordo tratteggiato di prima. Vale anche per le zone di caccia e pesca, il bosco protetto, l'impronta scura sotto gli edifici e le **sponde** di laghi, fiumi e mare (l'acqua si disegna in un solo contorno, con guado e mare sopra: nessuna fessura).
