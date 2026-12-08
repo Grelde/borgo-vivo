@@ -1,5 +1,16 @@
 # Changelog
 
+## v203 – 2026-12-08
+Cambio di regole: i briganti rubano solo ciò che c'è nell'edificio che attaccano.
+- **Granaio:** solo cibo (le scorte più grandi per prime, fino a 12 + 3 × livello pezzi).
+- **Centro Cittadino:** solo oro (fino a 10 × livello monete; prima erano 4 × livello insieme a legno e pietre).
+- **Magazzino** (e merceria): solo materiali, legno e pietre come prima (8 + 2 × livello e 5 + livello).
+- Prima ogni assalto portava via un po' di tutto, qualunque fosse l'edificio colpito. `lootKind` sceglie in base al bersaglio del predone; senza bersaglio valido vale il magazzino.
+- **Recupero (v120):** il bottino a terra può contenere qualunque merce; il popolo lo riporta dove deve stare: oro al Centro, cibo al granaio più vicino, materiali al magazzino. Sacco, legna, sassi, monete e ora anche un cesto di cibo a terra. I salvataggi con bottini della v120 si caricano come prima.
+- Torre-rifugio e ferrate agiscono su tutti e tre i tipi di bottino come prima.
+- **Test:** `tests/bottino.js` (26 controlli: aggiunti i tre tipi di bersaglio e il recupero del cibo e dell'oro); `tests/rifugio.js` e `tests/ferrate.js` ora misurano il furto in un magazzino.
+- Non verificato in un browser WebGL (cesto di cibo a terra mai visto a schermo; solo la logica di simulazione).
+
 ## v202.5 – 2026-12-08
 Ritocco dei Progetti del Re: ogni mestiere dice **che vantaggio dà**, scritto per intero e con l'etichetta di dove si vede.
 - **Scheda del progetto:** sotto il nome compare sempre la riga **«Vantaggio:»** con una etichetta colorata: **Borgo** (effetto diretto su abitanti, lavoro e scorte), **Commercio** (denari e mercanti), **Fede** (Fede e Favori della Curia), **Difesa** (briganti, lupi, feriti) e **Filiera** (anello di una catena). Prima il vantaggio stava in una descrizione tagliata a 130 caratteri e chi guardava il Cestaio (o il Reteiaio, il Chiodaio…) non vedeva mai il bonus.

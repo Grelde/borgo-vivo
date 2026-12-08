@@ -33,7 +33,7 @@ W.gatesmith.run(ps);ok(S.stock.bars===3&&S.stock.nails===3&&S.stock.grilles===1,
 S.stock.grilles=Sim.GRILLE_CAP;ok(!W.gatesmith.can(ps),'ferrate al completo: non lavora');
 S.stock.grilles=0;S.stock.nails=1;ok(!W.gatesmith.can(ps),'con 1 chiodo non lavora');
 console.log('3) effetti');
-const raid=()=>{S.stock.wood=200;S.stock.stone=200;S.coins=200;const g={};Sim._t.loot(g);return g.loot;};
+const raid=()=>{S.stock.wood=200;S.stock.stone=200;S.coins=200;const g={},h={};Sim._t.loot(g,'mat');Sim._t.loot(h,'coins');return g.loot+h.loot;};
 S.stock.grilles=0;const l0=raid();S.stock.grilles=Sim.GRILLE_CAP;const l1=raid();
 ok(l0>0&&Math.abs(l1/l0-(1-Sim.GRILLE_SAVE))<0.12,'a 8 ferrate il bottino è circa la metà ('+l0+' -> '+l1+')');
 S.stock.grilles=Sim.GRILLE_CAP/2;const l2=raid();ok(l2<l0&&l2>l1,'a 4 ferrate è a metà strada ('+l2+')');

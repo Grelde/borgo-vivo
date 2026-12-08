@@ -25,17 +25,17 @@ ok(!Sim.refugeAt(near),'la cappella non basta: serve almeno una chiesa');
 S.proj.c_refuge=false;S.favors=5;
 
 // bottino senza torre: pieno
-{S.stock.wood=100;S.stock.stone=100;S.coins=200;const g={};T.loot(g);
- ok(g.loot===16+9+16&&S.raid.saved===0,'senza torre il bottino è pieno ('+g.loot+')');}
+{S.stock.wood=100;S.stock.stone=100;S.coins=200;const g={};T.loot(g,'mat');
+ ok(g.loot===16+9&&S.raid.saved===0,'senza torre il bottino è pieno ('+g.loot+')');}
 // con la chiesa e il progetto
 Sim.demolishAt(cap.cell%Sim.N,(cap.cell/Sim.N)|0);const ch=put('church',116,96);S.coins=500;run(40);for(let i=0;i<6;i++)tick();
 ok(ch&&ch.workers.length===1,'la chiesa ha il suo religioso');
 rich();S.favors=5;S.proj.c_refuge=false;const rb2=Sim.buyProject('c_refuge');ok(rb2.ok,'progetto comprato');
 ok(Sim.refugeAt(ch.cell)&&Sim.refugeAt(ch.cell+3),'chi vive vicino alla chiesa è al riparo');
 ok(!Sim.refugeAt(far),'fuori dal raggio non c\'è riparo (cella 0)');
-{S.stock.wood=100;S.stock.stone=100;S.coins=200;const s0=S.raid.saved|0,g={};T.loot(g);
- ok(g.loot===8+5+8,'con la torre il bottino è dimezzato ('+g.loot+')');
- ok(S.raid.saved-s0===(16+9+16)-g.loot,'il bottino messo in salvo è contato ('+(S.raid.saved-s0)+')');}
+{S.stock.wood=100;S.stock.stone=100;S.coins=200;const s0=S.raid.saved|0,g={};T.loot(g,'mat');
+ ok(g.loot===8+5,'con la torre il bottino è dimezzato ('+g.loot+')');
+ ok(S.raid.saved-s0===(16+9)-g.loot,'il bottino messo in salvo è contato ('+(S.raid.saved-s0)+')');}
 // senza religioso la torre non apre
 {const w=ch.workers.slice();ch.workers.length=0;ok(!Sim.refugeAt(ch.cell),'senza religioso la torre è chiusa');ch.workers.push(...w);}
 

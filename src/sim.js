@@ -2476,9 +2476,9 @@ function onArrive(v){
     case 'toStoreC':{const c=v.cargo;if(c){S.stock[c.res]+=Math.min(c.q,stockRoom(c.res));S.inflight[c.res]-=c.q;}v.carry=null;v.cargo=null;v.state='idle';break;}
     case 'toLoot':{
       const q=S.raid.spoils.find(x=>x.id===v.loot);v.loot=0;
-      let k=null,m=0;if(q)for(const r of ['wood','stone','coins'])if(q.res[r]>m){m=q.res[r];k=r;}
+      let k=null,m=0;if(q)for(const r in q.res)if(q.res[r]>m){m=q.res[r];k=r;}
       if(!q||!k){v.state='idle';break;}
-      const n=Math.min(m,LOOT_CHUNK),st=k==='coins'?(pickCenter()||nearestStore(v.cell)):nearestStore(v.cell); // le monete tornano nella cassa del Centro Cittadino (v119), il resto al magazzino
+      const n=Math.min(m,LOOT_CHUNK),st=lootDest(v,k); // monete al Centro (v119), cibo al granaio, materiali al magazzino (v203)
       q.res[k]-=n;v.carry=k;v.cq=n;v.cargo={res:k,q:n};
       if(st&&route(v,st.cell,st.id))v.state='toLootBack';
       else{q.res[k]+=n;v.carry=null;v.cq=0;v.cargo=null;v.state='idle';v.cool=3;}
@@ -4682,11 +4682,18 @@ function healTick(){
 }
 // v96: un predone che cade con il bottino addosso lo lascia a terra: il popolo lo va a recuperare e lo riporta al magazzino
 const LOOT_CHUNK=8,LOOT_R=70,LOOT_LIFE=3;
+const resSum=o=>{let t=0;for(const k in o)t+=o[k]||0;return t;};
+// dove va ciò che si recupera: monete al Centro, cibo al granaio più vicino, materiali al magazzino più vicino
+function lootDest(v,k){
+  if(k==='coins')return pickCenter()||nearestStore(v.cell);
+  if(GRAN_KEYS.includes(k)){let b=null,bd=1e9;for(const x of buildings.values())if(x.type==='granary'&&x.state==='done'){const d=cellDist(v.cell,x.cell);if(d<bd){bd=d;b=x;}}if(b)return b;}
+  return nearestStore(v.cell);
+}
 function dropLoot(g){
   const R=S.raid,r=g.lootR;if(!r||!(g.loot>0))return;
   const q=R.spoils.find(x=>cellDist(x.cell,g.cell)<=2);
-  if(q){for(const k in r)q.res[k]+=r[k];q.t=S.t;}
-  else R.spoils.push({id:++R.sid,cell:g.cell,res:{wood:r.wood,stone:r.stone,coins:r.coins},go:0,t:S.t});
+  if(q){for(const k in r)q.res[k]=(q.res[k]||0)+r[k];q.t=S.t;}
+  else R.spoils.push({id:++R.sid,cell:g.cell,res:Object.assign({},r),go:0,t:S.t});
   g.lootR=null;
   hooks.toast('Un predone è caduto con il bottino: la refurtiva è a terra e il popolo andrà a recuperarla, quando i briganti se ne sono andati.');
 }
@@ -4695,7 +4702,7 @@ function spoilsTick(){
   for(const q of R.spoils)q.go=0;
   for(const v of villagers)if(v.state==='toLoot'){const q=R.spoils.find(x=>x.id===v.loot);if(q)q.go++;}
   for(let i=R.spoils.length-1;i>=0;i--){
-    const q=R.spoils[i],left=q.res.wood+q.res.stone+q.res.coins;
+    const q=R.spoils[i],left=resSum(q.res);
     if(left<=0&&q.go===0){R.spoils.splice(i,1);hooks.toast('Il bottino dei briganti è stato recuperato e riportato al magazzino.');}
     else if(S.t-q.t>LOOT_LIFE*DAY&&q.go===0){R.lostLoot+=left;R.spoils.splice(i,1);hooks.toast('Nessuno ha recuperato il bottino dei briganti: è andato perduto.');}
   }
@@ -4706,7 +4713,7 @@ function goLoot(v){
   if(enemiesOf('raid').length||enemiesOf('wolf').length)return false;
   let best=null,bd=LOOT_R;
   for(const q of R.spoils){
-    const left=q.res.wood+q.res.stone+q.res.coins;if(left<=0||q.go>=Math.ceil(left/LOOT_CHUNK))continue;
+    const left=resSum(q.res);if(left<=0||q.go>=Math.ceil(left/LOOT_CHUNK))continue;
     const d=cellDist(v.cell,q.cell);if(d<bd){bd=d;best=q;}
   }
   if(!best||!(nearestStore(v.cell)||pickCenter()))return false;
@@ -4715,7 +4722,7 @@ function goLoot(v){
 }
 function lootDeliver(v,c){
   if(!c)return;
-  if(c.res==='coins')S.coins+=c.q;else S.stock[c.res]+=Math.min(c.q,stockRoom(c.res));
+  if(c.res==='coins')S.coins+=c.q;else S.stock[c.res]=(S.stock[c.res]||0)+Math.min(c.q,stockRoom(c.res));
   S.raid.recovered+=c.q;
 }
 function milGone(g,why){
@@ -4762,12 +4769,24 @@ function milLeave(g){
   if(!p){milGone(g,'fled');return;}
   g.path=p;g.state='mFlee';g.spd=(g.spd||1)*1.05;
 }
-function loot(g){
-  const k=Math.max(1,S.rank),take={wood:8+2*k,stone:5+k},m=(refugeBuildings().length?REFUGE_LOOT:1)*(1-GRILLE_SAVE*grilleCover());let got=0,full=0;
-  const lr={wood:0,stone:0,coins:0};
-  for(const r of ['wood','stone']){const q=Math.max(0,Math.min(S.stock[r],take[r]));const t=Math.round(q*m);S.stock[r]-=t;got+=t;full+=q;lr[r]=t;}
-  const cq=Math.min(S.coins,4*k),ct=Math.round(cq*m);S.coins-=ct;got+=ct;full+=cq;lr.coins=ct;
-  g.lootR=lr;g.loot=got;S.raid.stolen+=got;if(m<1){S.raid.saved=(S.raid.saved|0)+(full-got);}
+// v203: cosa si ruba dipende da cosa si attacca. Granaio: solo cibo. Centro Cittadino: solo oro. Magazzino (e merceria): solo materiali.
+function lootKind(t){return t&&t.type==='granary'?'food':t&&t.type==='store'&&t.center?'coins':'mat';}
+function loot(g,forceKind){
+  const k=Math.max(1,S.rank),kind=forceKind||lootKind(buildings.get(g.target)),m=(refugeBuildings().length?REFUGE_LOOT:1)*(1-GRILLE_SAVE*grilleCover());let got=0,full=0;
+  const lr={};
+  if(kind==='mat'){
+    const take={wood:8+2*k,stone:5+k};
+    for(const r of ['wood','stone']){const q=Math.max(0,Math.min(S.stock[r],take[r]));const t=Math.round(q*m);S.stock[r]-=t;got+=t;full+=q;lr[r]=t;}
+  }else if(kind==='coins'){
+    const cq=Math.min(S.coins,10*k),ct=Math.round(cq*m);S.coins-=ct;got+=ct;full+=cq;lr.coins=ct;
+  }else{ // cibo: dalle scorte più grandi, fino a FOOD_LOOT pezzi in tutto
+    let want=12+3*k;
+    for(const r of GRAN_KEYS.filter(x=>S.stock[x]>=1).sort((a,b)=>S.stock[b]-S.stock[a])){
+      if(want<=0)break;const q=Math.min(Math.floor(S.stock[r]),want),t=Math.round(q*m);
+      S.stock[r]-=t;lr[r]=t;got+=t;full+=q;want-=q;
+    }
+  }
+  g.lootR=lr;g.lootKind=kind;g.loot=got;S.raid.stolen+=got;if(m<1){S.raid.saved=(S.raid.saved|0)+(full-got);}
 }
 // v147: presidio. Ogni Caserma ha un lato di guardia (`b.post`: 'c' = centro, come prima; 'w','n','e','s'). Contro nemici che arrivano da quel lato i suoi guerrieri partono già sul posto e valgono POST_BONUS volte;
 // i briganti, se il lato che hanno scelto è presidiato, ne scelgono un altro una volta (lo evitano più spesso, ma non sempre): presidiare un lato ne lascia scoperto un altro.
@@ -5094,7 +5113,7 @@ function regnoNormalize(){
   S.story=!!S.story;S.rank=Number.isFinite(S.rank)?Math.max(0,Math.min(7,S.rank|0)):0;
   S.proj=(S.proj&&typeof S.proj==='object')?S.proj:{};
   S.msgs=Array.isArray(S.msgs)?S.msgs:[];
-  S.raid=Object.assign(raid0(),S.raid||{});S.raid.bands=Object.assign({},S.raid.bands);S.raid.spoils=Array.isArray(S.raid.spoils)?S.raid.spoils.map(q=>Object.assign({},q,{res:Object.assign({wood:0,stone:0,coins:0},q.res)})):[];
+  S.raid=Object.assign(raid0(),S.raid||{});S.raid.bands=Object.assign({},S.raid.bands);S.raid.spoils=Array.isArray(S.raid.spoils)?S.raid.spoils.map(q=>Object.assign({},q,{res:Object.assign({},q.res)})):[];
   S.wolf=Object.assign(wolf0(),S.wolf||{});S.wolf.bands=Object.assign({},S.wolf.bands);
   S.war=Object.assign(war0(),S.war||{});S.rk=S.rk|0;
   // v179: `S.gov` è il periodo di prova del titolo in corso (`S.govV`=2). Nei salvataggi della v174-v177 contava i giorni dall'inizio della partita: quelli già richiesti dal titolo ottenuto (GOV_OLD) sono spesi,

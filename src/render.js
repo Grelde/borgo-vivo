@@ -379,9 +379,9 @@ function rebuildSaps(){let n=0;
   sapM.count=n;sapM.instanceMatrix.needsUpdate=true;sapsDirty=false;}
 // v96: il bottino dei briganti caduti sulla via del ritorno resta a terra (sacco, legna, sassi, monete) finché il popolo non lo riporta al magazzino
 const spoilsG=new THREE.Group();scene.add(spoilsG);let spoilsKey='';
-const SP_MAT={sack:new THREE.MeshLambertMaterial({color:0x8a6a3c}),gold:new THREE.MeshLambertMaterial({color:0xd8b030})};
+const SP_MAT={sack:new THREE.MeshLambertMaterial({color:0x8a6a3c}),gold:new THREE.MeshLambertMaterial({color:0xd8b030}),food:new THREE.MeshLambertMaterial({color:0xc9a15a})};
 function syncSpoils(){
-  const L=Sim.S.raid.spoils||[],key=L.map(p=>p.id+':'+p.res.wood+','+p.res.stone+','+p.res.coins).join('|');
+  const L=Sim.S.raid.spoils||[],key=L.map(p=>p.id+':'+Object.keys(p.res).map(k=>k+p.res[k]).join(',')).join('|');
   if(key===spoilsKey)return;spoilsKey=key;
   while(spoilsG.children.length)spoilsG.remove(spoilsG.children[0]);
   for(const p of L){
@@ -389,6 +389,7 @@ function syncSpoils(){
     const sk=new THREE.Mesh(new THREE.SphereGeometry(.32,7,6),SP_MAT.sack);sk.scale.set(1,.8,1);sk.position.set(0,.26,0);g.add(sk);
     if(p.res.wood>0)for(let i=0;i<2;i++){const l=new THREE.Mesh(new THREE.CylinderGeometry(.08,.08,.8,6),MAT.log);l.rotation.z=Math.PI/2;l.position.set(.1,.1+i*.14,.45);g.add(l);}
     if(p.res.stone>0){const r=new THREE.Mesh(new THREE.DodecahedronGeometry(.2,0),MAT.stoneD);r.position.set(-.5,.18,.15);g.add(r);}
+    if(Object.keys(p.res).some(k=>k!=='wood'&&k!=='stone'&&k!=='coins'&&p.res[k]>0)){const f=new THREE.Mesh(new THREE.BoxGeometry(.4,.2,.3),SP_MAT.food);f.position.set(-.35,.1,-.4);g.add(f);}
     if(p.res.coins>0){const c=new THREE.Mesh(new THREE.CylinderGeometry(.16,.16,.1,10),SP_MAT.gold);c.position.set(.4,.06,-.35);g.add(c);}
     spoilsG.add(g);
   }
