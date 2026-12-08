@@ -511,7 +511,7 @@ body .edBox,body .cardBox{max-height:calc(90dvh/var(--ui))}
 <div id="app">
   <canvas id="cv" tabindex="0" aria-label="Mappa del borgo"></canvas>
   <div id="top">
-    <div class="panel brand">Borgo Vivo <small id="ver" title="Versione del gioco">v204</small></div>
+    <div class="panel brand">Borgo Vivo <small id="ver" title="Versione del gioco">v205</small></div>
             <div class="panel stats" id="statsBar">
       <div class="rg"><span class="rgh clk" role="button" tabindex="0" aria-expanded="false" title="Clicca per vedere anche il resto di questo gruppo">Risorse ▾</span><span class="chip" title="Legno nei magazzini">Legno <b id="rWood">0</b></span><span class="chip" title="Pietra nei magazzini">Pietra <b id="rStone">0</b></span><span class="rgx"><span class="chip" title="Ferro nei magazzini">Ferro <b id="rIron">0</b></span><span class="chip" title="Assi di legno prodotte dalla falegnameria: servono a molti cantieri">Assi <b id="rPlanks">0</b></span><span class="chip clk" id="chipRes" data-nopin="1" role="button" tabindex="0" title="La scheda con tutte le scorte: materiali, metalli, tessuti, cibo">Tutte le scorte ›</span><div class="rgd" data-d="res"></div></span></div>
       <div class="rg"><span class="rgh clk" role="button" tabindex="0" aria-expanded="false" title="Clicca per vedere anche il resto di questo gruppo">Dispensa ▾</span><span class="chip clk" id="chipFood" role="button" tabindex="0" title="Pane, pesce, carne e selvaggina nei Granai (il cibo nelle case non si conta) · clicca per vedere che cibi abbiamo">Cibo <b id="rFood">0</b></span><span class="rgx"><span class="chip" title="Grano nei granai · farina nei mulini">Grano·Farina <b id="rGrain">0</b></span><span class="chip" title="Legna da ardere nelle case · fabbisogno di tutte le case">Legna case <b id="rFire">0</b></span><div class="rgd" data-d="food"></div></span></div>
@@ -2340,6 +2340,17 @@ const warriorPosts=()=>{let n=0;for(const b of buildings.values())if(b.type==='b
 // v91: armi. L'armaiolo (dopo la caserma) fa 2 lance da 1 asse + 1 barra (o 2 ferri), oppure 1 spada da 1 barra + 1 carbone + 1 cuoio; l'arcaio (dopo la torre) fa 2 archi con frecce da 1 asse + 1 corda.
 // Tutto finisce in S.stock.weapons (il totale che usano caserma e difesa); S.wtype tiene il conto per tipo. Producono solo quando la caserma ha bisogno di armi, ma il doppio del fabbro per ciclo.
 const wt=()=>S.wtype||(S.wtype={spear:0,sword:0,bow:0});
+// v205: armi grezze. Il fabbro le forgia di qualità e durata inferiori all'armaiolo: S.wcrude conta quante delle S.stock.weapons sono grezze.
+// Grezza: bonus da armato dimezzato (FRATIO.crude) e 35% di probabilità di spezzarsi al ritorno; l'arma dell'armaiolo si spezza solo il 5% delle volte.
+const CRUDE_BREAK=0.35,FINE_BREAK=0.05;
+const crudeN=()=>Math.max(0,Math.min(S.wcrude|0,S.stock.weapons|0));
+function takeWeapon(){const w=S.stock.weapons|0;if(w<1)return null;const cn=crudeN(),c=cn>0&&Math.random()<cn/w;S.stock.weapons=w-1;S.wcrude=Math.min(cn-(c?1:0),S.stock.weapons);return c?'crude':'fine';}
+function giveBackWeapon(crude){if(Math.random()<(crude?CRUDE_BREAK:FINE_BREAK))return false;S.stock.weapons=(S.stock.weapons||0)+1;if(crude)S.wcrude=crudeN()+1;return true;}
+// v205: priorità di produzione scelta dal giocatore per le botteghe che fanno più cose (b.prio). Il predefinito è il comportamento storico.
+const PRIO={smithy:{def:'weapons',opts:{weapons:'Armi grezze',tools:'Attrezzi'}},armory:{def:'weapons',opts:{weapons:'Armi',armor:'Armature'}}};
+const prioOf=b=>{const d=PRIO[b.type];return d?(d.opts[b.prio]?b.prio:d.def):null;};
+function setPrio(id,k){const b=buildings.get(id),d=b&&PRIO[b.type];if(!d||!d.opts[k])return false;b.prio=k;return true;}
+const armorCanFor=b=>prioOf(b)==='armor'?(armorWanted()&&S.stock.bars>=ARMOR_BARS&&S.stock.leather>=ARMOR_LEATHER):armorCan();
 function weaponsWanted(){const posts=warriorPosts();return posts>0&&S.stock.weapons<posts*WEAPON_PER_POST&&stockRoom('weapons')>=1;}
 // v135: armatura e addestramento. L'armaiolo, quando ogni posto di guerriero ha già un'arma, forgia anche armature (2 barre + 1 cuoio): chi la indossa ha ARMOR_HP volte i punti ferita e la riporta a casa se sopravvive.
 // I guerrieri crescono di grado coi giorni di servizio in caserma (`v.svc`) e con le battaglie superate (`v.bt`, le prime MIL_BT_MAX contano MIL_BT giorni l'una): recluta → fante → veterano, forza ×MIL_LV.
@@ -2363,8 +2374,11 @@ function plankWhy(per){
 const WS={
   carpenter:{t:6,why:'Serve legno nel magazzino (o il magazzino delle assi è pieno)',whyNow:b=>plankWhy(2),can:b=>S.stock.wood>=1&&S.stock.planks<PLANK_CAP&&stockRoom('planks')>=2&&(S.stock.wood>=10||planksWanted()),run:b=>{S.stock.wood--;S.stock.planks=Math.min(PLANK_CAP,S.stock.planks+2);}},
   smithy:{t:10,why:'Serve ferro nel magazzino (miniera), meglio se già fuso in barre dalla fonderia, o le scorte di attrezzi sono piene',can:b=>(S.stock.bars>=1||S.stock.iron>=1)&&(b.out.tools<OUTCAP||weaponsWanted()),run:b=>{
+    // v205: con priorità «Attrezzi» le armi si forgiano solo quando il deposito degli attrezzi è pieno; ogni arma del fabbro è grezza (S.wcrude)
+    const forge=()=>{if(S.stock.bars>=1){S.stock.bars--;}else if(S.stock.iron>=2){S.stock.iron-=2;}else return false;S.stock.weapons++;S.wcrude=crudeN()+1;return true;};
+    if(prioOf(b)==='tools'&&b.out.tools<OUTCAP){const m=hammerNear(b)?2:1;if(S.stock.bars>=1){S.stock.bars--;b.out.tools+=5*m;return;}if(S.stock.iron>=1){S.stock.iron--;b.out.tools+=3*m;return;}}
     // v62: se c'è una caserma che ha bisogno di armi il fabbro forgia prima quelle (1 barra o 2 ferri per un'arma), direttamente nel magazzino
-    if(weaponsWanted()){if(S.stock.bars>=1){S.stock.bars--;S.stock.weapons++;return;}if(S.stock.iron>=2){S.stock.iron-=2;S.stock.weapons++;return;}}
+    if(weaponsWanted()&&forge())return;
     if(b.out.tools>=OUTCAP)return;
     {const m=hammerNear(b)?2:1;if(S.stock.bars>=1){S.stock.bars--;b.out.tools+=5*m;}else if(S.stock.iron>=1){S.stock.iron--;b.out.tools+=3*m;}}}},
   barracks:{t:12,can:b=>true,run:b=>{}},
@@ -2424,8 +2438,8 @@ const WS={
     const boat=S.stock.boats<Math.min(BOAT_CAP,Math.max(2,countDone('fisher')))&&uncommitted('planks')>=3&&S.stock.rope>=1&&S.stock.pitch>=1&&stockRoom('boats')>=1;
     if(boat){S.stock.planks-=3;S.stock.rope--;S.stock.pitch--;S.stock.boats++;return;}
     S.stock.planks-=6;S.stock.rope-=2;S.stock.pitch-=2;S.stock.bars--;S.stock.barges++;}},
-  armory:{t:9,why:'Serve una caserma che ha bisogno di armi, e barre di ferro (o ferro) con assi (non quelle dei cantieri) per le lance; per le armature 2 barre e cuoio, quando ogni guerriero ha già un\'arma',can:b=>(weaponsWanted()&&stockRoom('weapons')>=2&&((S.stock.bars>=1||S.stock.iron>=2)&&uncommitted('planks')>=1||(S.stock.bars>=1&&S.stock.charcoal>=1&&S.stock.leather>=1)))||armorCan(),run:b=>{
-    if(armorCan()){S.stock.bars-=ARMOR_BARS;S.stock.leather-=ARMOR_LEATHER;S.stock.armor=(S.stock.armor|0)+1;return;}
+  armory:{t:9,why:'Serve una caserma che ha bisogno di armi, e barre di ferro (o ferro) con assi (non quelle dei cantieri) per le lance; per le armature 2 barre e cuoio, quando ogni guerriero ha già un\'arma',can:b=>(weaponsWanted()&&stockRoom('weapons')>=2&&((S.stock.bars>=1||S.stock.iron>=2)&&uncommitted('planks')>=1||(S.stock.bars>=1&&S.stock.charcoal>=1&&S.stock.leather>=1)))||armorCanFor(b),run:b=>{
+    if(armorCanFor(b)){S.stock.bars-=ARMOR_BARS;S.stock.leather-=ARMOR_LEATHER;S.stock.armor=(S.stock.armor|0)+1;return;}
     const spear=(S.stock.bars>=1||S.stock.iron>=2)&&uncommitted('planks')>=1,sword=S.stock.bars>=1&&S.stock.charcoal>=1&&S.stock.leather>=1;
     if(sword&&(!spear||wt().sword*2<=wt().spear)){S.stock.bars--;S.stock.charcoal--;S.stock.leather--;S.stock.weapons++;wt().sword++;return;}
     if(spear){S.stock.planks--;if(S.stock.bars>=1)S.stock.bars--;else S.stock.iron-=2;S.stock.weapons+=2;wt().spear+=2;}}},
@@ -4954,7 +4968,7 @@ const PROJ_GAIN={
   brickworks:['filiera',"Mattoni per fucina, fonderia, forno e caserma: senza fornace si paga in pietra, più cara."],
   limekiln:['filiera',"Calce per fonderia, mulino, chiesa e caserma."],
   charcoal:['filiera',"Carbone per fonderia, fornace e calcinaio; dà anche potassa (vetro, sapone) e pece (cantiere navale)."],
-  smithy:['borgo',"Attrezzi dal ferro (3 per ferro): con gli attrezzi i giardini rendono il 10% in più."],
+  smithy:['borgo',"Attrezzi dal ferro (3 per ferro); con la priorità «Armi grezze» forgia prima armi più scadenti di quelle dell'armaiolo (bonus dimezzato, si spezzano più spesso): con gli attrezzi i giardini rendono il 10% in più."],
   smelter:['commercio',"Barre di ferro che i mercanti pagano a caro prezzo; il fabbro ne ricava 5 attrezzi invece di 3 dal ferro."],
   hammer:['borgo',"Il fabbro ricava il doppio di attrezzi da ogni barra o ferro."],
   blastfurnace:['filiera',"Fonde 3 ferri in 5 barre (la fonderia: 2 in 2): più barre dallo stesso ferro. Serve alla fonderia di campane."],
@@ -5041,7 +5055,7 @@ const dwHint=()=>owns('dowse')?' (B)':' (è un progetto del Re: compralo nell\'a
 const TOWER_R=24,TOWER_DPS=6,TOWER_POST=1.3,SIEGE_HOLD=90,SIDE_TXT={w:'ovest',n:'nord',e:'est',s:'sud'};
 // v62: forza relativa ai predoni (un predone = 1): cittadino 1/3, guerriero 1, guerriero armato 5/3 (sia punti ferita sia danno al secondo).
 // I valori qui sono quelli di un predone di forza 1 (24 pf, 4 danni/s): la banda del momento ha un moltiplicatore `pow` e i difensori scendono in campo con lo stesso moltiplicatore, così i rapporti restano sempre quelli.
-const FRATIO={wolf:1/6,citizen:1/3,warrior:1,armed:5/3,soldier:5/3};
+const FRATIO={wolf:1/6,citizen:1/3,warrior:1,armed:5/3,soldier:5/3,crude:4/3}; // v205: crude = arma grezza del fabbro (bonus metà di quella dell'armaiolo)
 const ENEMY={raider:{hp:24,dps:4,spd:0.9},royal:{hp:90,dps:6,spd:0.9},soldier:{hp:40,dps:7,spd:1.1},
   wolf:{hp:24*FRATIO.wolf,dps:4*FRATIO.wolf,spd:1.15},
   citizen:{hp:24*FRATIO.citizen,dps:4*FRATIO.citizen,spd:1},warrior:{hp:24*FRATIO.warrior,dps:4*FRATIO.warrior,spd:1.1},armed:{hp:24*FRATIO.armed,dps:4*FRATIO.armed,spd:1.1}};
@@ -5411,7 +5425,7 @@ function milGone(g,why){
     }
   }else if(g.side==='mine'){
     // un'arma torna in magazzino se il guerriero sopravvive; se muore va perduta
-    if(g.armed&&why!=='dead')S.stock.weapons=(S.stock.weapons||0)+1;
+    if(g.armed&&why!=='dead')giveBackWeapon(g.crude);
     if(g.armor&&why!=='dead')S.stock.armor=(S.stock.armor|0)+1;
     const v=g.vid&&vmap.get(g.vid);
     if(v&&why!=='dead'&&g.kind!=='citizen')v.bt=(v.bt|0)+1; // v135: battaglia superata, vale come giorni di servizio
@@ -5531,7 +5545,7 @@ function updMil(g,dt){
 function sendFighter(v,homeId,kind,pow){
   const job=v.job; // release() toglie il posto di lavoro: chi va in battaglia lo mantiene (v63: senza questo la caserma si riempiva di nuovi guerrieri a ogni secondo)
   abortTask(v);release(v.id);v.job=job;
-  if(kind==='warrior'&&(S.stock.weapons||0)>=1){S.stock.weapons--;kind='armed';}
+  let crude=false;if(kind==='warrior'){const w=takeWeapon();if(w){kind='armed';crude=w==='crude';}}
   const lv=kind==='citizen'?0:milRank(v),arm=kind!=='citizen'&&(S.stock.armor|0)>=1;
   if(arm)S.stock.armor--;
   // v147: presidio. Se la Caserma ha un lato di guardia e il nemico più vicino arriva proprio da lì, il guerriero parte già sul posto (bordo di quel lato) e vale POST_BONUS volte
@@ -5539,7 +5553,7 @@ function sendFighter(v,homeId,kind,pow){
   if(kind!=='citizen'){const hb=buildings.get(homeId);if(hb&&POSTS.includes(hb.post)){const e=nearestEnemy(v);if(e&&sideOfCell(e.cell)===hb.post)at=edgeCell(hb.post);}}
   const pb=at>=0?POST_BONUS:1;
   const g=newMil('mine',kind,at>=0?at:v.cell,[],0,pow);
-  const lm=MIL_LV[lv]*(arm?ARMOR_HP:1)*pb;g.lv=lv;g.armor=arm;g.post=at>=0?1:0;g.mhp*=lm;g.dps*=MIL_LV[lv]*pb;g.str=(FRATIO[kind]||1)*lm; // v135: grado e armatura
+  const lm=MIL_LV[lv]*(arm?ARMOR_HP:1)*pb;g.lv=lv;g.armor=arm;g.post=at>=0?1:0;g.mhp*=lm;g.dps*=MIL_LV[lv]*pb;g.str=((crude?FRATIO.crude:FRATIO[kind])||1)*lm;g.crude=crude; // v135: grado e armatura
   g.home=homeId;g.vid=v.id;g.armed=kind==='armed';if(at<0){g.x=v.x;g.z=v.z;}g.state='mHunt';g.timer=0;g.hp=g.mhp*hpOf(v)/100; // chi è già ferito scende in campo con la salute che ha
   if(at<0&&kind!=='citizen'&&!charge){ // v194: il guerriero raggiunge la caserma e aspetta
     const ne=nearestEnemy(v),tb=ne&&buildings.get(ne.target),hb=tb&&tb.state==='done'?tb:buildings.get(homeId); // si aspetta dove il nemico sta andando (il magazzino, il centro, l'ovile), non in caserma
@@ -5587,7 +5601,7 @@ const aid0=()=>({seq:0,next:0,calls:[],away:[],done:0,won:0,lost:0,fell:0,coins:
 const fameBonus=()=>Math.min(0.3,Math.max(0,S.fame|0)*0.01);
 const aidHas=id=>!!(S.aid&&S.aid.away.some(m=>m.recs.some(r=>r.vid===id)));
 const aidBusy=()=>enemiesOf('raid').length>0||enemiesOf('wolf').length>0||enemiesOf('royal').length>0||S.war.phase==='warn'||S.war.phase==='fight';
-const recStr=r=>(FRATIO[r.kind]||1)*MIL_LV[r.lv]*(r.armor?ARMOR_HP:1);
+const recStr=r=>((r.crude?FRATIO.crude:FRATIO[r.kind])||1)*MIL_LV[r.lv]*(r.armor?ARMOR_HP:1);
 // guerrieri della Caserma in forze: non feriti gravi, non malati, non già in battaglia o in missione
 function aidWarriors(){
   const r=[];
@@ -5600,7 +5614,7 @@ function aidWarriors(){
 // una figura militare 'mine' con grado, armi e armatura di un guerriero (per la missione, in uscita o al rientro)
 function fighterFor(v,rec,cell,path,state,hpf){
   const g=newMil('mine',rec.kind,cell,path,0,1),lm=MIL_LV[rec.lv]*(rec.armor?ARMOR_HP:1);
-  g.lv=rec.lv;g.armor=rec.armor;g.armed=rec.armed;g.mhp*=lm;g.dps*=MIL_LV[rec.lv];g.str=recStr(rec);
+  g.lv=rec.lv;g.armor=rec.armor;g.armed=rec.armed;g.crude=!!rec.crude;g.mhp*=lm;g.dps*=MIL_LV[rec.lv];g.str=recStr(rec);
   g.home=rec.home;g.vid=v.id;g.hp=g.mhp*hpf;g.state=state;
   return g;
 }
@@ -5638,9 +5652,9 @@ function aidTick(){
 }
 function aidDepart(v,b,town){
   const job=v.job;abortTask(v);release(v.id);v.job=job;
-  const armed=(S.stock.weapons||0)>=1;if(armed)S.stock.weapons--;
+  const wk=takeWeapon(),armed=!!wk;
   const armor=(S.stock.armor|0)>=1;if(armor)S.stock.armor--;
-  const rec={vid:v.id,home:b.id,kind:armed?'armed':'warrior',armed,armor,lv:milRank(v)};
+  const rec={vid:v.id,home:b.id,kind:armed?'armed':'warrior',armed,crude:wk==='crude',armor,lv:milRank(v)};
   const ex=edgeCell(town),path=ex>=0?astar(v.cell,ex,0):null;
   v.state='away';v.inside=true;v.moving=false;v.fid=0;
   if(path){const g=fighterFor(v,rec,v.cell,path,'mOut',hpOf(v)/100);g.exp=1;g.x=v.x;g.z=v.z;guests.push(g);hooks.villager(g);}
@@ -6592,13 +6606,13 @@ function importState(d){
   for(const g of guests)hooks.villager(g);
   hooks.trees();hooks.rocks();hooks.saps();hooks.ground();
 }
-return {RUIN_AT,ruinCost,repairRuin,capMax,SEP_GRACE,HOST_GRACE,lvNext,isAspirant,jobLvOf,LVNAME,WORKLV,AMEN,LV_OTHER,CETO,LVMAX,LV_XP,LV_FIT,lvOf,lvFit,lvTick,lvLacks,amenOf,lordDayTick,lvHousing,MERGE_COST,capOf,MERGE_CAP,LV_JOY,FAIR_GUESTS,FAIR_FAVOR,FAIR_COIN_BASE,FAIR_COIN_RANK,banalityFee,courtFines,BANAL_FEE,BANAL_JOY,COURT_FINE,COURT_UNEASE,refugeAt,REFUGE_R,REFUGE_LOOT,bishopVisit,bishopVerdict,PORTICO_CAP,isSchoolB,schoolCapOf,BISHOP_EVERY,BISHOP_FIRST,acceptOffer,refuseOffer,acceptRequest,refuseRequest,favorExchange,reqText,staffed,dioNeed,CLERIC_BLD,PRIEST_COST,FAVOR_SHOP,REQ_POOL,MONK_FAVOR,FEST_ALE,SAC,faithInfo,curiaRate,faithTarget,FAV_BASE,FAITH_MIN,EXTRA_NAMES,OWN_VIA,paintNoCut,under,berriesRipe,berryRipeAt,capOf,PET_LIFE,petitionTick,acceptPetition,refusePetition,arriveFamily,famText,newPetition,MT,CT,CEN,dowse,soilOf,soilF,soilName,AQ_FIND_R,AQ_COST,TL,hpOf,surgeonOpen,HEAL_R,HEAL_CER,HEAL_HOME,FRATIO,raidPower,weaponsWanted,WEAPON_PER_POST,MIL_LV,MIL_NAMES,MIL_AT,milRank,ARMOR_HP,ARMOR_PER_POST,armorWanted,acceptAid,refuseAid,askGrace,graceList,GRACE_CD,GRACE_PAY_DAYS,GRACE_RANK,aidText,aidStatus,fameBonus,setPost,postGuard,towerManned,TOWER_POST,POST_BONUS,POST_NAMES,AID_RANK,AID_LIFE,AID_BASE,FAME_MAX,startHouseWork,mergeTick,trySpawnDense,owns,PROJ,BRANCHES,PROJ_NAMES,GAIN_CATS,PROJ_GAIN,projUnlocks,RANK_NAMES,RANK_NEEDS,WAR_NEEDS,GOV_NEED,GOV_WAR,GOV_JOY,GOV_SICK,GOV_HUNGER,GOV_BAD,GOV_POP,GOV_OLD,govGood,othersMet,projectState,buyProject,regnoInfo,msgCount,peekMsg,takeMsg,TOWER_R,TOWER_DPS,SIEGE_HOLD,lotOutline,claimLane,SAVE_FMT,exportState,importState,SHAPE_NAME,diagVal,setEdict,addCemetery,AGEY,YEARL,setZone,ZONED,SC,ROTD,dimsOf,entranceOf,inHouse,UPC,SEASONS,SEASON_DAYS,canDemolish,N,CS,W,BT,PATH,ROADT,S,GN,TYPES,TRADE,CAPS,LVNAME,MAXLV,QUAL5,WELL_R,CHURCH_R,SCHOOL_R,HEAL_R,DAY,STORE_CAP,BUFCAP,SAPLING_T,SCHOOL_CAP,EDUREQ,EDU_BLD,IMM_LIT,HIRE_COST,canWorkAt,eduBld,hireEducated,hireNeeded,hooks,init,step,canPlace,afford,place,demolishAt,removeBuilding,paintDistrict,paintRoad,ROAD_STONE,setWant,stats,census,roleText,attrLabel,hash,cx2w,cy2w,
+return {PRIO,prioOf,setPrio,takeWeapon,giveBackWeapon,CRUDE_BREAK,FINE_BREAK,RUIN_AT,ruinCost,repairRuin,capMax,SEP_GRACE,HOST_GRACE,lvNext,isAspirant,jobLvOf,LVNAME,WORKLV,AMEN,LV_OTHER,CETO,LVMAX,LV_XP,LV_FIT,lvOf,lvFit,lvTick,lvLacks,amenOf,lordDayTick,lvHousing,MERGE_COST,capOf,MERGE_CAP,LV_JOY,FAIR_GUESTS,FAIR_FAVOR,FAIR_COIN_BASE,FAIR_COIN_RANK,banalityFee,courtFines,BANAL_FEE,BANAL_JOY,COURT_FINE,COURT_UNEASE,refugeAt,REFUGE_R,REFUGE_LOOT,bishopVisit,bishopVerdict,PORTICO_CAP,isSchoolB,schoolCapOf,BISHOP_EVERY,BISHOP_FIRST,acceptOffer,refuseOffer,acceptRequest,refuseRequest,favorExchange,reqText,staffed,dioNeed,CLERIC_BLD,PRIEST_COST,FAVOR_SHOP,REQ_POOL,MONK_FAVOR,FEST_ALE,SAC,faithInfo,curiaRate,faithTarget,FAV_BASE,FAITH_MIN,EXTRA_NAMES,OWN_VIA,paintNoCut,under,berriesRipe,berryRipeAt,capOf,PET_LIFE,petitionTick,acceptPetition,refusePetition,arriveFamily,famText,newPetition,MT,CT,CEN,dowse,soilOf,soilF,soilName,AQ_FIND_R,AQ_COST,TL,hpOf,surgeonOpen,HEAL_R,HEAL_CER,HEAL_HOME,FRATIO,raidPower,weaponsWanted,WEAPON_PER_POST,MIL_LV,MIL_NAMES,MIL_AT,milRank,ARMOR_HP,ARMOR_PER_POST,armorWanted,acceptAid,refuseAid,askGrace,graceList,GRACE_CD,GRACE_PAY_DAYS,GRACE_RANK,aidText,aidStatus,fameBonus,setPost,postGuard,towerManned,TOWER_POST,POST_BONUS,POST_NAMES,AID_RANK,AID_LIFE,AID_BASE,FAME_MAX,startHouseWork,mergeTick,trySpawnDense,owns,PROJ,BRANCHES,PROJ_NAMES,GAIN_CATS,PROJ_GAIN,projUnlocks,RANK_NAMES,RANK_NEEDS,WAR_NEEDS,GOV_NEED,GOV_WAR,GOV_JOY,GOV_SICK,GOV_HUNGER,GOV_BAD,GOV_POP,GOV_OLD,govGood,othersMet,projectState,buyProject,regnoInfo,msgCount,peekMsg,takeMsg,TOWER_R,TOWER_DPS,SIEGE_HOLD,lotOutline,claimLane,SAVE_FMT,exportState,importState,SHAPE_NAME,diagVal,setEdict,addCemetery,AGEY,YEARL,setZone,ZONED,SC,ROTD,dimsOf,entranceOf,inHouse,UPC,SEASONS,SEASON_DAYS,canDemolish,N,CS,W,BT,PATH,ROADT,S,GN,TYPES,TRADE,CAPS,LVNAME,MAXLV,QUAL5,WELL_R,CHURCH_R,SCHOOL_R,HEAL_R,DAY,STORE_CAP,BUFCAP,SAPLING_T,SCHOOL_CAP,EDUREQ,EDU_BLD,IMM_LIT,HIRE_COST,canWorkAt,eduBld,hireEducated,hireNeeded,hooks,init,step,canPlace,afford,place,demolishAt,removeBuilding,paintDistrict,paintRoad,ROAD_STONE,setWant,stats,census,roleText,attrLabel,hash,cx2w,cy2w,
   skillTick,jobCost,reg,DIS,TRADENAME,TRAITS,needsOf,commuteOf,COMMUTE_OK,NEEDS,NEED_LOW,skLevel,skPts,skMul,skSet,skFloorOf,SK_BONUS,SK_GRACE,SK_DECAY,SK_UP,SK_DAYS,SK_STEP,SKNAME,XPL,SKMAX,fuelNeed,dateStr,
   WS,PROD,FUN,OUTCAP,OUTK,workshopInfo,PLANK_CAP,SHELFCAP,MERC,costOf,siteReady,FEST,callFest,cancelFest,
   MKT_PRICE,TOWNS,setTradeGood,tradeSetGet,tradeGoodsAll,TRADE_MAX,routeCostTxt,tradeHubs,ROUTE_IDS,TGN,T_KEEP,T_TARGET,VISIT_CAP,CARAVAN_GAP,COINS0,BUY_SHARE,WAGE_JOB,EDU_JOBS,CITY_RANK,WAGE_OWE_CAP,wageJob,wageOf,wagePayer,TAX_TABLE,TAX_WEEK,TAX_POUCH,WAGE,WAGE_SEC,SILVER_GOLD,TAX_MARGIN,MSELL,MSELL_KEEP,MSELL_LIM,taxOf,joyOf,CENTER_WEEK,CENTER_SHARE,centerCollect,TAX_RATES,TAX_JOY,setTaxRate,taxForecast,ledgerTick,money,taxActive,taxStats,taxDue,taxRefuses,merceryTakes,merceryBuy,merceryBuyer,jobless,kingJob,cityMakes,unlockRoute,setTradeOpt,tradeStatus,surplusOf,demandOf,needAll,
   fieldAdvice,MEALS_DAY,FIELD_SHARE,FIELD_YIELD,FALLOW_EXTRA,setFarmCrop,setFarmRot,setFarmPlan,fieldCrop,farmCrew,farmInfo,seasonStaff,soleOf,FARM_SF,FARM_HANDS,FARM_PER_HAND,PLAN_OPT,SEASON_STAFF,fibreCrop,sinkOf,CHAR_CAP,BAR_CAP,CLAY_CAP,BRICK_CAP,LIME_CAP,MATS,BAND,HORSE_CAP,HORSE_FEED,HORSE_DEF,GLASS_CAP,GLASS_PER_DAY,GLASS_JOY,POT_CAP,POT_PER,POT_COVER,POT_JOY,potCover,POTASH_CAP,TALLOW_CAP,SOAP_CAP,SOAP_PER,SOAP_COVER,SOAP_RED,soapCover,AGED_CAP,AGED_FOOD,CHEESE_KEEP,BUTTER_CAP,PRES_CAP,FRUIT_CAP,FRUIT_ROT,BASKET_CAP,BASKET_PER,BASKET_COVER,BASKET_ROT,basketCover,CODEX_CAP,CODEX_FAVOR,CODEX_EDU,curiaRate,CLOCK_WORK,workRate,GUILD_DAYS,GUILD_FAST,GUILD_SAVE,guildOn,TOURN_GAP,TOURN_DAYS,TOURN_JOY,TOURN_FAVOR,tiltReady,POST_FAST,POST_VISIT,postOn,WALL_DEF,WALL_MAX,WALL_R,WALL_JOY,BATH_R,BATH_WOOD,BATH_RED,BATH_JOY,BRIDGE_R,bridgeOn,GRILLE_CAP,GRILLE_SAVE,grilleCover,PLASTER_CAP,PLASTER_FUEL,plasterCover,ALTAR_CAP,ALTAR_FAVOR,ALTAR_HOLD,altarCover,STAKE_CAP,STAKE_PER,STAKE_DEF,BEAM_CAP,BEAM_TIME,MORTAR_CAP,MORTAR_PER,MORTAR_MIN,MORTAR_SAVE,mortarApplies,SLAB_CAP,SLAB_FULL,SLAB_SPEED,SLAB_WEAR,slabCover,PIPE_CAP,PIPE_FULL,AQ_REACH,pipeCover,wellReach,WEIR_R,WEIR_SPEED,WEIR_TYPES,NORIA_R,NORIA_YIELD,noriaNear,ICE_CAP,ICE_PER,ICE_COVER,ICE_ROT,ICE_JOY,iceCover,NET_CAP,NET_USE,NET_COVER,NET_FISH,netCover,SWEET_CAP,SWEET_FOOD,SWEET_COVER,SWEET_JOY,sweetCover,CARVE_CAP,CARVE_PER,visitCap,STAIN_CAP,STAIN_FAVOR,STAIN_JOY,TAP_CAP,TAP_POP,TAP_JOY,tapCover,NAIL_CAP,NAIL_PER,NAIL_COVER,NAIL_REP,nailCover,SADDLE_CAP,SADDLE_DEF,FUR_CAP,FUR_PER,FUR_COVER,FUR_COLD,furCover,HSHOE_CAP,HSHOE_SET,HSHOE_DAYS,HSHOE_DEF,shodCover,BELL_CAP,BELL_DEF,BELL_FAVOR,MINT_COINS,MINT_DAY,mintToday,TILE_CAP,TILE_ROOF,TILE_PER_DAY,TILE_DECAY,TILE_COLD,ALUM_CAP,HERB_R,HERB_RISK,HERB_CURE,HERB_MORT,HERB_SPREAD,herbNear,OIL_CAP,SPIRIT_CAP,SPIRIT_KEEP,SPIRIT_HEAL,SPIRIT_HP,MANURE_CAP,MANURE_PER,POND_FISH,PAPER_CAP,PARCH_CAP,WRITE_PER,WRITE_COVER,WRITE_EDU,WRITE_MONK,writeCover,HONEY_CAP,WAX_CAP,CANDLE_CAP,MEAD_CAP,CANDLE_PER,CANDLE_JOY,CANDLE_COVER,candleCover,PITCH_CAP,BOAT_CAP,BARGE_CAP,BOAT_FISH,BOAT_TRIPS,BARGE_VISIT,BARGE_TRIPS,BARREL_CAP,CART_CAP,CART_AUX,CART_TRIPS,haulCap,HIDE_CAP,LEATHER_CAP,SHOE_CAP,shoeCover,SALT_CAP,CURED_CAP,CHEESE_CAP,BEER_CAP,WINE_CAP,MILK_CAP,MEAT_KEEP,FISH_KEEP,GRAIN_KEEP,retInfo,RET_CAP,DIFFS,diffOf,maintStats,condOf,condLabel,maintainable,REPAIR_BELOW,WORN_AT,
   STORE_KEYS,GRAN_KEYS,GRAN_TOTAL,CENTER_CAP,setPolicy,storeInfo,stockRoom,capRes,reconcileStock,extraTotal,festTakeFood,
-  _t:{dropMarket,charcoalWanted,charge:()=>charge,guildTick,tourneyTick,wallTick,bathTick,regnoTick,pickRaidSide,sideOfCell,aidTick,aidCall,aidWarriors,aidReturn,festFair,govDayTick,loot,dropLoot,spoilsTick,deployTick,newMil,horseTick,glassTick,potTick,funOf,finish,dioTick,makeCleric,dio0,WS,haulCap,maintTick,fruitTick,basketTick,startHouseWork,weirMul,noriaBonus,iceTick,netTick,netBonus,nailTick,furTick,tileTick,healTick,soapTick,writeTick,candleTick,boatBonus,visitCap,useCart,wt,BARROW_LOAD,HUTCAP,FOOD_P,MERC_PAY,GRAN_PRICE,FOOD_RES,foodSurplus,gPrice,granaryOpen,joyOf,eatOne,drinkTick,shoeTick,FISH_CYCLE,FAM_FISH_RATE,FAM_FISH_Q,famFishTime,jobNeed,jobSurplus,rebalanceJobs,dutyPass,vacancyOpen,VAC_DAYS,JOBRES,JOB_MARGIN,JOB_DWELL,tradeTick,doTrade,chooseTier,startPlague,fallIll,killV,tick1,addVillager,addBuilding,vmap,buildings:()=>buildings},
+  _t:{weaponsWanted,warriorPosts,stockRoom,dropMarket,charcoalWanted,charge:()=>charge,guildTick,tourneyTick,wallTick,bathTick,regnoTick,pickRaidSide,sideOfCell,aidTick,aidCall,aidWarriors,aidReturn,festFair,govDayTick,loot,dropLoot,spoilsTick,deployTick,newMil,horseTick,glassTick,potTick,funOf,finish,dioTick,makeCleric,dio0,WS,haulCap,maintTick,fruitTick,basketTick,startHouseWork,weirMul,noriaBonus,iceTick,netTick,netBonus,nailTick,furTick,tileTick,healTick,soapTick,writeTick,candleTick,boatBonus,visitCap,useCart,wt,BARROW_LOAD,HUTCAP,FOOD_P,MERC_PAY,GRAN_PRICE,FOOD_RES,foodSurplus,gPrice,granaryOpen,joyOf,eatOne,drinkTick,shoeTick,FISH_CYCLE,FAM_FISH_RATE,FAM_FISH_Q,famFishTime,jobNeed,jobSurplus,rebalanceJobs,dutyPass,vacancyOpen,VAC_DAYS,JOBRES,JOB_MARGIN,JOB_DWELL,tradeTick,doTrade,chooseTier,startPlague,fallIll,killV,tick1,addVillager,addBuilding,vmap,buildings:()=>buildings},
   env:{fert,flowS,flowX,flowY,FERT_HIGH,flowSeason,riverInfo,windNow,windAt,flowLabel,windLabel,COMPASS8,WIND_NAME,FLOW_MS},
   grids:{prot,undP,aq,aqK,tree,rock,ore,water,sap,sapT,road,dist,occ,wear,plev,field,door,attr,cen},guests:()=>guests,buildings:()=>buildings,villagers:()=>villagers};
 })();
@@ -9443,7 +9457,7 @@ function refreshSel(){
     const GL={tools:'attrezzi',bread:'pane',cloth:'tessuto',clothes:'abiti',fish:'pesce',meat:'carne',game:'selvaggina',rope:'corde'};
     const DESC={
       carpenter:`Trasforma il legno che gli porta l'addetto del Magazzino in assi (2 per legno ogni ${spec.t} s per falegname) e le tiene nel proprio deposito finché non le ritira chi lavora in Magazzino. Nel Magazzino della città: legno ${S.stock.wood} · assi ${S.stock.planks}/${Sim.PLANK_CAP} (la bottega produce finché il totale è sotto il livello). Le assi servono ai cantieri di scuola, ospizio, chiesa, mulino, locanda e botteghe.`,
-      smithy:`Un fabbro trasforma 1 ferro in 3 attrezzi ogni ${spec.t} s e li porta alle case (con gli attrezzi il giardino rende il 10% in più). Ferro nel magazzino: ${S.stock.iron}. Se c'è una caserma che ha bisogno di armi, il fabbro forgia prima quelle (1 barra o 2 ferri per un'arma): armi nel magazzino ${S.stock.weapons|0}.`,
+      smithy:`Un fabbro trasforma 1 ferro in 3 attrezzi ogni ${spec.t} s e li porta alle case (con gli attrezzi il giardino rende il 10% in più). Ferro nel magazzino: ${S.stock.iron}. Se c'è una caserma che ha bisogno di armi e la priorità è «Armi grezze», il fabbro forgia prima quelle (1 barra o 2 ferri per un'arma): sono più scadenti di quelle dell'armaiolo (bonus da armato dimezzato, il ${Math.round(Sim.CRUDE_BREAK*100)}% si spezza a ogni battaglia contro il ${Math.round(Sim.FINE_BREAK*100)}%). Armi nel magazzino ${S.stock.weapons|0}, di cui grezze ${Math.min(S.wcrude|0,S.stock.weapons|0)}.`,
       bakery:`Un panettiere trasforma 1 farina in 3 pagnotte ogni ${spec.t} s e le porta alle famiglie. Farina nei mulini: ${S.stock.flour}.`,
       hammer:`Il maglio ad acqua muove i magli della fucina vicina: ${Sim.buildings&&[...Sim.buildings().values()].some(x=>x.type==='smithy'&&x.state==='done')?'il fabbro ricava il doppio di attrezzi da ogni barra o ferro':'costruisci una fucina vicina'} (serve un addetto al maglio).`,
       blastfurnace:`Un fonditore fonde 3 ferri + 2 carboni in 5 barre ogni ${spec.t} s. Ferro ${S.stock.iron|0} · carbone ${S.stock.charcoal|0} · barre ${S.stock.bars|0}.`,
@@ -9530,7 +9544,7 @@ function refreshSel(){
     info=`Al lavoro: ${w.length} su ${b.want}`+(g?` · pronti: ${GL[g]} ${b.out[g]}/${Sim.OUTCAP}`:'')+(()=>{const wi=Sim.workshopInfo(b),f=o=>Object.keys(o).filter(k=>k!==g).map(k=>`${Sim.TGN[k]} ${o[k]}`).join(', ');
       const si=f(wi.sup),oi=Object.keys(wi.out).filter(k=>k!==g).map(k=>`${Sim.TGN[k]} ${wi.out[k]}/${wi.cap}`).join(', ');
       return (si?` · in dispensa: ${si}`:'')+(oi?` · prodotti da ritirare: ${oi}`:'');})();
-    list=w.map((v,i)=>`<div>Addetto ${i+1}: ${esc(Sim.roleText(v))}</div>`).join('')+`<div>${DESC}</div>`+(g?`<div>Resa più alta della bottega di un giardino: la merce è portata alle famiglie che ne hanno più bisogno.</div>`:'')+(b.sur?`<div>${esc(b.why)}: tornano al mestiere quando la scorta scende sotto il fabbisogno + 50%.</div>`:w.length===0?`<div>Nessun addetto: servono abitanti liberi.</div>`:'')+(b.why&&w.length?`<div>${esc(b.why)}</div>`:'');
+    list=w.map((v,i)=>`<div>Addetto ${i+1}: ${esc(Sim.roleText(v))}</div>`).join('')+(Sim.PRIO[b.type]?`<div class="sh">Produci con priorità</div><div>`+Object.keys(Sim.PRIO[b.type].opts).map(k=>`<button class="btn sm${k===Sim.prioOf(b)?' on':''}" type="button" data-prio="${k}">${Sim.PRIO[b.type].opts[k]}</button>`).join(' ')+`</div>`:'')+`<div>${DESC}</div>`+(g?`<div>Resa più alta della bottega di un giardino: la merce è portata alle famiglie che ne hanno più bisogno.</div>`:'')+(b.sur?`<div>${esc(b.why)}: tornano al mestiere quando la scorta scende sotto il fabbisogno + 50%.</div>`:w.length===0?`<div>Nessun addetto: servono abitanti liberi.</div>`:'')+(b.why&&w.length?`<div>${esc(b.why)}</div>`:'');
   }
   else if(b.type==='taxoffice'){
     const w=Sim.villagers().filter(v=>v.job===b.id),ts=Sim.taxStats();
@@ -10656,7 +10670,7 @@ function renderCard(){
 $('cardClose').addEventListener('click',closeCard);
 $('card').addEventListener('click',ev=>{if(ev.target===$('card')){closeCard();return;}const l=ev.target.closest&&ev.target.closest('[data-v]');if(l)openCard(+l.getAttribute('data-v'));});
 $('cardHome').addEventListener('click',()=>{const v=Sim.villagers().find(x=>x.id===cardId);const b=v&&v.home&&Sim.buildings().get(v.home);if(!b)return;closeCard();const [cx,cz]=footCenter(b);cam.x=cx;cam.z=cz;cam.goal=Math.min(cam.goal,34);select(b.id);});
-$('selList').addEventListener('click',ev=>{const pbt=ev.target.closest&&ev.target.closest('[data-post]');if(pbt&&sel){Sim.setPost(sel,pbt.getAttribute('data-post'));selCacheList=null;refreshSel();return;}const cbt=ev.target.closest&&ev.target.closest('[data-crop]');if(cbt&&sel){Sim.setFarmCrop(sel,cbt.getAttribute('data-crop'));groundDirty=true;selCacheList=null;refreshSel();return;}const rbt=ev.target.closest&&ev.target.closest('[data-rot]');if(rbt&&sel){Sim.setFarmRot(sel,rbt.getAttribute('data-rot')==='1');groundDirty=true;selCacheList=null;refreshSel();return;}const pbt2=ev.target.closest&&ev.target.closest('[data-plan]');if(pbt2&&sel){const pp=pbt2.getAttribute('data-plan').split(':');Sim.setFarmPlan(sel,+pp[0],pp[1]);groundDirty=true;selCacheList=null;refreshSel();return;}if(ev.target.closest&&ev.target.closest('[data-trade]')){openTrade(true);return;}const l=ev.target.closest&&ev.target.closest('[data-v]');if(l)openCard(+l.getAttribute('data-v'));});
+$('selList').addEventListener('click',ev=>{const pbt=ev.target.closest&&ev.target.closest('[data-post]');const prb=ev.target.closest&&ev.target.closest('[data-prio]');if(prb&&sel){Sim.setPrio(sel,prb.getAttribute('data-prio'));selCacheList=null;refreshSel();return;}if(pbt&&sel){Sim.setPost(sel,pbt.getAttribute('data-post'));selCacheList=null;refreshSel();return;}const cbt=ev.target.closest&&ev.target.closest('[data-crop]');if(cbt&&sel){Sim.setFarmCrop(sel,cbt.getAttribute('data-crop'));groundDirty=true;selCacheList=null;refreshSel();return;}const rbt=ev.target.closest&&ev.target.closest('[data-rot]');if(rbt&&sel){Sim.setFarmRot(sel,rbt.getAttribute('data-rot')==='1');groundDirty=true;selCacheList=null;refreshSel();return;}const pbt2=ev.target.closest&&ev.target.closest('[data-plan]');if(pbt2&&sel){const pp=pbt2.getAttribute('data-plan').split(':');Sim.setFarmPlan(sel,+pp[0],pp[1]);groundDirty=true;selCacheList=null;refreshSel();return;}if(ev.target.closest&&ev.target.closest('[data-trade]')){openTrade(true);return;}const l=ev.target.closest&&ev.target.closest('[data-v]');if(l)openCard(+l.getAttribute('data-v'));});
 addEventListener('keydown',ev=>{if(ev.key==='Escape'&&!$('card').hidden)closeCard();});
 
 // ---------- v27: pannello dettagli Abitanti e Felicità ----------

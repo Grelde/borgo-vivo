@@ -1,5 +1,11 @@
 # Changelog
 
+## v205 – 2026-12-08
+Cambio di regole: le botteghe che fanno più cose hanno una **priorità di produzione**, e le armi del fabbro sono più scadenti di quelle dell'armaiolo.
+- **Priorità di produzione:** nella scheda della **Fucina del fabbro** («Armi grezze» / «Attrezzi») e dell'**Armeria** («Armi» / «Armature») un selettore sceglie cosa fare per primo (`b.prio`, `Sim.setPrio`, `Sim.PRIO`). Il predefinito è il comportamento di prima (il fabbro forgia prima le armi quando la caserma ne ha bisogno; l'armaiolo le armature solo con le armi al completo). Con «Attrezzi» il fabbro forgia armi solo quando il deposito degli attrezzi è pieno; con «Armature» l'armaiolo forgia armature (2 barre + 1 cuoio) anche se le armi non bastano ancora. Il valore si salva con l'edificio.
+- **Armi grezze:** ogni arma del fabbro è *grezza* (`S.wcrude`, conteggio entro `S.stock.weapons`). Chi la impugna vale `FRATIO.crude` (4/3) invece di 5/3 (bonus da armato dimezzato) e al ritorno dalla battaglia l'arma si spezza con probabilità 35% (`CRUDE_BREAK`); l'arma dell'armaiolo si spezza il 5% delle volte (`FINE_BREAK`, prima non si spezzava mai). Vale per la difesa della città e per i rinforzi (`aidDepart`).
+- Test: `tests/priorita-bottega.js`. Non verificato in un browser: aspetto e funzionamento dei pulsanti del selettore.
+
 ## v204 – 2026-12-08
 Cambio di regole: le famiglie con una bottega in casa vendono per denaro ciò che producono; la legna e il resto del giardino restano al baratto, su un banco diverso.
 - **Banco di bottega:** una famiglia con fabbro, panettiere, tessitore o sarto in casa ha un **secondo banco** (telo dorato, sul bancone attrezzi, tessuto e farina) che vende **solo i prodotti della bottega** (attrezzi, pane, tessuto, abiti) e **solo per denaro**. È uno `stall` con `shop:true` (`h.shopStall`); il banco di prima (`h.stall`) resta quello del **baratto**, con legna, cibo e prodotti del giardino.
