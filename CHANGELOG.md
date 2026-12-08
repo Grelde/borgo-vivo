@@ -1,5 +1,12 @@
 # Changelog
 
+## v205.1 – 2026-12-08
+Ritocco di bilanciamento: la natalità era troppo alta (in una partita 102 bambini su 192 abitanti).
+- **Causa:** ogni coppia poteva fare un figlio ogni ~5 giorni dai 17 ai 50 anni, senza limite di figli, con +2 oltre i posti della casa.
+- **Ora** (`birthTick`, costanti `BIRTH_AGE`, `BIRTH_KIDS`, `BIRTH_OVER`): si nasce solo se i genitori hanno meno di 42 anni, se in casa c'è posto (al massimo 1 oltre i posti, prima 2), con al massimo 4 figli contemporaneamente in casa e una probabilità che cala a ogni figlio già presente. L'editto «Incentivo alle nascite» resta un bonus.
+- Misura (annata 1, stessa partita di prova): bambini 46% → 34% della popolazione, mai più di 3 figli per casa.
+- Test: `tests/natalita.js`. Non verificato in un browser. Da vedere giocando: l'equilibrio a lungo termine.
+
 ## v205 – 2026-12-08
 Cambio di regole: le botteghe che fanno più cose hanno una **priorità di produzione**, e le armi del fabbro sono più scadenti di quelle dell'armaiolo.
 - **Priorità di produzione:** nella scheda della **Fucina del fabbro** («Armi grezze» / «Attrezzi») e dell'**Armeria** («Armi» / «Armature») un selettore sceglie cosa fare per primo (`b.prio`, `Sim.setPrio`, `Sim.PRIO`). Il predefinito è il comportamento di prima (il fabbro forgia prima le armi quando la caserma ne ha bisogno; l'armaiolo le armature solo con le armi al completo). Con «Attrezzi» il fabbro forgia armi solo quando il deposito degli attrezzi è pieno; con «Armature» l'armaiolo forgia armature (2 barre + 1 cuoio) anche se le armi non bastano ancora. Il valore si salva con l'edificio.
