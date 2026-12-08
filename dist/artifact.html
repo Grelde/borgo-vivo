@@ -225,7 +225,10 @@ body{margin:0;background:var(--ink);color:var(--parch);font:16px/1.35 var(--seri
 .prK{display:grid;grid-template-columns:44px 1fr auto;gap:10px;align-items:center;padding:8px 10px;margin:6px 0;border:1px solid rgba(90,60,25,.5);border-radius:5px;background:rgba(255,246,214,.85);color:#3a1f0c}
 .prK .ic{width:40px;height:40px}.prK .prEd{display:flex;align-items:center;justify-content:center;font-size:24px}
 .prK b{font-family:Georgia,serif;font-size:15px}.prK .prBr{margin-left:8px;opacity:.65;font-size:11px}
-.prK .d{display:block;font-size:12px;line-height:1.3;margin-top:2px;opacity:.9}.prK .prSt{display:block;font-size:12px;margin-top:3px}.prK .prSt a{color:#8c2f23}
+.prK .d{display:block;font-size:12px;line-height:1.3;margin-top:2px;opacity:.9}.prK .d.dim{opacity:.7}
+.prK .prG{display:block;font-size:13px;line-height:1.35;margin-top:3px;color:#2f1a08}.prK .prG b{font-family:Georgia,serif;font-size:13px}.prK .prG .un{display:block;font-size:12px;margin-top:1px;opacity:.9}
+.prK .gc{display:inline-block;font-style:normal;font-size:10px;font-weight:bold;letter-spacing:.04em;text-transform:uppercase;padding:0 6px;margin-right:6px;border-radius:8px;border:1px solid rgba(60,40,15,.45);vertical-align:1px;color:#2f1a08}
+.gc-borgo{background:#cfe0a8}.gc-commercio{background:#f1d584}.gc-fede{background:#dccdf2}.gc-difesa{background:#e9b6a6}.gc-filiera{background:#ddd2b8}.prK .prSt{display:block;font-size:12px;margin-top:3px}.prK .prSt a{color:#8c2f23}
 .prK.own{background:rgba(190,215,150,.6)}.prK.own .prSt{font-weight:bold;color:#3f5f1c}
 .prK.ok{border:2px solid #b8861f;box-shadow:0 0 0 2px rgba(214,173,78,.35)}
 .prK.lk,.prK.rq{border-style:dashed;opacity:.7}.prK.sel{outline:2px solid #8c2f23;outline-offset:1px}
@@ -508,7 +511,7 @@ body .edBox,body .cardBox{max-height:calc(90dvh/var(--ui))}
 <div id="app">
   <canvas id="cv" tabindex="0" aria-label="Mappa del borgo"></canvas>
   <div id="top">
-    <div class="panel brand">Borgo Vivo <small id="ver" title="Versione del gioco">v202.4</small></div>
+    <div class="panel brand">Borgo Vivo <small id="ver" title="Versione del gioco">v202.5</small></div>
             <div class="panel stats" id="statsBar">
       <div class="rg"><span class="rgh clk" role="button" tabindex="0" aria-expanded="false" title="Clicca per vedere anche il resto di questo gruppo">Risorse ▾</span><span class="chip" title="Legno nei magazzini">Legno <b id="rWood">0</b></span><span class="chip" title="Pietra nei magazzini">Pietra <b id="rStone">0</b></span><span class="rgx"><span class="chip" title="Ferro nei magazzini">Ferro <b id="rIron">0</b></span><span class="chip" title="Assi di legno prodotte dalla falegnameria: servono a molti cantieri">Assi <b id="rPlanks">0</b></span><span class="chip clk" id="chipRes" data-nopin="1" role="button" tabindex="0" title="La scheda con tutte le scorte: materiali, metalli, tessuti, cibo">Tutte le scorte ›</span><div class="rgd" data-d="res"></div></span></div>
       <div class="rg"><span class="rgh clk" role="button" tabindex="0" aria-expanded="false" title="Clicca per vedere anche il resto di questo gruppo">Dispensa ▾</span><span class="chip clk" id="chipFood" role="button" tabindex="0" title="Pane, pesce, carne e selvaggina nei Granai (il cibo nelle case non si conta) · clicca per vedere che cibi abbiamo">Cibo <b id="rFood">0</b></span><span class="rgx"><span class="chip" title="Grano nei granai · farina nei mulini">Grano·Farina <b id="rGrain">0</b></span><span class="chip" title="Legna da ardere nelle case · fabbisogno di tutte le case">Legna case <b id="rFire">0</b></span><div class="rgd" data-d="food"></div></span></div>
@@ -4822,7 +4825,7 @@ const PROJ=[
   {id:'watchtower',br:'difesa',rank:3,cost:{wood:22,stone:18}},{id:'brickworks',br:'legno',rank:3,req:['claypit'],cost:{wood:16,stone:12}},{id:'limekiln',br:'legno',rank:3,req:['mason'],cost:{wood:14,stone:14}},{id:'mortarworks',br:'legno',rank:5,req:['limekiln'],cost:{wood:16,stone:14,coins:40}},{id:'plasterer',br:'legno',rank:6,req:['mortarworks'],cost:{wood:18,stone:16,coins:50}},{id:'mine',br:'legno',rank:3,req:['mason'],cost:{wood:20,stone:14}},{id:'mill',br:'campi',rank:3,req:['granary'],cost:{wood:20,stone:20}},{id:'noria',br:'campi',rank:5,req:['mill'],cost:{wood:20,stone:12,coins:40}},{id:'school',br:'vita',rank:3,cost:{wood:24,stone:16}},{id:'infirmary',br:'chiesa',rank:3,req:['church'],cost:{wood:22,stone:16}},{id:'soapery',br:'chiesa',rank:4,req:['infirmary'],cost:{wood:16,stone:8,coins:30}},{id:'surgeon',br:'vita',rank:3,req:['school'],cost:{wood:20,stone:12}},{id:'smithy',br:'legno',rank:3,req:['mine','brickworks'],cost:{wood:20,stone:20}},{id:'nailery',br:'legno',rank:4,req:['smithy'],cost:{wood:16,stone:8,coins:30}},{id:'cemetery',br:'chiesa',rank:3,req:['church'],cost:{wood:12,stone:16}},
   {id:'bowyer',br:'difesa',rank:4,req:['watchtower'],cost:{wood:20,stone:8,coins:30}},
   {id:'shipyard',br:'legno',rank:6,req:['sawmill','charcoal'],cost:{wood:24,stone:12,coins:50}},
-  {id:'saltworks',br:'campi',rank:3,req:['fisher'],cost:{wood:14,stone:10}},{id:'butcher',br:'campi',rank:4,req:['hunter','saltworks'],cost:{wood:16,stone:10}},{id:'smokehouse',br:'campi',rank:4,req:['fisher','saltworks'],cost:{wood:16,stone:12}},{id:'icehouse',br:'campi',rank:5,req:['smokehouse'],cost:{wood:16,stone:16,coins:30}},{id:'bakery',br:'campi',rank:4,req:['mill','well'],cost:{wood:20,stone:20}},{id:'pastry',br:'campi',rank:5,req:['bakery'],cost:{wood:18,stone:10,coins:30}},{id:'d5',br:'campi',rank:4,cost:{wood:12}},{id:'d6',br:'vita',rank:4,cost:{wood:20,stone:12}},{id:'sheepfold',br:'campi',rank:4,req:['d5'],cost:{wood:16,stone:4}},{id:'apiary',br:'campi',rank:4,req:['sheepfold'],cost:{wood:16,stone:4,coins:30}},{id:'chandler',br:'campi',rank:5,req:['apiary'],cost:{wood:14,stone:6,coins:30}},{id:'inn',br:'commercio',rank:4,req:['store'],cost:{wood:26,stone:18}},{id:'tavern',br:'commercio',rank:4,req:['inn'],cost:{wood:24,stone:16}},{id:'mercery',br:'commercio',rank:4,req:['store','d3'],cost:{wood:22,stone:16}},{id:'taxoffice',br:'commercio',rank:5,req:['mercery'],cost:{wood:20,stone:14}},{id:'taxoffice',br:'commercio',rank:5,req:['mercery'],cost:{wood:20,stone:14}},{id:'poststation',br:'commercio',rank:6,req:['inn'],cost:{wood:24,stone:16,coins:60}},{id:'poststation',br:'commercio',rank:6,req:['inn'],cost:{wood:24,stone:16,coins:60}},{id:'guildhall',br:'commercio',rank:6,req:['taxoffice','mercery'],cost:{wood:28,stone:24,coins:80}},{id:'mint',br:'commercio',rank:5,req:['taxoffice'],cost:{wood:20,stone:16,coins:60}},{id:'barracks',br:'difesa',rank:4,req:['watchtower'],cost:{wood:30,stone:28}},{id:'armory',br:'difesa',rank:4,req:['barracks'],cost:{wood:24,stone:20,coins:40}},{id:'gatesmith',br:'difesa',rank:6,req:['armory'],cost:{wood:20,stone:18,coins:60}},{id:'walls',br:'difesa',rank:6,req:['gatesmith'],cost:{wood:30,stone:40,coins:80}},{id:'walls',br:'difesa',rank:6,req:['gatesmith'],cost:{wood:30,stone:40,coins:80}},{id:'tilt',br:'difesa',rank:6,req:['stable','armory'],cost:{wood:28,stone:16,coins:70}},{id:'stable',br:'difesa',rank:5,req:['barracks'],cost:{wood:24,stone:12,coins:60}},{id:'illuminator',br:'chiesa',rank:6,req:['c_scriptorium'],cost:{wood:16,stone:10,favors:3}},{id:'farrier',br:'difesa',rank:6,req:['stable'],cost:{wood:16,stone:8,coins:40}},{id:'saddlery',br:'difesa',rank:6,req:['stable'],cost:{wood:14,stone:6,coins:40}},
+  {id:'saltworks',br:'campi',rank:3,req:['fisher'],cost:{wood:14,stone:10}},{id:'butcher',br:'campi',rank:4,req:['hunter','saltworks'],cost:{wood:16,stone:10}},{id:'smokehouse',br:'campi',rank:4,req:['fisher','saltworks'],cost:{wood:16,stone:12}},{id:'icehouse',br:'campi',rank:5,req:['smokehouse'],cost:{wood:16,stone:16,coins:30}},{id:'bakery',br:'campi',rank:4,req:['mill','well'],cost:{wood:20,stone:20}},{id:'pastry',br:'campi',rank:5,req:['bakery'],cost:{wood:18,stone:10,coins:30}},{id:'d5',br:'campi',rank:4,cost:{wood:12}},{id:'d6',br:'vita',rank:4,cost:{wood:20,stone:12}},{id:'sheepfold',br:'campi',rank:4,req:['d5'],cost:{wood:16,stone:4}},{id:'apiary',br:'campi',rank:4,req:['sheepfold'],cost:{wood:16,stone:4,coins:30}},{id:'chandler',br:'campi',rank:5,req:['apiary'],cost:{wood:14,stone:6,coins:30}},{id:'inn',br:'commercio',rank:4,req:['store'],cost:{wood:26,stone:18}},{id:'tavern',br:'commercio',rank:4,req:['inn'],cost:{wood:24,stone:16}},{id:'mercery',br:'commercio',rank:4,req:['store','d3'],cost:{wood:22,stone:16}},{id:'taxoffice',br:'commercio',rank:5,req:['mercery'],cost:{wood:20,stone:14}},{id:'poststation',br:'commercio',rank:6,req:['inn'],cost:{wood:24,stone:16,coins:60}},{id:'guildhall',br:'commercio',rank:6,req:['taxoffice','mercery'],cost:{wood:28,stone:24,coins:80}},{id:'mint',br:'commercio',rank:5,req:['taxoffice'],cost:{wood:20,stone:16,coins:60}},{id:'barracks',br:'difesa',rank:4,req:['watchtower'],cost:{wood:30,stone:28}},{id:'armory',br:'difesa',rank:4,req:['barracks'],cost:{wood:24,stone:20,coins:40}},{id:'gatesmith',br:'difesa',rank:6,req:['armory'],cost:{wood:20,stone:18,coins:60}},{id:'walls',br:'difesa',rank:6,req:['gatesmith'],cost:{wood:30,stone:40,coins:80}},{id:'tilt',br:'difesa',rank:6,req:['stable','armory'],cost:{wood:28,stone:16,coins:70}},{id:'stable',br:'difesa',rank:5,req:['barracks'],cost:{wood:24,stone:12,coins:60}},{id:'illuminator',br:'chiesa',rank:6,req:['c_scriptorium'],cost:{wood:16,stone:10,favors:3}},{id:'farrier',br:'difesa',rank:6,req:['stable'],cost:{wood:16,stone:8,coins:40}},{id:'saddlery',br:'difesa',rank:6,req:['stable'],cost:{wood:14,stone:6,coins:40}},
   {id:'charcoal',br:'legno',rank:3,req:['forester'],cost:{wood:14,stone:4}},{id:'smelter',br:'legno',rank:4,req:['mine','charcoal','brickworks'],cost:{wood:16,stone:24}},{id:'hammer',br:'legno',rank:6,req:['smithy'],cost:{wood:24,stone:16,coins:50}},{id:'blastfurnace',br:'legno',rank:6,req:['smelter','limekiln'],cost:{wood:24,stone:30,coins:60}},{id:'bellfoundry',br:'legno',rank:6,req:['blastfurnace'],cost:{wood:24,stone:20,coins:60}},{id:'clockmaker',br:'legno',rank:6,req:['bellfoundry'],cost:{wood:24,stone:16,coins:80}},
   {id:'retting',br:'tessile',rank:5,cost:{wood:16,stone:6,coins:20}},{id:'ropewalk',br:'tessile',rank:5,req:['retting'],cost:{wood:18,stone:6,coins:30}},
   {id:'weaver',br:'tessile',rank:5,cost:{wood:20,stone:10,coins:30}},{id:'spinnery',br:'tessile',rank:5,req:['weaver'],cost:{wood:14,stone:4,coins:20}},{id:'tailor',br:'tessile',rank:5,req:['weaver'],cost:{wood:20,stone:10,coins:30}},{id:'plaza',br:'vita',rank:5,cost:{stone:30,coins:40}},{id:'hall',br:'vita',rank:5,req:['plaza'],cost:{wood:30,stone:30,coins:60}},
@@ -4857,6 +4860,144 @@ const PROJ=[
 const EXTRA_NAMES={dowse:'Rabdomante',road:'Strade selciate',nocut:'Bosco protetto',e_woodDuty:'Editto: obbligo di legna',e_birthBonus:'Editto: incentivo nascite',e_schoolMandatory:'Editto: istruzione obbligatoria',e_quarantine:'Editto: quarantena',e_hosting:'Editto: ospitalità obbligatoria',e_court:'Editto: corte del villaggio e gogna',e_banalities:'Editto: banalità del forno e del mulino',c_alms:'Elemosina della chiesa',c_ale:'Birra della chiesa alla festa',c_fair:'Fiera del patrono e mercato sul sagrato',c_portico:'Scuola nel portico',c_refuge:'Torre-rifugio',c_pilgrim:'Foresteria dei pellegrini',c_scriptorium:'Scriptorium e biblioteca'};
 const PROJ_BY=Object.fromEntries(PROJ.map(p=>[p.id,p]));
 const PROJ_NAMES=Object.fromEntries(PROJ.map(p=>[p.id,EXTRA_NAMES[p.id]||({d2:'Zona agricola',d3:'Zona di mercato',d4:'Zona forestale',d5:'Zona di pascolo',d6:'Zona ad alta densità'})[p.id]||(BT[p.id]?BT[p.id].name:p.id)]));
+// v202.5: il vantaggio di ogni mestiere, dichiarato in un posto solo e mostrato in ogni scheda dei Progetti del Re.
+// Categorie: dove si vede il beneficio. borgo = effetto diretto sugli abitanti, sul lavoro o sulle scorte · commercio = denari e mercanti ·
+// fede = Fede e Favori della Curia · difesa = briganti, lupi, feriti · filiera = anello di una catena: serve ad altri mestieri (e sblocca i successivi).
+// Ogni edificio dell'albero (e ogni attività della chiesa) deve avere la sua riga: tests/vantaggi.js lo verifica.
+const GAIN_CATS={borgo:'Borgo',commercio:'Commercio',fede:'Fede',difesa:'Difesa',filiera:'Filiera'};
+const PROJ_GAIN={
+  // — Vita —
+  well:['borgo',"Acqua alle case entro 30 celle e zona più piacevole."],
+  aqueduct:['borgo',"Con 8 condotte posate dal fontaniere i pozzi portano l'acqua il 50% più lontano."],
+  bathhouse:['borgo',"Nei giorni caldi le case entro 45 celle si ammalano il 30% in meno; +3 di gioia nelle case di livello 2 o più."],
+  school:['borgo',"I bambini imparano a leggere: le case migliorano più in fretta e le botteghe rendono di più. Serve per il livello 4."],
+  surgeon:['difesa',"Dopo ogni scontro i feriti (guerrieri, lupi, briganti) delle case entro 45 celle guariscono molto più in fretta."],
+  plaza:['borgo',"Piazza con fontana: la zona diventa molto più piacevole."],
+  hall:['borgo',"Con un musicante: +6 di felicità a chi abita entro 45 celle."],
+  swing:['borgo',"+2 di felicità a chi abita entro 30 celle, senza addetti."],
+  herbalist:['borgo',"Entro 32 celle: malattie −20%, guarigioni +40%, morti −30%; frena un po' il contagio."],
+  washhouse:['borgo',"+2 di felicità a chi abita entro 30 celle, senza addetti."],
+  games:['borgo',"+3 di felicità a chi abita entro 42 celle, senza addetti."],
+  carousel:['borgo',"+5 di felicità a chi abita entro 54 celle: l'attrazione più amata."],
+  flowers:['borgo',"Piccola decorazione: più attrattiva nei dintorni."],
+  statue:['borgo',"Monumento: aumenta l'attrattiva della zona."],
+  // — Commercio —
+  store:['borgo',"Tiene fino a 1000 pezzi (100 per merce) e le assi: senza magazzino falegnameria e segheria restano ferme."],
+  inn:['commercio',"Ospita mercanti, pellegrini e artigiani di passaggio (senza locanda non ne arrivano); qualcuno si ferma a vivere in paese."],
+  tavern:['borgo',"Con un taverniere: +4 di felicità a chi abita entro 36 celle; attrae nuovi abitanti."],
+  mercery:['commercio',"Le botteghe consegnano qui attrezzi, pane, tessuto e abiti (fino a 40 per merce) e le famiglie entro 135 celle vengono a ritirarli."],
+  taxoffice:['commercio',"Entrate fisse: ogni casa paga ogni 7 giorni 1, 3, 5, 10 o 20 monete d'argento secondo il livello."],
+  poststation:['commercio',"Le carovane dei mercanti arrivano il doppio più in fretta e portano più visitatori (serve un cavallo con la sella)."],
+  guildhall:['borgo',"Cantieri il 30% più veloci e nuovi edifici −10% di legno e pietra, finché lo statuto è rinnovato (ogni 6 giorni)."],
+  mint:['commercio',"Conia fino a 12 monete d'argento al giorno (3 per barra di ferro e carbone) per le casse del Centro Cittadino."],
+  // — Chiesa e Curia —
+  chapel:['fede',"Serve le case entro 36 celle per salire dal livello 2; con la Fede degli abitanti la Curia concede Favori."],
+  church:['fede',"Serve le case entro 54 celle dal livello 2; molto attraente; fa crescere Fede e Favori."],
+  parish:['fede',"Serve le case entro 66 celle; più Fede e più Favori della chiesa."],
+  abbey:['fede',"Serve le case entro 78 celle; molta Fede e Favori più frequenti."],
+  cathedral:['fede',"Serve le case entro 96 celle e fa fiorire la Fede del borgo."],
+  gravecarver:['fede',"Ogni altare dà alla Curia più Favori e, con tutti, la fede dura di più (fino a 6)."],
+  illuminator:['fede',"Ogni codice miniato dà alla Curia più Favori e rende la scuola un po' più veloce (fino a 6)."],
+  stainedglass:['fede',"Ogni vetrata istoriata dà alla Curia più Favori e rende più dolce andare in chiesa (fino a 6)."],
+  infirmary:['borgo',"Un erborista cura i malati entro 45 celle: guariscono prima, rischiano meno; frena le epidemie."],
+  soapery:['borgo',"Con sapone per il 25% degli abitanti il rischio di ammalarsi scende fino al 40%."],
+  cemetery:['borgo',"I defunti ricevono sepoltura: senza cimitero i morti rendono la zona meno piacevole."],
+  c_alms:['fede',"Chi ha una chiesa servita vicino riceve pane anche quando il cibo scarseggia: conta come cibo per i bisogni della casa."],
+  c_ale:['fede',"A ogni festa di paese la chiesa vende la sua birra: +10 monete alle casse."],
+  c_portico:['borgo',"Le chiese fanno anche da scuola, con un religioso come maestro: 4 posti (chiesa), 6 (pieve), 8 (abbazia), 10 (cattedrale)."],
+  c_refuge:['difesa',"I cittadini entro 48 celle non sono chiamati alle armi e metà del bottino dei briganti è messo in salvo tra le mura della chiesa."],
+  c_fair:['fede',"A ogni festa il mercato sul sagrato rende 6 monete più 2 per titolo, 1 Favore e porta 3 forestieri alla locanda."],
+  c_pilgrim:['fede',"Con l'abbazia servita arrivano il 50% di visitatori in più alla locanda."],
+  c_scriptorium:['fede',"I Favori dei monaci raddoppiano e salgono ancora se il borgo ha carta o pergamena."],
+  // — Legno e pietra —
+  forester:['borgo',"Pianta alberi nelle zone forestali: il bosco ricresce e il legno non finisce."],
+  carpenter:['borgo',"2 assi per legno: senza falegnameria le assi di scuola, chiesa, taverna e altri edifici si pagano 2 legni l'una."],
+  mason:['borgo',"I muratori portano i materiali ai cantieri e costruiscono il 60% più in fretta degli altri operai."],
+  claypit:['filiera',"Argilla (3 ogni 8 s per addetto) per fornace, vasaio, tegolaio e follone."],
+  mine:['filiera',"Il ferro dei filoni serve a fucina, fonderia e altoforno; i filoni più ricchi sono le zone rosse della mappa del suolo."],
+  brickworks:['filiera',"Mattoni per fucina, fonderia, forno e caserma: senza fornace si paga in pietra, più cara."],
+  limekiln:['filiera',"Calce per fonderia, mulino, chiesa e caserma."],
+  charcoal:['filiera',"Carbone per fonderia, fornace e calcinaio; dà anche potassa (vetro, sapone) e pece (cantiere navale)."],
+  smithy:['borgo',"Attrezzi dal ferro (3 per ferro): con gli attrezzi i giardini rendono il 10% in più."],
+  smelter:['commercio',"Barre di ferro che i mercanti pagano a caro prezzo; il fabbro ne ricava 5 attrezzi invece di 3 dal ferro."],
+  hammer:['borgo',"Il fabbro ricava il doppio di attrezzi da ogni barra o ferro."],
+  blastfurnace:['filiera',"Fonde 3 ferri in 5 barre (la fonderia: 2 in 2): più barre dallo stesso ferro. Serve alla fonderia di campane."],
+  nailery:['borgo',"Con chiodi per metà degli abitanti gli edifici si logorano il 20% in meno."],
+  stonecarver:['commercio',"Capitelli e statue fanno del borgo una meta: i mercanti in visita trattano più pezzi."],
+  paver:['borgo',"Con 20 lastre in magazzino le strade selciate sono il 12% più veloci e si consumano la metà."],
+  potter:['borgo',"Con stoviglie per metà degli abitanti il paese guadagna fino a +2 di benessere; si vendono anche alle città."],
+  tilemaker:['borgo',"Fino a 3 case al giorno ricevono un tetto di tegole: si logora la metà e d'inverno si soffre meno il freddo."],
+  glassworks:['borgo',"Vetrate alle case di livello 2 o più: +2 di benessere e meno febbre d'inverno."],
+  mortarworks:['borgo',"Ogni cantiere che chiede almeno 8 pietre usa 2 malte e costa il 15% di pietra in meno."],
+  plasterer:['borgo',"Le case intonacate d'inverno bruciano fino al 40% di legna da ardere in meno."],
+  palisader:['difesa',"Ogni 6 pali fanno un tratto di palizzata: +5% di difesa contro i predoni."],
+  basketmaker:['borgo',"Con ceste per un quinto degli abitanti si porta un pezzo in più a viaggio anche senza carro e la frutta marcisce il 30% in meno."],
+  shipyard:['borgo',"Barche da pesca: +1 pesce per ciclo al pescatore. Chiatte: +2 pezzi per merce a ogni visita di carovana."],
+  bellfoundry:['difesa',"Ogni campana (al massimo 3): +5% di difesa contro i briganti e più Favori dalla Curia."],
+  clockmaker:['borgo',"L'orologio della torre: finché c'è, tutti lavorano il 5% più in fretta."],
+  sawmill:['borgo',"3 assi per legno invece delle 2 del falegname: più assi con meno legname."],
+  weir:['borgo',"Mulino, segheria, follone e cartiera entro 40 celle lavorano il 25% più in fretta."],
+  cooper:['borgo',"Ogni botte in magazzino dà +1 a ciclo a birrificio, cantina, macelleria e affumicatoio."],
+  wheelwright:['borgo',"Con un carro in magazzino gli abitanti trasportano 2 pezzi a viaggio invece di 1."],
+  beammaker:['borgo',"Ogni miglioramento di una casa usa 1 trave e i costruttori finiscono in tre quinti del tempo."],
+  bridgewright:['borgo',"I fiumi non gelati si attraversano entro 16 celle dal cantiere, a velocità di strada."],
+  // — Campi e allevamenti —
+  granary:['filiera',"Conserva il grano in eccedenza delle fattorie e le scorte di cibo; il mulino lo macina."],
+  fisher:['borgo',"Pesce per le famiglie (2 ogni 7 s per pescatore): cibo che non dipende dai campi."],
+  netmaker:['borgo',"Con 2 reti per capanna di pescatori ogni uscita rende il 25% di pesce in più."],
+  hunter:['borgo',"Selvaggina per le famiglie (2 ogni 8 s per cacciatore): un cibo a sé, scarso d'inverno."],
+  saltworks:['filiera',"Sale (+3 ogni 8 s per addetto) per macellaio, affumicatoio, caseificio e pellicciaio."],
+  butcher:['borgo',"Conserve di carne che sfamano le case quando manca il cibo fresco (4 conserve da 2 carni)."],
+  smokehouse:['borgo',"Conserve di pesce che sfamano le case quando manca il cibo fresco (4 da 2 pesci)."],
+  icehouse:['borgo',"Con ghiaccio per il 15% degli abitanti la frutta marcisce la metà e le bevande fresche rallegrano."],
+  bakery:['borgo',"Pane per le famiglie (3 pagnotte per farina): il cibo più diffuso del borgo."],
+  pastry:['borgo',"I dolci si mangiano prima di ogni altra scorta, saziano di più e rallegrano le case."],
+  sheepfold:['filiera',"Lana per il tessitore e latte per caseificio e burrificio; le pecore pascolano nel recinto."],
+  apiary:['borgo',"Miele (cibo di riserva) e cera per candele e codici; il birrificio ne fa idromele."],
+  chandler:['borgo',"Con candele per il 30% degli abitanti il paese guadagna fino a +2 di benessere."],
+  mill:['filiera',"Trasforma il grano in farina per panettieri, birrificio e pasticcere."],
+  noria:['borgo',"Irriga i campi entro 24 celle: il contadino ricava un terzo di grano in più a ogni raccolto."],
+  dairy:['borgo',"Il formaggio sfama le case come le conserve (serve un ovile con i pastori)."],
+  cheesecave:['commercio',"Il formaggio stagionato sazia di più (25 invece di 15) e vale molto ai mercanti."],
+  creamery:['borgo',"Il burro salato nutre come il formaggio, si conserva bene (fino a 30) e si vende ai mercanti."],
+  jamhouse:['borgo',"Conserve di frutta che non marciscono: nutrono tutto l'anno, anche d'inverno, e si vendono bene."],
+  orchard:['borgo',"Frutta fresca (3 per ciclo in estate e autunno): più cibo per le famiglie, che marcisce piano."],
+  dovecote:['borgo',"Ogni 2 raccolti un contadino sparge 1 concime e porta 1 grano in più."],
+  fishpond:['borgo',"1 pesce a ciclo in ogni stagione, anche col ghiaccio."],
+  windmill:['borgo',"Macina senza acqua (3 grano → 2 farina) e aumenta la scorta di farina."],
+  oilpress:['borgo',"L'olio alimenta le lampade come le candele e conta per la luce del paese."],
+  brewery:['borgo',"La taverna serve un boccale al giorno e rende più contento il vicinato."],
+  winery:['commercio',"Il vino rende la taverna ancora più allegra e si vende bene in città."],
+  distillery:['commercio',"L'acquavite vale molto ai mercanti e disinfetta: con il cerusico le ferite guariscono il 50% più in fretta."],
+  // — Tessile e cuoio —
+  retting:['filiera',"Fibra di lino e canapa per il telaio e il cordaio."],
+  ropewalk:['commercio',"Corde che i mercanti comprano e che rinforzano le riparazioni degli edifici."],
+  weaver:['filiera',"Tessuto da lana o lino per sartoria, tintoria, cartiera e follone."],
+  spinnery:['filiera',"Dal filo il telaio ricava 3 pezze invece di 2: +50% di tessuto."],
+  tailor:['borgo',"Abiti alle case dal livello 3: +3 di felicità."],
+  tannery:['filiera',"Cuoio dalle pelli per calzolaio, pellicciaio, pergamenaio e sellaio."],
+  furrier:['borgo',"Con pellicce per un quarto degli abitanti il freddo fa ammalare il 30% in meno."],
+  cobbler:['borgo',"Con scarpe per il 40% degli abitanti tutto il paese è più contento (fino a +3)."],
+  parchmenter:['borgo',"La pergamena vale come la carta: scuola più veloce e scriptorium più generoso."],
+  dyehouse:['filiera',"Pezze tinte: il sarto ne ricava 3 abiti invece di 2."],
+  fullery:['filiera',"Panno follato: il sarto ne ricava 3 abiti invece di 2."],
+  tapestry:['borgo',"Nelle case di livello 3 o più gli arazzi alle pareti rallegrano la famiglia (fino a 8)."],
+  alumworks:['commercio',"L'allume si vende bene ai mercanti e raddoppia il ciclo della tintoria."],
+  papermill:['borgo',"Con fogli per il 20% degli abitanti la scuola insegna fino al 40% più in fretta e lo scriptorium dà il 50% di Favori in più."],
+  // — Difesa —
+  watchtower:['difesa',"Gli arcieri tirano ai predoni entro 24 celle; il 30% più forte se una caserma presidia il lato."],
+  bowyer:['difesa',"Fornisce alla caserma archi con frecce (da asse e corda)."],
+  barracks:['difesa',"Due abitanti diventano guerrieri e escono incontro ai nemici."],
+  armory:['difesa',"Lance e spade per la caserma: il doppio del fabbro per ciclo."],
+  gatesmith:['difesa',"Con le ferrate montate i predoni portano via fino al 50% di bottino in meno."],
+  walls:['difesa',"Più difesa contro le razzie (fino a 2 tratti) e +2 di gioia entro 60 celle nelle case di livello 2 o più."],
+  stable:['difesa',"Cavalli (fino a 6): con un cavallo e un carro tutti i trasporti portano 3 pezzi; ogni cavallo rinforza la difesa."],
+  farrier:['difesa',"Coi cavalli ferrati il carro tira un viaggio in più e la cavalleria vale il 50% di più in difesa."],
+  saddlery:['difesa',"Ogni cavallo sellato rende la cavalleria più forte in difesa (fino a 6 selle)."],
+  tilt:['difesa',"Torneo ogni 10 giorni: per 2 giorni +4 di gioia a tutti e mezzo Favore dalla Curia."]
+};
+// ciò che si sblocca dopo questo progetto (chi lo ha tra i prerequisiti): lo mostra la scheda dei mestieri «Filiera»
+const projUnlocks=id=>PROJ.filter(p=>(p.req||[]).includes(id)&&!p.ed).map(p=>p.id);
 // strumenti che si possiedono insieme a un altro progetto (togliere la protezione dal bosco si può se si può metterla)
 const OWN_VIA={cutok:'nocut'};
 const owns=id=>{const k=OWN_VIA[id]||id;return !S.story||!PROJ_BY[k]||!!S.proj[k];};
@@ -6396,7 +6537,7 @@ function importState(d){
   for(const g of guests)hooks.villager(g);
   hooks.trees();hooks.rocks();hooks.saps();hooks.ground();
 }
-return {RUIN_AT,ruinCost,repairRuin,capMax,SEP_GRACE,HOST_GRACE,lvNext,isAspirant,jobLvOf,LVNAME,WORKLV,AMEN,LV_OTHER,CETO,LVMAX,LV_XP,LV_FIT,lvOf,lvFit,lvTick,lvLacks,amenOf,lordDayTick,lvHousing,MERGE_COST,capOf,MERGE_CAP,LV_JOY,FAIR_GUESTS,FAIR_FAVOR,FAIR_COIN_BASE,FAIR_COIN_RANK,banalityFee,courtFines,BANAL_FEE,BANAL_JOY,COURT_FINE,COURT_UNEASE,refugeAt,REFUGE_R,REFUGE_LOOT,bishopVisit,bishopVerdict,PORTICO_CAP,isSchoolB,schoolCapOf,BISHOP_EVERY,BISHOP_FIRST,acceptOffer,refuseOffer,acceptRequest,refuseRequest,favorExchange,reqText,staffed,dioNeed,CLERIC_BLD,PRIEST_COST,FAVOR_SHOP,REQ_POOL,MONK_FAVOR,FEST_ALE,SAC,faithInfo,curiaRate,faithTarget,FAV_BASE,FAITH_MIN,EXTRA_NAMES,OWN_VIA,paintNoCut,under,berriesRipe,berryRipeAt,capOf,PET_LIFE,petitionTick,acceptPetition,refusePetition,arriveFamily,famText,newPetition,MT,CT,CEN,dowse,soilOf,soilF,soilName,AQ_FIND_R,AQ_COST,TL,hpOf,surgeonOpen,HEAL_R,HEAL_CER,HEAL_HOME,FRATIO,raidPower,weaponsWanted,WEAPON_PER_POST,MIL_LV,MIL_NAMES,MIL_AT,milRank,ARMOR_HP,ARMOR_PER_POST,armorWanted,acceptAid,refuseAid,askGrace,graceList,GRACE_CD,GRACE_PAY_DAYS,GRACE_RANK,aidText,aidStatus,fameBonus,setPost,postGuard,towerManned,TOWER_POST,POST_BONUS,POST_NAMES,AID_RANK,AID_LIFE,AID_BASE,FAME_MAX,startHouseWork,mergeTick,trySpawnDense,owns,PROJ,BRANCHES,PROJ_NAMES,RANK_NAMES,RANK_NEEDS,WAR_NEEDS,GOV_NEED,GOV_WAR,GOV_JOY,GOV_SICK,GOV_HUNGER,GOV_BAD,GOV_POP,GOV_OLD,govGood,othersMet,projectState,buyProject,regnoInfo,msgCount,peekMsg,takeMsg,TOWER_R,TOWER_DPS,SIEGE_HOLD,lotOutline,claimLane,SAVE_FMT,exportState,importState,SHAPE_NAME,diagVal,setEdict,addCemetery,AGEY,YEARL,setZone,ZONED,SC,ROTD,dimsOf,entranceOf,inHouse,UPC,SEASONS,SEASON_DAYS,canDemolish,N,CS,W,BT,PATH,ROADT,S,GN,TYPES,TRADE,CAPS,LVNAME,MAXLV,QUAL5,WELL_R,CHURCH_R,SCHOOL_R,HEAL_R,DAY,STORE_CAP,BUFCAP,SAPLING_T,SCHOOL_CAP,EDUREQ,EDU_BLD,IMM_LIT,HIRE_COST,canWorkAt,eduBld,hireEducated,hireNeeded,hooks,init,step,canPlace,afford,place,demolishAt,removeBuilding,paintDistrict,paintRoad,ROAD_STONE,setWant,stats,census,roleText,attrLabel,hash,cx2w,cy2w,
+return {RUIN_AT,ruinCost,repairRuin,capMax,SEP_GRACE,HOST_GRACE,lvNext,isAspirant,jobLvOf,LVNAME,WORKLV,AMEN,LV_OTHER,CETO,LVMAX,LV_XP,LV_FIT,lvOf,lvFit,lvTick,lvLacks,amenOf,lordDayTick,lvHousing,MERGE_COST,capOf,MERGE_CAP,LV_JOY,FAIR_GUESTS,FAIR_FAVOR,FAIR_COIN_BASE,FAIR_COIN_RANK,banalityFee,courtFines,BANAL_FEE,BANAL_JOY,COURT_FINE,COURT_UNEASE,refugeAt,REFUGE_R,REFUGE_LOOT,bishopVisit,bishopVerdict,PORTICO_CAP,isSchoolB,schoolCapOf,BISHOP_EVERY,BISHOP_FIRST,acceptOffer,refuseOffer,acceptRequest,refuseRequest,favorExchange,reqText,staffed,dioNeed,CLERIC_BLD,PRIEST_COST,FAVOR_SHOP,REQ_POOL,MONK_FAVOR,FEST_ALE,SAC,faithInfo,curiaRate,faithTarget,FAV_BASE,FAITH_MIN,EXTRA_NAMES,OWN_VIA,paintNoCut,under,berriesRipe,berryRipeAt,capOf,PET_LIFE,petitionTick,acceptPetition,refusePetition,arriveFamily,famText,newPetition,MT,CT,CEN,dowse,soilOf,soilF,soilName,AQ_FIND_R,AQ_COST,TL,hpOf,surgeonOpen,HEAL_R,HEAL_CER,HEAL_HOME,FRATIO,raidPower,weaponsWanted,WEAPON_PER_POST,MIL_LV,MIL_NAMES,MIL_AT,milRank,ARMOR_HP,ARMOR_PER_POST,armorWanted,acceptAid,refuseAid,askGrace,graceList,GRACE_CD,GRACE_PAY_DAYS,GRACE_RANK,aidText,aidStatus,fameBonus,setPost,postGuard,towerManned,TOWER_POST,POST_BONUS,POST_NAMES,AID_RANK,AID_LIFE,AID_BASE,FAME_MAX,startHouseWork,mergeTick,trySpawnDense,owns,PROJ,BRANCHES,PROJ_NAMES,GAIN_CATS,PROJ_GAIN,projUnlocks,RANK_NAMES,RANK_NEEDS,WAR_NEEDS,GOV_NEED,GOV_WAR,GOV_JOY,GOV_SICK,GOV_HUNGER,GOV_BAD,GOV_POP,GOV_OLD,govGood,othersMet,projectState,buyProject,regnoInfo,msgCount,peekMsg,takeMsg,TOWER_R,TOWER_DPS,SIEGE_HOLD,lotOutline,claimLane,SAVE_FMT,exportState,importState,SHAPE_NAME,diagVal,setEdict,addCemetery,AGEY,YEARL,setZone,ZONED,SC,ROTD,dimsOf,entranceOf,inHouse,UPC,SEASONS,SEASON_DAYS,canDemolish,N,CS,W,BT,PATH,ROADT,S,GN,TYPES,TRADE,CAPS,LVNAME,MAXLV,QUAL5,WELL_R,CHURCH_R,SCHOOL_R,HEAL_R,DAY,STORE_CAP,BUFCAP,SAPLING_T,SCHOOL_CAP,EDUREQ,EDU_BLD,IMM_LIT,HIRE_COST,canWorkAt,eduBld,hireEducated,hireNeeded,hooks,init,step,canPlace,afford,place,demolishAt,removeBuilding,paintDistrict,paintRoad,ROAD_STONE,setWant,stats,census,roleText,attrLabel,hash,cx2w,cy2w,
   skillTick,jobCost,reg,DIS,TRADENAME,TRAITS,needsOf,commuteOf,COMMUTE_OK,NEEDS,NEED_LOW,skLevel,skPts,skMul,skSet,skFloorOf,SK_BONUS,SK_GRACE,SK_DECAY,SK_UP,SK_DAYS,SK_STEP,SKNAME,XPL,SKMAX,fuelNeed,dateStr,
   WS,PROD,FUN,OUTCAP,OUTK,workshopInfo,PLANK_CAP,SHELFCAP,MERC,costOf,siteReady,FEST,callFest,cancelFest,
   TOWNS,setTradeGood,tradeSetGet,tradeGoodsAll,TRADE_MAX,routeCostTxt,tradeHubs,ROUTE_IDS,TGN,T_KEEP,T_TARGET,VISIT_CAP,CARAVAN_GAP,COINS0,BUY_SHARE,WAGE_JOB,EDU_JOBS,CITY_RANK,WAGE_OWE_CAP,wageJob,wageOf,wagePayer,TAX_TABLE,TAX_WEEK,TAX_POUCH,WAGE,WAGE_SEC,SILVER_GOLD,TAX_MARGIN,MSELL,MSELL_KEEP,MSELL_LIM,taxOf,joyOf,CENTER_WEEK,CENTER_SHARE,centerCollect,TAX_RATES,TAX_JOY,setTaxRate,taxForecast,ledgerTick,money,taxActive,taxStats,taxDue,taxRefuses,merceryTakes,merceryBuy,merceryBuyer,jobless,kingJob,cityMakes,unlockRoute,setTradeOpt,tradeStatus,surplusOf,demandOf,needAll,
@@ -10325,7 +10466,10 @@ function prCard(p,sts){
   else if(q.need.length)st=`<span class="prSt">⛓ Prima serve: ${q.need.map(id=>`<a href="#" data-go="${id}">${esc(prName(id))}</a>`).join(', ')}</span>`;
   const btn=q.owned?'':`<button class="btn" type="button" data-p="${p.id}"${(q.afford&&!q.need.length&&!q.locked)?'':' disabled'}>Acquista</button>`;
   const short=hint.length>130?hint.slice(0,127).replace(/\s+\S*$/,'')+'…':hint;
-  return `<div class="prK ${cls}${prSel===p.id?' sel':''}" data-n="${p.id}">${p.ed?'<div class="ic prEd">📜</div>':toolIcon(t,CATOF[p.id])}<div class="prB"><b>${esc(prName(p.id))}</b>${(!br||prBr!=='now')?'':`<small class="prBr">${esc(br.n)}</small>`}<span class="d" title="${esc(hint)}">${esc(short)}</span>${st}${q.owned?'':`<div class="prCost">${cost}</div>`}</div><div class="prA">${btn}</div></div>`;
+  // v202.5: il vantaggio del mestiere è sempre scritto per intero (Sim.PROJ_GAIN), con l'etichetta di dove si vede; i mestieri «Filiera» dicono anche cosa sbloccano.
+  const g=Sim.PROJ_GAIN[p.id],un=g&&g[0]==='filiera'?Sim.projUnlocks(p.id):[];
+  const gain=g?`<span class="prG"><em class="gc gc-${g[0]}">${esc(Sim.GAIN_CATS[g[0]])}</em><b>Vantaggio:</b> ${esc(g[1])}${un.length?`<span class="un"><b>Sblocca:</b> ${esc(un.map(prName).join(', '))}</span>`:''}</span>`:'';
+  return `<div class="prK ${cls}${prSel===p.id?' sel':''}" data-n="${p.id}">${p.ed?'<div class="ic prEd">📜</div>':toolIcon(t,CATOF[p.id])}<div class="prB"><b>${esc(prName(p.id))}</b>${(!br||prBr!=='now')?'':`<small class="prBr">${esc(br.n)}</small>`}${gain}${short?`<span class="d${g?' dim':''}" title="${esc(hint)}">${esc(short)}</span>`:''}${st}${q.owned?'':`<div class="prCost">${cost}</div>`}</div><div class="prA">${btn}</div></div>`;
 }
 function renderProjects(force){
   const inf=Sim.regnoInfo(),sts={};

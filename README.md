@@ -36,6 +36,7 @@ node tests/bottino.js           # il bottino dei briganti caduti sulla via del r
 node tests/attesa.js            # i difensori aspettano il nemico vicino al borgo, dopo le frecce, e non vanno incontro in campo aperto
 node tests/guida.js              # guida dei cittadini: frasi per titolo, consigli urgenti, consigli spenti
 node tests/albero.js             # albero della conoscenza: rami, prerequisiti, acquisti in ordine, salvataggi vecchi
+node tests/vantaggi.js          # ogni mestiere dell'albero dichiara il suo vantaggio (Borgo, Commercio, Fede, Difesa, Filiera); niente voci doppie
 node tests/gridless-render.js    # aspetto organico: contorni morbidi, rotazione libera degli edifici, drawGround senza coordinate non valide (richiede ./build.sh)
 ```
 Dopo ogni modifica: `./build.sh`, aggiornare `CHANGELOG.md`, commit.

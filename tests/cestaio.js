@@ -35,7 +35,7 @@ S.stock.wood=5;S.stock.baskets=Sim.BASKET_CAP;ok(!W.basketmaker.can(bk),'con le 
 S.stock.baskets=Sim.BASKET_CAP-2;W.basketmaker.run(bk);ok(S.stock.baskets===Sim.BASKET_CAP,'non si supera il massimo');
 S.stock.wood=0;S.stock.baskets=0;ok(!W.basketmaker.can(bk),'senza legno non lavora');
 console.log('3) effetti');
-const v=Sim.villagers()[0];v.cell=0;S.stock.carts=0;S.stock.baskets=0;
+const v=Sim.villagers()[0];v.cell=0;v.job=null;S.stock.carts=0;S.stock.baskets=0; // v202.5: chi lavora al Magazzino ha già il carretto (3 pezzi): il bonus delle ceste si prova su chi non ci lavora
 ok(Sim.basketCover()===0,'senza ceste copertura 0');
 const h0=Sim._t.haulCap(v);S.stock.baskets=Math.ceil(Sim.villagers().length*Sim.BASKET_COVER);ok(Sim.basketCover()===1,'ceste in abbondanza: copertura piena');
 const h1=Sim._t.haulCap(v);ok(h1===h0+1,'con le ceste si porta un pezzo in più ('+h0+' -> '+h1+')');

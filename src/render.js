@@ -3916,7 +3916,10 @@ function prCard(p,sts){
   else if(q.need.length)st=`<span class="prSt">⛓ Prima serve: ${q.need.map(id=>`<a href="#" data-go="${id}">${esc(prName(id))}</a>`).join(', ')}</span>`;
   const btn=q.owned?'':`<button class="btn" type="button" data-p="${p.id}"${(q.afford&&!q.need.length&&!q.locked)?'':' disabled'}>Acquista</button>`;
   const short=hint.length>130?hint.slice(0,127).replace(/\s+\S*$/,'')+'…':hint;
-  return `<div class="prK ${cls}${prSel===p.id?' sel':''}" data-n="${p.id}">${p.ed?'<div class="ic prEd">📜</div>':toolIcon(t,CATOF[p.id])}<div class="prB"><b>${esc(prName(p.id))}</b>${(!br||prBr!=='now')?'':`<small class="prBr">${esc(br.n)}</small>`}<span class="d" title="${esc(hint)}">${esc(short)}</span>${st}${q.owned?'':`<div class="prCost">${cost}</div>`}</div><div class="prA">${btn}</div></div>`;
+  // v202.5: il vantaggio del mestiere è sempre scritto per intero (Sim.PROJ_GAIN), con l'etichetta di dove si vede; i mestieri «Filiera» dicono anche cosa sbloccano.
+  const g=Sim.PROJ_GAIN[p.id],un=g&&g[0]==='filiera'?Sim.projUnlocks(p.id):[];
+  const gain=g?`<span class="prG"><em class="gc gc-${g[0]}">${esc(Sim.GAIN_CATS[g[0]])}</em><b>Vantaggio:</b> ${esc(g[1])}${un.length?`<span class="un"><b>Sblocca:</b> ${esc(un.map(prName).join(', '))}</span>`:''}</span>`:'';
+  return `<div class="prK ${cls}${prSel===p.id?' sel':''}" data-n="${p.id}">${p.ed?'<div class="ic prEd">📜</div>':toolIcon(t,CATOF[p.id])}<div class="prB"><b>${esc(prName(p.id))}</b>${(!br||prBr!=='now')?'':`<small class="prBr">${esc(br.n)}</small>`}${gain}${short?`<span class="d${g?' dim':''}" title="${esc(hint)}">${esc(short)}</span>`:''}${st}${q.owned?'':`<div class="prCost">${cost}</div>`}</div><div class="prA">${btn}</div></div>`;
 }
 function renderProjects(force){
   const inf=Sim.regnoInfo(),sts={};

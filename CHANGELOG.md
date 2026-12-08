@@ -1,5 +1,15 @@
 # Changelog
 
+## v202.5 – 2026-12-08
+Ritocco dei Progetti del Re: ogni mestiere dice **che vantaggio dà**, scritto per intero e con l'etichetta di dove si vede.
+- **Scheda del progetto:** sotto il nome compare sempre la riga **«Vantaggio:»** con una etichetta colorata: **Borgo** (effetto diretto su abitanti, lavoro e scorte), **Commercio** (denari e mercanti), **Fede** (Fede e Favori della Curia), **Difesa** (briganti, lupi, feriti) e **Filiera** (anello di una catena). Prima il vantaggio stava in una descrizione tagliata a 130 caratteri e chi guardava il Cestaio (o il Reteiaio, il Chiodaio…) non vedeva mai il bonus.
+- **Mestieri «Filiera»** (Cava d'argilla, Miniera, Carbonaia, Fornace, Calcinaio, Altoforno, Granaio, Salina, Ovile, Mulino, Maceratoio, Tessitore, Filatoio, Tintoria, Follone, Conceria): la scheda dice a cosa servono e aggiunge **«Sblocca:»** con i mestieri che si aprono dopo di loro.
+- **Attività della chiesa** (Elemosina, Birra, Fiera, Scuola nel portico, Torre-rifugio, Foresteria, Scriptorium): prima la scheda non aveva alcuna descrizione, ora c'è il vantaggio.
+- **Dati:** `PROJ_GAIN` e `GAIN_CATS` in `src/sim.js` (esportati, con `projUnlocks`). **Regola per chi aggiunge un edificio all'albero:** scrivere anche la sua riga in `PROJ_GAIN`; `tests/vantaggi.js` fallisce se manca, se la categoria non esiste o se il testo è vuoto o troppo lungo.
+- **Correzione:** nell'albero `PROJ` Ufficio delle tasse, Stazione di posta e Cinta muraria comparivano due volte (le schede erano doppie nel ramo Commercio e Difesa). Ora una volta sola; `tests/vantaggi.js` controlla che non ci siano voci doppie.
+- Test: nuovo `tests/vantaggi.js`; `tests/progetti-re.js` verifica la riga Vantaggio, l'etichetta e «Sblocca»; `tests/cestaio.js` ora prova il +1 pezzo su un abitante che non lavora al Magazzino (prima prendeva il primo abitante, che lì ha già il carretto, e falliva).
+- Non cambiano i numeri di gioco: i vantaggi scritti sono quelli già in vigore (descrizioni riprese dai suggerimenti degli edifici).
+
 ## v202.4 – 2026-12-03
 Correzione: la Carbonaia restava ferma con poco legno anche quando servivano pece e potassa, e il carbone non si vedeva nella scheda Risorse.
 - **Quando lavora la Carbonaia:** serve legno nel magazzino (almeno 3) e, in più, o il legno è abbondante (30 o più), o c'è un cliente che aspetta: carbone alla fonderia (sotto 6), **pece** al cantiere navale (sotto 4), **potassa** al saponificio o alla vetreria (sotto 4). Prima contavano solo il legno abbondante e la fonderia: senza fonderia e con meno di 30 legni la carbonaia non partiva mai e l'addetto andava ad aiutare un'altra famiglia, e pece e potassa (che escono dalla carbonaia, una ogni 2 e una ogni 3 cicli) non arrivavano. Fornaci, vasaio, tegolaio e simili usano il legno se manca il carbone, quindi non la fanno partire.
