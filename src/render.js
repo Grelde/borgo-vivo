@@ -1055,8 +1055,9 @@ const BUILD={
   stall(b){const g0=new THREE.Group(),g=new THREE.Group();g.scale.setScalar(.86);g0.add(g);  // v31.1: il banco sta in 2×2 celle, più piccolo delle case
     bx(g,1.4,.1,.8,MAT.log,0,.55,0);bx(g,1.3,.5,.1,MAT.logD,0,.25,.3);bx(g,1.3,.5,.1,MAT.logD,0,.25,-.3);
     for(const sx of[-1,1])for(const sz of[-1,1])bx(g,.07,1.35,.07,MAT.timber,sx*.65,.68,sz*.4);
-    const aw=(b.id%2)?MAT.red:MAT.blue;
+    const aw=b.shop?MAT.gold:(b.id%2)?MAT.red:MAT.blue;  // v204: il banco di bottega ha il telo dorato e sul bancone i prodotti della bottega
     for(let k=0;k<4;k++)bx(g,.36,.05,1.0,k%2?MAT.cream:aw,-.54+k*.36,1.42-k*0,0).rotation.x=0;
+    if(b.shop){bx(g,.3,.2,.3,MAT.iron,-.4,.7,0);bx(g,.3,.2,.3,MAT.cloth,0,.7,0);bx(g,.3,.2,.3,MAT.flour,.4,.7,0);bx(g,.5,.2,.04,MAT.gold,0,1.15,.52);return g0;}
     bx(g,.3,.2,.3,MAT.veg,-.4,.7,0);bx(g,.3,.2,.3,MAT.egg,0,.7,0);bx(g,.3,.2,.3,MAT.grain,.4,.7,0);return g0;},
   mine(b){const g=new THREE.Group();
     bx(g,3.6,.18,3.6,MAT.stoneD,0,.09,0);
@@ -2805,8 +2806,9 @@ function refreshSel(){
         +det('sc','Scorte, tassa e dintorni',`<div>Scorte in casa: ${stocks||'nessuna'}</div><div>${shopTxt}</div>${taxHtml(b)}<div>Attività secondaria: ${b.side==='fish'?'pesca (casa vicino all\'acqua)':b.side==='hunt'?'caccia (casa vicino a un bosco tranquillo)':'nessuna'}. ${b.crop==='wood'?'Niente orto né galline: la famiglia va nel bosco a raccogliere la legna e quella in più la baratta al mercato con il cibo.':'Non produce legna: la compra al mercato.'}</div><div>Attrattiva della zona: ${Sim.attrLabel(b.attr)} (${b.attr.toFixed(1)})</div>`)
         +(S.edicts&&S.edicts.noUpgrade?'<div>Editto in vigore: le case non migliorano.</div>':'');}
   }
-  else if(b.type==='stall'){const o=Sim.buildings().get(b.owner);info=b.open?'Banco aperto: si accettano baratti.':'Banco chiuso.';
-    if(o)list=`<div>Merce: ortaggi ${o.goods.veg} · uova ${o.goods.eggs} · pesce ${o.goods.fish} · carne ${o.goods.meat} · selvaggina ${o.goods.game|0} · bacche ${o.goods.berries|0} · pane ${o.goods.bread} · legna ${o.goods.firewood} · attrezzi ${o.goods.tools}</div>`;}
+  else if(b.type==='stall'){const o=Sim.buildings().get(b.owner);info=b.shop?(b.open?'Banco di bottega aperto: vende per denaro ciò che la bottega produce.':'Banco di bottega chiuso.'):(b.open?'Banco aperto: si accettano baratti.':'Banco chiuso.');
+    if(o&&b.shop)list=`<div>Merce di bottega: attrezzi ${o.goods.tools|0} · pane ${o.goods.bread|0} · tessuto ${o.goods.cloth|0} · abiti ${o.goods.clothes|0}</div><div>Prezzi (arg): attrezzi ${Sim.MKT_PRICE.tools} · pane ${Sim.MKT_PRICE.bread} · tessuto ${Sim.MKT_PRICE.cloth} · abiti ${Sim.MKT_PRICE.clothes}</div>`;
+    else if(o)list=`<div>Merce: ortaggi ${o.goods.veg} · uova ${o.goods.eggs} · pesce ${o.goods.fish} · carne ${o.goods.meat} · selvaggina ${o.goods.game|0} · bacche ${o.goods.berries|0} · pane ${o.goods.bread} · legna ${o.goods.firewood} · attrezzi ${o.goods.tools}</div>`;}
   else if(b.type==='farm'){const w=Sim.villagers().filter(v=>v.job===b.id);const fc=b.crop||'grain',CN={grain:'grano',flax:'lino',hemp:'canapa',dye:'tintorie',vine:'vigna'},ri=Sim.retInfo(fc==='vine'?'winery':fc==='dye'?'dyehouse':'retting');const sf=b.fields.length?b.fields.reduce((a,i)=>a+Sim.soilF(fert[i]),0)/b.fields.length:1;const fi=Sim.farmInfo(b),PN={grain:'grano',flax:'lino',hemp:'canapa',dye:'tintorie',fallow:'maggese'},SW=['semina','cura dei campi','raccolto','riposo'];
     info=`Campi: ${b.fields.length} (${fi.worked} lavorati, ${fi.fallow} a maggese) · lavorano ${w.length}/${fi.crew} · ${fi.rot?'rotazione triennale':'coltura: '+CN[fc]} · suolo ${soilTxt(sf)} · ${Sim.SEASONS[S.season]}: ${SW[S.season]}`;
     list='<div class="sh">Sistema dei campi</div><div><button class="btn sm'+(fi.rot?'':' on')+'" type="button" data-rot="0">Coltura fissa</button> <button class="btn sm'+(fi.rot?' on':'')+'" type="button" data-rot="1">Rotazione triennale</button></div>'+
@@ -4172,7 +4174,7 @@ function popJobs(st){
   return h;
 }
 function popLand(st){
-  return `<div class="kv"><div>Cassa<b>${Sim.money(st.coins)}</b></div><div>Baratti<b>${st.barters}</b></div><div>Aiuti tra vicini<b>${st.helps||0}</b></div></div>`+
+  return `<div class="kv"><div>Cassa<b>${Sim.money(st.coins)}</b></div><div>Baratti<b>${st.barters}</b></div><div>Vendite al banco<b>${st.marketSales||0}</b></div><div>Aiuti tra vicini<b>${st.helps||0}</b></div></div>`+
     popRow('Stagione',Sim.SEASONS[st.season])+popRow('Giorno',`${st.day%Sim.SEASON_DAYS+1}/${Sim.SEASON_DAYS}`)+popRow('Annata',st.year)+popRow('Momento',PHN[st.ph])+
     `<p>Il commercio con le altre città si gestisce dal bottone 💰.</p>`;
 }

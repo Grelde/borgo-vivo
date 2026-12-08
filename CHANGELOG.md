@@ -1,5 +1,15 @@
 # Changelog
 
+## v204 – 2026-12-08
+Cambio di regole: le famiglie con una bottega in casa vendono per denaro ciò che producono; la legna e il resto del giardino restano al baratto, su un banco diverso.
+- **Banco di bottega:** una famiglia con fabbro, panettiere, tessitore o sarto in casa ha un **secondo banco** (telo dorato, sul bancone attrezzi, tessuto e farina) che vende **solo i prodotti della bottega** (attrezzi, pane, tessuto, abiti) e **solo per denaro**. È uno `stall` con `shop:true` (`h.shopStall`); il banco di prima (`h.stall`) resta quello del **baratto**, con legna, cibo e prodotti del giardino.
+- **Chi paga:** la famiglia che compra, dalla propria cassa (`h.cash`); il bottegaio incassa all'arrivo del compratore (anche in `h.wk`). Prezzi in monete d'argento al pezzo (`MKT_PRICE`): attrezzi 3, pane 1, tessuto 2, abiti 5. Senza denari non si compra: i prodotti di bottega non si ottengono più in baratto. La cassa cittadina non entra; la Merceria compra dai non-dipendenti del Re come prima.
+- **Chi ha una bottega:** non usa i propri prodotti come moneta di baratto; la legna e le merci del giardino le baratta normalmente al banco del baratto; se non ha nulla da barattare e ha denari, compra a denaro al banco del baratto.
+- **Annullamenti:** se il banco viene demolito mentre il compratore è in viaggio, i soldi gli tornano (`dropMarket`). Anche demolire la casa toglie entrambi i banchi.
+- **Scheda e messaggi:** il banco di bottega mostra merce e prezzi; nuovo messaggio alla prima vendita; nel pannello Barter compare «Vendite al banco» (`stats.marketSales`, `marketCash`; i salvataggi vecchi partono da zero).
+- **Test:** nuovi `tests/vendita-banco.js` (acquisto a denaro, cassa del fabbro, nessun baratto degli attrezzi, nessun acquisto senza denari, due banchi distinti) e `tests/baratto-legna-bottega.js` (la legna del fabbro si baratta). Già falliti prima di questa versione e non toccati: `animazioni-edifici.js`, `commercio.js` (attrezzi in Magazzino), `merceria.js` (molto lento) e il crollo della popolazione al 2° anno in `population.js`.
+- Non verificato in un browser WebGL (aspetto del banco dorato e scheda del banco mai visti a schermo; solo la logica di simulazione).
+
 ## v203 – 2026-12-08
 Cambio di regole: i briganti rubano solo ciò che c'è nell'edificio che attaccano.
 - **Granaio:** solo cibo (le scorte più grandi per prime, fino a 12 + 3 × livello pezzi).
