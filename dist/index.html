@@ -515,7 +515,7 @@ body .edBox,body .cardBox{max-height:calc(90dvh/var(--ui))}
 <div id="app">
   <canvas id="cv" tabindex="0" aria-label="Mappa del borgo"></canvas>
   <div id="top">
-    <div class="panel brand">Borgo Vivo <small id="ver" title="Versione del gioco">v205.1</small></div>
+    <div class="panel brand">Borgo Vivo <small id="ver" title="Versione del gioco">v205.2</small></div>
             <div class="panel stats" id="statsBar">
       <div class="rg"><span class="rgh clk" role="button" tabindex="0" aria-expanded="false" title="Clicca per vedere anche il resto di questo gruppo">Risorse ▾</span><span class="chip" title="Legno nei magazzini">Legno <b id="rWood">0</b></span><span class="chip" title="Pietra nei magazzini">Pietra <b id="rStone">0</b></span><span class="rgx"><span class="chip" title="Ferro nei magazzini">Ferro <b id="rIron">0</b></span><span class="chip" title="Assi di legno prodotte dalla falegnameria: servono a molti cantieri">Assi <b id="rPlanks">0</b></span><span class="chip clk" id="chipRes" data-nopin="1" role="button" tabindex="0" title="La scheda con tutte le scorte: materiali, metalli, tessuti, cibo">Tutte le scorte ›</span><div class="rgd" data-d="res"></div></span></div>
       <div class="rg"><span class="rgh clk" role="button" tabindex="0" aria-expanded="false" title="Clicca per vedere anche il resto di questo gruppo">Dispensa ▾</span><span class="chip clk" id="chipFood" role="button" tabindex="0" title="Pane, pesce, carne e selvaggina nei Granai (il cibo nelle case non si conta) · clicca per vedere che cibi abbiamo">Cibo <b id="rFood">0</b></span><span class="rgx"><span class="chip" title="Grano nei granai · farina nei mulini">Grano·Farina <b id="rGrain">0</b></span><span class="chip" title="Legna da ardere nelle case · fabbisogno di tutte le case">Legna case <b id="rFire">0</b></span><div class="rgd" data-d="food"></div></span></div>
@@ -838,7 +838,7 @@ const wb=i=>water[i]===3||(water[i]===1&&(ignoreFrozen||!S.frozen)&&!bridgeOn(i)
 const DX=[1,-1,0,0,1,1,-1,-1],DY=[0,0,1,-1,1,-1,1,-1];
 const rs=new Uint32Array(N*N),rq=new Int32Array(N*N);let rstamp=0;
 const ROTD=[[0,1],[-1,0],[0,-1],[1,0]];
-const hooks={building(){},done(){},removed(){},villager(){},trees(){},rocks(){},saps(){},gone(){},season(){},ground(){},toast(){},upgraded(){},regarden(){},shot(){}};
+const hooks={building(){},done(){},removed(){},villager(){},trees(){},rocks(){},saps(){},gone(){},season(){},ground(){},toast(){},upgraded(){},regarden(){},shot(){},pens(){}};
 let seed=7;
 const tree=new Uint8Array(N*N),rock=new Uint8Array(N*N),ore=new Uint8Array(N*N),water=new Uint8Array(N*N),sap=new Uint8Array(N*N),road=new Uint8Array(N*N),dist=new Uint8Array(N*N),occ=new Int32Array(N*N),field=new Int32Array(N*N),door=new Uint8Array(N*N),cen=new Uint8Array(N*N),gate=new Int32Array(N*N);const gatedSet=new Set();
 // wear: solo per le strade tracciate dal giocatore (usura lenta). plev/phit/pexp: livello del sentiero, passaggi nella finestra corrente, istante di scadenza del livello.
@@ -1514,6 +1514,7 @@ function removeBuilding(id,noRefund){
   if(b.type==='stall'){const h=buildings.get(b.owner);if(h){if(b.shop)h.shopStall=null;else h.stall=null;}}
   if(b.type==='sheepfold'){const h=b.owner&&buildings.get(b.owner);if(h)h.ovile=null;}
   occStamp++;stCache=null;hooks.removed(b);hooks.ground();acc.attr=99;
+  if(b.type==='sheepfold')buildPens();
 }
 function canDemolish(b){
   if(b.center&&b.state==='done'&&['wood','stone','iron'].some(r=>S.stock[r]-S.wh[r]>0))return 'Il centro cittadino si può demolire solo quando non contiene più materiali: un magazzino secondario li porta via a poco a poco';
@@ -4644,19 +4645,30 @@ function farmTick(){
 }
 // v36: il recinto dell'ovile è la zona Pascolo contigua all'ovile (impronta compresa): la staccionata ne segue il contorno e le pecore restano dentro
 const PEN_FREE=90;
-function buildPen(b){
-  const seen=new Set(),q=[],pen=[],free=[];
-  for(let y=b.y;y<b.y+b.h;y++)for(let x=b.x;x<b.x+b.w;x++){const i=y*N+x;seen.add(i);q.push(i);pen.push(i);}
-  for(let k=0;k<q.length&&free.length<PEN_FREE;k++){
-    const i=q[k],x=i%N,y=(i/N)|0;
-    for(let d=0;d<4&&free.length<PEN_FREE;d++){
-      const nx=x+GX[d],ny=y+GY[d];if(nx<0||ny<0||nx>=N||ny>=N)continue;
-      const j=ny*N+nx;if(seen.has(j))continue;seen.add(j);
-      if(!cellFree(j,5))continue;
-      pen.push(j);free.push(j);q.push(j);
-    }
+// v205.2: con più ovili nello stesso pascolo ognuno si calcolava il suo recinto da solo: le 90 celle di pascolo si sovrapponevano e la staccionata di un ovile passava dentro il recinto dell'altro.
+// Ora il pascolo si divide tra tutti gli ovili finiti: ognuno parte dalla sua impronta e conquista una cella alla volta (a giri), mai una già presa da un altro; ogni recinto è un'unica zona connessa e non si sovrappone agli altri.
+function buildPens(){
+  const owner=new Set(),st=[];
+  for(const b of [...buildings.values()].filter(o=>o.type==='sheepfold'&&o.state==='done').sort((x,y)=>x.id-y.id)){
+    const s={b,q:[],pen:[],free:[],k:0,d:0};
+    for(let y=b.y;y<b.y+b.h;y++)for(let x=b.x;x<b.x+b.w;x++){const i=y*N+x;owner.add(i);s.q.push(i);s.pen.push(i);}
+    st.push(s);
   }
-  b.pen=pen;b.fields=free;
+  const claim=s=>{
+    while(s.k<s.q.length){
+      const i=s.q[s.k],x=i%N,y=(i/N)|0;
+      while(s.d<4){
+        const d=s.d++,nx=x+GX[d],ny=y+GY[d];if(nx<0||ny<0||nx>=N||ny>=N)continue;
+        const j=ny*N+nx;if(owner.has(j)||!cellFree(j,5))continue;
+        owner.add(j);s.pen.push(j);s.free.push(j);s.q.push(j);return true;
+      }
+      s.k++;s.d=0;
+    }
+    return false;
+  };
+  for(let any=true;any;){any=false;for(const s of st)if(s.free.length<PEN_FREE&&claim(s))any=true;}
+  for(const s of st){s.b.pen=s.pen;s.b.fields=s.free;}
+  hooks.pens();
 }
 function sheepTick(){
   for(const b of buildings.values())if(b.type==='sheepfold'&&b.state==='site')return;
@@ -5837,7 +5849,7 @@ function finish(b){
     tell('farm','Una famiglia ha fondato una fattoria nella zona agricola.');
   }
   if(b.type==='sheepfold'){
-    buildPen(b);
+    buildPens();
     tell('sheep',b.owner?'Una famiglia ha fondato un ovile nella zona di pascolo: la zona è chiusa da un recinto e la lana serve ai tessitori.':'L\'ovile è pronto: la zona Pascolo intorno è chiusa da un recinto e le pecore restano lì dentro.');
   }
   if(b.type==='inn')tell('inn0','La locanda è pronta: serve un oste, e le famiglie con cibo in più lo porteranno alla dispensa. Arriveranno viandanti.');
@@ -6608,7 +6620,7 @@ function importState(d){
   guests.length=0;for(const g of gl)guests.push(g);
   nextId=d.nextId;stCache=null;connCache.clear();connStamp=-1;occStamp++;
   festSeq=0;for(const b of buildings.values())if(b.fest&&b.fest.seq>festSeq)festSeq=b.fest.seq;for(const v of villagers)if(v.festSeq>festSeq)festSeq=v.festSeq;
-  computeAttr();regnoNormalize();
+  computeAttr();regnoNormalize();buildPens();
   for(const b of buildings.values())hooks.building(b);
   for(const v of villagers)hooks.villager(v);
   for(const g of guests)hooks.villager(g);
@@ -7724,10 +7736,15 @@ const BUILD={
     bx(g,1.5,1.0,2.0,MAT.logD,2.7,.5,0);bx(g,1.7,.1,2.2,MAT.thatch,2.7,1.1,0).rotation.z=.12;bx(g,.9,.8,.06,MAT.door,2.7,.4,1.02);
     bx(g,.9,.5,.5,MAT.horse,2.7,.55,-.2);sph(g,.2,MAT.horse,3.2,.8,-.2);bx(g,.4,.35,.4,MAT.hay,2.2,.2,.7);return g;},
   sheepfold(b){const g=new THREE.Group();
-    for(const sx of[-1.7,1.7])for(let k=-1.7;k<=1.7;k+=.85){bx(g,.08,.5,.08,MAT.timber,sx,.25,k);bx(g,.08,.5,.08,MAT.timber,k,.25,sx);}
-    for(const y of[.2,.4]){bx(g,3.5,.05,.05,MAT.timber,0,y,-1.7);bx(g,3.5,.05,.05,MAT.timber,0,y,1.7);bx(g,.05,.05,3.5,MAT.timber,-1.7,y,0);bx(g,.05,.05,3.5,MAT.timber,1.7,y,0);}
+    // v205.2: finito, intorno all'ovile c'è già la staccionata del recinto (mountPen) e le pecore del recinto: il modello non ripete né l'una né le altre
+    const pen=b.state==='done'&&b.pen&&b.pen.length>0;
+    if(!pen){
+      for(const sx of[-1.7,1.7])for(let k=-1.7;k<=1.7;k+=.85){bx(g,.08,.5,.08,MAT.timber,sx,.25,k);bx(g,.08,.5,.08,MAT.timber,k,.25,sx);}
+      for(const y of[.2,.4]){bx(g,3.5,.05,.05,MAT.timber,0,y,-1.7);bx(g,3.5,.05,.05,MAT.timber,0,y,1.7);bx(g,.05,.05,3.5,MAT.timber,-1.7,y,0);bx(g,.05,.05,3.5,MAT.timber,1.7,y,0);}
+    }
     bx(g,1.3,.9,1.0,MAT.log,-.7,.45,-1.0);bx(g,1.5,.1,1.2,MAT.thatch,-.7,1.0,-1.0).rotation.z=.12;
-    for(const [px,pz,r] of[[.7,.3,.5],[-.3,.9,2],[1.0,-.6,1],[.1,.2,3],[-1.1,.3,.2]]){bx(g,.5,.32,.32,MAT.wool,px,.33,pz,r);sph(g,.12,MAT.timber,px+Math.cos(r)*.3,.38,pz-Math.sin(r)*.3);}
+    if(pen){bx(g,1.1,.16,.34,MAT.log,.7,.1,.9);bx(g,.9,.08,.26,MAT.hay,.7,.2,.9);bx(g,.5,.3,.4,MAT.hay,-1.2,.15,.1);}
+    else for(const [px,pz,r] of[[.7,.3,.5],[-.3,.9,2],[1.0,-.6,1],[.1,.2,3],[-1.1,.3,.2]]){bx(g,.5,.32,.32,MAT.wool,px,.33,pz,r);sph(g,.12,MAT.timber,px+Math.cos(r)*.3,.38,pz-Math.sin(r)*.3);}
     return g;},
   plaza(b){const g=new THREE.Group();
     bx(g,5.8,.1,5.8,MAT.sand,0,.05,0);bx(g,4.6,.12,4.6,MAT.stone,0,.1,0);
@@ -8863,7 +8880,9 @@ Sim.hooks.building=function(b){
   if(b.state==='done')scaf.visible=false;
   const e={b,root,body:null,scaf,hit};ents.set(b.id,e);mountBody(e);scene.add(root);mountPen(e);
 };
-Sim.hooks.done=function(b){const e=ents.get(b.id);if(!e)return;e.scaf.visible=false;e.body.scale.y=1;e.pop=0.35;mountPen(e);};
+Sim.hooks.done=function(b){const e=ents.get(b.id);if(!e)return;e.scaf.visible=false;if(b.type==='sheepfold')mountBody(e);e.body.scale.y=1;e.pop=0.35;mountPen(e);};
+// v205.2: il pascolo si divide tra gli ovili: quando il riparto cambia (nuovo ovile finito, ovile demolito, partita caricata) si rifanno recinti e pecore di tutti
+Sim.hooks.pens=function(){for(const e of ents.values())if(e.b.type==='sheepfold')mountPen(e);};
 // v40.2: quando il giardino si allarga si ricostruisce il modello: la staccionata e le piante seguono la nuova forma
 Sim.hooks.regarden=function(b){const e=ents.get(b.id);if(e)mountBody(e);};
 Sim.hooks.upgraded=function(b){const e=ents.get(b.id);if(!e)return;mountBody(e);e.pop=0.5;};

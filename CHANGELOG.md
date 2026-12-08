@@ -1,5 +1,13 @@
 # Changelog
 
+## v205.2 – 2026-12-08
+Ritocco dell'ovile: con più ovili nello stesso pascolo i recinti non si sovrappongono più, e il modello finito non ripete la staccionata.
+- **Recinti separati:** prima ogni ovile si calcolava il suo recinto da solo (fino a 90 celle di pascolo): con due o più ovili vicini i recinti si sovrapponevano e la staccionata di uno correva dentro il paddock dell'altro, con pecore e steccati ammassati. Ora il pascolo si **divide tra gli ovili finiti**: ognuno parte dalla sua impronta e conquista una cella alla volta (a giri) senza prendere quelle di un altro; ogni recinto resta un'unica zona connessa con l'impronta dentro, al massimo 90 celle libere. Vale anche per i **salvataggi vecchi** (all'apertura i recinti sovrapposti si rimettono in ordine).
+- **Quando cambia il riparto:** si completa un nuovo ovile (i vicini cedono le celle che confinano con lui) oppure ne viene demolito uno (i vicini si riprendono il pascolo liberato); recinti e pecore si rifanno da soli.
+- **Modello dell'ovile finito:** una volta costruito la staccionata la fa il recinto del pascolo, quindi il modello non disegna più il suo steccato interno né le cinque pecore ferme (si sommavano a quelle che passeggiano): restano la capanna col tetto di paglia, una mangiatoia e una balla di fieno. Il cantiere mantiene lo steccato e le pecore.
+- Nessun cambio alle regole di lana e latte: i pastori portano le pecore su celle a caso del proprio recinto; cambia solo il numero di celle quando due ovili condividono lo stesso pascolo.
+- Test: `tests/ovile-recinti.js` (4 ovili nello stesso pascolo: nessuna cella in comune, recinti connessi, pecore nel proprio recinto, demolizione, salvataggio vecchio); su codice vecchio fallisce con 6 coppie sovrapposte. Non verificato in un browser WebGL (aspetto dei recinti, della mangiatoia e del fieno).
+
 ## v205.1 – 2026-12-08
 Ritocco di bilanciamento: la natalità era troppo alta (in una partita 102 bambini su 192 abitanti).
 - **Causa:** ogni coppia poteva fare un figlio ogni ~5 giorni dai 17 ai 50 anni, senza limite di figli, con +2 oltre i posti della casa.

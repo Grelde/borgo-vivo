@@ -1097,10 +1097,15 @@ const BUILD={
     bx(g,1.5,1.0,2.0,MAT.logD,2.7,.5,0);bx(g,1.7,.1,2.2,MAT.thatch,2.7,1.1,0).rotation.z=.12;bx(g,.9,.8,.06,MAT.door,2.7,.4,1.02);
     bx(g,.9,.5,.5,MAT.horse,2.7,.55,-.2);sph(g,.2,MAT.horse,3.2,.8,-.2);bx(g,.4,.35,.4,MAT.hay,2.2,.2,.7);return g;},
   sheepfold(b){const g=new THREE.Group();
-    for(const sx of[-1.7,1.7])for(let k=-1.7;k<=1.7;k+=.85){bx(g,.08,.5,.08,MAT.timber,sx,.25,k);bx(g,.08,.5,.08,MAT.timber,k,.25,sx);}
-    for(const y of[.2,.4]){bx(g,3.5,.05,.05,MAT.timber,0,y,-1.7);bx(g,3.5,.05,.05,MAT.timber,0,y,1.7);bx(g,.05,.05,3.5,MAT.timber,-1.7,y,0);bx(g,.05,.05,3.5,MAT.timber,1.7,y,0);}
+    // v205.2: finito, intorno all'ovile c'è già la staccionata del recinto (mountPen) e le pecore del recinto: il modello non ripete né l'una né le altre
+    const pen=b.state==='done'&&b.pen&&b.pen.length>0;
+    if(!pen){
+      for(const sx of[-1.7,1.7])for(let k=-1.7;k<=1.7;k+=.85){bx(g,.08,.5,.08,MAT.timber,sx,.25,k);bx(g,.08,.5,.08,MAT.timber,k,.25,sx);}
+      for(const y of[.2,.4]){bx(g,3.5,.05,.05,MAT.timber,0,y,-1.7);bx(g,3.5,.05,.05,MAT.timber,0,y,1.7);bx(g,.05,.05,3.5,MAT.timber,-1.7,y,0);bx(g,.05,.05,3.5,MAT.timber,1.7,y,0);}
+    }
     bx(g,1.3,.9,1.0,MAT.log,-.7,.45,-1.0);bx(g,1.5,.1,1.2,MAT.thatch,-.7,1.0,-1.0).rotation.z=.12;
-    for(const [px,pz,r] of[[.7,.3,.5],[-.3,.9,2],[1.0,-.6,1],[.1,.2,3],[-1.1,.3,.2]]){bx(g,.5,.32,.32,MAT.wool,px,.33,pz,r);sph(g,.12,MAT.timber,px+Math.cos(r)*.3,.38,pz-Math.sin(r)*.3);}
+    if(pen){bx(g,1.1,.16,.34,MAT.log,.7,.1,.9);bx(g,.9,.08,.26,MAT.hay,.7,.2,.9);bx(g,.5,.3,.4,MAT.hay,-1.2,.15,.1);}
+    else for(const [px,pz,r] of[[.7,.3,.5],[-.3,.9,2],[1.0,-.6,1],[.1,.2,3],[-1.1,.3,.2]]){bx(g,.5,.32,.32,MAT.wool,px,.33,pz,r);sph(g,.12,MAT.timber,px+Math.cos(r)*.3,.38,pz-Math.sin(r)*.3);}
     return g;},
   plaza(b){const g=new THREE.Group();
     bx(g,5.8,.1,5.8,MAT.sand,0,.05,0);bx(g,4.6,.12,4.6,MAT.stone,0,.1,0);
@@ -2236,7 +2241,9 @@ Sim.hooks.building=function(b){
   if(b.state==='done')scaf.visible=false;
   const e={b,root,body:null,scaf,hit};ents.set(b.id,e);mountBody(e);scene.add(root);mountPen(e);
 };
-Sim.hooks.done=function(b){const e=ents.get(b.id);if(!e)return;e.scaf.visible=false;e.body.scale.y=1;e.pop=0.35;mountPen(e);};
+Sim.hooks.done=function(b){const e=ents.get(b.id);if(!e)return;e.scaf.visible=false;if(b.type==='sheepfold')mountBody(e);e.body.scale.y=1;e.pop=0.35;mountPen(e);};
+// v205.2: il pascolo si divide tra gli ovili: quando il riparto cambia (nuovo ovile finito, ovile demolito, partita caricata) si rifanno recinti e pecore di tutti
+Sim.hooks.pens=function(){for(const e of ents.values())if(e.b.type==='sheepfold')mountPen(e);};
 // v40.2: quando il giardino si allarga si ricostruisce il modello: la staccionata e le piante seguono la nuova forma
 Sim.hooks.regarden=function(b){const e=ents.get(b.id);if(e)mountBody(e);};
 Sim.hooks.upgraded=function(b){const e=ents.get(b.id);if(!e)return;mountBody(e);e.pop=0.5;};
