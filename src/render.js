@@ -1798,6 +1798,52 @@ BUILD.watchtower=function(b){const g=new THREE.Group();
   for(const sz of[-.95,.95])bx(g,1.9,.14,.08,MAT.timber,0,5.05,sz);
   cone(g,1.6,1.3,4,MAT.slate,0,5.7,0,Math.PI/4);bx(g,.5,.9,.06,MAT.door,0,.45,.77);
   cyl(g,.03,.03,1.1,5,MAT.timber,.9,6.3,.9);bx(g,.6,.35,.03,MAT.red,1.2,6.6,.9);return g;};
+// v206: il castello a moduli. Unità del modello = unità di mondo (1 cella = CS ≈ 0,67). Cortina 6×2 celle = 4,0 × 1,33; torre d'angolo 4×4 = 2,67²; porta 6×2 con corsia libera al centro; mastio 10×10 = 6,67².
+BUILD.keep=function(b){const g=new THREE.Group();
+  bx(g,6.0,.5,6.0,MAT.stoneD,0,.25,0);
+  bx(g,5.2,6.0,5.2,MAT.stone,0,3.5,0);
+  bx(g,5.4,.25,5.4,MAT.stoneD,0,3.0,0);bx(g,5.4,.25,5.4,MAT.stoneD,0,5.4,0);
+  bx(g,5.9,.4,5.9,MAT.stoneD,0,6.7,0);
+  for(let i=-2;i<=2;i++)for(const sd of[-2.8,2.8]){bx(g,.5,.55,.35,MAT.stone,i*1.15,7.2,sd);bx(g,.35,.55,.5,MAT.stone,sd,7.2,i*1.15);}
+  for(const sx of[-2.6,2.6])for(const sz of[-2.6,2.6]){cyl(g,.62,.72,8.0,10,MAT.stone,sx,4.0,sz);cyl(g,.8,.66,.35,10,MAT.stoneD,sx,7.9,sz);cone(g,.9,1.4,10,MAT.slate,sx,8.8,sz);}
+  cone(g,3.3,1.8,4,MAT.slate,0,8.4,0,Math.PI/4);
+  cyl(g,.04,.04,1.6,5,MAT.timber,0,10.1,0);bx(g,.9,.5,.04,MAT.red,.46,10.5,0);
+  // portale con stipite di pietra e scala davanti
+  bx(g,1.6,2.3,.14,MAT.stoneD,0,1.65,2.62);bx(g,1.1,1.9,.12,MAT.door,0,1.55,2.68);bx(g,1.8,.3,.8,MAT.stoneD,0,.15,3.4);
+  for(const sx of[-1.5,1.5]){bx(g,.5,.8,.08,MAT.glass,sx,3.9,2.62);bx(g,.5,.8,.08,MAT.glass,sx,5.9,2.62);}
+  for(const sx of[-1.2,1.2])bx(g,.12,.8,.08,MAT.door,sx,4.4,-2.62);
+  for(const sz of[-1.2,1.2]){bx(g,.08,.8,.12,MAT.door,-2.62,4.4,sz);bx(g,.08,.8,.12,MAT.door,2.62,4.4,sz);}
+  return g;};
+BUILD.curtain=function(b){const g=new THREE.Group();
+  bx(g,4.0,.35,1.3,MAT.stoneD,0,.17,0);
+  bx(g,4.0,2.7,1.0,MAT.stone,0,1.7,0);
+  bx(g,4.0,.18,1.3,MAT.stoneD,0,3.1,0);
+  for(let i=0;i<6;i++){const x=-1.667+i*.667;for(const z of[-.52,.52])bx(g,.4,.5,.2,MAT.stone,x,3.45,z);}
+  for(const x of[-1,1])for(const z of[-.51,.51])bx(g,.1,.55,.08,MAT.door,x,2.0,z);
+  return g;};
+BUILD.cornertower=function(b){const g=new THREE.Group();
+  bx(g,2.6,.4,2.6,MAT.stoneD,0,.2,0);
+  cyl(g,1.12,1.3,5.2,14,MAT.stone,0,3.0,0);
+  cyl(g,1.45,1.3,.5,14,MAT.stoneD,0,5.85,0);
+  cone(g,1.65,2.3,14,MAT.slate,0,7.25,0);
+  for(let k=0;k<4;k++){const a=k*Math.PI/2+.4;bx(g,.1,.7,.1,MAT.door,Math.cos(a)*1.17,3.6,Math.sin(a)*1.17);}
+  cyl(g,.03,.03,1.0,5,MAT.timber,0,8.9,0);bx(g,.5,.3,.03,MAT.red,.28,9.1,0);
+  return g;};
+BUILD.castlegate=function(b){const g=new THREE.Group();
+  for(const sx of[-1.33,1.33]){
+    bx(g,1.34,.35,1.34,MAT.stoneD,sx,.17,0);
+    bx(g,1.2,5.2,1.2,MAT.stone,sx,3.0,0);
+    bx(g,1.5,.35,1.5,MAT.stoneD,sx,5.75,0);
+    cone(g,1.15,1.7,4,MAT.slate,sx,6.8,0,Math.PI/4);
+    bx(g,.1,.7,.08,MAT.door,sx,3.6,.62);bx(g,.1,.7,.08,MAT.door,sx,3.6,-.62);
+    cyl(g,.03,.03,1.0,5,MAT.timber,sx,8.1,0);bx(g,.5,.3,.03,MAT.red,sx+.28,8.3,0);
+  }
+  bx(g,1.34,2.7,1.0,MAT.stone,0,4.25,0);bx(g,1.34,.3,1.3,MAT.stoneD,0,5.75,0);
+  for(const x of[-.45,.45])bx(g,.4,.5,.2,MAT.stone,x,6.15,.52);
+  for(const x of[-.45,.45])bx(g,.4,.5,.2,MAT.stone,x,6.15,-.52);
+  // saracinesca alzata sotto l'architrave e pedana di legno sulla corsia
+  for(let k=-2;k<=2;k++)bx(g,.05,1.1,.05,MAT.iron,k*.24,2.45,0);bx(g,1.2,.05,.05,MAT.iron,0,2.75,0);bx(g,1.3,.06,1.34,MAT.timber,0,.03,0);
+  return g;};
 BUILD.barracks=function(b){const g=new THREE.Group();
   bx(g,3.6,.4,3.4,MAT.stoneD,0,.2,0);bx(g,3.4,1.6,3.0,MAT.stone,0,1.2,0);gable(g,3.6,3.0,1.2,MAT.slate,2.0);
   bx(g,.9,1.2,.06,MAT.door,0,.8,1.52);for(const sx of[-1.1,1.1])bx(g,.4,.5,.06,MAT.glass,sx,1.5,1.52);
@@ -2185,7 +2231,7 @@ const ents=new Map(),pickables=[];
 // v202: edifici non più incollati agli assi. Ogni edificio ordinario prende una piccola rotazione propria (stabile: dipende dal seme e dal numero dell'edificio),
 // come una costruzione fatta a mano. Solo grafica: occupazione, ingresso e cantiere restano sulle celle. Restano dritti i pezzi che devono combaciare
 // con altri (mura, acquedotto, chiusa, ruota, giardini e piazze) e le costruzioni molto grandi.
-const NOFREE=new Set(['walls','aqueduct','weir','noria','plaza','flowers','statue','well','stall','tent','orchard','fishpond','cemetery','tilt','games','carousel','swing','washhouse','watchtower','church','chapel','parish','abbey','cathedral','hall','guildhall','poststation','inn','tavern','bathhouse']);
+const NOFREE=new Set(['walls','curtain','cornertower','castlegate','keep','aqueduct','weir','noria','plaza','flowers','statue','well','stall','tent','orchard','fishpond','cemetery','tilt','games','carousel','swing','washhouse','watchtower','church','chapel','parish','abbey','cathedral','hall','guildhall','poststation','inn','tavern','bathhouse']);
 function freeYaw(b){
   if(NOFREE.has(b.type)||Math.max(b.w|0,b.h|0)>7)return 0;
   return (Sim.hash((b.id|0)*3+1,91)-.5)*2*(b.type==='house'?.03:.07);
@@ -2496,6 +2542,10 @@ const TOOLS=[
   {id:'bridgewright',label:'Costruttore di ponti',key:'',hint:"Dopo il lastricatore e la bottega delle travi (Legno, titolo 6; sulla riva). Con un ponteggiatore al lavoro i fiumi non gelati si possono attraversare entro 16 celle dal cantiere, a velocità di strada. Il mare no."},
   {id:'bathhouse',label:'Bagni pubblici',key:'',hint:"Dopo il lavatoio e l'acquedotto (Vita, titolo 6; vicino a un lago o fiume). Il bagnino scalda l'acqua: ogni giorno brucia 3 legni e usa 1 sapone. Nei giorni caldi le case entro 45 celle si ammalano il 30% in meno e chi vive in una casa di livello 2 o più ha 3 di gioia in più. Conta tra le cure del livello 4."},
   {id:'walls',label:'Cinta muraria',key:'',hint:"Dopo il fabbro di ferrate (Difesa, titolo 6). Un tratto di mura con porta ferrata: si costruisce con pietra, calce e assi. Alza la difesa contro le razzie (fino a 2 tratti), e chi vive entro 60 celle ha 2 di gioia in più nelle case di livello 2 o più. Conta come bisogno di sicurezza del livello 4."},
+  {id:'keep',label:'Mastio',key:'',hint:"Dopo l'armeria (Difesa, titolo 5). Il cuore del castello: una grande torre di pietra 10×10. Poi si traccia la cinta intorno con cortine, torri d'angolo e porta: con la cinta chiusa il Mastio dà difesa contro le razzie (+20%), rifugio ai cittadini e +2 di gioia alle case di livello 2 o più vicine. Conta come bisogno di sicurezza del livello 4."},
+  {id:'curtain',label:'Cortina muraria',key:'',hint:"Dopo il Mastio (Difesa, titolo 5). Un tratto di mura 6×2: trascina in linea retta per posare più tratti di fila (con R si ruota il singolo pezzo). Le torri d'angolo e la porta si appoggiano alle sue estremità. Non si può chiudere fuori il Mastio: lascia sempre la porta."},
+  {id:'cornertower',label:"Torre d'angolo",key:'',hint:"Dopo la cortina (Difesa, titolo 5). Torre 4×4 per gli angoli della cinta: le cortine si appoggiano a un suo lato, a metà."},
+  {id:'castlegate',label:'Porta del castello',key:'',hint:"Dopo la cortina (Difesa, titolo 5). Due torrette con una corsia libera in mezzo: è l'unico passaggio della cinta (ruota con R). La cinta è chiusa solo con la porta finita."},
   {id:'poststation',label:'Stazione di posta',key:'',hint:"Dopo la locanda (Commercio, titolo 6). Con un corriere al lavoro e almeno un cavallo e una sella nel magazzino (restano della posta) le carovane dei mercanti arrivano il doppio più in fretta e arrivano più visitatori. Dà lavoro al livello 3."},
   {id:'tilt',label:'Lizza per i tornei',key:'',hint:"Dopo la scuderia e l'armeria (Difesa, titolo 6). Con un maestro d'armi al lavoro e in magazzino un cavallo, un'armatura e un arazzo (non si consumano) ogni 10 giorni si tiene un torneo: per 2 giorni tutti hanno 4 di gioia in più e la Curia concede mezzo Favore. Dà lavoro al livello 4; è un'opera di fasto del livello 5."},
   {id:'guildhall',label:'Gilda dei mastri',key:'',hint:"Dopo la merceria e l'ufficio delle tasse (Commercio, titolo 6). Con un capomastro al lavoro la gilda rinnova ogni 6 giorni il suo statuto usando 1 scultura e 1 trave: finché vale i cantieri avanzano il 30% più in fretta e i nuovi edifici costano il 10% in meno di legno e pietra. Dà lavoro al livello 4."},
@@ -2558,7 +2608,7 @@ const CATS=[
   {id:'sacred',label:'Chiesa',ids:['chapel','church','parish','abbey','cathedral']},
   {id:'deco',label:'Decorazioni',ids:['plaza','flowers','statue']},
   {id:'fun',label:'Svago',ids:['swing','washhouse','games','carousel']},
-  {id:'def',label:'Difesa',ids:['watchtower','barracks','armory','bowyer','stable','farrier','saddlery']}];
+  {id:'def',label:'Difesa',ids:['watchtower','barracks','armory','bowyer','stable','farrier','saddlery','keep','curtain','cornertower','castlegate']}];
 const SUBOF={};CATS.forEach(c=>(c.subs||[]).forEach(sb=>sb[1].forEach(i=>{SUBOF[i]=sb[0];})));
 const CATOF={};CATS.forEach(c=>c.ids.forEach(i=>{CATOF[i]=c.id;}));
 // v112: disegni accanto al nome di ogni edificio e zona del menu di costruzione (SVG piccoli, 32x32: contorno chiaro + riempimento del colore della categoria)
@@ -2649,7 +2699,7 @@ wood:'axe',quarry:'rocks',forester:'tree',mine:'pick',granary:'silo',mill:'windm
 potter:'pot',claypit:'pot',glassworks:'glass',carpenter:'hammer',sawmill:'saw',shipyard:'ship',apiary:'hive',chandler:'candle',soapery:'soap',distillery:'drop',dovecote:'wheat',fishpond:'fish',windmill:'wheat',oilpress:'drop',papermill:'scroll',parchmenter:'scroll',fullery:'tub',cooper:'barrel',wheelwright:'wheel',mason:'bricks',brickworks:'bricks',limekiln:'flame',saltworks:'salt',butcher:'meat',smokehouse:'smoke',dairy:'cheese',brewery:'mug',winery:'barrel',tannery:'hide',cobbler:'shoe',smithy:'anvil',bakery:'loaf',sheepfold:'sheep',charcoal:'flame',smelter:'flame',retting:'wheat',ropewalk:'rope',dyehouse:'drop',weaver:'cloth',tailor:'needle',fisher:'fish',hunter:'bow',mercery:'cloth',
 store:'chest',well:'well',dowse:'dowse',school:'tablet',infirmary:'cross',herbalist:'leaf',alumworks:'flame',tilemaker:'bricks',mint:'coins',bellfoundry:'bell',farrier:'horseshoe',guildhall:'hammer',tilt:'flag',poststation:'road',walls:'shield',bathhouse:'drop',bridgewright:'road',gatesmith:'shield',plasterer:'tub',gravecarver:'scroll',palisader:'shield',beammaker:'hammer',mortarworks:'bricks',paver:'bricks',aqueduct:'drop',weir:'drop',noria:'drop',icehouse:'drop',netmaker:'fish',pastry:'fruit',stonecarver:'chest',stainedglass:'glass',tapestry:'cloth',nailery:'hammer',clockmaker:'bell',illuminator:'scroll',furrier:'cloth',saddlery:'shield',basketmaker:'chest',orchard:'fruit',jamhouse:'fruit',creamery:'drop',cheesecave:'flame',surgeon:'cross',inn:'bed',tavern:'mug',hall:'hall',taxoffice:'coins',
 chapel:'chapel',church:'church',parish:'church',abbey:'abbey',cathedral:'cathedral',plaza:'fountain',flowers:'flowers',statue:'statue',swing:'swing',washhouse:'tub',games:'dice',carousel:'carousel',
-watchtower:'tower',barracks:'swords',armory:'shield',bowyer:'bow',stable:'horseshoe'};
+watchtower:'tower',barracks:'swords',armory:'shield',bowyer:'bow',stable:'horseshoe',keep:'tower',curtain:'shield',cornertower:'tower',castlegate:'shield'};
 const ICTINT={tools:'#b9c4cf',zone:'#d6ad4e',prod:'#8fbf6a',shop:'#d9a05b',serv:'#6fb0d6',sacred:'#d8cdf0',deco:'#e49ac0',fun:'#f0c05a',def:'#c9694f'};
 // v113: la barra delle risorse in alto: un disegno per ogni voce
 const CHIPIC={rWood:['log','#9a6a37'],rStone:['rocks','#9c9c94'],rIron:['ingot','#7b8089'],rPlanks:['bricks','#d2b45a'],rGrain:['wheat','#d6b24e'],rFood:['loaf','#7fae4e'],rFire:['flame','#d9773f'],rPop:['people','#e3b84a'],rSick:['skull','#a8c07a'],rFaith:['chapel','#d8cdf0'],rWell:['smile','#f0c05a'],rJobs:['hammer','#d9a05b'],rWork:['pick','#e3b84a'],rCoins:['coin','#d6ad4e'],rBarter:['swap','#e0773f'],rDay:['sun','#f0c05a']};
@@ -2968,6 +3018,8 @@ function refreshSel(){
     info=si?`Contiene ${si.tot}/${si.total} · grano ${S.stock.grain} · farina ${S.stock.flour} · pane ${S.stock.bread} · pesce ${S.stock.fish} · carne ${S.stock.meat} · selvaggina ${S.stock.game|0}`:'Granaio in costruzione.';
     list='<div>Accoglie il cibo che non viene dai giardini: grano delle fattorie, farina del mulino, pane del forno, pesce dei pescatori, selvaggina dei cacciatori e carne. Il raccolto dei giardini resta alle case. Il mugnaio ritira il grano.</div>';}
   else if(b.type==='well')info=`Acqua per le case entro ${Sim.WELL_R} celle. Luogo piacevole.`;
+  else if(b.type==='keep'){const c=Sim.S.castle||{};info=c.closed?`Cinta chiusa: ${c.area} celle al sicuro dentro le mura (${c.walls} cortine, ${c.towers} torri, ${c.gates} porta). Difesa contro le razzie +${Math.round(Sim.CASTLE_DEF*100)}%, rifugio per i cittadini entro ${Sim.REFUGE_R} celle (non sono chiamati alle armi, metà del bottino in salvo) e +${Sim.WALL_JOY} gioia nelle case di livello 2 o più entro ${Sim.WALL_R} celle.`:`Cinta aperta (finiti: ${c.walls|0} cortine, ${c.towers|0} torri, ${c.gates|0} porte). Chiudila attorno al Mastio con cortine e torri d'angolo, lasciando la porta: finché non è chiusa il castello non dà difesa né rifugio. Il Mastio conta come bisogno di sicurezza del livello 4.`;}
+  else if(b.type==='curtain'||b.type==='cornertower'||b.type==='castlegate'){const c=Sim.S.castle||{};info=(b.type==='castlegate'?'La corsia libera in mezzo è l\'unico passaggio. ':'Pezzo della cinta del castello. ')+(c.closed?'La cinta è chiusa.':c.keep?'La cinta del castello è ancora aperta: servono tutti i pezzi finiti attorno al Mastio.':'Serve un Mastio: la cinta si traccia intorno a lui.');}
   else if(b.type==='watchtower')info=`Arcieri: tirano al nemico più vicino entro ${Sim.TOWER_R} celle (${Sim.TOWER_DPS} colpi al secondo). Predoni uccisi finora: ${S.raid.killed}.`;
   else if(b.type==='barracks'){const w=Sim.villagers().filter(v=>v.job===b.id);info=`Guerrieri: ${w.length}/${b.want}. Escono quando arrivano i nemici: senza arma valgono quanto un brigante, con un'arma 5/3 (ne usano una ciascuno, torna in magazzino se sopravvivono). Armi nel magazzino: ${S.stock.weapons|0} · armature: ${S.stock.armor|0}. Coi giorni di servizio e le battaglie superate i guerrieri passano da recluta a fante (dopo ${Sim.MIL_AT[1]} giorni) e a veterano (${Sim.MIL_AT[2]}): forza ×${Sim.MIL_LV[1]} e ×${Sim.MIL_LV[2]}; l'armatura dà ${Sim.ARMOR_HP}× punti ferita. Se un guerriero non basta, i cittadini vicini combattono con 1/3 della forza di un brigante e rischiano di morire. Presidio: contro chi arriva dal lato scelto i guerrieri partono già sul posto e valgono ×${Sim.POST_BONUS}; i briganti evitano più spesso un lato presidiato (e ne scelgono un altro).${Sim.aidStatus()}`;
     list='<div class="sh">Presidio</div><div>'+['c','n','e','s','w'].map(k=>`<button class="btn sm${k===(b.post||'c')?' on':''}" type="button" data-post="${k}">${Sim.POST_NAMES[k]}</button>`).join(' ')+'</div>';}
@@ -3484,6 +3536,7 @@ cv.addEventListener('pointerdown',e=>{
   if(tool==='road'){drag={m:'road',last:c};paintRoadCell(c.cx,c.cy);return;}
   if(tool==='demolish'){const r=Sim.demolishAt(c.cx,c.cy);if(r&&r!=='ok')toast(r,true);return;}
   if(tool==='dowse'){const r=Sim.dowse(c.cx,c.cy);toast(r.msg,!r.ok);return;}
+  if(tool==='curtain'){drag={m:'wall',a:c,b:c};return;}
   if(BT[tool]){if(touch){hover=c;pend=true;drag={m:'place'};updPbar();return;}const a=anchor(tool,c),r=Sim.place(tool,a.x,a.y,rot);if(!r.ok)toast(r.msg,true);}
 });
 cv.addEventListener('pointermove',e=>{
@@ -3501,14 +3554,31 @@ cv.addEventListener('pointermove',e=>{
       cam.x+=-cy*dx*k-sy*dy*kf;cam.z+=sy*dx*k-cy*dy*kf;}
     return;
   }
-  const c=cellAt(e,e.pointerType==='touch'&&drag&&drag.m==='place'?TOFF:0);hover=c;
+  const c=cellAt(e,e.pointerType==='touch'&&drag&&(drag.m==='place'||drag.m==='wall')?TOFF:0);hover=c;
   if(drag&&c){
-    if(isDist(drag.m))drag.b=c;
+    if(isDist(drag.m)||drag.m==='wall')drag.b=c;
     else if(drag.m==='road'){let x=drag.last.cx,y=drag.last.cy;const dx=Math.abs(c.cx-x),dy=Math.abs(c.cy-y),sx=x<c.cx?1:-1,sy=y<c.cy?1:-1;let er=dx-dy;
       while(true){if(!paintRoadCell(x,y))break;if(x===c.cx&&y===c.cy)break;const e2=2*er;if(e2>-dy){er-=dy;x+=sx;}if(e2<dx){er+=dx;y+=sy;}}drag.last=c;}
   }
 });
+// v206: la cortina si posa trascinando: una fila di tratti 6×2 in linea retta (asse dominante); con un clic solo, un pezzo con la rotazione scelta (R)
+function wallPieces(a,b){
+  const dx=Math.abs(b.cx-a.cx),dy=Math.abs(b.cy-a.cy);
+  if(dx<6&&dy<6){const p=anchor('curtain',a);return [{x:p.x,y:p.y,r:rot&1}];}
+  const out=[],horiz=dx>=dy,r=horiz?0:1,len=Math.min(30,Math.floor((horiz?dx:dy)/6)+1),dir=(horiz?b.cx>=a.cx:b.cy>=a.cy)?1:-1;
+  const [w,h]=Sim.dimsOf(BT.curtain,r),x0=a.cx-Math.floor((w-1)/2),y0=a.cy-Math.floor((h-1)/2);
+  for(let k=0;k<len;k++)out.push({x:horiz?x0+dir*6*k:x0,y:horiz?y0:y0+dir*6*k,r});
+  return out;
+}
 function endDrag(){
+  if(drag&&drag.m==='wall'){
+    const ps=wallPieces(drag.a,drag.b);let n=0,msg='';
+    for(const p of ps){const r=Sim.place('curtain',p.x,p.y,p.r);if(!r.ok){msg=r.msg;break;}n++;}
+    if(n&&!msg)toast(n===1?'Cortina posata.':n+' tratti di cortina posati.');
+    else if(n)toast(n+' tratti posati; il successivo no: '+msg,true);
+    else if(msg)toast(msg,true);
+    drag=null;return;
+  }
   if(drag&&drag.m==='rot'&&(drag.acc||0)<6){setTool('select');select(null);toast('Modalità Osserva.');}
   if(drag&&drag.m==='selpan'&&!drag.moved){setRay({clientX:drag.sx,clientY:drag.sy});const vh=ray.intersectObjects(vpick,false),h=ray.intersectObjects(pickables,false);
     if(vh.length&&(!h.length||vh[0].distance<=h[0].distance+3))openCard(vh[0].object.userData.vid);else select(h.length?h[0].object.userData.bid:null);}
@@ -4828,6 +4898,11 @@ function frame2(now){
     else if(isDist(tool)||tool==='road')setGhost(hover.cx,hover.cy,1,1,true,0.2,isDist(tool)?TOOL[tool].col:0xcfc5ae);
     else if(tool==='demolish')setGhost(hover.cx,hover.cy,1,1,false,0.3);
     else if(tool==='dowse'){const R=Sim.AQ_FIND_R;setGhost(hover.cx-R,hover.cy-R,2*R+1,2*R+1,true,0.1,0x4f9bff);}
+  }
+  if(drag&&drag.m==='wall'){
+    const ps=wallPieces(drag.a,drag.b);let X0=1e9,Y0=1e9,X1=-1,Y1=-1,all=true;
+    for(const p of ps){const [gw,gh]=Sim.dimsOf(BT.curtain,p.r);X0=Math.min(X0,p.x);Y0=Math.min(Y0,p.y);X1=Math.max(X1,p.x+gw);Y1=Math.max(Y1,p.y+gh);if(Sim.canPlace('curtain',p.x,p.y,p.r))all=false;}
+    setGhost(X0,Y0,X1-X0,Y1-Y0,all&&Sim.afford('curtain'),1.6);
   }
   if(drag&&isDist(drag.m)){
     const x0=Math.min(drag.a.cx,drag.b.cx),y0=Math.min(drag.a.cy,drag.b.cy),x1=Math.max(drag.a.cx,drag.b.cx),y1=Math.max(drag.a.cy,drag.b.cy);

@@ -511,7 +511,7 @@ body .edBox,body .cardBox{max-height:calc(90dvh/var(--ui))}
 <div id="app">
   <canvas id="cv" tabindex="0" aria-label="Mappa del borgo"></canvas>
   <div id="top">
-    <div class="panel brand">Borgo Vivo <small id="ver" title="Versione del gioco">v205.2</small></div>
+    <div class="panel brand">Borgo Vivo <small id="ver" title="Versione del gioco">v206</small></div>
             <div class="panel stats" id="statsBar">
       <div class="rg"><span class="rgh clk" role="button" tabindex="0" aria-expanded="false" title="Clicca per vedere anche il resto di questo gruppo">Risorse ▾</span><span class="chip" title="Legno nei magazzini">Legno <b id="rWood">0</b></span><span class="chip" title="Pietra nei magazzini">Pietra <b id="rStone">0</b></span><span class="rgx"><span class="chip" title="Ferro nei magazzini">Ferro <b id="rIron">0</b></span><span class="chip" title="Assi di legno prodotte dalla falegnameria: servono a molti cantieri">Assi <b id="rPlanks">0</b></span><span class="chip clk" id="chipRes" data-nopin="1" role="button" tabindex="0" title="La scheda con tutte le scorte: materiali, metalli, tessuti, cibo">Tutte le scorte ›</span><div class="rgd" data-d="res"></div></span></div>
       <div class="rg"><span class="rgh clk" role="button" tabindex="0" aria-expanded="false" title="Clicca per vedere anche il resto di questo gruppo">Dispensa ▾</span><span class="chip clk" id="chipFood" role="button" tabindex="0" title="Pane, pesce, carne e selvaggina nei Granai (il cibo nelle case non si conta) · clicca per vedere che cibi abbiamo">Cibo <b id="rFood">0</b></span><span class="rgx"><span class="chip" title="Grano nei granai · farina nei mulini">Grano·Farina <b id="rGrain">0</b></span><span class="chip" title="Legna da ardere nelle case · fabbisogno di tutte le case">Legna case <b id="rFire">0</b></span><div class="rgd" data-d="food"></div></span></div>
@@ -745,6 +745,11 @@ const BT={
   bridgewright:{name:'Costruttore di ponti',w:6,h:4,cost:{wood:24,stone:16,planks:6},time:13,slots:1,want:1,need:'water'},
   bathhouse:{name:'Bagni pubblici',w:8,h:6,cost:{wood:16,stone:18,planks:4,bricks:4},time:16,slots:1,want:1,need:'water'},
   walls:{name:'Cinta muraria e porte',w:14,h:4,cost:{wood:24,stone:60,planks:6,lime:12},time:30,slots:0,want:0},
+  // v206: il castello a moduli. Mastio (nucleo), cortina (tratto di mura 6×2), torre d'angolo (4×4) e porta (6×2 con corsia libera al centro): la cinta si traccia pezzo per pezzo.
+  keep:{name:'Mastio',w:10,h:10,cost:{wood:30,stone:90,planks:8,lime:16},time:40,slots:0,want:0},
+  curtain:{name:'Cortina muraria',w:6,h:2,cost:{wood:3,stone:12,lime:2},time:8,slots:0,want:0},
+  cornertower:{name:"Torre d'angolo",w:4,h:4,cost:{wood:8,stone:26,planks:2,lime:4},time:14,slots:0,want:0},
+  castlegate:{name:'Porta del castello',w:6,h:2,cost:{wood:10,stone:22,planks:4,lime:4},time:14,slots:0,want:0},
   poststation:{name:'Stazione di posta',w:8,h:6,cost:{wood:22,stone:14,planks:4},time:14,slots:1,want:1},
   tilt:{name:'Lizza per i tornei',w:14,h:8,cost:{wood:30,stone:12,planks:6},time:18,slots:1,want:1},
   guildhall:{name:'Gilda dei mastri costruttori',w:8,h:7,cost:{wood:26,stone:22,planks:6},time:16,slots:1,want:1},
@@ -778,9 +783,9 @@ const BT={
 };
 // attrattiva: [forza, raggio in celle]. Positivo = piacevole, negativo = rumore e disagio.
 const ATTR={herbalist:[1,14],blastfurnace:[-3,22],hammer:[-1.5,16],swing:[1.5,18],washhouse:[1.2,18],games:[2.5,30],carousel:[4,42],apiary:[1,15],church:[4,36],sawmill:[-2.5,21],tannery:[-3.5,24],well:[2.5,24],stall:[1.2,18],wood:[-3,24],quarry:[-4.5,33],mine:[-5,36],farm:[-1.5,18],forester:[0.6,18],granary:[-0.8,15],mill:[-1.5,21],inn:[1,21],sheepfold:[-0.8,15],school:[1,18],infirmary:[0.5,15],cemetery:[-0.5,15],plaza:[3.2,30],flowers:[0.9,12],statue:[2,21],carpenter:[-1.2,18],mason:[-1.2,18],smithy:[-1.8,21],bakery:[0.4,15],weaver:[-0.3,12],tailor:[0.2,12],mercery:[0.8,18],fisher:[-0.3,12],hunter:[-0.4,12],tavern:[1.6,24],hall:[2.6,30],taxoffice:[-0.5,15]};
-ATTR.watchtower=[0.4,15];ATTR.barracks=[-0.6,15];ATTR.surgeon=[0.3,15];ATTR.chapel=[2,24];ATTR.parish=[4.6,42];ATTR.abbey=[5.4,52];ATTR.cathedral=[7,66];
+ATTR.watchtower=[0.4,15];ATTR.keep=[1.2,30];ATTR.barracks=[-0.6,15];ATTR.surgeon=[0.3,15];ATTR.chapel=[2,24];ATTR.parish=[4.6,42];ATTR.abbey=[5.4,52];ATTR.cathedral=[7,66];
 const DECO={flowers:1,statue:1};
-const NOGATE={house:1,stall:1,flowers:1,statue:1,swing:1,washhouse:1,games:1,carousel:1,plaza:1,well:1,cemetery:1,tent:1};
+const NOGATE={house:1,stall:1,flowers:1,statue:1,swing:1,washhouse:1,games:1,carousel:1,plaza:1,well:1,cemetery:1,tent:1,curtain:1,cornertower:1,castlegate:1};
 // Tempo (v20): 1 anno di vita = AGEY secondi; un'annata del calendario (4 stagioni) = YEARL secondi = 10 anni di vita.
 const AGEY=240*DK;
 const UPC={2:{wood:4,stone:0},3:{wood:4,stone:4},4:{wood:6,stone:8,planks:3},5:{wood:8,stone:14,planks:5}};
@@ -1225,7 +1230,7 @@ function init(sd,mode,diff,opt){
   buildings.clear();stCache=null;villagers=[];vmap.clear();reg.clear();resv.clear();plantResv.clear();nextId=1;guests.length=0;
   S.t=0;S.horseT=0;S.basketT=0;S.noriaAcc=0;S.iceT=0;S.iceAcc=0;S.netT=0;S.netAcc=0;S.netFrac=0;S.nailT=0;S.nailAcc=0;S.furT=0;S.furAcc=0;S.basketAcc=0;S.horseHungry=0;S.glassT=0;S.potT=0;S.potAcc=0;S.soapT=0;S.soapAcc=0;S.writeT=0;S.writeAcc=0;S.candleT=0;S.candleAcc=0;S.cartTrips=0;S.fishN=0;S.boatWear=0;S.bargeTrips=0;S.wtype={spear:0,sword:0,bow:0};S.festA=[];S.fests=0;festSeq=0;S.edicts=EDICT0();S.births=0;S.deaths=0;S.buried=0;S.unburied=0;S.extra={};S.wh={wood:0,stone:0,iron:0};S.xf={wood:0,stone:0,iron:0};S.stock={wood:30,stone:10,iron:0,grain:0,flour:0,planks:0,tools:0,cloth:0,clothes:0,bread:0,fish:0,meat:0,game:0,rope:0,charcoal:0,bars:0,weapons:0,clay:0,bricks:0,lime:0,salt:0,cured:0,cheese:0,beer:0,wine:0,hides:0,leather:0,shoes:0,barrels:0,carts:0,pitch:0,boats:0,barges:0,wax:0,candles:0,honey:0,mead:0,potash:0,tallow:0,soap:0,pots:0,glass:0,horses:0,paper:0,parchment:0,oil:0,manure:0,spirits:0,alum:0,tiles:0,bells:0,hshoes:0,armor:0,grilles:0,plaster:0,altars:0,stakes:0,beams:0,mortar:0,slabs:0,pipes:0,ice:0,nets:0,sweets:0,carvings:0,stained:0,tapestries:0,nails:0,fruit:0,preserves:0,butter:0,aged:0,baskets:0,saddles:0,furs:0,codices:0,clock:0};S.inflight={wood:0,stone:0,iron:0};S.grow=0;S.left=0;S.att={joy:0,unemp:0,a:0,bonus:0};S.skv=2;S.pet=[];S.petNext=0;S.petSeq=0;S.petOk=0;S.petNo=0;S.petLate=0;S.arrivedFam=0;S.barters=0;S.mktSales=0;S.mktCash=0;S.helps=0;S.visits=0;S.settled=0;S.season=0;S.year=1;S.frozen=false;acc.a1=0;acc.a05=0;acc.farm=0;acc.attr=99;for(const k in told)delete told[k];
   S.deathsBy={age:0,cold:0,hunger:0,ill:0};S.plague={on:false,since:0,dead:0};S.inherits=0;S.cured=0;S.sickTot=0;S.moves=0;S.made={};S.delivered=0;S.coins=COINS0;S.fin=mkFin();S.taxDay=-1;S.taxRate='normal';S.ledger={snap:null,rows:[]};S.routes=mkRoutes();S.tradeOpt={sell:true,buy:true};S.tradeSet={};S.tlog=[];S.trade={sold:0,bought:0,visits:0};
-  S.story=!!(opt&&opt.story);S.rank=0;S.proj={};S.edp=1;S.chv=1;S.faith=0;S.favors=0;S.favM=0;S.msgs=[];S.raid=raid0();S.wolf=wolf0();S.war=war0();S.rk=0;S.gov=0;S.govT=0;S.govV=2;S.aid=aid0();S.grace=grace0();S.fame=0;S.dio=dio0();
+  S.castle=null;S.castleT=0;S.castleSaid=0;castleDirty=true;inCastle.fill(0);S.story=!!(opt&&opt.story);S.rank=0;S.proj={};S.edp=1;S.chv=1;S.faith=0;S.favors=0;S.favM=0;S.msgs=[];S.raid=raid0();S.wolf=wolf0();S.war=war0();S.rk=0;S.gov=0;S.govT=0;S.govV=2;S.aid=aid0();S.grace=grace0();S.fame=0;S.dio=dio0();
   let okT=false,att=0;const base=(sd||7)|0;
   for(;att<48&&!okT;att++){genTerrain(S.mode,base,att);okT=terrainOK(S.mode);}
   S.seed=base;S.mapTries=att;S.mapOK=okT;
@@ -1245,6 +1250,8 @@ function init(sd,mode,diff,opt){
 }
 
 const dimsOf=(t,rot)=>(rot&1)?[t.h,t.w]:[t.w,t.h];
+// v206: corsia di passaggio della porta del castello (2 celle larghe, al centro del lato lungo: la porta è 6×2 o 2×6)
+function gateLane(x,y,rot){const L=[];if(rot&1){for(let yy=y+2;yy<=y+3;yy++)for(let xx=x;xx<x+2;xx++)L.push(yy*N+xx);}else{for(let yy=y;yy<y+2;yy++)for(let xx=x+2;xx<=x+3;xx++)L.push(yy*N+xx);}return L;}
 function entranceOf(x,y,w,h,rot){
   switch(rot|0){case 0:return [x+(w>>1),y+h];case 1:return [x-1,y+(h>>1)];case 2:return [x+(w>>1),y-1];default:return [x+w,y+(h>>1)];}
 }
@@ -1297,6 +1304,7 @@ function addBuilding(type,x,y,done,o){
       if(y+h<N)for(let xx=g0;xx<g0+4;xx++)cen[(y+h)*N+xx]=2;
     }}
   if(!NOGATE[type]&&!b.center){const [ex,ey]=entranceOf(x,y,w,h,rot);if(entOK(ex,ey)){const e=ey*N+ex;b.entrance=e;door[e]=1;gate[e]=b.id;gatedSet.add(b.id);}}
+  if(type==='castlegate'){const L=new Set(gateLane(x,y,rot)),cs=[];for(let yy=y;yy<y+h;yy++)for(let xx=x;xx<x+w;xx++){const i=yy*N+xx;if(!L.has(i))cs.push(i);}b.cells=cs;b.lane=[...L];} // v206: la corsia centrale della porta resta libera: si passa di lì
   if(b.cells){for(const i of b.cells){occ[i]=b.id;wear[i]=0;road[i]=0;plev[i]=0;phit[i]=0;pexp[i]=0;}}
   else for(let yy=y;yy<y+h;yy++)for(let xx=x;xx<x+w;xx++){const i=yy*N+xx;occ[i]=b.id;wear[i]=0;road[i]=0;plev[i]=0;phit[i]=0;pexp[i]=0;}
   buildings.set(b.id,b);occStamp++;hooks.building(b);hooks.ground();acc.attr=99;
@@ -1382,7 +1390,10 @@ function canPlace(type,x,y,rot){
   if(t.need==='forest'&&countNear(tree,x,y,15)<16)return 'Serve un bosco fitto nelle vicinanze';
   let ent=-1;
   if(!NOGATE[type]){const [ex,ey]=entranceOf(x,y,w,h,rot);if(!entOK(ex,ey))return "L'ingresso è bloccato: ruota l'edificio (R) o scegli un altro punto";ent=ey*N+ex;}
-  return connectMsg(w,h,x,y,ent);
+  if(type==='castlegate')return castleAccessMsg(type,x,y,w,h,rot); // v206: la corsia della porta resta libera, quindi non conta come ostacolo
+  const cm=connectMsg(w,h,x,y,ent);if(cm)return cm;
+  if(CASTLE_T.has(type))return castleAccessMsg(type,x,y,w,h,rot);
+  return '';
 }
 // rotazione automatica per gli edifici fondati dagli abitanti: ingresso verso il centro, raggiungibile
 function autoRot(type,x,y){
@@ -1814,7 +1825,7 @@ const MERC=['tools','bread','cloth','clothes'],SHELFCAP=40,MERC_LOT=6,MERC_LOW={
 const DIFFS={facile:{n:'Facile',decay:1.5,min:0.5,ruin:false,d:'Gli edifici si logorano piano e, anche rovinati, lavorano a metà ritmo. Nulla crolla.'},
   normale:{n:'Normale',decay:3,min:0.15,ruin:false,d:'Gli edifici si logorano e, se non riparati, quasi smettono di lavorare. Nulla crolla.'},
   difficile:{n:'Difficile',decay:5,min:0,ruin:true,d:'Gli edifici si logorano in fretta: senza riparazioni smettono di lavorare e poi crollano.'}};
-const MAINT_SKIP=new Set(['flowers','statue','swing','washhouse','games','carousel','plaza','well','cemetery','stall']);
+const MAINT_SKIP=new Set(['flowers','statue','swing','washhouse','games','carousel','plaza','well','cemetery','stall','curtain','cornertower','castlegate']); // v206: i pezzi della cinta non chiedono manutenzione (decine di tratti prosciugherebbero gli attrezzi del fabbro)
 const REPAIR_AMT=30,REPAIR_MASON=45,REPAIR_T=8,REPAIR_BELOW=70,WORN_AT=60,WARN_AT=25;
 const diffOf=()=>DIFFS[S.diff]||DIFFS.normale;
 const maintainable=b=>!!b&&b.state==='done'&&!b.center&&!MAINT_SKIP.has(b.type);
@@ -2203,9 +2214,69 @@ function bathTick(){
 const WALL_DEF=0.15,WALL_MAX=2,WALL_R=60,WALL_JOY=2;
 function wallTick(){
   if(S.t<(S.wallT||0))return;S.wallT=S.t+DAY;
-  const ws=[];for(const b of buildings.values())if(b.type==='walls'&&b.state==='done')ws.push(b);
+  const ws=[];for(const b of buildings.values())if((b.type==='walls'&&b.state==='done')||(b.type==='keep'&&b.id===(S.castle&&S.castle.closed?S.castle.keep:-1)))ws.push(b); // v206: anche il mastio di un castello a cinta chiusa
   for(const h of buildings.values()){if(h.type!=='house')continue;
     h.walled=ws.some(b=>Math.hypot(b.cell%N-h.cell%N,(b.cell/N|0)-(h.cell/N|0))<=WALL_R);}
+}
+// v206: il castello a moduli. Il Mastio è il nucleo; cortine, torri d'angolo e porta (pezzi FINITI) formano la cinta. Ogni giorno e a ogni pezzo finito `castleScan` guarda se la cinta è chiusa:
+// si parte dalle celle accanto al mastio e si cerca di uscire (4 direzioni) senza attraversare pezzi di cinta, la corsia della porta (chiusa per questo calcolo) né l'acqua. Se si raggiunge il bordo
+// della mappa o si superano CASTLE_CAP celle la cinta è aperta; altrimenti il castello è «chiuso» e vale per tutto ciò che sta dentro (inCastle[]).
+// Effetti del castello chiuso: difesa contro le razzie +CASTLE_DEF, rifugio dei cittadini come la torre-rifugio (vedi refugeBuildings), gioia +WALL_JOY alle case di livello 2+ entro WALL_R celle dal mastio.
+const CASTLE_T=new Set(['curtain','cornertower','castlegate']),CASTLE_CAP=3600,CASTLE_DEF=0.2;
+const inCastle=new Uint8Array(N*N);
+const castleSolid=i=>{const o=occ[i];if(!o)return false;const b=buildings.get(o);return !!b&&b.state==='done'&&CASTLE_T.has(b.type);};
+function castleScan(){
+  inCastle.fill(0);
+  let walls=0,towers=0,gates=0,keep=null;
+  for(const b of buildings.values()){if(b.state!=='done')continue;if(b.type==='curtain')walls++;else if(b.type==='cornertower')towers++;else if(b.type==='castlegate')gates++;else if(b.type==='keep'&&!keep)keep=b;}
+  const R={closed:false,keep:keep?keep.id:null,area:0,walls,towers,gates,leak:false};
+  S.castle=R;
+  if(!keep)return R;
+  const closedLane=new Set();
+  for(const b of buildings.values())if(b.type==='castlegate'&&b.state==='done'&&b.lane)for(const i of b.lane)closedLane.add(i);
+  const stop=i=>water[i]||closedLane.has(i)||castleSolid(i);
+  const q=new Int32Array(CASTLE_CAP+8),seen=new Uint8Array(N*N);let qh=0,qt=0,leak=false;
+  const push=i=>{if(seen[i]||stop(i))return;seen[i]=1;q[qt++]=i;};
+  for(let x=keep.x-1;x<=keep.x+keep.w;x++)for(const y of [keep.y-1,keep.y+keep.h]){if(x>=0&&y>=0&&x<N&&y<N&&qt<CASTLE_CAP)push(y*N+x);}
+  for(let y=keep.y;y<keep.y+keep.h;y++)for(const x of [keep.x-1,keep.x+keep.w]){if(x>=0&&y>=0&&x<N&&y<N&&qt<CASTLE_CAP)push(y*N+x);}
+  while(qh<qt&&!leak){
+    const c=q[qh++],cx=c%N,cy=(c/N)|0;
+    if(cx===0||cy===0||cx===N-1||cy===N-1){leak=true;break;}
+    if(qt>=CASTLE_CAP){leak=true;break;}
+    push(c+1);push(c-1);push(c+N);push(c-N);
+  }
+  if(!leak&&qt>=CASTLE_CAP)leak=true;
+  R.leak=leak;
+  if(!leak&&qt>0){R.closed=true;R.area=qt;for(let k=0;k<qt;k++)inCastle[q[k]]=1;}
+  if(R.closed&&!S.castleSaid){S.castleSaid=1;hooks.toast('🏰 La cinta del castello è chiusa: il Mastio protegge chi vive entro le mura.','good');}
+  return R;
+}
+const castleOn=()=>!!(S.castle&&S.castle.closed);
+const castleAt=cell=>castleOn()&&inCastle[cell]===1;
+let castleDirty=true;
+function castleTick(){
+  if(!castleDirty&&S.t<(S.castleT||0))return;castleDirty=false;S.castleT=S.t+DAY*0.25;castleScan();
+}
+// un pezzo di cinta non deve chiudere fuori il centro: il mastio e gli edifici entro 70 celle devono restare raggiungibili dalle altre vie (la porta è la corsia libera)
+const castleAcc=new Map();let castleAccStamp=-1;
+function castleAccessMsg(type,x,y,w,h,rot){
+  if(centerCell()<0)return '';
+  if(castleAccStamp!==occStamp){castleAcc.clear();castleAccStamp=occStamp;}
+  const key=type+','+x+','+y+','+w+','+h+','+(rot|0);if(castleAcc.has(key))return castleAcc.get(key);
+  const lane=type==='castlegate'?new Set(gateLane(x,y,rot|0)):null,marks=[];
+  for(let yy=y;yy<y+h;yy++)for(let xx=x;xx<x+w;xx++){const i=yy*N+xx;if(!lane||!lane.has(i))marks.push(i);}
+  let msg='';
+  if(flood(marks)){
+    if(lane&&![...lane].every(i=>rs[i]===rstamp))msg='La porta deve dare su un passaggio libero da entrambi i lati';
+    const mx=x+w/2,my=y+h/2;
+    if(!msg)for(const b of buildings.values()){
+      const e=b.type==='house'?b.door:b.entrance;if(!(e>=0))continue;
+      if(Math.hypot(e%N-mx,((e/N)|0)-my)>70)continue;
+      if(marks.includes(e))continue;
+      if(rs[e]!==rstamp){msg=(b.type==='keep'?'Chiuderebbe fuori il Mastio':'Chiuderebbe fuori un edificio ('+BT[b.type].name+')')+': lascia aperta una porta del castello';break;}
+    }
+  }
+  castleAcc.set(key,msg);return msg;
 }
 // v193: stazione di posta. Con un corriere al lavoro e almeno un cavallo e una sella in magazzino (non si consumano: restano della posta) la stazione è attiva (postOn):
 // le carovane dei mercanti arrivano due volte più in fretta (POST_FAST, tradeTick) e l'afflusso di visitatori sale di POST_VISIT. Dà lavoro al livello 3 (mercanti).
@@ -3951,12 +4022,12 @@ const AMEN={
   goods:{lv:3,n:'Beni lavorati (merceria, forno, sartoria…)',types:'mercery tailor bakery cobbler weaver stall'.split(' '),r:50},
   ritrovo:{lv:4,n:'Locanda o taverna',types:'inn tavern brewery winery distillery'.split(' '),r:55},
   cura:{lv:4,n:'Cure (erborista, cerusico, ospizio, bagni)',types:'herbalist surgeon infirmary bathhouse'.split(' '),r:60},
-  sicurezza:{lv:4,n:'Sicurezza (torre, caserma o mura)',types:'watchtower barracks walls'.split(' '),r:70},
+  sicurezza:{lv:4,n:'Sicurezza (torre, caserma o mura)',types:'watchtower barracks walls keep'.split(' '),r:70},
   culto:{lv:5,n:'Cattedrale, abbazia o pieve',types:'cathedral abbey parish'.split(' '),r:90},
   fasto:{lv:5,n:"Statue, feste, tornei e opere d'arte",types:'statue hall carousel tapestry stainedglass clockmaker tilt'.split(' '),r:70}
 };
 // edifici che non danno lavoro né bisogni di ceto: servizi già contati altrove (pozzo, chiesa, piazza…) o strutture di base
-const LV_OTHER=new Set('house tent well farm cemetery flowers plaza swing washhouse games'.split(' '));
+const LV_OTHER=new Set('house tent well farm cemetery flowers plaza swing washhouse games curtain cornertower castlegate'.split(' '));
 const AMEN_PEN=5,LV_XP=[0,DAY*2,DAY*3,DAY*4,DAY*5],LV_FIT=[1,0.85,0.7,0.55,0.45],LORD_PER=0.25,LORD_CAP=8,LORD_SPEND=5,LORD_RATIO=14;
 const lvOf=v=>(v.lv>=1?v.lv|0:1);
 function nearTypes(types,cell,r){
@@ -4890,6 +4961,7 @@ const PROJ=[
   {id:'chapel',br:'chiesa',rank:2,cost:{wood:10,stone:8}},{id:'gravecarver',br:'chiesa',rank:6,req:['chapel'],cost:{wood:16,stone:16,coins:50,favors:3}},{id:'church',br:'chiesa',rank:3,req:['chapel'],cost:{wood:20,stone:30,favors:2}},{id:'d2',br:'campi',rank:2,cost:{wood:14}},{id:'granary',br:'campi',rank:2,req:['d2'],cost:{wood:16,stone:8}},{id:'nocut',br:'legno',rank:2,req:['d4'],cost:{wood:6}},{id:'carpenter',br:'legno',rank:2,req:['d4'],cost:{wood:16,stone:8}},{id:'mason',br:'legno',rank:2,cost:{wood:12,stone:16}},{id:'stonecarver',br:'legno',rank:4,req:['mason'],cost:{wood:16,stone:14,coins:40}},{id:'paver',br:'legno',rank:4,req:['mason'],cost:{wood:14,stone:12,coins:30}},{id:'road',br:'legno',rank:2,req:['mason'],cost:{wood:8,stone:12}},{id:'claypit',br:'legno',rank:2,req:['mason'],cost:{wood:10,stone:6}},{id:'potter',br:'legno',rank:3,req:['claypit'],cost:{wood:14,stone:6}},{id:'tilemaker',br:'legno',rank:5,req:['brickworks'],cost:{wood:16,stone:10,coins:30}},{id:'glassworks',br:'legno',rank:5,req:['potter','charcoal'],cost:{wood:20,stone:14,coins:40}},{id:'fisher',br:'campi',rank:2,cost:{wood:12}},{id:'netmaker',br:'campi',rank:4,req:['fisher'],cost:{wood:14,stone:4,coins:20}},{id:'hunter',br:'campi',rank:2,cost:{wood:12}},
   {id:'watchtower',br:'difesa',rank:3,cost:{wood:22,stone:18}},{id:'brickworks',br:'legno',rank:3,req:['claypit'],cost:{wood:16,stone:12}},{id:'limekiln',br:'legno',rank:3,req:['mason'],cost:{wood:14,stone:14}},{id:'mortarworks',br:'legno',rank:5,req:['limekiln'],cost:{wood:16,stone:14,coins:40}},{id:'plasterer',br:'legno',rank:6,req:['mortarworks'],cost:{wood:18,stone:16,coins:50}},{id:'mine',br:'legno',rank:3,req:['mason'],cost:{wood:20,stone:14}},{id:'mill',br:'campi',rank:3,req:['granary'],cost:{wood:20,stone:20}},{id:'noria',br:'campi',rank:5,req:['mill'],cost:{wood:20,stone:12,coins:40}},{id:'school',br:'vita',rank:3,cost:{wood:24,stone:16}},{id:'infirmary',br:'chiesa',rank:3,req:['church'],cost:{wood:22,stone:16}},{id:'soapery',br:'chiesa',rank:4,req:['infirmary'],cost:{wood:16,stone:8,coins:30}},{id:'surgeon',br:'vita',rank:3,req:['school'],cost:{wood:20,stone:12}},{id:'smithy',br:'legno',rank:3,req:['mine','brickworks'],cost:{wood:20,stone:20}},{id:'nailery',br:'legno',rank:4,req:['smithy'],cost:{wood:16,stone:8,coins:30}},{id:'cemetery',br:'chiesa',rank:3,req:['church'],cost:{wood:12,stone:16}},
   {id:'bowyer',br:'difesa',rank:4,req:['watchtower'],cost:{wood:20,stone:8,coins:30}},
+  {id:'keep',br:'difesa',rank:5,req:['armory'],cost:{wood:36,stone:50,coins:90}},{id:'curtain',br:'difesa',rank:5,req:['keep'],cost:{wood:10,stone:16,coins:30}},{id:'cornertower',br:'difesa',rank:5,req:['curtain'],cost:{wood:12,stone:20,coins:40}},{id:'castlegate',br:'difesa',rank:5,req:['curtain'],cost:{wood:12,stone:20,coins:40}},
   {id:'shipyard',br:'legno',rank:6,req:['sawmill','charcoal'],cost:{wood:24,stone:12,coins:50}},
   {id:'saltworks',br:'campi',rank:3,req:['fisher'],cost:{wood:14,stone:10}},{id:'butcher',br:'campi',rank:4,req:['hunter','saltworks'],cost:{wood:16,stone:10}},{id:'smokehouse',br:'campi',rank:4,req:['fisher','saltworks'],cost:{wood:16,stone:12}},{id:'icehouse',br:'campi',rank:5,req:['smokehouse'],cost:{wood:16,stone:16,coins:30}},{id:'bakery',br:'campi',rank:4,req:['mill','well'],cost:{wood:20,stone:20}},{id:'pastry',br:'campi',rank:5,req:['bakery'],cost:{wood:18,stone:10,coins:30}},{id:'d5',br:'campi',rank:4,cost:{wood:12}},{id:'d6',br:'vita',rank:4,cost:{wood:20,stone:12}},{id:'sheepfold',br:'campi',rank:4,req:['d5'],cost:{wood:16,stone:4}},{id:'apiary',br:'campi',rank:4,req:['sheepfold'],cost:{wood:16,stone:4,coins:30}},{id:'chandler',br:'campi',rank:5,req:['apiary'],cost:{wood:14,stone:6,coins:30}},{id:'inn',br:'commercio',rank:4,req:['store'],cost:{wood:26,stone:18}},{id:'tavern',br:'commercio',rank:4,req:['inn'],cost:{wood:24,stone:16}},{id:'mercery',br:'commercio',rank:4,req:['store','d3'],cost:{wood:22,stone:16}},{id:'taxoffice',br:'commercio',rank:5,req:['mercery'],cost:{wood:20,stone:14}},{id:'poststation',br:'commercio',rank:6,req:['inn'],cost:{wood:24,stone:16,coins:60}},{id:'guildhall',br:'commercio',rank:6,req:['taxoffice','mercery'],cost:{wood:28,stone:24,coins:80}},{id:'mint',br:'commercio',rank:5,req:['taxoffice'],cost:{wood:20,stone:16,coins:60}},{id:'barracks',br:'difesa',rank:4,req:['watchtower'],cost:{wood:30,stone:28}},{id:'armory',br:'difesa',rank:4,req:['barracks'],cost:{wood:24,stone:20,coins:40}},{id:'gatesmith',br:'difesa',rank:6,req:['armory'],cost:{wood:20,stone:18,coins:60}},{id:'walls',br:'difesa',rank:6,req:['gatesmith'],cost:{wood:30,stone:40,coins:80}},{id:'tilt',br:'difesa',rank:6,req:['stable','armory'],cost:{wood:28,stone:16,coins:70}},{id:'stable',br:'difesa',rank:5,req:['barracks'],cost:{wood:24,stone:12,coins:60}},{id:'illuminator',br:'chiesa',rank:6,req:['c_scriptorium'],cost:{wood:16,stone:10,favors:3}},{id:'farrier',br:'difesa',rank:6,req:['stable'],cost:{wood:16,stone:8,coins:40}},{id:'saddlery',br:'difesa',rank:6,req:['stable'],cost:{wood:14,stone:6,coins:40}},
   {id:'charcoal',br:'legno',rank:3,req:['forester'],cost:{wood:14,stone:4}},{id:'smelter',br:'legno',rank:4,req:['mine','charcoal','brickworks'],cost:{wood:16,stone:24}},{id:'hammer',br:'legno',rank:6,req:['smithy'],cost:{wood:24,stone:16,coins:50}},{id:'blastfurnace',br:'legno',rank:6,req:['smelter','limekiln'],cost:{wood:24,stone:30,coins:60}},{id:'bellfoundry',br:'legno',rank:6,req:['blastfurnace'],cost:{wood:24,stone:20,coins:60}},{id:'clockmaker',br:'legno',rank:6,req:['bellfoundry'],cost:{wood:24,stone:16,coins:80}},
@@ -5057,6 +5129,10 @@ const PROJ_GAIN={
   armory:['difesa',"Lance e spade per la caserma: il doppio del fabbro per ciclo."],
   gatesmith:['difesa',"Con le ferrate montate i predoni portano via fino al 50% di bottino in meno."],
   walls:['difesa',"Più difesa contro le razzie (fino a 2 tratti) e +2 di gioia entro 60 celle nelle case di livello 2 o più."],
+  keep:['difesa',"Il Mastio è il cuore del castello: con la cinta chiusa dà difesa contro le razzie (+20%), rifugio ai cittadini entro 48 celle e +2 di gioia alle case di livello 2 o più entro 60 celle."],
+  curtain:['difesa',"Tratto di mura 6×2: i pezzi si trascinano in linea retta. Con torri d'angolo e porta chiudono la cinta attorno al Mastio."],
+  cornertower:['difesa',"Torre 4×4 per gli angoli della cinta: la cortina si appoggia a un suo lato."],
+  castlegate:['difesa',"Porta 6×2 con corsia libera al centro: è l'unico passaggio della cinta (i pezzi vanno finiti perché la cinta sia chiusa)."],
   stable:['difesa',"Cavalli (fino a 6): con un cavallo e un carro tutti i trasporti portano 3 pezzi; ogni cavallo rinforza la difesa."],
   farrier:['difesa',"Coi cavalli ferrati il carro tira un viaggio in più e la cavalleria vale il 50% di più in difesa."],
   saddlery:['difesa',"Ogni cavallo sellato rende la cavalleria più forte in difesa (fino a 6 selle)."],
@@ -5082,7 +5158,7 @@ const raid0=()=>({next:0,repelled:0,killed:0,lost:0,stolen:0,bands:{},seq:0,pow:
 // v109: torre-rifugio. Col progetto «Torre-rifugio» (ramo Chiesa e Curia) un edificio sacro servito, dalla chiesa in su, ha un campanile fortificato: i cittadini entro REFUGE_R celle
 // ci si rifugiano (non sono chiamati alle armi, quindi non cadono in combattimento) e metà del bottino dei briganti viene messo al sicuro tra le sue mura (`S.raid.saved`).
 const REFUGE_R=48,REFUGE_LOOT=0.5;
-const refugeBuildings=()=>owns('c_refuge')?[...buildings.values()].filter(b=>b.state==='done'&&SAC[b.type]&&SAC[b.type].tier>=2&&b.workers.length):[];
+const refugeBuildings=()=>{const r=owns('c_refuge')?[...buildings.values()].filter(b=>b.state==='done'&&SAC[b.type]&&SAC[b.type].tier>=2&&b.workers.length):[];if(castleOn()){const k=buildings.get(S.castle.keep);if(k&&k.state==='done')r.push(k);}return r;}; // v206: il mastio di un castello a cinta chiusa è un rifugio
 const refugeAt=cell=>refugeBuildings().some(b=>cellDist(b.cell,cell)<=REFUGE_R);
 const war0=()=>({phase:'none',at:0,wave:0,hold:0,defeats:0,killed:0});
 const nd=(t,cur,n,h)=>({t,cur:Math.min(cur,n),n,h});
@@ -5212,7 +5288,7 @@ function raidTick(){
 // pow va da 0,7 a 1,7 e moltiplica punti ferita e danno dei predoni; dv (0-1) aggiunge anche qualche predone in più.
 function raidPower(){
   let tw=0;for(const b of buildings.values())if(b.state==='done'&&b.type==='watchtower')tw++;
-  const dv=Math.min(1,tw*0.15+warriorPosts()*0.1+Math.min(S.stock.weapons||0,10)*0.02+Math.min(S.stock.horses||0,HORSE_CAP)*HORSE_DEF*(1+HSHOE_DEF*shodCover())+Math.min(S.stock.saddles||0,S.stock.horses||0,SADDLE_CAP)*SADDLE_DEF+Math.min(WALL_MAX,countDone('walls'))*WALL_DEF+Math.floor(Math.min(S.stock.stakes||0,STAKE_CAP)/STAKE_PER)*STAKE_DEF+Math.min(S.stock.bells||0,BELL_CAP)*BELL_DEF);
+  const dv=Math.min(1,tw*0.15+warriorPosts()*0.1+Math.min(S.stock.weapons||0,10)*0.02+Math.min(S.stock.horses||0,HORSE_CAP)*HORSE_DEF*(1+HSHOE_DEF*shodCover())+Math.min(S.stock.saddles||0,S.stock.horses||0,SADDLE_CAP)*SADDLE_DEF+Math.min(WALL_MAX,countDone('walls'))*WALL_DEF+(castleOn()?CASTLE_DEF:0)+Math.floor(Math.min(S.stock.stakes||0,STAKE_CAP)/STAKE_PER)*STAKE_DEF+Math.min(S.stock.bells||0,BELL_CAP)*BELL_DEF);
   let js=0;for(const v of villagers)js+=v.joy;
   const joy=villagers.length?js/villagers.length:50;
   return {pow:0.7+0.5*joy/100+0.5*dv,dv,joy};
@@ -5834,6 +5910,7 @@ function regnoNormalize(){
 }
 function finish(b){
   b.state='done';b.prog=1;acc.attr=99;stCache=null;
+  if(b.type==='keep'||CASTLE_T.has(b.type))castleDirty=true; // v206: un pezzo del castello finito: si ricontrolla subito se la cinta è chiusa
   if(b.type==='house')for(const v of villagers)if(!v.home&&!v.cleric&&!v.newc&&b.members.length<capOf(b)){v.home=b.id;b.members.push(v.id);v.tentId=0;} // v177: anche chi ha già un lavoro prende la casa (prima restava in tenda e se ne andava)
   if(b.type==='farm'){
     const cand=[];
@@ -6405,7 +6482,7 @@ function decay(){
     if(L>0&&now>=pexp[i]){const nl=L-1;plev[i]=nl;phit[i]=0;pexp[i]=nl>0?now+DUR[nl]:0;any=true;}
   }
   if(any)hooks.ground();
-  maintTick();drinkTick();shoeTick();candleTick();soapTick();bathTick();wallTick();tourneyTick();guildTick();basketTick();iceTick();netTick();nailTick();furTick();writeTick();fruitTick();potTick();glassTick();tileTick();horseTick();
+  maintTick();drinkTick();shoeTick();candleTick();soapTick();bathTick();wallTick();castleTick();tourneyTick();guildTick();basketTick();iceTick();netTick();nailTick();furTick();writeTick();fruitTick();potTick();glassTick();tileTick();horseTick();
 }
 function step(dt){
   S.t+=dt;countBuilders();
@@ -6591,7 +6668,7 @@ function importState(d){
   if(sg.aq&&sg.aqK){aq.set(sg.aq);aqK.set(sg.aqK);}
   else{const R2=mulberry((Math.imul(d.seed|0,2246822519)^0x9e3779b9)>>>0);genAquifers(R2);aqK.set(aq);} // salvataggio precedente alla v76: le falde si ricreano dal seme (la fertilità si ricava da sola, v69); le falde sono tutte note e i pozzi già costruiti restano dove sono
   for(const k of Object.keys(S))delete S[k];
-  Object.assign(S,Sx);lastStep.fill(S.t||0);
+  Object.assign(S,Sx);lastStep.fill(S.t||0);castleDirty=true;inCastle.fill(0);
   S.extra=(S.extra&&typeof S.extra==='object')?S.extra:{};S.edicts=Object.assign(EDICT0(),S.edicts);S.stock=Object.assign({wood:0,stone:0,iron:0,grain:0,flour:0,planks:0,tools:0,cloth:0,clothes:0,bread:0,fish:0,meat:0,game:0,rope:0,charcoal:0,bars:0,weapons:0,clay:0,bricks:0,lime:0,salt:0,cured:0,cheese:0,beer:0,wine:0,hides:0,leather:0,shoes:0,barrels:0,carts:0,pitch:0,boats:0,barges:0,wax:0,candles:0,honey:0,mead:0,potash:0,tallow:0,soap:0,pots:0,glass:0,horses:0,paper:0,parchment:0,oil:0,manure:0,spirits:0,alum:0,tiles:0,bells:0,hshoes:0,armor:0,grilles:0,plaster:0,altars:0,stakes:0,beams:0,mortar:0,slabs:0,pipes:0,ice:0,nets:0,sweets:0,carvings:0,stained:0,tapestries:0,nails:0,fruit:0,preserves:0,butter:0,aged:0,baskets:0,saddles:0,furs:0,codices:0,clock:0},S.stock);
   for(const k of ['wh','xf','inflight'])S[k]=Object.assign({wood:0,stone:0,iron:0},S[k]);
   S.mktSales=S.mktSales|0;S.mktCash=S.mktCash|0;  S.coins=Number.isFinite(S.coins)?S.coins:COINS0;S.fin=Object.assign(mkFin(),S.fin);if(!TAX_RATES[S.taxRate])S.taxRate='normal';if(!S.ledger||!Array.isArray(S.ledger.rows))S.ledger={snap:null,rows:[]};S.taxDay=Number.isFinite(S.taxDay)?S.taxDay:-1;{const rt=Array.isArray(S.routes)?S.routes:[];S.routes=mkRoutes().map(r=>Object.assign(r,rt.find(x=>x&&x.id===r.id)||{}));}S.tradeOpt=Object.assign({sell:true,buy:true},S.tradeOpt);S.tradeSet=cleanTradeSet(S.tradeSet);S.tlog=Array.isArray(S.tlog)?S.tlog:[];S.trade=Object.assign({sold:0,bought:0,visits:0},S.trade);
@@ -6622,13 +6699,13 @@ function importState(d){
   for(const g of guests)hooks.villager(g);
   hooks.trees();hooks.rocks();hooks.saps();hooks.ground();
 }
-return {BIRTH_AGE,BIRTH_KIDS,BIRTH_OVER,PRIO,prioOf,setPrio,takeWeapon,giveBackWeapon,CRUDE_BREAK,FINE_BREAK,RUIN_AT,ruinCost,repairRuin,capMax,SEP_GRACE,HOST_GRACE,lvNext,isAspirant,jobLvOf,LVNAME,WORKLV,AMEN,LV_OTHER,CETO,LVMAX,LV_XP,LV_FIT,lvOf,lvFit,lvTick,lvLacks,amenOf,lordDayTick,lvHousing,MERGE_COST,capOf,MERGE_CAP,LV_JOY,FAIR_GUESTS,FAIR_FAVOR,FAIR_COIN_BASE,FAIR_COIN_RANK,banalityFee,courtFines,BANAL_FEE,BANAL_JOY,COURT_FINE,COURT_UNEASE,refugeAt,REFUGE_R,REFUGE_LOOT,bishopVisit,bishopVerdict,PORTICO_CAP,isSchoolB,schoolCapOf,BISHOP_EVERY,BISHOP_FIRST,acceptOffer,refuseOffer,acceptRequest,refuseRequest,favorExchange,reqText,staffed,dioNeed,CLERIC_BLD,PRIEST_COST,FAVOR_SHOP,REQ_POOL,MONK_FAVOR,FEST_ALE,SAC,faithInfo,curiaRate,faithTarget,FAV_BASE,FAITH_MIN,EXTRA_NAMES,OWN_VIA,paintNoCut,under,berriesRipe,berryRipeAt,capOf,PET_LIFE,petitionTick,acceptPetition,refusePetition,arriveFamily,famText,newPetition,MT,CT,CEN,dowse,soilOf,soilF,soilName,AQ_FIND_R,AQ_COST,TL,hpOf,surgeonOpen,HEAL_R,HEAL_CER,HEAL_HOME,FRATIO,raidPower,weaponsWanted,WEAPON_PER_POST,MIL_LV,MIL_NAMES,MIL_AT,milRank,ARMOR_HP,ARMOR_PER_POST,armorWanted,acceptAid,refuseAid,askGrace,graceList,GRACE_CD,GRACE_PAY_DAYS,GRACE_RANK,aidText,aidStatus,fameBonus,setPost,postGuard,towerManned,TOWER_POST,POST_BONUS,POST_NAMES,AID_RANK,AID_LIFE,AID_BASE,FAME_MAX,startHouseWork,mergeTick,trySpawnDense,owns,PROJ,BRANCHES,PROJ_NAMES,GAIN_CATS,PROJ_GAIN,projUnlocks,RANK_NAMES,RANK_NEEDS,WAR_NEEDS,GOV_NEED,GOV_WAR,GOV_JOY,GOV_SICK,GOV_HUNGER,GOV_BAD,GOV_POP,GOV_OLD,govGood,othersMet,projectState,buyProject,regnoInfo,msgCount,peekMsg,takeMsg,TOWER_R,TOWER_DPS,SIEGE_HOLD,lotOutline,claimLane,SAVE_FMT,exportState,importState,SHAPE_NAME,diagVal,setEdict,addCemetery,AGEY,YEARL,setZone,ZONED,SC,ROTD,dimsOf,entranceOf,inHouse,UPC,SEASONS,SEASON_DAYS,canDemolish,N,CS,W,BT,PATH,ROADT,S,GN,TYPES,TRADE,CAPS,LVNAME,MAXLV,QUAL5,WELL_R,CHURCH_R,SCHOOL_R,HEAL_R,DAY,STORE_CAP,BUFCAP,SAPLING_T,SCHOOL_CAP,EDUREQ,EDU_BLD,IMM_LIT,HIRE_COST,canWorkAt,eduBld,hireEducated,hireNeeded,hooks,init,step,canPlace,afford,place,demolishAt,removeBuilding,paintDistrict,paintRoad,ROAD_STONE,setWant,stats,census,roleText,attrLabel,hash,cx2w,cy2w,
+return {CASTLE_T,CASTLE_CAP,CASTLE_DEF,castleScan,castleOn,castleAt,castleTick,gateLane,BIRTH_AGE,BIRTH_KIDS,BIRTH_OVER,PRIO,prioOf,setPrio,takeWeapon,giveBackWeapon,CRUDE_BREAK,FINE_BREAK,RUIN_AT,ruinCost,repairRuin,capMax,SEP_GRACE,HOST_GRACE,lvNext,isAspirant,jobLvOf,LVNAME,WORKLV,AMEN,LV_OTHER,CETO,LVMAX,LV_XP,LV_FIT,lvOf,lvFit,lvTick,lvLacks,amenOf,lordDayTick,lvHousing,MERGE_COST,capOf,MERGE_CAP,LV_JOY,FAIR_GUESTS,FAIR_FAVOR,FAIR_COIN_BASE,FAIR_COIN_RANK,banalityFee,courtFines,BANAL_FEE,BANAL_JOY,COURT_FINE,COURT_UNEASE,refugeAt,REFUGE_R,REFUGE_LOOT,bishopVisit,bishopVerdict,PORTICO_CAP,isSchoolB,schoolCapOf,BISHOP_EVERY,BISHOP_FIRST,acceptOffer,refuseOffer,acceptRequest,refuseRequest,favorExchange,reqText,staffed,dioNeed,CLERIC_BLD,PRIEST_COST,FAVOR_SHOP,REQ_POOL,MONK_FAVOR,FEST_ALE,SAC,faithInfo,curiaRate,faithTarget,FAV_BASE,FAITH_MIN,EXTRA_NAMES,OWN_VIA,paintNoCut,under,berriesRipe,berryRipeAt,capOf,PET_LIFE,petitionTick,acceptPetition,refusePetition,arriveFamily,famText,newPetition,MT,CT,CEN,dowse,soilOf,soilF,soilName,AQ_FIND_R,AQ_COST,TL,hpOf,surgeonOpen,HEAL_R,HEAL_CER,HEAL_HOME,FRATIO,raidPower,weaponsWanted,WEAPON_PER_POST,MIL_LV,MIL_NAMES,MIL_AT,milRank,ARMOR_HP,ARMOR_PER_POST,armorWanted,acceptAid,refuseAid,askGrace,graceList,GRACE_CD,GRACE_PAY_DAYS,GRACE_RANK,aidText,aidStatus,fameBonus,setPost,postGuard,towerManned,TOWER_POST,POST_BONUS,POST_NAMES,AID_RANK,AID_LIFE,AID_BASE,FAME_MAX,startHouseWork,mergeTick,trySpawnDense,owns,PROJ,BRANCHES,PROJ_NAMES,GAIN_CATS,PROJ_GAIN,projUnlocks,RANK_NAMES,RANK_NEEDS,WAR_NEEDS,GOV_NEED,GOV_WAR,GOV_JOY,GOV_SICK,GOV_HUNGER,GOV_BAD,GOV_POP,GOV_OLD,govGood,othersMet,projectState,buyProject,regnoInfo,msgCount,peekMsg,takeMsg,TOWER_R,TOWER_DPS,SIEGE_HOLD,lotOutline,claimLane,SAVE_FMT,exportState,importState,SHAPE_NAME,diagVal,setEdict,addCemetery,AGEY,YEARL,setZone,ZONED,SC,ROTD,dimsOf,entranceOf,inHouse,UPC,SEASONS,SEASON_DAYS,canDemolish,N,CS,W,BT,PATH,ROADT,S,GN,TYPES,TRADE,CAPS,LVNAME,MAXLV,QUAL5,WELL_R,CHURCH_R,SCHOOL_R,HEAL_R,DAY,STORE_CAP,BUFCAP,SAPLING_T,SCHOOL_CAP,EDUREQ,EDU_BLD,IMM_LIT,HIRE_COST,canWorkAt,eduBld,hireEducated,hireNeeded,hooks,init,step,canPlace,afford,place,demolishAt,removeBuilding,paintDistrict,paintRoad,ROAD_STONE,setWant,stats,census,roleText,attrLabel,hash,cx2w,cy2w,
   skillTick,jobCost,reg,DIS,TRADENAME,TRAITS,needsOf,commuteOf,COMMUTE_OK,NEEDS,NEED_LOW,skLevel,skPts,skMul,skSet,skFloorOf,SK_BONUS,SK_GRACE,SK_DECAY,SK_UP,SK_DAYS,SK_STEP,SKNAME,XPL,SKMAX,fuelNeed,dateStr,
   WS,PROD,FUN,OUTCAP,OUTK,workshopInfo,PLANK_CAP,SHELFCAP,MERC,costOf,siteReady,FEST,callFest,cancelFest,
   MKT_PRICE,TOWNS,setTradeGood,tradeSetGet,tradeGoodsAll,TRADE_MAX,routeCostTxt,tradeHubs,ROUTE_IDS,TGN,T_KEEP,T_TARGET,VISIT_CAP,CARAVAN_GAP,COINS0,BUY_SHARE,WAGE_JOB,EDU_JOBS,CITY_RANK,WAGE_OWE_CAP,wageJob,wageOf,wagePayer,TAX_TABLE,TAX_WEEK,TAX_POUCH,WAGE,WAGE_SEC,SILVER_GOLD,TAX_MARGIN,MSELL,MSELL_KEEP,MSELL_LIM,taxOf,joyOf,CENTER_WEEK,CENTER_SHARE,centerCollect,TAX_RATES,TAX_JOY,setTaxRate,taxForecast,ledgerTick,money,taxActive,taxStats,taxDue,taxRefuses,merceryTakes,merceryBuy,merceryBuyer,jobless,kingJob,cityMakes,unlockRoute,setTradeOpt,tradeStatus,surplusOf,demandOf,needAll,
   fieldAdvice,MEALS_DAY,FIELD_SHARE,FIELD_YIELD,FALLOW_EXTRA,setFarmCrop,setFarmRot,setFarmPlan,fieldCrop,farmCrew,farmInfo,seasonStaff,soleOf,FARM_SF,FARM_HANDS,FARM_PER_HAND,PLAN_OPT,SEASON_STAFF,fibreCrop,sinkOf,CHAR_CAP,BAR_CAP,CLAY_CAP,BRICK_CAP,LIME_CAP,MATS,BAND,HORSE_CAP,HORSE_FEED,HORSE_DEF,GLASS_CAP,GLASS_PER_DAY,GLASS_JOY,POT_CAP,POT_PER,POT_COVER,POT_JOY,potCover,POTASH_CAP,TALLOW_CAP,SOAP_CAP,SOAP_PER,SOAP_COVER,SOAP_RED,soapCover,AGED_CAP,AGED_FOOD,CHEESE_KEEP,BUTTER_CAP,PRES_CAP,FRUIT_CAP,FRUIT_ROT,BASKET_CAP,BASKET_PER,BASKET_COVER,BASKET_ROT,basketCover,CODEX_CAP,CODEX_FAVOR,CODEX_EDU,curiaRate,CLOCK_WORK,workRate,GUILD_DAYS,GUILD_FAST,GUILD_SAVE,guildOn,TOURN_GAP,TOURN_DAYS,TOURN_JOY,TOURN_FAVOR,tiltReady,POST_FAST,POST_VISIT,postOn,WALL_DEF,WALL_MAX,WALL_R,WALL_JOY,BATH_R,BATH_WOOD,BATH_RED,BATH_JOY,BRIDGE_R,bridgeOn,GRILLE_CAP,GRILLE_SAVE,grilleCover,PLASTER_CAP,PLASTER_FUEL,plasterCover,ALTAR_CAP,ALTAR_FAVOR,ALTAR_HOLD,altarCover,STAKE_CAP,STAKE_PER,STAKE_DEF,BEAM_CAP,BEAM_TIME,MORTAR_CAP,MORTAR_PER,MORTAR_MIN,MORTAR_SAVE,mortarApplies,SLAB_CAP,SLAB_FULL,SLAB_SPEED,SLAB_WEAR,slabCover,PIPE_CAP,PIPE_FULL,AQ_REACH,pipeCover,wellReach,WEIR_R,WEIR_SPEED,WEIR_TYPES,NORIA_R,NORIA_YIELD,noriaNear,ICE_CAP,ICE_PER,ICE_COVER,ICE_ROT,ICE_JOY,iceCover,NET_CAP,NET_USE,NET_COVER,NET_FISH,netCover,SWEET_CAP,SWEET_FOOD,SWEET_COVER,SWEET_JOY,sweetCover,CARVE_CAP,CARVE_PER,visitCap,STAIN_CAP,STAIN_FAVOR,STAIN_JOY,TAP_CAP,TAP_POP,TAP_JOY,tapCover,NAIL_CAP,NAIL_PER,NAIL_COVER,NAIL_REP,nailCover,SADDLE_CAP,SADDLE_DEF,FUR_CAP,FUR_PER,FUR_COVER,FUR_COLD,furCover,HSHOE_CAP,HSHOE_SET,HSHOE_DAYS,HSHOE_DEF,shodCover,BELL_CAP,BELL_DEF,BELL_FAVOR,MINT_COINS,MINT_DAY,mintToday,TILE_CAP,TILE_ROOF,TILE_PER_DAY,TILE_DECAY,TILE_COLD,ALUM_CAP,HERB_R,HERB_RISK,HERB_CURE,HERB_MORT,HERB_SPREAD,herbNear,OIL_CAP,SPIRIT_CAP,SPIRIT_KEEP,SPIRIT_HEAL,SPIRIT_HP,MANURE_CAP,MANURE_PER,POND_FISH,PAPER_CAP,PARCH_CAP,WRITE_PER,WRITE_COVER,WRITE_EDU,WRITE_MONK,writeCover,HONEY_CAP,WAX_CAP,CANDLE_CAP,MEAD_CAP,CANDLE_PER,CANDLE_JOY,CANDLE_COVER,candleCover,PITCH_CAP,BOAT_CAP,BARGE_CAP,BOAT_FISH,BOAT_TRIPS,BARGE_VISIT,BARGE_TRIPS,BARREL_CAP,CART_CAP,CART_AUX,CART_TRIPS,haulCap,HIDE_CAP,LEATHER_CAP,SHOE_CAP,shoeCover,SALT_CAP,CURED_CAP,CHEESE_CAP,BEER_CAP,WINE_CAP,MILK_CAP,MEAT_KEEP,FISH_KEEP,GRAIN_KEEP,retInfo,RET_CAP,DIFFS,diffOf,maintStats,condOf,condLabel,maintainable,REPAIR_BELOW,WORN_AT,
   STORE_KEYS,GRAN_KEYS,GRAN_TOTAL,CENTER_CAP,setPolicy,storeInfo,stockRoom,capRes,reconcileStock,extraTotal,festTakeFood,
-  _t:{weaponsWanted,warriorPosts,stockRoom,dropMarket,charcoalWanted,charge:()=>charge,guildTick,tourneyTick,wallTick,bathTick,regnoTick,pickRaidSide,sideOfCell,aidTick,aidCall,aidWarriors,aidReturn,festFair,govDayTick,loot,dropLoot,spoilsTick,deployTick,newMil,horseTick,glassTick,potTick,funOf,finish,dioTick,makeCleric,dio0,WS,haulCap,maintTick,fruitTick,basketTick,startHouseWork,weirMul,noriaBonus,iceTick,netTick,netBonus,nailTick,furTick,tileTick,healTick,soapTick,writeTick,candleTick,boatBonus,visitCap,useCart,wt,BARROW_LOAD,HUTCAP,FOOD_P,MERC_PAY,GRAN_PRICE,FOOD_RES,foodSurplus,gPrice,granaryOpen,joyOf,eatOne,drinkTick,shoeTick,FISH_CYCLE,FAM_FISH_RATE,FAM_FISH_Q,famFishTime,jobNeed,jobSurplus,rebalanceJobs,dutyPass,vacancyOpen,VAC_DAYS,JOBRES,JOB_MARGIN,JOB_DWELL,tradeTick,doTrade,chooseTier,startPlague,fallIll,killV,tick1,addVillager,addBuilding,vmap,buildings:()=>buildings},
+  _t:{occAt:i=>occ[i],weaponsWanted,warriorPosts,stockRoom,dropMarket,charcoalWanted,charge:()=>charge,guildTick,tourneyTick,wallTick,bathTick,regnoTick,pickRaidSide,sideOfCell,aidTick,aidCall,aidWarriors,aidReturn,festFair,govDayTick,loot,dropLoot,spoilsTick,deployTick,newMil,horseTick,glassTick,potTick,funOf,finish,dioTick,makeCleric,dio0,WS,haulCap,maintTick,fruitTick,basketTick,startHouseWork,weirMul,noriaBonus,iceTick,netTick,netBonus,nailTick,furTick,tileTick,healTick,soapTick,writeTick,candleTick,boatBonus,visitCap,useCart,wt,BARROW_LOAD,HUTCAP,FOOD_P,MERC_PAY,GRAN_PRICE,FOOD_RES,foodSurplus,gPrice,granaryOpen,joyOf,eatOne,drinkTick,shoeTick,FISH_CYCLE,FAM_FISH_RATE,FAM_FISH_Q,famFishTime,jobNeed,jobSurplus,rebalanceJobs,dutyPass,vacancyOpen,VAC_DAYS,JOBRES,JOB_MARGIN,JOB_DWELL,tradeTick,doTrade,chooseTier,startPlague,fallIll,killV,tick1,addVillager,addBuilding,vmap,buildings:()=>buildings},
   env:{fert,flowS,flowX,flowY,FERT_HIGH,flowSeason,riverInfo,windNow,windAt,flowLabel,windLabel,COMPASS8,WIND_NAME,FLOW_MS},
   grids:{prot,undP,aq,aqK,tree,rock,ore,water,sap,sapT,road,dist,occ,wear,plev,field,door,attr,cen},guests:()=>guests,buildings:()=>buildings,villagers:()=>villagers};
 })();
@@ -8433,6 +8510,52 @@ BUILD.watchtower=function(b){const g=new THREE.Group();
   for(const sz of[-.95,.95])bx(g,1.9,.14,.08,MAT.timber,0,5.05,sz);
   cone(g,1.6,1.3,4,MAT.slate,0,5.7,0,Math.PI/4);bx(g,.5,.9,.06,MAT.door,0,.45,.77);
   cyl(g,.03,.03,1.1,5,MAT.timber,.9,6.3,.9);bx(g,.6,.35,.03,MAT.red,1.2,6.6,.9);return g;};
+// v206: il castello a moduli. Unità del modello = unità di mondo (1 cella = CS ≈ 0,67). Cortina 6×2 celle = 4,0 × 1,33; torre d'angolo 4×4 = 2,67²; porta 6×2 con corsia libera al centro; mastio 10×10 = 6,67².
+BUILD.keep=function(b){const g=new THREE.Group();
+  bx(g,6.0,.5,6.0,MAT.stoneD,0,.25,0);
+  bx(g,5.2,6.0,5.2,MAT.stone,0,3.5,0);
+  bx(g,5.4,.25,5.4,MAT.stoneD,0,3.0,0);bx(g,5.4,.25,5.4,MAT.stoneD,0,5.4,0);
+  bx(g,5.9,.4,5.9,MAT.stoneD,0,6.7,0);
+  for(let i=-2;i<=2;i++)for(const sd of[-2.8,2.8]){bx(g,.5,.55,.35,MAT.stone,i*1.15,7.2,sd);bx(g,.35,.55,.5,MAT.stone,sd,7.2,i*1.15);}
+  for(const sx of[-2.6,2.6])for(const sz of[-2.6,2.6]){cyl(g,.62,.72,8.0,10,MAT.stone,sx,4.0,sz);cyl(g,.8,.66,.35,10,MAT.stoneD,sx,7.9,sz);cone(g,.9,1.4,10,MAT.slate,sx,8.8,sz);}
+  cone(g,3.3,1.8,4,MAT.slate,0,8.4,0,Math.PI/4);
+  cyl(g,.04,.04,1.6,5,MAT.timber,0,10.1,0);bx(g,.9,.5,.04,MAT.red,.46,10.5,0);
+  // portale con stipite di pietra e scala davanti
+  bx(g,1.6,2.3,.14,MAT.stoneD,0,1.65,2.62);bx(g,1.1,1.9,.12,MAT.door,0,1.55,2.68);bx(g,1.8,.3,.8,MAT.stoneD,0,.15,3.4);
+  for(const sx of[-1.5,1.5]){bx(g,.5,.8,.08,MAT.glass,sx,3.9,2.62);bx(g,.5,.8,.08,MAT.glass,sx,5.9,2.62);}
+  for(const sx of[-1.2,1.2])bx(g,.12,.8,.08,MAT.door,sx,4.4,-2.62);
+  for(const sz of[-1.2,1.2]){bx(g,.08,.8,.12,MAT.door,-2.62,4.4,sz);bx(g,.08,.8,.12,MAT.door,2.62,4.4,sz);}
+  return g;};
+BUILD.curtain=function(b){const g=new THREE.Group();
+  bx(g,4.0,.35,1.3,MAT.stoneD,0,.17,0);
+  bx(g,4.0,2.7,1.0,MAT.stone,0,1.7,0);
+  bx(g,4.0,.18,1.3,MAT.stoneD,0,3.1,0);
+  for(let i=0;i<6;i++){const x=-1.667+i*.667;for(const z of[-.52,.52])bx(g,.4,.5,.2,MAT.stone,x,3.45,z);}
+  for(const x of[-1,1])for(const z of[-.51,.51])bx(g,.1,.55,.08,MAT.door,x,2.0,z);
+  return g;};
+BUILD.cornertower=function(b){const g=new THREE.Group();
+  bx(g,2.6,.4,2.6,MAT.stoneD,0,.2,0);
+  cyl(g,1.12,1.3,5.2,14,MAT.stone,0,3.0,0);
+  cyl(g,1.45,1.3,.5,14,MAT.stoneD,0,5.85,0);
+  cone(g,1.65,2.3,14,MAT.slate,0,7.25,0);
+  for(let k=0;k<4;k++){const a=k*Math.PI/2+.4;bx(g,.1,.7,.1,MAT.door,Math.cos(a)*1.17,3.6,Math.sin(a)*1.17);}
+  cyl(g,.03,.03,1.0,5,MAT.timber,0,8.9,0);bx(g,.5,.3,.03,MAT.red,.28,9.1,0);
+  return g;};
+BUILD.castlegate=function(b){const g=new THREE.Group();
+  for(const sx of[-1.33,1.33]){
+    bx(g,1.34,.35,1.34,MAT.stoneD,sx,.17,0);
+    bx(g,1.2,5.2,1.2,MAT.stone,sx,3.0,0);
+    bx(g,1.5,.35,1.5,MAT.stoneD,sx,5.75,0);
+    cone(g,1.15,1.7,4,MAT.slate,sx,6.8,0,Math.PI/4);
+    bx(g,.1,.7,.08,MAT.door,sx,3.6,.62);bx(g,.1,.7,.08,MAT.door,sx,3.6,-.62);
+    cyl(g,.03,.03,1.0,5,MAT.timber,sx,8.1,0);bx(g,.5,.3,.03,MAT.red,sx+.28,8.3,0);
+  }
+  bx(g,1.34,2.7,1.0,MAT.stone,0,4.25,0);bx(g,1.34,.3,1.3,MAT.stoneD,0,5.75,0);
+  for(const x of[-.45,.45])bx(g,.4,.5,.2,MAT.stone,x,6.15,.52);
+  for(const x of[-.45,.45])bx(g,.4,.5,.2,MAT.stone,x,6.15,-.52);
+  // saracinesca alzata sotto l'architrave e pedana di legno sulla corsia
+  for(let k=-2;k<=2;k++)bx(g,.05,1.1,.05,MAT.iron,k*.24,2.45,0);bx(g,1.2,.05,.05,MAT.iron,0,2.75,0);bx(g,1.3,.06,1.34,MAT.timber,0,.03,0);
+  return g;};
 BUILD.barracks=function(b){const g=new THREE.Group();
   bx(g,3.6,.4,3.4,MAT.stoneD,0,.2,0);bx(g,3.4,1.6,3.0,MAT.stone,0,1.2,0);gable(g,3.6,3.0,1.2,MAT.slate,2.0);
   bx(g,.9,1.2,.06,MAT.door,0,.8,1.52);for(const sx of[-1.1,1.1])bx(g,.4,.5,.06,MAT.glass,sx,1.5,1.52);
@@ -8820,7 +8943,7 @@ const ents=new Map(),pickables=[];
 // v202: edifici non più incollati agli assi. Ogni edificio ordinario prende una piccola rotazione propria (stabile: dipende dal seme e dal numero dell'edificio),
 // come una costruzione fatta a mano. Solo grafica: occupazione, ingresso e cantiere restano sulle celle. Restano dritti i pezzi che devono combaciare
 // con altri (mura, acquedotto, chiusa, ruota, giardini e piazze) e le costruzioni molto grandi.
-const NOFREE=new Set(['walls','aqueduct','weir','noria','plaza','flowers','statue','well','stall','tent','orchard','fishpond','cemetery','tilt','games','carousel','swing','washhouse','watchtower','church','chapel','parish','abbey','cathedral','hall','guildhall','poststation','inn','tavern','bathhouse']);
+const NOFREE=new Set(['walls','curtain','cornertower','castlegate','keep','aqueduct','weir','noria','plaza','flowers','statue','well','stall','tent','orchard','fishpond','cemetery','tilt','games','carousel','swing','washhouse','watchtower','church','chapel','parish','abbey','cathedral','hall','guildhall','poststation','inn','tavern','bathhouse']);
 function freeYaw(b){
   if(NOFREE.has(b.type)||Math.max(b.w|0,b.h|0)>7)return 0;
   return (Sim.hash((b.id|0)*3+1,91)-.5)*2*(b.type==='house'?.03:.07);
@@ -9131,6 +9254,10 @@ const TOOLS=[
   {id:'bridgewright',label:'Costruttore di ponti',key:'',hint:"Dopo il lastricatore e la bottega delle travi (Legno, titolo 6; sulla riva). Con un ponteggiatore al lavoro i fiumi non gelati si possono attraversare entro 16 celle dal cantiere, a velocità di strada. Il mare no."},
   {id:'bathhouse',label:'Bagni pubblici',key:'',hint:"Dopo il lavatoio e l'acquedotto (Vita, titolo 6; vicino a un lago o fiume). Il bagnino scalda l'acqua: ogni giorno brucia 3 legni e usa 1 sapone. Nei giorni caldi le case entro 45 celle si ammalano il 30% in meno e chi vive in una casa di livello 2 o più ha 3 di gioia in più. Conta tra le cure del livello 4."},
   {id:'walls',label:'Cinta muraria',key:'',hint:"Dopo il fabbro di ferrate (Difesa, titolo 6). Un tratto di mura con porta ferrata: si costruisce con pietra, calce e assi. Alza la difesa contro le razzie (fino a 2 tratti), e chi vive entro 60 celle ha 2 di gioia in più nelle case di livello 2 o più. Conta come bisogno di sicurezza del livello 4."},
+  {id:'keep',label:'Mastio',key:'',hint:"Dopo l'armeria (Difesa, titolo 5). Il cuore del castello: una grande torre di pietra 10×10. Poi si traccia la cinta intorno con cortine, torri d'angolo e porta: con la cinta chiusa il Mastio dà difesa contro le razzie (+20%), rifugio ai cittadini e +2 di gioia alle case di livello 2 o più vicine. Conta come bisogno di sicurezza del livello 4."},
+  {id:'curtain',label:'Cortina muraria',key:'',hint:"Dopo il Mastio (Difesa, titolo 5). Un tratto di mura 6×2: trascina in linea retta per posare più tratti di fila (con R si ruota il singolo pezzo). Le torri d'angolo e la porta si appoggiano alle sue estremità. Non si può chiudere fuori il Mastio: lascia sempre la porta."},
+  {id:'cornertower',label:"Torre d'angolo",key:'',hint:"Dopo la cortina (Difesa, titolo 5). Torre 4×4 per gli angoli della cinta: le cortine si appoggiano a un suo lato, a metà."},
+  {id:'castlegate',label:'Porta del castello',key:'',hint:"Dopo la cortina (Difesa, titolo 5). Due torrette con una corsia libera in mezzo: è l'unico passaggio della cinta (ruota con R). La cinta è chiusa solo con la porta finita."},
   {id:'poststation',label:'Stazione di posta',key:'',hint:"Dopo la locanda (Commercio, titolo 6). Con un corriere al lavoro e almeno un cavallo e una sella nel magazzino (restano della posta) le carovane dei mercanti arrivano il doppio più in fretta e arrivano più visitatori. Dà lavoro al livello 3."},
   {id:'tilt',label:'Lizza per i tornei',key:'',hint:"Dopo la scuderia e l'armeria (Difesa, titolo 6). Con un maestro d'armi al lavoro e in magazzino un cavallo, un'armatura e un arazzo (non si consumano) ogni 10 giorni si tiene un torneo: per 2 giorni tutti hanno 4 di gioia in più e la Curia concede mezzo Favore. Dà lavoro al livello 4; è un'opera di fasto del livello 5."},
   {id:'guildhall',label:'Gilda dei mastri',key:'',hint:"Dopo la merceria e l'ufficio delle tasse (Commercio, titolo 6). Con un capomastro al lavoro la gilda rinnova ogni 6 giorni il suo statuto usando 1 scultura e 1 trave: finché vale i cantieri avanzano il 30% più in fretta e i nuovi edifici costano il 10% in meno di legno e pietra. Dà lavoro al livello 4."},
@@ -9193,7 +9320,7 @@ const CATS=[
   {id:'sacred',label:'Chiesa',ids:['chapel','church','parish','abbey','cathedral']},
   {id:'deco',label:'Decorazioni',ids:['plaza','flowers','statue']},
   {id:'fun',label:'Svago',ids:['swing','washhouse','games','carousel']},
-  {id:'def',label:'Difesa',ids:['watchtower','barracks','armory','bowyer','stable','farrier','saddlery']}];
+  {id:'def',label:'Difesa',ids:['watchtower','barracks','armory','bowyer','stable','farrier','saddlery','keep','curtain','cornertower','castlegate']}];
 const SUBOF={};CATS.forEach(c=>(c.subs||[]).forEach(sb=>sb[1].forEach(i=>{SUBOF[i]=sb[0];})));
 const CATOF={};CATS.forEach(c=>c.ids.forEach(i=>{CATOF[i]=c.id;}));
 // v112: disegni accanto al nome di ogni edificio e zona del menu di costruzione (SVG piccoli, 32x32: contorno chiaro + riempimento del colore della categoria)
@@ -9284,7 +9411,7 @@ wood:'axe',quarry:'rocks',forester:'tree',mine:'pick',granary:'silo',mill:'windm
 potter:'pot',claypit:'pot',glassworks:'glass',carpenter:'hammer',sawmill:'saw',shipyard:'ship',apiary:'hive',chandler:'candle',soapery:'soap',distillery:'drop',dovecote:'wheat',fishpond:'fish',windmill:'wheat',oilpress:'drop',papermill:'scroll',parchmenter:'scroll',fullery:'tub',cooper:'barrel',wheelwright:'wheel',mason:'bricks',brickworks:'bricks',limekiln:'flame',saltworks:'salt',butcher:'meat',smokehouse:'smoke',dairy:'cheese',brewery:'mug',winery:'barrel',tannery:'hide',cobbler:'shoe',smithy:'anvil',bakery:'loaf',sheepfold:'sheep',charcoal:'flame',smelter:'flame',retting:'wheat',ropewalk:'rope',dyehouse:'drop',weaver:'cloth',tailor:'needle',fisher:'fish',hunter:'bow',mercery:'cloth',
 store:'chest',well:'well',dowse:'dowse',school:'tablet',infirmary:'cross',herbalist:'leaf',alumworks:'flame',tilemaker:'bricks',mint:'coins',bellfoundry:'bell',farrier:'horseshoe',guildhall:'hammer',tilt:'flag',poststation:'road',walls:'shield',bathhouse:'drop',bridgewright:'road',gatesmith:'shield',plasterer:'tub',gravecarver:'scroll',palisader:'shield',beammaker:'hammer',mortarworks:'bricks',paver:'bricks',aqueduct:'drop',weir:'drop',noria:'drop',icehouse:'drop',netmaker:'fish',pastry:'fruit',stonecarver:'chest',stainedglass:'glass',tapestry:'cloth',nailery:'hammer',clockmaker:'bell',illuminator:'scroll',furrier:'cloth',saddlery:'shield',basketmaker:'chest',orchard:'fruit',jamhouse:'fruit',creamery:'drop',cheesecave:'flame',surgeon:'cross',inn:'bed',tavern:'mug',hall:'hall',taxoffice:'coins',
 chapel:'chapel',church:'church',parish:'church',abbey:'abbey',cathedral:'cathedral',plaza:'fountain',flowers:'flowers',statue:'statue',swing:'swing',washhouse:'tub',games:'dice',carousel:'carousel',
-watchtower:'tower',barracks:'swords',armory:'shield',bowyer:'bow',stable:'horseshoe'};
+watchtower:'tower',barracks:'swords',armory:'shield',bowyer:'bow',stable:'horseshoe',keep:'tower',curtain:'shield',cornertower:'tower',castlegate:'shield'};
 const ICTINT={tools:'#b9c4cf',zone:'#d6ad4e',prod:'#8fbf6a',shop:'#d9a05b',serv:'#6fb0d6',sacred:'#d8cdf0',deco:'#e49ac0',fun:'#f0c05a',def:'#c9694f'};
 // v113: la barra delle risorse in alto: un disegno per ogni voce
 const CHIPIC={rWood:['log','#9a6a37'],rStone:['rocks','#9c9c94'],rIron:['ingot','#7b8089'],rPlanks:['bricks','#d2b45a'],rGrain:['wheat','#d6b24e'],rFood:['loaf','#7fae4e'],rFire:['flame','#d9773f'],rPop:['people','#e3b84a'],rSick:['skull','#a8c07a'],rFaith:['chapel','#d8cdf0'],rWell:['smile','#f0c05a'],rJobs:['hammer','#d9a05b'],rWork:['pick','#e3b84a'],rCoins:['coin','#d6ad4e'],rBarter:['swap','#e0773f'],rDay:['sun','#f0c05a']};
@@ -9603,6 +9730,8 @@ function refreshSel(){
     info=si?`Contiene ${si.tot}/${si.total} · grano ${S.stock.grain} · farina ${S.stock.flour} · pane ${S.stock.bread} · pesce ${S.stock.fish} · carne ${S.stock.meat} · selvaggina ${S.stock.game|0}`:'Granaio in costruzione.';
     list='<div>Accoglie il cibo che non viene dai giardini: grano delle fattorie, farina del mulino, pane del forno, pesce dei pescatori, selvaggina dei cacciatori e carne. Il raccolto dei giardini resta alle case. Il mugnaio ritira il grano.</div>';}
   else if(b.type==='well')info=`Acqua per le case entro ${Sim.WELL_R} celle. Luogo piacevole.`;
+  else if(b.type==='keep'){const c=Sim.S.castle||{};info=c.closed?`Cinta chiusa: ${c.area} celle al sicuro dentro le mura (${c.walls} cortine, ${c.towers} torri, ${c.gates} porta). Difesa contro le razzie +${Math.round(Sim.CASTLE_DEF*100)}%, rifugio per i cittadini entro ${Sim.REFUGE_R} celle (non sono chiamati alle armi, metà del bottino in salvo) e +${Sim.WALL_JOY} gioia nelle case di livello 2 o più entro ${Sim.WALL_R} celle.`:`Cinta aperta (finiti: ${c.walls|0} cortine, ${c.towers|0} torri, ${c.gates|0} porte). Chiudila attorno al Mastio con cortine e torri d'angolo, lasciando la porta: finché non è chiusa il castello non dà difesa né rifugio. Il Mastio conta come bisogno di sicurezza del livello 4.`;}
+  else if(b.type==='curtain'||b.type==='cornertower'||b.type==='castlegate'){const c=Sim.S.castle||{};info=(b.type==='castlegate'?'La corsia libera in mezzo è l\'unico passaggio. ':'Pezzo della cinta del castello. ')+(c.closed?'La cinta è chiusa.':c.keep?'La cinta del castello è ancora aperta: servono tutti i pezzi finiti attorno al Mastio.':'Serve un Mastio: la cinta si traccia intorno a lui.');}
   else if(b.type==='watchtower')info=`Arcieri: tirano al nemico più vicino entro ${Sim.TOWER_R} celle (${Sim.TOWER_DPS} colpi al secondo). Predoni uccisi finora: ${S.raid.killed}.`;
   else if(b.type==='barracks'){const w=Sim.villagers().filter(v=>v.job===b.id);info=`Guerrieri: ${w.length}/${b.want}. Escono quando arrivano i nemici: senza arma valgono quanto un brigante, con un'arma 5/3 (ne usano una ciascuno, torna in magazzino se sopravvivono). Armi nel magazzino: ${S.stock.weapons|0} · armature: ${S.stock.armor|0}. Coi giorni di servizio e le battaglie superate i guerrieri passano da recluta a fante (dopo ${Sim.MIL_AT[1]} giorni) e a veterano (${Sim.MIL_AT[2]}): forza ×${Sim.MIL_LV[1]} e ×${Sim.MIL_LV[2]}; l'armatura dà ${Sim.ARMOR_HP}× punti ferita. Se un guerriero non basta, i cittadini vicini combattono con 1/3 della forza di un brigante e rischiano di morire. Presidio: contro chi arriva dal lato scelto i guerrieri partono già sul posto e valgono ×${Sim.POST_BONUS}; i briganti evitano più spesso un lato presidiato (e ne scelgono un altro).${Sim.aidStatus()}`;
     list='<div class="sh">Presidio</div><div>'+['c','n','e','s','w'].map(k=>`<button class="btn sm${k===(b.post||'c')?' on':''}" type="button" data-post="${k}">${Sim.POST_NAMES[k]}</button>`).join(' ')+'</div>';}
@@ -10119,6 +10248,7 @@ cv.addEventListener('pointerdown',e=>{
   if(tool==='road'){drag={m:'road',last:c};paintRoadCell(c.cx,c.cy);return;}
   if(tool==='demolish'){const r=Sim.demolishAt(c.cx,c.cy);if(r&&r!=='ok')toast(r,true);return;}
   if(tool==='dowse'){const r=Sim.dowse(c.cx,c.cy);toast(r.msg,!r.ok);return;}
+  if(tool==='curtain'){drag={m:'wall',a:c,b:c};return;}
   if(BT[tool]){if(touch){hover=c;pend=true;drag={m:'place'};updPbar();return;}const a=anchor(tool,c),r=Sim.place(tool,a.x,a.y,rot);if(!r.ok)toast(r.msg,true);}
 });
 cv.addEventListener('pointermove',e=>{
@@ -10136,14 +10266,31 @@ cv.addEventListener('pointermove',e=>{
       cam.x+=-cy*dx*k-sy*dy*kf;cam.z+=sy*dx*k-cy*dy*kf;}
     return;
   }
-  const c=cellAt(e,e.pointerType==='touch'&&drag&&drag.m==='place'?TOFF:0);hover=c;
+  const c=cellAt(e,e.pointerType==='touch'&&drag&&(drag.m==='place'||drag.m==='wall')?TOFF:0);hover=c;
   if(drag&&c){
-    if(isDist(drag.m))drag.b=c;
+    if(isDist(drag.m)||drag.m==='wall')drag.b=c;
     else if(drag.m==='road'){let x=drag.last.cx,y=drag.last.cy;const dx=Math.abs(c.cx-x),dy=Math.abs(c.cy-y),sx=x<c.cx?1:-1,sy=y<c.cy?1:-1;let er=dx-dy;
       while(true){if(!paintRoadCell(x,y))break;if(x===c.cx&&y===c.cy)break;const e2=2*er;if(e2>-dy){er-=dy;x+=sx;}if(e2<dx){er+=dx;y+=sy;}}drag.last=c;}
   }
 });
+// v206: la cortina si posa trascinando: una fila di tratti 6×2 in linea retta (asse dominante); con un clic solo, un pezzo con la rotazione scelta (R)
+function wallPieces(a,b){
+  const dx=Math.abs(b.cx-a.cx),dy=Math.abs(b.cy-a.cy);
+  if(dx<6&&dy<6){const p=anchor('curtain',a);return [{x:p.x,y:p.y,r:rot&1}];}
+  const out=[],horiz=dx>=dy,r=horiz?0:1,len=Math.min(30,Math.floor((horiz?dx:dy)/6)+1),dir=(horiz?b.cx>=a.cx:b.cy>=a.cy)?1:-1;
+  const [w,h]=Sim.dimsOf(BT.curtain,r),x0=a.cx-Math.floor((w-1)/2),y0=a.cy-Math.floor((h-1)/2);
+  for(let k=0;k<len;k++)out.push({x:horiz?x0+dir*6*k:x0,y:horiz?y0:y0+dir*6*k,r});
+  return out;
+}
 function endDrag(){
+  if(drag&&drag.m==='wall'){
+    const ps=wallPieces(drag.a,drag.b);let n=0,msg='';
+    for(const p of ps){const r=Sim.place('curtain',p.x,p.y,p.r);if(!r.ok){msg=r.msg;break;}n++;}
+    if(n&&!msg)toast(n===1?'Cortina posata.':n+' tratti di cortina posati.');
+    else if(n)toast(n+' tratti posati; il successivo no: '+msg,true);
+    else if(msg)toast(msg,true);
+    drag=null;return;
+  }
   if(drag&&drag.m==='rot'&&(drag.acc||0)<6){setTool('select');select(null);toast('Modalità Osserva.');}
   if(drag&&drag.m==='selpan'&&!drag.moved){setRay({clientX:drag.sx,clientY:drag.sy});const vh=ray.intersectObjects(vpick,false),h=ray.intersectObjects(pickables,false);
     if(vh.length&&(!h.length||vh[0].distance<=h[0].distance+3))openCard(vh[0].object.userData.vid);else select(h.length?h[0].object.userData.bid:null);}
@@ -11463,6 +11610,11 @@ function frame2(now){
     else if(isDist(tool)||tool==='road')setGhost(hover.cx,hover.cy,1,1,true,0.2,isDist(tool)?TOOL[tool].col:0xcfc5ae);
     else if(tool==='demolish')setGhost(hover.cx,hover.cy,1,1,false,0.3);
     else if(tool==='dowse'){const R=Sim.AQ_FIND_R;setGhost(hover.cx-R,hover.cy-R,2*R+1,2*R+1,true,0.1,0x4f9bff);}
+  }
+  if(drag&&drag.m==='wall'){
+    const ps=wallPieces(drag.a,drag.b);let X0=1e9,Y0=1e9,X1=-1,Y1=-1,all=true;
+    for(const p of ps){const [gw,gh]=Sim.dimsOf(BT.curtain,p.r);X0=Math.min(X0,p.x);Y0=Math.min(Y0,p.y);X1=Math.max(X1,p.x+gw);Y1=Math.max(Y1,p.y+gh);if(Sim.canPlace('curtain',p.x,p.y,p.r))all=false;}
+    setGhost(X0,Y0,X1-X0,Y1-Y0,all&&Sim.afford('curtain'),1.6);
   }
   if(drag&&isDist(drag.m)){
     const x0=Math.min(drag.a.cx,drag.b.cx),y0=Math.min(drag.a.cy,drag.b.cy),x1=Math.max(drag.a.cx,drag.b.cx),y1=Math.max(drag.a.cy,drag.b.cy);
