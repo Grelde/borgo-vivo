@@ -511,7 +511,7 @@ body .edBox,body .cardBox{max-height:calc(90dvh/var(--ui))}
 <div id="app">
   <canvas id="cv" tabindex="0" aria-label="Mappa del borgo"></canvas>
   <div id="top">
-    <div class="panel brand">Borgo Vivo <small id="ver" title="Versione del gioco">v206</small></div>
+    <div class="panel brand">Borgo Vivo <small id="ver" title="Versione del gioco">v207</small></div>
             <div class="panel stats" id="statsBar">
       <div class="rg"><span class="rgh clk" role="button" tabindex="0" aria-expanded="false" title="Clicca per vedere anche il resto di questo gruppo">Risorse ▾</span><span class="chip" title="Legno nei magazzini">Legno <b id="rWood">0</b></span><span class="chip" title="Pietra nei magazzini">Pietra <b id="rStone">0</b></span><span class="rgx"><span class="chip" title="Ferro nei magazzini">Ferro <b id="rIron">0</b></span><span class="chip" title="Assi di legno prodotte dalla falegnameria: servono a molti cantieri">Assi <b id="rPlanks">0</b></span><span class="chip clk" id="chipRes" data-nopin="1" role="button" tabindex="0" title="La scheda con tutte le scorte: materiali, metalli, tessuti, cibo">Tutte le scorte ›</span><div class="rgd" data-d="res"></div></span></div>
       <div class="rg"><span class="rgh clk" role="button" tabindex="0" aria-expanded="false" title="Clicca per vedere anche il resto di questo gruppo">Dispensa ▾</span><span class="chip clk" id="chipFood" role="button" tabindex="0" title="Pane, pesce, carne e selvaggina nei Granai (il cibo nelle case non si conta) · clicca per vedere che cibi abbiamo">Cibo <b id="rFood">0</b></span><span class="rgx"><span class="chip" title="Grano nei granai · farina nei mulini">Grano·Farina <b id="rGrain">0</b></span><span class="chip" title="Legna da ardere nelle case · fabbisogno di tutte le case">Legna case <b id="rFire">0</b></span><div class="rgd" data-d="food"></div></span></div>
@@ -610,6 +610,7 @@ body .edBox,body .cardBox{max-height:calc(90dvh/var(--ui))}
     <button class="btn" id="selFix" hidden>Ripara la casa in rovina</button>
     <button class="btn" id="selCem" hidden>Costruisci il Cimitero (legno 6, pietra 10)</button>
     <button class="btn" id="selFest" hidden>Indici la festa di paese</button>
+    <button class="btn" id="selUp" hidden>Amplia il Mastio</button>
     <button class="btn" id="selHire" hidden>Assumi un istruito da fuori</button>
     <div id="selStore" hidden></div>
     <button class="btn danger" id="selDemo">Demolisci</button>
@@ -2222,14 +2223,36 @@ function wallTick(){
 // si parte dalle celle accanto al mastio e si cerca di uscire (4 direzioni) senza attraversare pezzi di cinta, la corsia della porta (chiusa per questo calcolo) né l'acqua. Se si raggiunge il bordo
 // della mappa o si superano CASTLE_CAP celle la cinta è aperta; altrimenti il castello è «chiuso» e vale per tutto ciò che sta dentro (inCastle[]).
 // Effetti del castello chiuso: difesa contro le razzie +CASTLE_DEF, rifugio dei cittadini come la torre-rifugio (vedi refugeBuildings), gioia +WALL_JOY alle case di livello 2+ entro WALL_R celle dal mastio.
-const CASTLE_T=new Set(['curtain','cornertower','castlegate']),CASTLE_CAP=3600,CASTLE_DEF=0.2;
+const CASTLE_T=new Set(['curtain','cornertower','castlegate']),CASTLE_CAP=3600,CASTLE_DEF=0.2,CASTLE_NEAR=8;
+// v207: il castello cresce con il borgo. Il Mastio ha un livello (b.lv, 1-3): il titolo lo permette, il giocatore lo amplia pagando. Il livello dice quanto può essere vasta la cinta (celle racchiuse),
+// quanta difesa dà, quanta gioia danno le case dentro le mura (inJ) o a CASTLE_NEAR celle da un pezzo della cinta (nearJ) e quanto è grande la festa del castello (festR).
+const CASTLE_LV=[null,
+  {name:'Maniero',rank:5,cap:1200,def:0.15,inJ:4,nearJ:2,festR:60,cost:null},
+  {name:'Castello',rank:6,cap:2400,def:0.25,inJ:5,nearJ:3,festR:75,cost:{wood:20,stone:70,planks:10,coins:150}},
+  {name:'Cittadella reale',rank:7,cap:3500,def:0.35,inJ:6,nearJ:4,festR:90,cost:{wood:40,stone:140,planks:20,coins:400}}];
+const keepLv=b=>Math.min(3,Math.max(1,b&&b.lv|0||1));
+const castleDef=()=>{const k=S.castle&&S.castle.closed?buildings.get(S.castle.keep):null;return k?CASTLE_LV[keepLv(k)].def:0;};
+function upgradeKeep(id){
+  const b=buildings.get(id);
+  if(!b||b.type!=='keep'||b.state!=='done')return {ok:false,msg:'Si amplia solo un Mastio finito.'};
+  const lv=keepLv(b);if(lv>=3)return {ok:false,msg:'Il castello è già una '+CASTLE_LV[3].name+'.'};
+  const n=CASTLE_LV[lv+1];
+  if(S.story&&S.rank<n.rank)return {ok:false,msg:'Il Re permette di ampliare il castello a '+n.name+' solo al titolo di '+RANK_NAMES[n.rank]+'.'};
+  const miss=['wood','stone','planks'].filter(r=>uncommitted(r)<n.cost[r]);
+  if(miss.length||S.coins<n.cost.coins){const nm={wood:'legno',stone:'pietra',planks:'assi'};return {ok:false,msg:'Non basta: servono '+['wood','stone','planks'].map(r=>n.cost[r]+' di '+nm[r]).join(', ')+' e '+money(n.cost.coins)+' (parte del materiale è già destinata ai cantieri).'};}
+  for(const r of ['wood','stone','planks'])S.stock[r]-=n.cost[r];S.coins-=n.cost.coins;
+  b.lv=lv+1;castleDirty=true;hooks.upgraded(b);
+  hooks.toast('🏰 Il Mastio è stato ampliato: ora è un '+n.name+'. La cinta può racchiudere più terreno e il castello dà più difesa e più gioia.','good');
+  return {ok:true,b};
+}
 const inCastle=new Uint8Array(N*N);
 const castleSolid=i=>{const o=occ[i];if(!o)return false;const b=buildings.get(o);return !!b&&b.state==='done'&&CASTLE_T.has(b.type);};
 function castleScan(){
   inCastle.fill(0);
   let walls=0,towers=0,gates=0,keep=null;
   for(const b of buildings.values()){if(b.state!=='done')continue;if(b.type==='curtain')walls++;else if(b.type==='cornertower')towers++;else if(b.type==='castlegate')gates++;else if(b.type==='keep'&&!keep)keep=b;}
-  const R={closed:false,keep:keep?keep.id:null,area:0,walls,towers,gates,leak:false};
+  const lvK=keep?keepLv(keep):1,LK=CASTLE_LV[lvK];
+  const R={closed:false,keep:keep?keep.id:null,area:0,walls,towers,gates,leak:false,big:false,lv:lvK};
   S.castle=R;
   if(!keep)return R;
   const closedLane=new Set();
@@ -2247,15 +2270,54 @@ function castleScan(){
   }
   if(!leak&&qt>=CASTLE_CAP)leak=true;
   R.leak=leak;
-  if(!leak&&qt>0){R.closed=true;R.area=qt;for(let k=0;k<qt;k++)inCastle[q[k]]=1;}
+  if(!leak&&qt>0){R.area=qt;if(qt>LK.cap)R.big=true;else{R.closed=true;for(let k=0;k<qt;k++)inCastle[q[k]]=1;}} // v207: una cinta più vasta del livello non conta come chiusa
+  // gioia delle case: dentro le mura e vicino alle mura (solo con la cinta chiusa)
+  const pcs=[];for(const b of buildings.values())if(b.state==='done'&&CASTLE_T.has(b.type))pcs.push(b);
+  for(const h of buildings.values()){if(h.type!=='house')continue;let j=0;
+    if(R.closed){if(inCastle[h.cell])j+=LK.inJ;const hx=h.cell%N,hy=(h.cell/N)|0;if(pcs.some(pc=>Math.hypot(pc.cell%N-hx,((pc.cell/N)|0)-hy)<=CASTLE_NEAR+pc.w/2))j+=LK.nearJ;}
+    h.cj=j;}
   if(R.closed&&!S.castleSaid){S.castleSaid=1;hooks.toast('🏰 La cinta del castello è chiusa: il Mastio protegge chi vive entro le mura.','good');}
   return R;
 }
 const castleOn=()=>!!(S.castle&&S.castle.closed);
+// v207: percorso della cinta tracciato col dito/mouse da A a B (celle). Vicino (meno di 6 celle in ogni direzione): un solo pezzo con la rotazione scelta. Su un asse solo: fila di cortine.
+// In diagonale: a GOMITO, con una torre d'angolo nel punto di svolta; si parte dall'asse più lungo. Le cortine arrivano a filo della torre (si appoggiano a metà del suo lato).
+// Restituisce [{t,x,y,r}] in ordine di posa (da A verso B).
+function wallPath(ax,ay,bx,by,rot){
+  const dx=Math.abs(bx-ax),dy=Math.abs(by-ay),out=[],pc=(t,x,y,r)=>out.push({t,x,y,r});
+  const cap=n=>Math.max(1,Math.min(15,n));
+  if(dx<6&&dy<6){const r=(rot|0)&1,w=r?2:6,h=r?6:2;pc('curtain',ax-Math.floor((w-1)/2),ay-Math.floor((h-1)/2),r);return out;}
+  if(dx<6||dy<6){
+    const horiz=dx>=dy,len=Math.min(30,Math.floor((horiz?dx:dy)/6)+1),dir=(horiz?bx>=ax:by>=ay)?1:-1;
+    for(let k=0;k<len;k++)horiz?pc('curtain',ax-2+dir*6*k,ay,0):pc('curtain',ax,ay-2+dir*6*k,1);
+    return out;
+  }
+  if(dx>=dy){ // prima in orizzontale, poi in verticale
+    const tx=bx-1,ty=ay-1,leg1=[],leg2=[];
+    if(bx>ax){const n=cap(Math.round((tx-ax)/6));for(let j=n;j>=1;j--)leg1.push(['curtain',tx-6*j,ay,0]);}
+    else{const n=cap(Math.round((ax-(tx+4))/6));for(let j=n-1;j>=0;j--)leg1.push(['curtain',tx+4+6*j,ay,0]);}
+    if(by>ay){const n=cap(Math.round((by-(ty+4))/6));for(let j=0;j<n;j++)leg2.push(['curtain',bx,ty+4+6*j,1]);}
+    else{const n=cap(Math.round((ty-by)/6));for(let j=0;j<n;j++)leg2.push(['curtain',bx,ty-6*(j+1),1]);}
+    for(const l of leg1)pc(l[0],l[1],l[2],l[3]);
+    pc('cornertower',tx,ty,0);for(const l of leg2)pc(l[0],l[1],l[2],l[3]);
+    return out;
+  }
+  const tx=ax-1,ty=by-1,leg1=[],leg2=[]; // prima in verticale, poi in orizzontale
+  if(by>ay){const n=cap(Math.round((ty-ay)/6));for(let j=n;j>=1;j--)leg1.push(['curtain',ax,ty-6*j,1]);}
+  else{const n=cap(Math.round((ay-(ty+4))/6));for(let j=n-1;j>=0;j--)leg1.push(['curtain',ax,ty+4+6*j,1]);}
+  if(bx>ax){const n=cap(Math.round((bx-(tx+4))/6));for(let j=0;j<n;j++)leg2.push(['curtain',tx+4+6*j,by,0]);}
+  else{const n=cap(Math.round((tx-bx)/6));for(let j=0;j<n;j++)leg2.push(['curtain',tx-6*(j+1),by,0]);}
+  for(const l of leg1)pc(l[0],l[1],l[2],l[3]);
+  pc('cornertower',tx,ty,0);for(const l of leg2)pc(l[0],l[1],l[2],l[3]);
+  return out;
+}
+
 const castleAt=cell=>castleOn()&&inCastle[cell]===1;
 let castleDirty=true;
 function castleTick(){
   if(!castleDirty&&S.t<(S.castleT||0))return;castleDirty=false;S.castleT=S.t+DAY*0.25;castleScan();
+  const k=S.castle&&S.castle.keep!=null?buildings.get(S.castle.keep):null;
+  if(k&&keepLv(k)<3){const n=CASTLE_LV[keepLv(k)+1];if(S.rank>=n.rank&&(S.castleNote|0)<keepLv(k)+1){S.castleNote=keepLv(k)+1;hooks.toast('🏰 Il borgo è cresciuto: il Mastio si può ampliare a '+n.name+' (scheda del Mastio).','good');}}
 }
 // un pezzo di cinta non deve chiudere fuori il centro: il mastio e gli edifici entro 70 celle devono restare raggiungibili dalle altre vie (la porta è la corsia libera)
 const castleAcc=new Map();let castleAccStamp=-1;
@@ -2752,26 +2814,28 @@ function funOf(h){
 const FEST={prep:6*DAY,need:{wood:8,food:16},joy:12,glow:8,glowT:2*DAY,cool:SEASON_DAYS*2*DAY,r:45,minPop:6,maxExt:3,from:TL.lunch1};
 let festSeq=0;
 const festQ=f=>(Math.min(1,f.have.wood/FEST.need.wood)+Math.min(1,f.have.food/FEST.need.food))/2;
+const festHost=b=>b.type==='plaza'||b.type==='keep'; // v207: la festa si può fare in piazza o nel cortile del castello (Mastio con cinta chiusa)
 function festSync(){
   const a=[];
-  for(const b of buildings.values()){const f=b.fest;if(b.type!=='plaza'||b.state!=='done'||!f||!f.st)continue;
-    const on=f.st==='on';if(on||(f.st==='cool'&&S.t<f.glowT))a.push({cell:b.cell,q:f.q,on});}
+  for(const b of buildings.values()){const f=b.fest;if(!festHost(b)||b.state!=='done'||!f||!f.st)continue;
+    const on=f.st==='on';if(on||(f.st==='cool'&&S.t<f.glowT))a.push({cell:b.cell,q:f.q,on,r:b.type==='keep'?CASTLE_LV[keepLv(b)].festR:FEST.r,m:b.type==='keep'?1.25:1});}
   S.festA=a;
 }
 function festJoy(h){
   const a=S.festA;if(!a||!a.length)return 0;let s=0;
-  for(const q of a){if(cellDist(h.cell,q.cell)>FEST.r)continue;const j=(q.on?FEST.joy:FEST.glow)*q.q;if(j>s)s=j;}
+  for(const q of a){if(cellDist(h.cell,q.cell)>(q.r||FEST.r))continue;const j=(q.on?FEST.joy:FEST.glow)*q.q*(q.m||1);if(j>s)s=j;}
   return s;
 }
 function callFest(id){
   const b=buildings.get(id);
-  if(!b||b.type!=='plaza'||b.state!=='done')return {ok:false,msg:'La festa si indice dalla piazza.'};
+  if(!b||!festHost(b)||b.state!=='done')return {ok:false,msg:'La festa si indice dalla piazza o dal Mastio.'};
+  if(b.type==='keep'&&!(castleOn()&&S.castle.keep===b.id))return {ok:false,msg:'La festa del castello si fa nel cortile: prima chiudi la cinta.'};
   const f=b.fest;
   if(f&&(f.st==='prep'||f.st==='ready'||f.st==='on'))return {ok:false,msg:'La festa è già in programma.'};
   if(f&&f.st==='cool'&&S.t<f.coolT)return {ok:false,msg:"Il paese ha appena festeggiato: potrai indire un'altra festa tra "+Math.ceil((f.coolT-S.t)/DAY)+' giorni.'};
   if(villagers.length<FEST.minPop)return {ok:false,msg:'Servono almeno '+FEST.minPop+' abitanti per fare festa.'};
   b.fest={st:'prep',seq:++festSeq,t0:S.t,due:S.t+FEST.prep,have:{wood:0,food:0},ext:0,q:0,att:0,warned:false};
-  hooks.toast('La festa di paese è indetta: tra '+Math.round(FEST.prep/DAY)+' giorni si farà in piazza. Intanto il paese raccoglie legno e cibo.');
+  hooks.toast(b.type==='keep'?'La festa del castello è indetta: tra '+Math.round(FEST.prep/DAY)+' giorni si farà nel cortile, aperto a tutti. Intanto il paese raccoglie legno e cibo.':'La festa di paese è indetta: tra '+Math.round(FEST.prep/DAY)+' giorni si farà in piazza. Intanto il paese raccoglie legno e cibo.');
   return {ok:true,b};
 }
 function cancelFest(id){
@@ -2788,7 +2852,7 @@ function festTakeFood(){
 }
 function festTick(){
   for(const b of buildings.values()){
-    const f=b.fest;if(b.type!=='plaza'||!f||!f.st||b.state!=='done')continue;
+    const f=b.fest;if(!festHost(b)||!f||!f.st||b.state!=='done')continue;
     if(f.st==='prep'){
       const k=f.ext>0?1:Math.min(1,((S.t-f.t0)/(f.due-f.t0))/0.9);
       const tw=Math.ceil(FEST.need.wood*k),tf=Math.ceil(FEST.need.food*k);
@@ -2812,7 +2876,15 @@ function festTick(){
   festSync();
 }
 // celle libere attorno alla piazza dove si radunano gli abitanti
+// v207: un posto libero nel cortile (dentro la cinta chiusa) vicino al Mastio
+function courtSpot(b){
+  for(let t=0;t<30;t++){const x=b.x-10+((Math.random()*(b.w+20))|0),y=b.y-10+((Math.random()*(b.h+20))|0);
+    if(x<0||y<0||x>=N||y>=N)continue;const i=y*N+x;
+    if(inCastle[i]&&!occ[i]&&!water[i]&&!tree[i]&&!rock[i]&&!ore[i]&&!field[i]&&!sap[i])return i;}
+  return -1;
+}
 function festSpot(b){
+  if(b.type==='keep')return courtSpot(b);
   for(let k=0;k<10;k++){
     const x=b.x-2+((Math.random()*(b.w+4))|0),y=b.y-2+((Math.random()*(b.h+4))|0);
     if(x<0||y<0||x>=N||y>=N||(x>=b.x&&x<b.x+b.w&&y>=b.y&&y<b.y+b.h))continue;
@@ -2822,7 +2894,7 @@ function festSpot(b){
 }
 function goFest(v){
   let best=null,bd=130;
-  for(const b of buildings.values()){const f=b.fest;if(b.type!=='plaza'||!f||f.st!=='on'||v.festSeq===f.seq)continue;const d=cellDist(v.cell,b.cell);if(d<bd){bd=d;best=b;}}
+  for(const b of buildings.values()){const f=b.fest;if(!festHost(b)||!f||f.st!=='on'||v.festSeq===f.seq)continue;const d=cellDist(v.cell,b.cell);if(d<bd){bd=d;best=b;}}
   if(!best)return false;
   const c=festSpot(best);
   if(c<0||!route(v,c,0)){v.festCool=S.t+8;return false;}
@@ -3969,7 +4041,7 @@ function joyOf(v){
   {const lv=lvOf(v);if(lv>1){ // v175: il rango chiede una casa all'altezza e bisogni in più
     if(h&&h.state==='done'&&h.level<lv)s-=Math.min(14,7*(lv-h.level));
     s-=AMEN_PEN*lvLacks(v).length;}}
-  if(h&&h.state==='done'){s+=LV_JOY[Math.min(5,Math.max(1,h.level|0))-1];s+=h.fun||0;s+=festJoy(h);if(h.level>=3&&h.goods.clothes>=1)s+=3;if(h.level>=3)s+=Math.round(TAP_JOY*tapCover());if(h.level>=2&&h.bath)s+=BATH_JOY;if((S.tourneyD|0)>0)s+=TOURN_JOY;if(h.level>=2&&h.walled)s+=WALL_JOY;s+=Math.round(SWEET_JOY*sweetCover());if(S.season===1)s+=Math.round(ICE_JOY*iceCover());s+=Math.round(SHOE_JOY*shoeCover())+Math.round(POT_JOY*potCover())+Math.round(CANDLE_JOY*candleCover());if(h.glazed)s+=GLASS_JOY;} // v32: taverna e sala delle feste vicine, abiti in casa
+  if(h&&h.state==='done'){s+=LV_JOY[Math.min(5,Math.max(1,h.level|0))-1];s+=h.fun||0;s+=festJoy(h);if(h.level>=3&&h.goods.clothes>=1)s+=3;if(h.level>=3)s+=Math.round(TAP_JOY*tapCover());if(h.level>=2&&h.bath)s+=BATH_JOY;if((S.tourneyD|0)>0)s+=TOURN_JOY;if(h.level>=2&&h.walled)s+=WALL_JOY;s+=h.cj|0;s+=Math.round(SWEET_JOY*sweetCover());if(S.season===1)s+=Math.round(ICE_JOY*iceCover());s+=Math.round(SHOE_JOY*shoeCover())+Math.round(POT_JOY*potCover())+Math.round(CANDLE_JOY*candleCover());if(h.glazed)s+=GLASS_JOY;} // v32: taverna e sala delle feste vicine, abiti in casa
   s+=TAX_JOY[S.taxRate]||0; // v80: editto delle tasse (v127: vale anche quando riscuote il Centro)
   if(h&&(h.owed|0)>0&&wagePayer()==='town')s-=h.owed>=WAGE_OWE_CAP?15:h.owed>=11?10:4; // v80: stipendi arretrati
   if((v.sepD|0)>=SEP_GRACE)s-=Math.min(SEP_PEN,4+((v.sepD|0)-SEP_GRACE)*2); // v180: lontano dalla propria famiglia
@@ -4197,7 +4269,9 @@ function doNeed(v,k,h){
       v.inside=false;v.state='sleep';v.moving=false;return true; // dorme dove si trova
     case 'water':if(nearTo(v,'well',home?h.cell:v.cell,105,'toWell'))return true;v.n.water=Math.max(v.n.water,45);return false; // senza pozzo: acqua di botte
     case 'church':if(home&&h.level>=2&&nearTo(v,'church',h.cell,105,'toChurch'))return true;needCool(v,k,DAY*0.5);return false;
-    case 'social':if(nearTo(v,'plaza',home?h.cell:v.cell,105,'toPlaza'))return true;needCool(v,k,DAY*0.5);return false;
+    case 'social':
+      if(castleOn()&&Math.random()<0.5){const kp=buildings.get(S.castle.keep);if(kp&&kp.state==='done'&&cellDist(v.cell,kp.cell)<=105){const c=courtSpot(kp);if(c>=0&&route(v,c,0)){v.state='toPlaza';return true;}}} // v207: il cortile del castello è aperto: si va a chiacchierare anche lì
+      if(nearTo(v,'plaza',home?h.cell:v.cell,105,'toPlaza'))return true;needCool(v,k,DAY*0.5);return false;
   }
   return false;
 }
@@ -5288,7 +5362,7 @@ function raidTick(){
 // pow va da 0,7 a 1,7 e moltiplica punti ferita e danno dei predoni; dv (0-1) aggiunge anche qualche predone in più.
 function raidPower(){
   let tw=0;for(const b of buildings.values())if(b.state==='done'&&b.type==='watchtower')tw++;
-  const dv=Math.min(1,tw*0.15+warriorPosts()*0.1+Math.min(S.stock.weapons||0,10)*0.02+Math.min(S.stock.horses||0,HORSE_CAP)*HORSE_DEF*(1+HSHOE_DEF*shodCover())+Math.min(S.stock.saddles||0,S.stock.horses||0,SADDLE_CAP)*SADDLE_DEF+Math.min(WALL_MAX,countDone('walls'))*WALL_DEF+(castleOn()?CASTLE_DEF:0)+Math.floor(Math.min(S.stock.stakes||0,STAKE_CAP)/STAKE_PER)*STAKE_DEF+Math.min(S.stock.bells||0,BELL_CAP)*BELL_DEF);
+  const dv=Math.min(1,tw*0.15+warriorPosts()*0.1+Math.min(S.stock.weapons||0,10)*0.02+Math.min(S.stock.horses||0,HORSE_CAP)*HORSE_DEF*(1+HSHOE_DEF*shodCover())+Math.min(S.stock.saddles||0,S.stock.horses||0,SADDLE_CAP)*SADDLE_DEF+Math.min(WALL_MAX,countDone('walls'))*WALL_DEF+castleDef()+Math.floor(Math.min(S.stock.stakes||0,STAKE_CAP)/STAKE_PER)*STAKE_DEF+Math.min(S.stock.bells||0,BELL_CAP)*BELL_DEF);
   let js=0;for(const v of villagers)js+=v.joy;
   const joy=villagers.length?js/villagers.length:50;
   return {pow:0.7+0.5*joy/100+0.5*dv,dv,joy};
@@ -6699,13 +6773,13 @@ function importState(d){
   for(const g of guests)hooks.villager(g);
   hooks.trees();hooks.rocks();hooks.saps();hooks.ground();
 }
-return {CASTLE_T,CASTLE_CAP,CASTLE_DEF,castleScan,castleOn,castleAt,castleTick,gateLane,BIRTH_AGE,BIRTH_KIDS,BIRTH_OVER,PRIO,prioOf,setPrio,takeWeapon,giveBackWeapon,CRUDE_BREAK,FINE_BREAK,RUIN_AT,ruinCost,repairRuin,capMax,SEP_GRACE,HOST_GRACE,lvNext,isAspirant,jobLvOf,LVNAME,WORKLV,AMEN,LV_OTHER,CETO,LVMAX,LV_XP,LV_FIT,lvOf,lvFit,lvTick,lvLacks,amenOf,lordDayTick,lvHousing,MERGE_COST,capOf,MERGE_CAP,LV_JOY,FAIR_GUESTS,FAIR_FAVOR,FAIR_COIN_BASE,FAIR_COIN_RANK,banalityFee,courtFines,BANAL_FEE,BANAL_JOY,COURT_FINE,COURT_UNEASE,refugeAt,REFUGE_R,REFUGE_LOOT,bishopVisit,bishopVerdict,PORTICO_CAP,isSchoolB,schoolCapOf,BISHOP_EVERY,BISHOP_FIRST,acceptOffer,refuseOffer,acceptRequest,refuseRequest,favorExchange,reqText,staffed,dioNeed,CLERIC_BLD,PRIEST_COST,FAVOR_SHOP,REQ_POOL,MONK_FAVOR,FEST_ALE,SAC,faithInfo,curiaRate,faithTarget,FAV_BASE,FAITH_MIN,EXTRA_NAMES,OWN_VIA,paintNoCut,under,berriesRipe,berryRipeAt,capOf,PET_LIFE,petitionTick,acceptPetition,refusePetition,arriveFamily,famText,newPetition,MT,CT,CEN,dowse,soilOf,soilF,soilName,AQ_FIND_R,AQ_COST,TL,hpOf,surgeonOpen,HEAL_R,HEAL_CER,HEAL_HOME,FRATIO,raidPower,weaponsWanted,WEAPON_PER_POST,MIL_LV,MIL_NAMES,MIL_AT,milRank,ARMOR_HP,ARMOR_PER_POST,armorWanted,acceptAid,refuseAid,askGrace,graceList,GRACE_CD,GRACE_PAY_DAYS,GRACE_RANK,aidText,aidStatus,fameBonus,setPost,postGuard,towerManned,TOWER_POST,POST_BONUS,POST_NAMES,AID_RANK,AID_LIFE,AID_BASE,FAME_MAX,startHouseWork,mergeTick,trySpawnDense,owns,PROJ,BRANCHES,PROJ_NAMES,GAIN_CATS,PROJ_GAIN,projUnlocks,RANK_NAMES,RANK_NEEDS,WAR_NEEDS,GOV_NEED,GOV_WAR,GOV_JOY,GOV_SICK,GOV_HUNGER,GOV_BAD,GOV_POP,GOV_OLD,govGood,othersMet,projectState,buyProject,regnoInfo,msgCount,peekMsg,takeMsg,TOWER_R,TOWER_DPS,SIEGE_HOLD,lotOutline,claimLane,SAVE_FMT,exportState,importState,SHAPE_NAME,diagVal,setEdict,addCemetery,AGEY,YEARL,setZone,ZONED,SC,ROTD,dimsOf,entranceOf,inHouse,UPC,SEASONS,SEASON_DAYS,canDemolish,N,CS,W,BT,PATH,ROADT,S,GN,TYPES,TRADE,CAPS,LVNAME,MAXLV,QUAL5,WELL_R,CHURCH_R,SCHOOL_R,HEAL_R,DAY,STORE_CAP,BUFCAP,SAPLING_T,SCHOOL_CAP,EDUREQ,EDU_BLD,IMM_LIT,HIRE_COST,canWorkAt,eduBld,hireEducated,hireNeeded,hooks,init,step,canPlace,afford,place,demolishAt,removeBuilding,paintDistrict,paintRoad,ROAD_STONE,setWant,stats,census,roleText,attrLabel,hash,cx2w,cy2w,
+return {CASTLE_LV,keepLv,upgradeKeep,castleDef,courtSpot,wallPath,CASTLE_NEAR,CASTLE_T,CASTLE_CAP,CASTLE_DEF,castleScan,castleOn,castleAt,castleTick,gateLane,BIRTH_AGE,BIRTH_KIDS,BIRTH_OVER,PRIO,prioOf,setPrio,takeWeapon,giveBackWeapon,CRUDE_BREAK,FINE_BREAK,RUIN_AT,ruinCost,repairRuin,capMax,SEP_GRACE,HOST_GRACE,lvNext,isAspirant,jobLvOf,LVNAME,WORKLV,AMEN,LV_OTHER,CETO,LVMAX,LV_XP,LV_FIT,lvOf,lvFit,lvTick,lvLacks,amenOf,lordDayTick,lvHousing,MERGE_COST,capOf,MERGE_CAP,LV_JOY,FAIR_GUESTS,FAIR_FAVOR,FAIR_COIN_BASE,FAIR_COIN_RANK,banalityFee,courtFines,BANAL_FEE,BANAL_JOY,COURT_FINE,COURT_UNEASE,refugeAt,REFUGE_R,REFUGE_LOOT,bishopVisit,bishopVerdict,PORTICO_CAP,isSchoolB,schoolCapOf,BISHOP_EVERY,BISHOP_FIRST,acceptOffer,refuseOffer,acceptRequest,refuseRequest,favorExchange,reqText,staffed,dioNeed,CLERIC_BLD,PRIEST_COST,FAVOR_SHOP,REQ_POOL,MONK_FAVOR,FEST_ALE,SAC,faithInfo,curiaRate,faithTarget,FAV_BASE,FAITH_MIN,EXTRA_NAMES,OWN_VIA,paintNoCut,under,berriesRipe,berryRipeAt,capOf,PET_LIFE,petitionTick,acceptPetition,refusePetition,arriveFamily,famText,newPetition,MT,CT,CEN,dowse,soilOf,soilF,soilName,AQ_FIND_R,AQ_COST,TL,hpOf,surgeonOpen,HEAL_R,HEAL_CER,HEAL_HOME,FRATIO,raidPower,weaponsWanted,WEAPON_PER_POST,MIL_LV,MIL_NAMES,MIL_AT,milRank,ARMOR_HP,ARMOR_PER_POST,armorWanted,acceptAid,refuseAid,askGrace,graceList,GRACE_CD,GRACE_PAY_DAYS,GRACE_RANK,aidText,aidStatus,fameBonus,setPost,postGuard,towerManned,TOWER_POST,POST_BONUS,POST_NAMES,AID_RANK,AID_LIFE,AID_BASE,FAME_MAX,startHouseWork,mergeTick,trySpawnDense,owns,PROJ,BRANCHES,PROJ_NAMES,GAIN_CATS,PROJ_GAIN,projUnlocks,RANK_NAMES,RANK_NEEDS,WAR_NEEDS,GOV_NEED,GOV_WAR,GOV_JOY,GOV_SICK,GOV_HUNGER,GOV_BAD,GOV_POP,GOV_OLD,govGood,othersMet,projectState,buyProject,regnoInfo,msgCount,peekMsg,takeMsg,TOWER_R,TOWER_DPS,SIEGE_HOLD,lotOutline,claimLane,SAVE_FMT,exportState,importState,SHAPE_NAME,diagVal,setEdict,addCemetery,AGEY,YEARL,setZone,ZONED,SC,ROTD,dimsOf,entranceOf,inHouse,UPC,SEASONS,SEASON_DAYS,canDemolish,N,CS,W,BT,PATH,ROADT,S,GN,TYPES,TRADE,CAPS,LVNAME,MAXLV,QUAL5,WELL_R,CHURCH_R,SCHOOL_R,HEAL_R,DAY,STORE_CAP,BUFCAP,SAPLING_T,SCHOOL_CAP,EDUREQ,EDU_BLD,IMM_LIT,HIRE_COST,canWorkAt,eduBld,hireEducated,hireNeeded,hooks,init,step,canPlace,afford,place,demolishAt,removeBuilding,paintDistrict,paintRoad,ROAD_STONE,setWant,stats,census,roleText,attrLabel,hash,cx2w,cy2w,
   skillTick,jobCost,reg,DIS,TRADENAME,TRAITS,needsOf,commuteOf,COMMUTE_OK,NEEDS,NEED_LOW,skLevel,skPts,skMul,skSet,skFloorOf,SK_BONUS,SK_GRACE,SK_DECAY,SK_UP,SK_DAYS,SK_STEP,SKNAME,XPL,SKMAX,fuelNeed,dateStr,
   WS,PROD,FUN,OUTCAP,OUTK,workshopInfo,PLANK_CAP,SHELFCAP,MERC,costOf,siteReady,FEST,callFest,cancelFest,
   MKT_PRICE,TOWNS,setTradeGood,tradeSetGet,tradeGoodsAll,TRADE_MAX,routeCostTxt,tradeHubs,ROUTE_IDS,TGN,T_KEEP,T_TARGET,VISIT_CAP,CARAVAN_GAP,COINS0,BUY_SHARE,WAGE_JOB,EDU_JOBS,CITY_RANK,WAGE_OWE_CAP,wageJob,wageOf,wagePayer,TAX_TABLE,TAX_WEEK,TAX_POUCH,WAGE,WAGE_SEC,SILVER_GOLD,TAX_MARGIN,MSELL,MSELL_KEEP,MSELL_LIM,taxOf,joyOf,CENTER_WEEK,CENTER_SHARE,centerCollect,TAX_RATES,TAX_JOY,setTaxRate,taxForecast,ledgerTick,money,taxActive,taxStats,taxDue,taxRefuses,merceryTakes,merceryBuy,merceryBuyer,jobless,kingJob,cityMakes,unlockRoute,setTradeOpt,tradeStatus,surplusOf,demandOf,needAll,
   fieldAdvice,MEALS_DAY,FIELD_SHARE,FIELD_YIELD,FALLOW_EXTRA,setFarmCrop,setFarmRot,setFarmPlan,fieldCrop,farmCrew,farmInfo,seasonStaff,soleOf,FARM_SF,FARM_HANDS,FARM_PER_HAND,PLAN_OPT,SEASON_STAFF,fibreCrop,sinkOf,CHAR_CAP,BAR_CAP,CLAY_CAP,BRICK_CAP,LIME_CAP,MATS,BAND,HORSE_CAP,HORSE_FEED,HORSE_DEF,GLASS_CAP,GLASS_PER_DAY,GLASS_JOY,POT_CAP,POT_PER,POT_COVER,POT_JOY,potCover,POTASH_CAP,TALLOW_CAP,SOAP_CAP,SOAP_PER,SOAP_COVER,SOAP_RED,soapCover,AGED_CAP,AGED_FOOD,CHEESE_KEEP,BUTTER_CAP,PRES_CAP,FRUIT_CAP,FRUIT_ROT,BASKET_CAP,BASKET_PER,BASKET_COVER,BASKET_ROT,basketCover,CODEX_CAP,CODEX_FAVOR,CODEX_EDU,curiaRate,CLOCK_WORK,workRate,GUILD_DAYS,GUILD_FAST,GUILD_SAVE,guildOn,TOURN_GAP,TOURN_DAYS,TOURN_JOY,TOURN_FAVOR,tiltReady,POST_FAST,POST_VISIT,postOn,WALL_DEF,WALL_MAX,WALL_R,WALL_JOY,BATH_R,BATH_WOOD,BATH_RED,BATH_JOY,BRIDGE_R,bridgeOn,GRILLE_CAP,GRILLE_SAVE,grilleCover,PLASTER_CAP,PLASTER_FUEL,plasterCover,ALTAR_CAP,ALTAR_FAVOR,ALTAR_HOLD,altarCover,STAKE_CAP,STAKE_PER,STAKE_DEF,BEAM_CAP,BEAM_TIME,MORTAR_CAP,MORTAR_PER,MORTAR_MIN,MORTAR_SAVE,mortarApplies,SLAB_CAP,SLAB_FULL,SLAB_SPEED,SLAB_WEAR,slabCover,PIPE_CAP,PIPE_FULL,AQ_REACH,pipeCover,wellReach,WEIR_R,WEIR_SPEED,WEIR_TYPES,NORIA_R,NORIA_YIELD,noriaNear,ICE_CAP,ICE_PER,ICE_COVER,ICE_ROT,ICE_JOY,iceCover,NET_CAP,NET_USE,NET_COVER,NET_FISH,netCover,SWEET_CAP,SWEET_FOOD,SWEET_COVER,SWEET_JOY,sweetCover,CARVE_CAP,CARVE_PER,visitCap,STAIN_CAP,STAIN_FAVOR,STAIN_JOY,TAP_CAP,TAP_POP,TAP_JOY,tapCover,NAIL_CAP,NAIL_PER,NAIL_COVER,NAIL_REP,nailCover,SADDLE_CAP,SADDLE_DEF,FUR_CAP,FUR_PER,FUR_COVER,FUR_COLD,furCover,HSHOE_CAP,HSHOE_SET,HSHOE_DAYS,HSHOE_DEF,shodCover,BELL_CAP,BELL_DEF,BELL_FAVOR,MINT_COINS,MINT_DAY,mintToday,TILE_CAP,TILE_ROOF,TILE_PER_DAY,TILE_DECAY,TILE_COLD,ALUM_CAP,HERB_R,HERB_RISK,HERB_CURE,HERB_MORT,HERB_SPREAD,herbNear,OIL_CAP,SPIRIT_CAP,SPIRIT_KEEP,SPIRIT_HEAL,SPIRIT_HP,MANURE_CAP,MANURE_PER,POND_FISH,PAPER_CAP,PARCH_CAP,WRITE_PER,WRITE_COVER,WRITE_EDU,WRITE_MONK,writeCover,HONEY_CAP,WAX_CAP,CANDLE_CAP,MEAD_CAP,CANDLE_PER,CANDLE_JOY,CANDLE_COVER,candleCover,PITCH_CAP,BOAT_CAP,BARGE_CAP,BOAT_FISH,BOAT_TRIPS,BARGE_VISIT,BARGE_TRIPS,BARREL_CAP,CART_CAP,CART_AUX,CART_TRIPS,haulCap,HIDE_CAP,LEATHER_CAP,SHOE_CAP,shoeCover,SALT_CAP,CURED_CAP,CHEESE_CAP,BEER_CAP,WINE_CAP,MILK_CAP,MEAT_KEEP,FISH_KEEP,GRAIN_KEEP,retInfo,RET_CAP,DIFFS,diffOf,maintStats,condOf,condLabel,maintainable,REPAIR_BELOW,WORN_AT,
   STORE_KEYS,GRAN_KEYS,GRAN_TOTAL,CENTER_CAP,setPolicy,storeInfo,stockRoom,capRes,reconcileStock,extraTotal,festTakeFood,
-  _t:{occAt:i=>occ[i],weaponsWanted,warriorPosts,stockRoom,dropMarket,charcoalWanted,charge:()=>charge,guildTick,tourneyTick,wallTick,bathTick,regnoTick,pickRaidSide,sideOfCell,aidTick,aidCall,aidWarriors,aidReturn,festFair,govDayTick,loot,dropLoot,spoilsTick,deployTick,newMil,horseTick,glassTick,potTick,funOf,finish,dioTick,makeCleric,dio0,WS,haulCap,maintTick,fruitTick,basketTick,startHouseWork,weirMul,noriaBonus,iceTick,netTick,netBonus,nailTick,furTick,tileTick,healTick,soapTick,writeTick,candleTick,boatBonus,visitCap,useCart,wt,BARROW_LOAD,HUTCAP,FOOD_P,MERC_PAY,GRAN_PRICE,FOOD_RES,foodSurplus,gPrice,granaryOpen,joyOf,eatOne,drinkTick,shoeTick,FISH_CYCLE,FAM_FISH_RATE,FAM_FISH_Q,famFishTime,jobNeed,jobSurplus,rebalanceJobs,dutyPass,vacancyOpen,VAC_DAYS,JOBRES,JOB_MARGIN,JOB_DWELL,tradeTick,doTrade,chooseTier,startPlague,fallIll,killV,tick1,addVillager,addBuilding,vmap,buildings:()=>buildings},
+  _t:{festJoy,festSync,occAt:i=>occ[i],weaponsWanted,warriorPosts,stockRoom,dropMarket,charcoalWanted,charge:()=>charge,guildTick,tourneyTick,wallTick,bathTick,regnoTick,pickRaidSide,sideOfCell,aidTick,aidCall,aidWarriors,aidReturn,festFair,govDayTick,loot,dropLoot,spoilsTick,deployTick,newMil,horseTick,glassTick,potTick,funOf,finish,dioTick,makeCleric,dio0,WS,haulCap,maintTick,fruitTick,basketTick,startHouseWork,weirMul,noriaBonus,iceTick,netTick,netBonus,nailTick,furTick,tileTick,healTick,soapTick,writeTick,candleTick,boatBonus,visitCap,useCart,wt,BARROW_LOAD,HUTCAP,FOOD_P,MERC_PAY,GRAN_PRICE,FOOD_RES,foodSurplus,gPrice,granaryOpen,joyOf,eatOne,drinkTick,shoeTick,FISH_CYCLE,FAM_FISH_RATE,FAM_FISH_Q,famFishTime,jobNeed,jobSurplus,rebalanceJobs,dutyPass,vacancyOpen,VAC_DAYS,JOBRES,JOB_MARGIN,JOB_DWELL,tradeTick,doTrade,chooseTier,startPlague,fallIll,killV,tick1,addVillager,addBuilding,vmap,buildings:()=>buildings},
   env:{fert,flowS,flowX,flowY,FERT_HIGH,flowSeason,riverInfo,windNow,windAt,flowLabel,windLabel,COMPASS8,WIND_NAME,FLOW_MS},
   grids:{prot,undP,aq,aqK,tree,rock,ore,water,sap,sapT,road,dist,occ,wear,plev,field,door,attr,cen},guests:()=>guests,buildings:()=>buildings,villagers:()=>villagers};
 })();
@@ -8511,15 +8585,17 @@ BUILD.watchtower=function(b){const g=new THREE.Group();
   cone(g,1.6,1.3,4,MAT.slate,0,5.7,0,Math.PI/4);bx(g,.5,.9,.06,MAT.door,0,.45,.77);
   cyl(g,.03,.03,1.1,5,MAT.timber,.9,6.3,.9);bx(g,.6,.35,.03,MAT.red,1.2,6.6,.9);return g;};
 // v206: il castello a moduli. Unità del modello = unità di mondo (1 cella = CS ≈ 0,67). Cortina 6×2 celle = 4,0 × 1,33; torre d'angolo 4×4 = 2,67²; porta 6×2 con corsia libera al centro; mastio 10×10 = 6,67².
-BUILD.keep=function(b){const g=new THREE.Group();
+BUILD.keep=function(b){const g=new THREE.Group(),lv=Math.min(3,Math.max(1,b.lv|0||1)),up=lv>=2?2.4:0; // v207: il Mastio cresce col livello: dal 2 un piano in più, dal 3 stendardi sulle torrette
   bx(g,6.0,.5,6.0,MAT.stoneD,0,.25,0);
   bx(g,5.2,6.0,5.2,MAT.stone,0,3.5,0);
   bx(g,5.4,.25,5.4,MAT.stoneD,0,3.0,0);bx(g,5.4,.25,5.4,MAT.stoneD,0,5.4,0);
   bx(g,5.9,.4,5.9,MAT.stoneD,0,6.7,0);
   for(let i=-2;i<=2;i++)for(const sd of[-2.8,2.8]){bx(g,.5,.55,.35,MAT.stone,i*1.15,7.2,sd);bx(g,.35,.55,.5,MAT.stone,sd,7.2,i*1.15);}
   for(const sx of[-2.6,2.6])for(const sz of[-2.6,2.6]){cyl(g,.62,.72,8.0,10,MAT.stone,sx,4.0,sz);cyl(g,.8,.66,.35,10,MAT.stoneD,sx,7.9,sz);cone(g,.9,1.4,10,MAT.slate,sx,8.8,sz);}
-  cone(g,3.3,1.8,4,MAT.slate,0,8.4,0,Math.PI/4);
-  cyl(g,.04,.04,1.6,5,MAT.timber,0,10.1,0);bx(g,.9,.5,.04,MAT.red,.46,10.5,0);
+  if(lv>=2){bx(g,3.8,2.4,3.8,MAT.stone,0,8.7,0);bx(g,4.1,.25,4.1,MAT.stoneD,0,9.95,0);for(const sx of[-1,1]){bx(g,.4,.7,.08,MAT.glass,sx,8.8,1.92);bx(g,.08,.7,.4,MAT.glass,1.92*sx,8.8,0);}}
+  cone(g,3.3,1.8,4,MAT.slate,0,8.4+up,0,Math.PI/4);
+  cyl(g,.04,.04,1.6,5,MAT.timber,0,10.1+up,0);bx(g,.9,.5,.04,MAT.red,.46,10.5+up,0);
+  if(lv>=3)for(const sx of[-2.6,2.6])for(const sz of[-2.6,2.6]){cyl(g,.03,.03,1.1,5,MAT.timber,sx,10.0,sz);bx(g,.55,.32,.03,MAT.red,sx+.3,10.3,sz);}
   // portale con stipite di pietra e scala davanti
   bx(g,1.6,2.3,.14,MAT.stoneD,0,1.65,2.62);bx(g,1.1,1.9,.12,MAT.door,0,1.55,2.68);bx(g,1.8,.3,.8,MAT.stoneD,0,.15,3.4);
   for(const sx of[-1.5,1.5]){bx(g,.5,.8,.08,MAT.glass,sx,3.9,2.62);bx(g,.5,.8,.08,MAT.glass,sx,5.9,2.62);}
@@ -9128,6 +9204,8 @@ Sim.hooks.shot=function(x0,z0,x1,z1){
 // ---------- ghost e selezione ----------
 const ghost=new THREE.Mesh(new THREE.BoxGeometry(1,1,1),new THREE.MeshBasicMaterial({color:0x66cc66,transparent:true,opacity:.45,depthWrite:false}));
 ghost.visible=false;scene.add(ghost);
+const ghost2=new THREE.Mesh(new THREE.BoxGeometry(1,1,1),new THREE.MeshBasicMaterial({color:0x66cc66,transparent:true,opacity:.45,depthWrite:false}));ghost2.visible=false;scene.add(ghost2); // v207: secondo riquadro per il secondo tratto della cinta a gomito
+function setGhost2(x0,y0,w,h,ok,tall){ghost2.visible=true;ghost2.scale.set(w*CS,tall,h*CS);ghost2.position.set((x0+w/2)*CS-W/2,tall/2+0.05,(y0+h/2)*CS-W/2);ghost2.material.color.setHex(ok?0x66cc66:0xd9553f);}
 const ring=new THREE.Mesh(new THREE.RingGeometry(.9,1,40),new THREE.MeshBasicMaterial({color:0xd6ad4e,side:THREE.DoubleSide,transparent:true,opacity:.95}));
 ring.rotation.x=-Math.PI/2;ring.position.y=.12;ring.visible=false;scene.add(ring);
 const arrow=new THREE.Group();
@@ -9255,7 +9333,7 @@ const TOOLS=[
   {id:'bathhouse',label:'Bagni pubblici',key:'',hint:"Dopo il lavatoio e l'acquedotto (Vita, titolo 6; vicino a un lago o fiume). Il bagnino scalda l'acqua: ogni giorno brucia 3 legni e usa 1 sapone. Nei giorni caldi le case entro 45 celle si ammalano il 30% in meno e chi vive in una casa di livello 2 o più ha 3 di gioia in più. Conta tra le cure del livello 4."},
   {id:'walls',label:'Cinta muraria',key:'',hint:"Dopo il fabbro di ferrate (Difesa, titolo 6). Un tratto di mura con porta ferrata: si costruisce con pietra, calce e assi. Alza la difesa contro le razzie (fino a 2 tratti), e chi vive entro 60 celle ha 2 di gioia in più nelle case di livello 2 o più. Conta come bisogno di sicurezza del livello 4."},
   {id:'keep',label:'Mastio',key:'',hint:"Dopo l'armeria (Difesa, titolo 5). Il cuore del castello: una grande torre di pietra 10×10. Poi si traccia la cinta intorno con cortine, torri d'angolo e porta: con la cinta chiusa il Mastio dà difesa contro le razzie (+20%), rifugio ai cittadini e +2 di gioia alle case di livello 2 o più vicine. Conta come bisogno di sicurezza del livello 4."},
-  {id:'curtain',label:'Cortina muraria',key:'',hint:"Dopo il Mastio (Difesa, titolo 5). Un tratto di mura 6×2: trascina in linea retta per posare più tratti di fila (con R si ruota il singolo pezzo). Le torri d'angolo e la porta si appoggiano alle sue estremità. Non si può chiudere fuori il Mastio: lascia sempre la porta."},
+  {id:'curtain',label:'Cortina muraria',key:'',hint:"Dopo il Mastio (Difesa, titolo 5). Un tratto di mura 6×2: trascina per posare più tratti di fila: in linea retta fai un muro dritto, in diagonale la mura gira a gomito e all'angolo compare da sola una torre (con R si ruota il singolo pezzo). Le torri d'angolo e la porta si appoggiano alle sue estremità. Non si può chiudere fuori il Mastio: lascia sempre la porta."},
   {id:'cornertower',label:"Torre d'angolo",key:'',hint:"Dopo la cortina (Difesa, titolo 5). Torre 4×4 per gli angoli della cinta: le cortine si appoggiano a un suo lato, a metà."},
   {id:'castlegate',label:'Porta del castello',key:'',hint:"Dopo la cortina (Difesa, titolo 5). Due torrette con una corsia libera in mezzo: è l'unico passaggio della cinta (ruota con R). La cinta è chiusa solo con la porta finita."},
   {id:'poststation',label:'Stazione di posta',key:'',hint:"Dopo la locanda (Commercio, titolo 6). Con un corriere al lavoro e almeno un cavallo e una sella nel magazzino (restano della posta) le carovane dei mercanti arrivano il doppio più in fretta e arrivano più visitatori. Dà lavoro al livello 3."},
@@ -9730,7 +9808,17 @@ function refreshSel(){
     info=si?`Contiene ${si.tot}/${si.total} · grano ${S.stock.grain} · farina ${S.stock.flour} · pane ${S.stock.bread} · pesce ${S.stock.fish} · carne ${S.stock.meat} · selvaggina ${S.stock.game|0}`:'Granaio in costruzione.';
     list='<div>Accoglie il cibo che non viene dai giardini: grano delle fattorie, farina del mulino, pane del forno, pesce dei pescatori, selvaggina dei cacciatori e carne. Il raccolto dei giardini resta alle case. Il mugnaio ritira il grano.</div>';}
   else if(b.type==='well')info=`Acqua per le case entro ${Sim.WELL_R} celle. Luogo piacevole.`;
-  else if(b.type==='keep'){const c=Sim.S.castle||{};info=c.closed?`Cinta chiusa: ${c.area} celle al sicuro dentro le mura (${c.walls} cortine, ${c.towers} torri, ${c.gates} porta). Difesa contro le razzie +${Math.round(Sim.CASTLE_DEF*100)}%, rifugio per i cittadini entro ${Sim.REFUGE_R} celle (non sono chiamati alle armi, metà del bottino in salvo) e +${Sim.WALL_JOY} gioia nelle case di livello 2 o più entro ${Sim.WALL_R} celle.`:`Cinta aperta (finiti: ${c.walls|0} cortine, ${c.towers|0} torri, ${c.gates|0} porte). Chiudila attorno al Mastio con cortine e torri d'angolo, lasciando la porta: finché non è chiusa il castello non dà difesa né rifugio. Il Mastio conta come bisogno di sicurezza del livello 4.`;}
+  else if(b.type==='keep'){
+    const c=Sim.S.castle||{},lv=Sim.keepLv(b),L=Sim.CASTLE_LV[lv],f=b.fest,st=f&&f.st,F=Sim.FEST;
+    const dl=f?Math.max(0,Math.ceil((f.due-S.t)/Sim.DAY)):0,prog=f?`legno ${f.have.wood}/${F.need.wood} · cibo ${f.have.food}/${F.need.food}`:'';
+    info=`${L.name} (livello ${lv}/3). `+(c.closed?`Cinta chiusa: ${c.area} celle al sicuro (massimo ${L.cap}; ${c.walls} cortine, ${c.towers} torri, ${c.gates} porta). Difesa contro le razzie +${Math.round(L.def*100)}%, rifugio per i cittadini entro ${Sim.REFUGE_R} celle, +${L.inJ} di gioia alle case dentro le mura e +${L.nearJ} a quelle a meno di ${Sim.CASTLE_NEAR} celle dalle mura.`:c.big?`La cinta racchiude ${c.area} celle, più di quante un ${L.name} ne protegga (${L.cap}): restringila o amplia il Mastio.`:`Cinta aperta (finiti: ${c.walls|0} cortine, ${c.towers|0} torri, ${c.gates|0} porte). Chiudila attorno al Mastio con cortine e torri d'angolo, lasciando la porta: finché non è chiusa il castello non dà difesa, rifugio né gioia. Il Mastio conta come bisogno di sicurezza del livello 4.`);
+    if(st==='prep')list=`<div>Festa del castello in preparazione: mancano ${dl} giorni · ${prog}. Il cortile è aperto a tutti.</div>`;
+    else if(st==='ready')list=`<div>Festa del castello: tutto pronto, comincia dopopranzo · ${prog}</div>`;
+    else if(st==='on')list=`<div>Festa del castello in corso nel cortile · ${f.att} partecipanti. Chi abita entro ${L.festR} celle ha +${Math.round(F.joy*1.25*f.q)} di felicità.</div>`;
+    else if(st==='cool'&&S.t<f.coolT)list=`<div>Il castello ha festeggiato: tra ${Math.ceil((f.coolT-S.t)/Sim.DAY)} giorni si potrà indire un'altra festa.</div>`;
+    else if(c.closed)list=`<div>Il cortile è aperto: gli abitanti ci passano a chiacchierare. "Indici la festa del castello": dopo ${Math.round(F.prep/Sim.DAY)} giorni di preparativi tutto il borgo si raduna nel cortile.</div>`;
+    if(lv<3){const n=Sim.CASTLE_LV[lv+1],cs=n.cost;list+=`<div>Prossimo livello: ${n.name} (titolo ${n.rank}): cinta fino a ${n.cap} celle, difesa +${Math.round(n.def*100)}%, gioia +${n.inJ}/+${n.nearJ}. Costo: legno ${cs.wood}, pietra ${cs.stone}, assi ${cs.planks}, ${Sim.money(cs.coins)}.</div>`;}
+  }
   else if(b.type==='curtain'||b.type==='cornertower'||b.type==='castlegate'){const c=Sim.S.castle||{};info=(b.type==='castlegate'?'La corsia libera in mezzo è l\'unico passaggio. ':'Pezzo della cinta del castello. ')+(c.closed?'La cinta è chiusa.':c.keep?'La cinta del castello è ancora aperta: servono tutti i pezzi finiti attorno al Mastio.':'Serve un Mastio: la cinta si traccia intorno a lui.');}
   else if(b.type==='watchtower')info=`Arcieri: tirano al nemico più vicino entro ${Sim.TOWER_R} celle (${Sim.TOWER_DPS} colpi al secondo). Predoni uccisi finora: ${S.raid.killed}.`;
   else if(b.type==='barracks'){const w=Sim.villagers().filter(v=>v.job===b.id);info=`Guerrieri: ${w.length}/${b.want}. Escono quando arrivano i nemici: senza arma valgono quanto un brigante, con un'arma 5/3 (ne usano una ciascuno, torna in magazzino se sopravvivono). Armi nel magazzino: ${S.stock.weapons|0} · armature: ${S.stock.armor|0}. Coi giorni di servizio e le battaglie superate i guerrieri passano da recluta a fante (dopo ${Sim.MIL_AT[1]} giorni) e a veterano (${Sim.MIL_AT[2]}): forza ×${Sim.MIL_LV[1]} e ×${Sim.MIL_LV[2]}; l'armatura dà ${Sim.ARMOR_HP}× punti ferita. Se un guerriero non basta, i cittadini vicini combattono con 1/3 della forza di un brigante e rischiano di morire. Presidio: contro chi arriva dal lato scelto i guerrieri partono già sul posto e valgono ×${Sim.POST_BONUS}; i briganti evitano più spesso un lato presidiato (e ne scelgono un altro).${Sim.aidStatus()}`;
@@ -9774,11 +9862,11 @@ function refreshSel(){
   $('selCem').hidden=!(Sim.SAC[b.type]&&b.state==='done'&&!b.cem&&Sim.owns('cemetery'));
   {const sf=$('selFav');sf.hidden=!(Sim.SAC[b.type]&&b.state==='done');if(!sf.hidden){const f=S.favors|0;$('favN').textContent=f;for(const bt of sf.querySelectorAll('[data-fav]'))bt.disabled=f<1;}}
   {const rb=$('selFix');if(rb){const ru=b.type==='house'&&b.state==='done'&&b.cond<Sim.RUIN_AT&&!b.work;rb.hidden=!ru;if(ru){const c=Sim.ruinCost(b);rb.textContent='Ripara la casa in rovina (legno '+c.wood+(c.stone?', pietra '+c.stone:'')+(c.planks?', assi '+c.planks:'')+')';}}}
-  $('selFest').hidden=!(b.type==='plaza'&&b.state==='done');
+  $('selFest').hidden=!((b.type==='plaza'||b.type==='keep')&&b.state==='done');$('selUp').hidden=!(b.type==='keep'&&b.state==='done'&&Sim.keepLv(b)<3);if(!$('selUp').hidden){const nl=Sim.CASTLE_LV[Sim.keepLv(b)+1];$('selUp').textContent='Amplia a '+nl.name+' ('+Sim.money(nl.cost.coins)+')';}
   // v74: assunzione da fuori di una persona istruita (solo se in edificio non c'è già un istruito)
   {const can=Sim.hireNeeded(b)&&!b.workers.some(id=>{const w=VM(id);return w&&w.schooled;});
    $('selHire').hidden=!can;if(can){$('selHire').textContent='Assumi un istruito da fuori ('+Sim.money(Sim.HIRE_COST)+')';$('selHire').disabled=S.coins<Sim.HIRE_COST;}}
-  if(!$('selFest').hidden){const fs=b.fest&&b.fest.st;$('selFest').textContent=(fs==='prep'||fs==='ready')?'Annulla la festa':fs==='on'?'Festa in corso…':'Indici la festa di paese';$('selFest').disabled=fs==='on';}
+  if(!$('selFest').hidden){const fs=b.fest&&b.fest.st;$('selFest').textContent=(fs==='prep'||fs==='ready')?'Annulla la festa':fs==='on'?'Festa in corso…':b.type==='keep'?'Indici la festa del castello':'Indici la festa di paese';$('selFest').disabled=fs==='on';}
   $('selDemo').hidden=b.type==='stall';
   $('selDemo').textContent=b.state==='site'?'Annulla cantiere':'Demolisci';
 }
@@ -9882,7 +9970,8 @@ $('selCem').addEventListener('click',()=>{const b=selB();if(!b||!Sim.SAC[b.type]
 $('selList').addEventListener('toggle',ev=>{const d=ev.target;if(d&&d.dataset&&d.dataset.hs)hsOpen[d.dataset.hs]=d.open;},true);
 $('selFav').addEventListener('click',ev=>{const bt=ev.target.closest&&ev.target.closest('[data-fav]');if(!bt)return;const r=Sim.favorExchange(bt.getAttribute('data-fav'));toast(r.msg,!r.ok);refreshSel();});
 $('selHire').addEventListener('click',()=>{const b=selB();if(!b)return;const r=Sim.hireEducated(b.id);toast(r.ok?'Una persona istruita arriva da fuori e prenderà servizio qui.':r.msg,!r.ok);refreshSel();});
-$('selFest').addEventListener('click',()=>{const b=selB();if(!b||b.type!=='plaza')return;const st=b.fest&&b.fest.st;
+$('selUp').addEventListener('click',()=>{const b=selB();if(!b||b.type!=='keep')return;const r=Sim.upgradeKeep(b.id);if(!r.ok)toast(r.msg,true);refreshSel();});
+$('selFest').addEventListener('click',()=>{const b=selB();if(!b||(b.type!=='plaza'&&b.type!=='keep'))return;const st=b.fest&&b.fest.st;
   if(st==='prep'||st==='ready'){Sim.cancelFest(b.id);toast('Festa annullata: il legno raccolto torna al magazzino.');}
   else{const r=Sim.callFest(b.id);if(!r.ok)toast(r.msg,true);}
   refreshSel();});
@@ -9903,6 +9992,7 @@ function mountFest(e){
   cyl(fire,.5,.6,.15,8,MAT.stoneD,2.3,.08,-1.4);
   for(let k=0;k<3;k++){const l=cyl(fire,.07,.07,.8,6,MAT.logD,2.3,.3,-1.4,0,Math.PI/2);l.rotation.y=k*1.05;}
   const flame=cone(fire,.3,.9,7,MAT.fire,2.3,.7,-1.4,0);
+  if(e.b.type==='keep'){g.position.set(0,0,6.3);g.scale.set(1.5,1.5,1.5);} // v207: nel cortile, davanti al portale del Mastio
   g.add(bunt,tables,food,pile,fire);e.root.add(g);e.fest={g,pile,bunt,tables,food,fire,flame};
 }
 function animFest(e){
@@ -10274,20 +10364,13 @@ cv.addEventListener('pointermove',e=>{
   }
 });
 // v206: la cortina si posa trascinando: una fila di tratti 6×2 in linea retta (asse dominante); con un clic solo, un pezzo con la rotazione scelta (R)
-function wallPieces(a,b){
-  const dx=Math.abs(b.cx-a.cx),dy=Math.abs(b.cy-a.cy);
-  if(dx<6&&dy<6){const p=anchor('curtain',a);return [{x:p.x,y:p.y,r:rot&1}];}
-  const out=[],horiz=dx>=dy,r=horiz?0:1,len=Math.min(30,Math.floor((horiz?dx:dy)/6)+1),dir=(horiz?b.cx>=a.cx:b.cy>=a.cy)?1:-1;
-  const [w,h]=Sim.dimsOf(BT.curtain,r),x0=a.cx-Math.floor((w-1)/2),y0=a.cy-Math.floor((h-1)/2);
-  for(let k=0;k<len;k++)out.push({x:horiz?x0+dir*6*k:x0,y:horiz?y0:y0+dir*6*k,r});
-  return out;
-}
+const wallPieces=(a,b)=>Sim.wallPath(a.cx,a.cy,b.cx,b.cy,rot);
 function endDrag(){
   if(drag&&drag.m==='wall'){
     const ps=wallPieces(drag.a,drag.b);let n=0,msg='';
-    for(const p of ps){const r=Sim.place('curtain',p.x,p.y,p.r);if(!r.ok){msg=r.msg;break;}n++;}
-    if(n&&!msg)toast(n===1?'Cortina posata.':n+' tratti di cortina posati.');
-    else if(n)toast(n+' tratti posati; il successivo no: '+msg,true);
+    for(const p of ps){const r=Sim.place(p.t,p.x,p.y,p.r);if(!r.ok){msg=r.msg;break;}n++;}
+    if(n&&!msg)toast(n===1?'Pezzo della cinta posato.':n+' pezzi della cinta posati.');
+    else if(n)toast(n+' pezzi posati; il successivo no: '+msg,true);
     else if(msg)toast(msg,true);
     drag=null;return;
   }
@@ -11576,7 +11659,7 @@ function frame2(now){
   for(const e of ents.values()){
     const b=e.b,ud=e.body.userData;
     if(e.sheep)animSheep(e,dt);
-    if(b.type==='plaza')animFest(e);
+    if(b.type==='plaza'||b.type==='keep')animFest(e);
     if(b.type==='granary'||b.type==='store')animYard(e,dt);
     if(e.an)animTick(e,dt);
     if(ud&&ud.sails)ud.sails.rotation.z-=dt*0.7;
@@ -11604,7 +11687,7 @@ function frame2(now){
     if(m.rig&&m.rig.cart.visible&&v.moving){const a=dt*7.5;for(const w of m.rig.wheels)w.rotation.x+=a;}
   }
   for(let i=shots.length-1;i>=0;i--){const sh=shots[i];sh.t-=dt;if(sh.t<=0){scene.remove(sh.ln);if(sh.ln.geometry&&sh.ln.geometry.dispose)sh.ln.geometry.dispose();shots.splice(i,1);}}
-  ghost.visible=false;arrow.visible=false;
+  ghost.visible=false;ghost2.visible=false;arrow.visible=false;
   if(hover&&(!drag||drag.m==='place')){
     if(BT[tool]){const a=anchor(tool,hover),ok=!Sim.canPlace(tool,a.x,a.y,rot)&&Sim.afford(tool),[gw,gh]=Sim.dimsOf(BT[tool],rot);setGhost(a.x,a.y,gw,gh,ok,1.2);showArrow(tool,a.x,a.y,rot,ok);}
     else if(isDist(tool)||tool==='road')setGhost(hover.cx,hover.cy,1,1,true,0.2,isDist(tool)?TOOL[tool].col:0xcfc5ae);
@@ -11612,9 +11695,10 @@ function frame2(now){
     else if(tool==='dowse'){const R=Sim.AQ_FIND_R;setGhost(hover.cx-R,hover.cy-R,2*R+1,2*R+1,true,0.1,0x4f9bff);}
   }
   if(drag&&drag.m==='wall'){
-    const ps=wallPieces(drag.a,drag.b);let X0=1e9,Y0=1e9,X1=-1,Y1=-1,all=true;
-    for(const p of ps){const [gw,gh]=Sim.dimsOf(BT.curtain,p.r);X0=Math.min(X0,p.x);Y0=Math.min(Y0,p.y);X1=Math.max(X1,p.x+gw);Y1=Math.max(Y1,p.y+gh);if(Sim.canPlace('curtain',p.x,p.y,p.r))all=false;}
-    setGhost(X0,Y0,X1-X0,Y1-Y0,all&&Sim.afford('curtain'),1.6);
+    const ps=wallPieces(drag.a,drag.b),ti=ps.findIndex(p=>p.t==='cornertower'),grp=[ti<0?ps:ps.slice(0,ti+1),ti<0?[]:ps.slice(ti+1)];
+    grp.forEach((g,gi)=>{if(!g.length)return;let X0=1e9,Y0=1e9,X1=-1,Y1=-1,all=true;
+      for(const p of g){const [gw,gh]=Sim.dimsOf(BT[p.t],p.r);X0=Math.min(X0,p.x);Y0=Math.min(Y0,p.y);X1=Math.max(X1,p.x+gw);Y1=Math.max(Y1,p.y+gh);if(Sim.canPlace(p.t,p.x,p.y,p.r))all=false;}
+      (gi?setGhost2:setGhost)(X0,Y0,X1-X0,Y1-Y0,all&&Sim.afford('curtain'),1.6);});
   }
   if(drag&&isDist(drag.m)){
     const x0=Math.min(drag.a.cx,drag.b.cx),y0=Math.min(drag.a.cy,drag.b.cy),x1=Math.max(drag.a.cx,drag.b.cx),y1=Math.max(drag.a.cy,drag.b.cy);

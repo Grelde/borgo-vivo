@@ -23,6 +23,8 @@ const ids=[];
 // pezzi in cantiere e finiti, in tutte le rotazioni della porta e della cortina
 let x=60;for(const r of [0,1,2,3]){for(const [t,w] of [['castlegate',8],['curtain',8],['cornertower',6]]){ids.push(mkp(t,x,60,r,r%2===0).id);ids.push(mkp(t,x,72,r,r%2===1).id);x+=10;}}
 ids.push(mkp('keep',60,90,0,true).id);ids.push(mkp('keep',90,90,0,false).id);
+// v207: Mastio ai livelli 2 e 3 (modello, scheda, bottoni Amplia e festa)
+for(const [lv,xx] of [[2,120],[3,150]]){const kb=mkp('keep',xx,90,0,true);kb.lv=lv;ids.push(kb.id);}
 Sim.castleScan();
 let k=0;const iv=setInterval(()=>{if(k<ids.length)__select(ids[k++]);},5);
 setTimeout(()=>{console.log('CASTELLO_RENDER_OK frames',frames,'selezionati',ids.length);process.exit(0)},1500);

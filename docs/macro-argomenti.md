@@ -229,3 +229,9 @@ Prima fetta del castello: Mastio, cortina, torre d'angolo e porta, tutti progett
 - Test: `tests/castello.js` (cinta, porta, salvataggio), `tests/castello-render.js` (modelli e schede).
 - Da fare: moduli interni (sala, cappella, cucina, cisterna, caserma, scuderia, magazzino del castello), fossato e ponte levatoio, torri d'angolo che tirano come le torri di guardia, signore/castellano e guarnigione, motta di legno e castello concentrico, manutenzione dei pezzi, evidenziare dove la cinta è aperta, assedi.
 
+## Castello che cresce (v207)
+- **Livelli:** `CASTLE_LV` (Maniero/Castello/Cittadella reale: titolo, `cap` celle di cinta, `def`, gioia `inJ`/`nearJ`, raggio festa `festR`, costo). `keepLv(b)`, `upgradeKeep(id)`, `castleDef()` (sostituisce `CASTLE_DEF` in `raidPower`). Area oltre `cap` → `castle.big`, cinta non chiusa.
+- **Gioia:** `castleScan` calcola `h.cj` per ogni casa (dentro la cinta `inJ`, entro `CASTLE_NEAR` celle da un pezzo finito `nearJ`); `houseJoy` somma `h.cj`.
+- **Feste e cortile:** il Mastio è ospite di feste (`festHost`) solo a cinta chiusa; `courtSpot`/`festSpot` danno celle libere nel cortile; in `doNeed` 'social' metà delle visite va al cortile.
+- **Mura a gomito:** `wallPath(ax,ay,bx,by,rot)` (pura) dà pezzi e torre d'angolo; `wallPieces` e `endDrag` in `render.js` la usano.
+- Test: `tests/castello-livelli.js`.

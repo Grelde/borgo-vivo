@@ -1,5 +1,15 @@
 # Changelog
 
+## v207 – 2026-12-18
+Funzione nuova: **il castello cresce col villaggio** (mura a gomito, livelli del Mastio, cortile, feste, gioia di chi vive dentro e vicino alle mura).
+- **Mura modellabili:** la cortina si trascina anche **in diagonale**: la cinta gira a gomito (asse dominante per primo) e all'angolo compare da sola una **torre d'angolo**; in linea retta resta la fila di cortine. L'anteprima mostra tratti e torre. Interpretazione mia di «modellare le mura»: se intendevi altro (mura curve, diagonali vere), dimmelo.
+- **Il Mastio ha tre livelli:** Maniero (titolo 5, cinta fino a 1200 celle, difesa +15%), Castello (titolo 6, 2400 celle, +25%) e Cittadella reale (titolo 7, 3500 celle, +35%). Il pulsante **Amplia il Mastio** paga legno, pietra, assi e denari; il titolo lo sblocca, e un avviso ricorda quando il villaggio può ampliare. Una cinta più vasta del livello non conta come chiusa («troppo vasta»). Il modello cresce: secondo piano, tetto più alto, stendardi.
+- **Cortile aperto agli abitanti:** con la cinta chiusa, metà delle visite sociali va nel cortile del castello (`courtSpot`) invece che in piazza.
+- **Feste del castello:** dal Mastio (cinta chiusa) si indice una festa nel cortile, con raggio e gioia maggiori di quelli della piazza (60/75/90 celle per livello).
+- **Gioia:** le case **dentro** le mura (+4/+5/+6 per livello) e **vicino** alle mura (entro 8 celle, +2/+3/+4) sono più contente; i due bonus si sommano.
+- Test: `tests/castello-livelli.js` (gomito, livelli, titolo, costi, gioia dentro/vicino/lontano, limite di cinta, festa, cortile); `castello.js` aggiornato (difesa per livello), `castello-render.js` ora seleziona anche Mastio lv 2 e 3. Passano: castello, castello-livelli, castello-cantiere, castello-render, ceti, smoke-prebegin, smoke-render, specialization. Non eseguiti: population, legna (lenti). Falliscono anche sulla base (già prima di v207): difesa, save-render, save; manutenzione supera il tempo.
+- **Non verificato in un browser WebGL:** aspetto di Mastio lv 2/3, anteprima del gomito, decorazioni della festa nel cortile, visite nel cortile, pulsante Amplia.
+
 ## v206 – 2026-12-14
 Funzione nuova: **il castello a moduli** (prima fetta: Mastio, cinta a segmenti e porta).
 - **Quattro progetti nel ramo Difesa, titolo 5 (Terra murata):** Mastio (dopo l'armeria), Cortina muraria (6×2), Torre d'angolo (4×4) e Porta del castello (6×2), dopo il Mastio e la cortina. Costano molta pietra, calce e assi; nessuno ha addetti. Il Mastio conta come bisogno di sicurezza del livello 4.

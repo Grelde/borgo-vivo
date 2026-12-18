@@ -61,7 +61,7 @@ ok(S.castle.area>400&&S.castle.area<700,'area racchiusa plausibile: '+S.castle.a
 ok(S.castle.gates===1,'una porta');
 const kp=[...Sim.buildings().values()].find(b=>b.type==='keep');
 ok(S.castle.keep===kp.id,'il castello riconosce il suo Mastio');
-ok(Math.abs(Sim.raidPower().dv-dv0-Sim.CASTLE_DEF)<1e-9||Sim.raidPower().dv===1,'la difesa contro le razzie sale di CASTLE_DEF ('+dv0.toFixed(2)+' → '+Sim.raidPower().dv.toFixed(2)+')');
+ok(Math.abs(Sim.raidPower().dv-dv0-Sim.castleDef())<1e-9||Sim.raidPower().dv===1,'la difesa contro le razzie sale di castleDef() ('+dv0.toFixed(2)+' → '+Sim.raidPower().dv.toFixed(2)+')');
 ok(Sim.refugeAt(kp.cell),'il mastio è un rifugio per i cittadini vicini');
 ok(Sim.castleAt(kp.cell),'il mastio è dentro la cinta');
 // salvataggio: la corsia resta libera e il castello si riconosce da solo
