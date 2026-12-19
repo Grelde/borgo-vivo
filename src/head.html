@@ -331,6 +331,8 @@ body{margin:0;background:var(--ink);color:var(--parch);font:16px/1.35 var(--seri
 .wbar i{display:block;height:100%;background:var(--moss)}
 #hint{position:absolute;left:50%;transform:translateX(-50%);bottom:126px;max-width:min(560px,calc(100% - 32px));text-align:center;font-size:15px;color:var(--parch2);background:rgba(23,17,12,.72);padding:4px 12px;border-radius:12px;pointer-events:none}
 #hint:empty{display:none}
+#perf{position:fixed;left:6px;top:6px;z-index:60;font:11px/1.35 ui-monospace,Menlo,Consolas,monospace;color:#d8ffd8;background:rgba(0,0,0,.72);padding:6px 8px;border-radius:6px;white-space:pre;pointer-events:auto;max-width:96vw}
+#perf[hidden]{display:none}
 #petBox{position:absolute;left:16px;top:112px;width:min(300px,calc(100% - 32px));display:flex;flex-direction:column;gap:8px;z-index:5}
 #petBox[hidden]{display:none}
 #petBox .pet{padding:8px 10px;background:linear-gradient(180deg,rgba(63,48,34,.96),rgba(41,31,22,.96));border:1px solid var(--line);border-radius:6px;box-shadow:0 2px 0 rgba(0,0,0,.35);font-size:15px}
@@ -616,6 +618,7 @@ body .edBox,body .cardBox{max-height:calc(90dvh/var(--ui))}
     <button class="btn danger" id="selDemo">Demolisci</button>
   </div>
   <div id="hint"></div>
+  <div id="perf" hidden title="Tocca per copiare i numeri"></div>
   <div id="ovLeg" class="panel" hidden></div>
   <div id="pbar" class="panel" hidden><span id="pName"></span><button class="btn" id="pOk" type="button">✓ Costruisci</button><button class="btn" id="pRot" type="button" title="Ruota l'edificio">⟳</button><button class="btn danger" id="pNo" type="button" title="Annulla">✕</button></div>
   <div id="toast" class="panel"></div>

@@ -1,5 +1,16 @@
 # Changelog
 
+## v208 – 2026-12-19
+Misure di prestazioni e due correzioni dei punti più lenti della simulazione (nessuna regola di gioco cambia).
+- **Pannello prestazioni nel gioco:** Maiusc+P, oppure `?perf` in fondo all'indirizzo (toccandolo copia i numeri). Ogni 1,5 s mostra durata del fotogramma (media, p95, peggiore, fotogrammi sopra 33 ms), CPU divisa in **simulazione / aggiornamento scena / invio al disegno** (con picchi), chiamate di disegno, triangoli, geometrie, texture, abitanti, edifici e modelli, e un verdetto: se il limite è CPU (e quale parte) o la scheda grafica. Spento non costa nulla.
+- **`scripts/bench-sim.js`:** misura la sola simulazione in Node su un paese grande (ms per passo: media, picco, p99). Con `PROFANNO=2 PROFFRAZ=0.2` scrive un profilo di CPU in `/tmp/prof2.cpuprofile`.
+- **Correzione 1, banchi del mercato (`spawnStall`):** quando la zona mercato era piena, ogni casa con merce in più rifaceva ogni secondo una somma cumulata su tutta la mappa e ordinava decine di migliaia di posizioni: **58% del tempo di simulazione** in un paese grande. Ora cerca solo attorno al mercato (finestra 22, poi 60 celle) e, senza posto, la casa riprova dopo mezza giornata. Le 14 posizioni più vicine al mercato sono le stesse di prima.
+- **Correzione 2, ampliamento dei giardini (`expandGarden`, `claimLane`):** ogni prova era un flood-fill dell'intera mappa, ripetuto anche se già fallita e fatto due volte (raggiungibilità e porte). Ora i fallimenti sono ricordati finché gli edifici non cambiano, il controllo di forma viene prima e il flood si fa una volta sola.
+- **Risultati (paese di ~200 abitanti, solo simulazione, Node):** primo anno, passo medio 0,34 → 0,11 ms e p99 12 → 2,6 ms; stesso tratto del secondo anno 11,0 s → 6,9 s di CPU. Restano picchi (fino a ~25 ms, una volta al secondo di gioco, dentro `tick1`).
+- **Prossimo candidato:** `marketTick` → `route` → `astar` (nel test `mercato.js` è il 74% del tempo: cammini verso i banchi che falliscono o sono lunghi). Non toccato.
+- Test nuovo: `tests/prestazioni-render.js` (il pannello si accende, scrive il rapporto e si spegne). Passano: ceti, smoke-prebegin, smoke-render, prestazioni-render, castello, castello-livelli, mercato, vendita-banco, giardini-lavori. Falliscono anche sulla base: densita, lotti. Non eseguiti: population, legna.
+- **Non verificato in un browser:** il pannello a schermo (posizione e leggibilità su telefono) e i numeri reali di fotogramma/GPU: proprio per questo c'è il pannello.
+
 ## v207 – 2026-12-18
 Funzione nuova: **il castello cresce col villaggio** (mura a gomito, livelli del Mastio, cortile, feste, gioia di chi vive dentro e vicino alle mura).
 - **Mura modellabili:** la cortina si trascina anche **in diagonale**: la cinta gira a gomito (asse dominante per primo) e all'angolo compare da sola una **torre d'angolo**; in linea retta resta la fila di cortine. L'anteprima mostra tratti e torre. Interpretazione mia di «modellare le mura»: se intendevi altro (mura curve, diagonali vere), dimmelo.

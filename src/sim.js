@@ -3019,6 +3019,7 @@ function lotOutline(b){
   }
   const v={loops,cut};outlineCache.set(b,{key,v});return v;
 }
+const gardenFail=new Set();let gfStamp=-1;
 function expandGarden(b){
   if(b.work)return false;
   // il giardino si allarga dalle sue celle di bordo (non da quelle verso la casa) fino alla strada/sentiero (meno di 3 tile = 9 celle) o al giardino di un vicino:
@@ -3054,10 +3055,14 @@ function expandGarden(b){
   for(const c of cands){
     let cells=c.cells.filter(i=>!lot.has(i));
     if(cells.length>room)cells=cells.slice(0,room);
-    if(!cells.length||!reachable(b.door,cells))continue;
-    if(!gardenThick(G.concat(cells))&&gardenThick(G))continue; // v86.2: l'ampliamento non deve trasformare il giardino in una striscia
+    if(!cells.length)continue;
+    // v208: ogni prova di ampliamento è un flood-fill dell'intera mappa. Se è già fallita e gli edifici non sono cambiati (stesso occStamp), fallirebbe di nuovo: si salta.
+    if(gfStamp!==occStamp){gardenFail.clear();gfStamp=occStamp;}
+    const fkey=b.id+':'+cells.join(',');if(gardenFail.has(fkey))continue;
+    if(!gardenThick(G.concat(cells))&&gardenThick(G))continue; // v86.2: l'ampliamento non deve trasformare il giardino in una striscia (controllo economico: prima del flood)
+    if(!reachable(b.door,cells)){gardenFail.add(fkey);continue;}
     const xs=cells.map(i=>i%N),ys=cells.map(i=>(i/N)|0);
-    if(!doorsOK(Math.min(...xs),Math.min(...ys),Math.max(...xs),Math.max(...ys),cells))continue;
+    if(centerCell()>=0&&!doorsAfterFlood(Math.min(...xs),Math.min(...ys),Math.max(...xs),Math.max(...ys),cells)){gardenFail.add(fkey);continue;} // stesso flood appena fatto da reachable
     if(beginGardenWork(b,'ext',cells))return true;
   }
   return false;
@@ -3131,10 +3136,13 @@ function claimLane(b){
     cand.add(i);
   }
   const cells=[...cand].slice(0,Math.min(room,3));
-  if(!cells.length||!reachable(b.door,cells))return false;
+  if(!cells.length)return false;
   if(!gardenThick(b.gcells.concat(b.ext,cells))&&gardenThick(b.gcells.concat(b.ext)))return false;
+  if(gfStamp!==occStamp){gardenFail.clear();gfStamp=occStamp;}
+  const fkey='L'+b.id+':'+cells.join(',');if(gardenFail.has(fkey))return false; // v208: stessa cache dei fallimenti di expandGarden
+  if(!reachable(b.door,cells)){gardenFail.add(fkey);return false;}
   const xs=cells.map(i=>i%N),ys=cells.map(i=>(i/N)|0);
-  if(!doorsOK(Math.min(...xs),Math.min(...ys),Math.max(...xs),Math.max(...ys),cells))return false;
+  if(centerCell()>=0&&!doorsAfterFlood(Math.min(...xs),Math.min(...ys),Math.max(...xs),Math.max(...ys),cells)){gardenFail.add(fkey);return false;}
   return beginGardenWork(b,'ext',cells);
 }
 // v55: tende. I cittadini senza casa si costruiscono da soli una tenda (2 per tenda) vicino al centro del villaggio: la tenda è un cantiere come gli altri (il materiale lo porta chi costruisce).
@@ -4056,18 +4064,28 @@ function dutyPass(){
   }
 }
 function spawnStall(h,shop){
+  if(S.t<(h.stallTry||0))return;
   let cx=0,cy=0,n=0;
   for(const b of buildings.values())if(b.type==='stall'){cx+=b.x;cy+=b.y;n++;}
   if(!n)for(let i=0;i<N*N;i++)if(dist[i]===3){cx+=i%N;cy+=(i/N)|0;n++;}
-  if(!n)return;cx/=n;cy/=n;
+  if(!n){h.stallTry=S.t+DAY*0.5;return;}cx/=n;cy/=n;
   // v31.1: banchi 2×2, posati cella per cella e molto vicini tra loro (mercato affollato)
-  const fr=buildSAT(i=>cellFree(i,3)?0:1),c=[];
-  for(let y=0;y<=N-2;y++)for(let x=0;x<=N-2;x++){if(rect(fr,x,y,2,2))continue;c.push([(x+0.5-cx)**2+(y+0.5-cy)**2+hash(x,y+(S.t|0))*6,x,y]);}
-  c.sort((a,b)=>a[0]-b[0]);
-  for(const [,x,y] of c.slice(0,14)){
-    if(connectMsg(2,2,x,y,-1))continue;
-    const st=addBuilding('stall',x,y,true,{owner:h.id,shop:!!shop});if(shop)h.shopStall=st.id;else h.stall=st.id;return;
+  // v208: prima si guardava tutta la mappa (somma cumulata su N×N e ordinamento di decine di migliaia di posizioni) a ogni tentativo, per ogni casa e ogni secondo di gioco:
+  // era il 58% del tempo della simulazione in un paese grande. Ora si guarda solo attorno al mercato (se nulla, una finestra più larga) e, se non si trova posto,
+  // la casa riprova dopo mezza giornata. Le 14 posizioni più vicine al mercato sono le stesse di prima.
+  for(const R of [22,60]){
+    const x0=Math.max(0,Math.floor(cx)-R),x1=Math.min(N-2,Math.floor(cx)+R),y0=Math.max(0,Math.floor(cy)-R),y1=Math.min(N-2,Math.floor(cy)+R),c=[];
+    for(let y=y0;y<=y1;y++)for(let x=x0;x<=x1;x++){
+      const i=y*N+x;if(!cellFree(i,3)||!cellFree(i+1,3)||!cellFree(i+N,3)||!cellFree(i+N+1,3))continue;
+      c.push([(x+0.5-cx)**2+(y+0.5-cy)**2+hash(x,y+(S.t|0))*6,x,y]);
+    }
+    c.sort((a,b)=>a[0]-b[0]);
+    for(const [,x,y] of c.slice(0,14)){
+      if(connectMsg(2,2,x,y,-1))continue;
+      const st=addBuilding('stall',x,y,true,{owner:h.id,shop:!!shop});if(shop)h.shopStall=st.id;else h.stall=st.id;return;
+    }
   }
+  h.stallTry=S.t+DAY*0.5;
 }
 const keepOf=tp=>tp==='tools'?1:KEEP;
 // v204: le famiglie con una bottega in casa (fabbro, panettiere, tessitore, sarto) non barattano ciò che producono: lo vendono al banco per denaro (MKT_PRICE in monete d'argento al pezzo).

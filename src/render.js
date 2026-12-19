@@ -4858,11 +4858,41 @@ showStory();
 if(LITE)applyLite();
 if(CRASHED){const best=newestSave();if(best){try{applySave(best);setTimeout(()=>toast('Il browser ha ricaricato la pagina da solo: ho ripreso dall\'ultimo salvataggio automatico.'+(crashN>=2?' Ho acceso la grafica leggera (⚙ Opzioni).':''),true),700);}catch(e){console.error(e);}}}
 let last=performance.now(),clock=0;
+// v208: pannello prestazioni (Maiusc+P, oppure ?perf nell'indirizzo; toccandolo copia i numeri). Misura dove va il tempo di ogni fotogramma:
+// simulazione, aggiornamento della scena (modelli, abitanti), invio al disegno (CPU), e quanto dura davvero il fotogramma. Se il fotogramma dura molto
+// più della somma, il limite è la scheda grafica (GPU), non il codice. Serve solo a misurare: spento non costa nulla.
+const PF={on:false,t:0,n:0,fr:[],sim:0,simMax:0,steps:0,scn:0,scnMax:0,rnd:0,rndMax:0,long:0,worst:0,txt:''};
+try{if(/(^|[?&#])perf(=|&|$)/.test((location.search||'')+(location.hash||'')))PF.on=true;}catch(e){}
+const pfNow=()=>performance.now();
+function pfToggle(){PF.on=!PF.on;$('perf').hidden=!PF.on;if(PF.on){PF.t=pfNow();PF.fr=[];PF.n=0;}}
+function pfReport(now){
+  const el=$('perf');el.hidden=false;
+  const fr=PF.fr.slice().sort((a,b)=>a-b),n=fr.length||1,avg=fr.reduce((a,b)=>a+b,0)/n,p95=fr[Math.floor(n*0.95)]||0,mx=fr[n-1]||0;
+  const ri=renderer.info,rr=ri.render,m=ri.memory,ws=PF.n||1;
+  const sim=PF.sim/ws,scn=PF.scn/ws,rnd=PF.rnd/ws,cpu=sim+scn+rnd;
+  let verdict;
+  if(avg<=17.5)verdict='Fluido (60 fps): niente da correggere.';
+  else if(cpu>avg*0.7)verdict=sim>=scn&&sim>=rnd?'Limite: SIMULAZIONE (CPU).':scn>=rnd?'Limite: AGGIORNAMENTO SCENA (CPU, abitanti/modelli).':'Limite: INVIO AL DISEGNO (CPU, troppe chiamate di disegno).';
+  else verdict='Limite: SCHEDA GRAFICA (GPU): il codice è veloce ma il disegno no (ombre, pixel, poligoni).';
+  PF.txt=['PRESTAZIONI v208  '+'  '+Math.round(window.innerWidth*renderer.getPixelRatio())+'×'+Math.round(window.innerHeight*renderer.getPixelRatio())+'  PR '+renderer.getPixelRatio().toFixed(2)+'  ombre ogni '+SH_EVERY,
+    'fotogramma  medio '+avg.toFixed(1)+' ms ('+(1000/avg).toFixed(0)+' fps)  p95 '+p95.toFixed(1)+'  peggiore '+mx.toFixed(1)+'  >33ms: '+PF.long,
+    'CPU  sim '+sim.toFixed(1)+' (picco '+PF.simMax.toFixed(1)+', '+(PF.steps/ws).toFixed(1)+' passi)  scena '+scn.toFixed(1)+' (picco '+PF.scnMax.toFixed(1)+')  disegno '+rnd.toFixed(1)+' (picco '+PF.rndMax.toFixed(1)+')',
+    'chiamate di disegno '+rr.calls+'  triangoli '+(rr.triangles/1000).toFixed(0)+'k  geometrie '+m.geometries+'  texture '+m.textures,
+    'abitanti '+Sim.villagers().length+'  edifici '+Sim.buildings().size+'  modelli '+ents.size+'  velocità '+speed+'×',
+    verdict].join('\n');
+  el.textContent=PF.txt;
+  PF.t=now;PF.n=0;PF.fr=[];PF.sim=PF.simMax=PF.steps=PF.scn=PF.scnMax=PF.rnd=PF.rndMax=PF.long=0;
+}
+try{addEventListener('keydown',ev=>{if(ev.key==='P'&&ev.shiftKey&&!/INPUT|TEXTAREA/.test((ev.target&&ev.target.tagName)||''))pfToggle();});
+  const pe=$('perf');if(pe)pe.addEventListener('click',()=>{try{navigator.clipboard.writeText(PF.txt);pe.style.outline='2px solid #8f8';setTimeout(()=>{pe.style.outline='';},600);}catch(e){}});
+  if(PF.on)$('perf').hidden=false;}catch(e){}
 function frame(now){requestAnimationFrame(frame);try{frame2(now);}catch(e){console.error(e);}}
 function frame2(now){
   const raw=now-last;const dt=Math.min(0.1,raw/1000);last=now;clock+=dt;
   if(raw<250){perfEma+=(raw-perfEma)*0.05;if(perfEma>30){if(++perfSlow>=90){perfSlow=0;if(PR>1.01){PR=Math.max(1,PR-0.25);renderer.setPixelRatio(PR);resize();}else if(SH_EVERY<6)SH_EVERY=6;perfEma=22;}}else perfSlow=0;}
-  if(started&&speed>0){let rem=dt*speed;while(rem>0){const d=Math.min(0.05,rem);Sim.step(d);rem-=d;}}
+  const pf0=PF.on?pfNow():0;let pfS=0;
+  if(started&&speed>0){let rem=dt*speed;while(rem>0){const d=Math.min(0.05,rem);Sim.step(d);rem-=d;pfS++;}}
+  const pf1=PF.on?pfNow():0;
   if(started&&now-lastAuto>(COARSE?20000:60000)){lastAuto=now;autoSave(false);}
   updateCam(dt);
   if(treesDirty)rebuildTrees();if(rocksDirty)rebuildRocks();if(sapsDirty)rebuildSaps();
@@ -4927,7 +4957,9 @@ function frame2(now){
   {const f=((S.t+6)%Sim.DAY)/Sim.DAY;const T=Sim.TL;let Lh;if(f<T.nAm)Lh=0;else if(f<T.dawn)Lh=(f-T.nAm)/(T.dawn-T.nAm);else if(f<T.eve)Lh=1;else if(f<T.nPm)Lh=1-(f-T.eve)/(T.nPm-T.eve);else Lh=0;
    hemi.intensity=0.32+0.53*Lh;sun.intensity=0.08+0.77*Lh;skyC.copy(NIGHT).lerp(DAYC,Lh);scene.background.copy(skyC);scene.fog.color.copy(skyC);}
   if(shN++%SH_EVERY===0)renderer.shadowMap.needsUpdate=true;
+  const pf2=PF.on?pfNow():0;
   renderer.render(scene,camera);
+  if(PF.on){const pf3=pfNow(),ds=pf1-pf0,dc=pf2-pf1,dr=pf3-pf2;PF.n++;PF.sim+=ds;PF.steps+=pfS;PF.scn+=dc;PF.rnd+=dr;PF.simMax=Math.max(PF.simMax,ds);PF.scnMax=Math.max(PF.scnMax,dc);PF.rndMax=Math.max(PF.rndMax,dr);if(raw<1000){PF.fr.push(raw);if(raw>33)PF.long++;}if(now-PF.t>1500)pfReport(now);}
 }
 requestAnimationFrame(frame);
 })();

@@ -335,6 +335,8 @@ body{margin:0;background:var(--ink);color:var(--parch);font:16px/1.35 var(--seri
 .wbar i{display:block;height:100%;background:var(--moss)}
 #hint{position:absolute;left:50%;transform:translateX(-50%);bottom:126px;max-width:min(560px,calc(100% - 32px));text-align:center;font-size:15px;color:var(--parch2);background:rgba(23,17,12,.72);padding:4px 12px;border-radius:12px;pointer-events:none}
 #hint:empty{display:none}
+#perf{position:fixed;left:6px;top:6px;z-index:60;font:11px/1.35 ui-monospace,Menlo,Consolas,monospace;color:#d8ffd8;background:rgba(0,0,0,.72);padding:6px 8px;border-radius:6px;white-space:pre;pointer-events:auto;max-width:96vw}
+#perf[hidden]{display:none}
 #petBox{position:absolute;left:16px;top:112px;width:min(300px,calc(100% - 32px));display:flex;flex-direction:column;gap:8px;z-index:5}
 #petBox[hidden]{display:none}
 #petBox .pet{padding:8px 10px;background:linear-gradient(180deg,rgba(63,48,34,.96),rgba(41,31,22,.96));border:1px solid var(--line);border-radius:6px;box-shadow:0 2px 0 rgba(0,0,0,.35);font-size:15px}
@@ -515,7 +517,7 @@ body .edBox,body .cardBox{max-height:calc(90dvh/var(--ui))}
 <div id="app">
   <canvas id="cv" tabindex="0" aria-label="Mappa del borgo"></canvas>
   <div id="top">
-    <div class="panel brand">Borgo Vivo <small id="ver" title="Versione del gioco">v207</small></div>
+    <div class="panel brand">Borgo Vivo <small id="ver" title="Versione del gioco">v208</small></div>
             <div class="panel stats" id="statsBar">
       <div class="rg"><span class="rgh clk" role="button" tabindex="0" aria-expanded="false" title="Clicca per vedere anche il resto di questo gruppo">Risorse ▾</span><span class="chip" title="Legno nei magazzini">Legno <b id="rWood">0</b></span><span class="chip" title="Pietra nei magazzini">Pietra <b id="rStone">0</b></span><span class="rgx"><span class="chip" title="Ferro nei magazzini">Ferro <b id="rIron">0</b></span><span class="chip" title="Assi di legno prodotte dalla falegnameria: servono a molti cantieri">Assi <b id="rPlanks">0</b></span><span class="chip clk" id="chipRes" data-nopin="1" role="button" tabindex="0" title="La scheda con tutte le scorte: materiali, metalli, tessuti, cibo">Tutte le scorte ›</span><div class="rgd" data-d="res"></div></span></div>
       <div class="rg"><span class="rgh clk" role="button" tabindex="0" aria-expanded="false" title="Clicca per vedere anche il resto di questo gruppo">Dispensa ▾</span><span class="chip clk" id="chipFood" role="button" tabindex="0" title="Pane, pesce, carne e selvaggina nei Granai (il cibo nelle case non si conta) · clicca per vedere che cibi abbiamo">Cibo <b id="rFood">0</b></span><span class="rgx"><span class="chip" title="Grano nei granai · farina nei mulini">Grano·Farina <b id="rGrain">0</b></span><span class="chip" title="Legna da ardere nelle case · fabbisogno di tutte le case">Legna case <b id="rFire">0</b></span><div class="rgd" data-d="food"></div></span></div>
@@ -620,6 +622,7 @@ body .edBox,body .cardBox{max-height:calc(90dvh/var(--ui))}
     <button class="btn danger" id="selDemo">Demolisci</button>
   </div>
   <div id="hint"></div>
+  <div id="perf" hidden title="Tocca per copiare i numeri"></div>
   <div id="ovLeg" class="panel" hidden></div>
   <div id="pbar" class="panel" hidden><span id="pName"></span><button class="btn" id="pOk" type="button">✓ Costruisci</button><button class="btn" id="pRot" type="button" title="Ruota l'edificio">⟳</button><button class="btn danger" id="pNo" type="button" title="Annulla">✕</button></div>
   <div id="toast" class="panel"></div>
@@ -3653,6 +3656,7 @@ function lotOutline(b){
   }
   const v={loops,cut};outlineCache.set(b,{key,v});return v;
 }
+const gardenFail=new Set();let gfStamp=-1;
 function expandGarden(b){
   if(b.work)return false;
   // il giardino si allarga dalle sue celle di bordo (non da quelle verso la casa) fino alla strada/sentiero (meno di 3 tile = 9 celle) o al giardino di un vicino:
@@ -3688,10 +3692,14 @@ function expandGarden(b){
   for(const c of cands){
     let cells=c.cells.filter(i=>!lot.has(i));
     if(cells.length>room)cells=cells.slice(0,room);
-    if(!cells.length||!reachable(b.door,cells))continue;
-    if(!gardenThick(G.concat(cells))&&gardenThick(G))continue; // v86.2: l'ampliamento non deve trasformare il giardino in una striscia
+    if(!cells.length)continue;
+    // v208: ogni prova di ampliamento è un flood-fill dell'intera mappa. Se è già fallita e gli edifici non sono cambiati (stesso occStamp), fallirebbe di nuovo: si salta.
+    if(gfStamp!==occStamp){gardenFail.clear();gfStamp=occStamp;}
+    const fkey=b.id+':'+cells.join(',');if(gardenFail.has(fkey))continue;
+    if(!gardenThick(G.concat(cells))&&gardenThick(G))continue; // v86.2: l'ampliamento non deve trasformare il giardino in una striscia (controllo economico: prima del flood)
+    if(!reachable(b.door,cells)){gardenFail.add(fkey);continue;}
     const xs=cells.map(i=>i%N),ys=cells.map(i=>(i/N)|0);
-    if(!doorsOK(Math.min(...xs),Math.min(...ys),Math.max(...xs),Math.max(...ys),cells))continue;
+    if(centerCell()>=0&&!doorsAfterFlood(Math.min(...xs),Math.min(...ys),Math.max(...xs),Math.max(...ys),cells)){gardenFail.add(fkey);continue;} // stesso flood appena fatto da reachable
     if(beginGardenWork(b,'ext',cells))return true;
   }
   return false;
@@ -3765,10 +3773,13 @@ function claimLane(b){
     cand.add(i);
   }
   const cells=[...cand].slice(0,Math.min(room,3));
-  if(!cells.length||!reachable(b.door,cells))return false;
+  if(!cells.length)return false;
   if(!gardenThick(b.gcells.concat(b.ext,cells))&&gardenThick(b.gcells.concat(b.ext)))return false;
+  if(gfStamp!==occStamp){gardenFail.clear();gfStamp=occStamp;}
+  const fkey='L'+b.id+':'+cells.join(',');if(gardenFail.has(fkey))return false; // v208: stessa cache dei fallimenti di expandGarden
+  if(!reachable(b.door,cells)){gardenFail.add(fkey);return false;}
   const xs=cells.map(i=>i%N),ys=cells.map(i=>(i/N)|0);
-  if(!doorsOK(Math.min(...xs),Math.min(...ys),Math.max(...xs),Math.max(...ys),cells))return false;
+  if(centerCell()>=0&&!doorsAfterFlood(Math.min(...xs),Math.min(...ys),Math.max(...xs),Math.max(...ys),cells)){gardenFail.add(fkey);return false;}
   return beginGardenWork(b,'ext',cells);
 }
 // v55: tende. I cittadini senza casa si costruiscono da soli una tenda (2 per tenda) vicino al centro del villaggio: la tenda è un cantiere come gli altri (il materiale lo porta chi costruisce).
@@ -4690,18 +4701,28 @@ function dutyPass(){
   }
 }
 function spawnStall(h,shop){
+  if(S.t<(h.stallTry||0))return;
   let cx=0,cy=0,n=0;
   for(const b of buildings.values())if(b.type==='stall'){cx+=b.x;cy+=b.y;n++;}
   if(!n)for(let i=0;i<N*N;i++)if(dist[i]===3){cx+=i%N;cy+=(i/N)|0;n++;}
-  if(!n)return;cx/=n;cy/=n;
+  if(!n){h.stallTry=S.t+DAY*0.5;return;}cx/=n;cy/=n;
   // v31.1: banchi 2×2, posati cella per cella e molto vicini tra loro (mercato affollato)
-  const fr=buildSAT(i=>cellFree(i,3)?0:1),c=[];
-  for(let y=0;y<=N-2;y++)for(let x=0;x<=N-2;x++){if(rect(fr,x,y,2,2))continue;c.push([(x+0.5-cx)**2+(y+0.5-cy)**2+hash(x,y+(S.t|0))*6,x,y]);}
-  c.sort((a,b)=>a[0]-b[0]);
-  for(const [,x,y] of c.slice(0,14)){
-    if(connectMsg(2,2,x,y,-1))continue;
-    const st=addBuilding('stall',x,y,true,{owner:h.id,shop:!!shop});if(shop)h.shopStall=st.id;else h.stall=st.id;return;
+  // v208: prima si guardava tutta la mappa (somma cumulata su N×N e ordinamento di decine di migliaia di posizioni) a ogni tentativo, per ogni casa e ogni secondo di gioco:
+  // era il 58% del tempo della simulazione in un paese grande. Ora si guarda solo attorno al mercato (se nulla, una finestra più larga) e, se non si trova posto,
+  // la casa riprova dopo mezza giornata. Le 14 posizioni più vicine al mercato sono le stesse di prima.
+  for(const R of [22,60]){
+    const x0=Math.max(0,Math.floor(cx)-R),x1=Math.min(N-2,Math.floor(cx)+R),y0=Math.max(0,Math.floor(cy)-R),y1=Math.min(N-2,Math.floor(cy)+R),c=[];
+    for(let y=y0;y<=y1;y++)for(let x=x0;x<=x1;x++){
+      const i=y*N+x;if(!cellFree(i,3)||!cellFree(i+1,3)||!cellFree(i+N,3)||!cellFree(i+N+1,3))continue;
+      c.push([(x+0.5-cx)**2+(y+0.5-cy)**2+hash(x,y+(S.t|0))*6,x,y]);
+    }
+    c.sort((a,b)=>a[0]-b[0]);
+    for(const [,x,y] of c.slice(0,14)){
+      if(connectMsg(2,2,x,y,-1))continue;
+      const st=addBuilding('stall',x,y,true,{owner:h.id,shop:!!shop});if(shop)h.shopStall=st.id;else h.stall=st.id;return;
+    }
   }
+  h.stallTry=S.t+DAY*0.5;
 }
 const keepOf=tp=>tp==='tools'?1:KEEP;
 // v204: le famiglie con una bottega in casa (fabbro, panettiere, tessitore, sarto) non barattano ciò che producono: lo vendono al banco per denaro (MKT_PRICE in monete d'argento al pezzo).
@@ -11648,11 +11669,41 @@ showStory();
 if(LITE)applyLite();
 if(CRASHED){const best=newestSave();if(best){try{applySave(best);setTimeout(()=>toast('Il browser ha ricaricato la pagina da solo: ho ripreso dall\'ultimo salvataggio automatico.'+(crashN>=2?' Ho acceso la grafica leggera (⚙ Opzioni).':''),true),700);}catch(e){console.error(e);}}}
 let last=performance.now(),clock=0;
+// v208: pannello prestazioni (Maiusc+P, oppure ?perf nell'indirizzo; toccandolo copia i numeri). Misura dove va il tempo di ogni fotogramma:
+// simulazione, aggiornamento della scena (modelli, abitanti), invio al disegno (CPU), e quanto dura davvero il fotogramma. Se il fotogramma dura molto
+// più della somma, il limite è la scheda grafica (GPU), non il codice. Serve solo a misurare: spento non costa nulla.
+const PF={on:false,t:0,n:0,fr:[],sim:0,simMax:0,steps:0,scn:0,scnMax:0,rnd:0,rndMax:0,long:0,worst:0,txt:''};
+try{if(/(^|[?&#])perf(=|&|$)/.test((location.search||'')+(location.hash||'')))PF.on=true;}catch(e){}
+const pfNow=()=>performance.now();
+function pfToggle(){PF.on=!PF.on;$('perf').hidden=!PF.on;if(PF.on){PF.t=pfNow();PF.fr=[];PF.n=0;}}
+function pfReport(now){
+  const el=$('perf');el.hidden=false;
+  const fr=PF.fr.slice().sort((a,b)=>a-b),n=fr.length||1,avg=fr.reduce((a,b)=>a+b,0)/n,p95=fr[Math.floor(n*0.95)]||0,mx=fr[n-1]||0;
+  const ri=renderer.info,rr=ri.render,m=ri.memory,ws=PF.n||1;
+  const sim=PF.sim/ws,scn=PF.scn/ws,rnd=PF.rnd/ws,cpu=sim+scn+rnd;
+  let verdict;
+  if(avg<=17.5)verdict='Fluido (60 fps): niente da correggere.';
+  else if(cpu>avg*0.7)verdict=sim>=scn&&sim>=rnd?'Limite: SIMULAZIONE (CPU).':scn>=rnd?'Limite: AGGIORNAMENTO SCENA (CPU, abitanti/modelli).':'Limite: INVIO AL DISEGNO (CPU, troppe chiamate di disegno).';
+  else verdict='Limite: SCHEDA GRAFICA (GPU): il codice è veloce ma il disegno no (ombre, pixel, poligoni).';
+  PF.txt=['PRESTAZIONI v208  '+'  '+Math.round(window.innerWidth*renderer.getPixelRatio())+'×'+Math.round(window.innerHeight*renderer.getPixelRatio())+'  PR '+renderer.getPixelRatio().toFixed(2)+'  ombre ogni '+SH_EVERY,
+    'fotogramma  medio '+avg.toFixed(1)+' ms ('+(1000/avg).toFixed(0)+' fps)  p95 '+p95.toFixed(1)+'  peggiore '+mx.toFixed(1)+'  >33ms: '+PF.long,
+    'CPU  sim '+sim.toFixed(1)+' (picco '+PF.simMax.toFixed(1)+', '+(PF.steps/ws).toFixed(1)+' passi)  scena '+scn.toFixed(1)+' (picco '+PF.scnMax.toFixed(1)+')  disegno '+rnd.toFixed(1)+' (picco '+PF.rndMax.toFixed(1)+')',
+    'chiamate di disegno '+rr.calls+'  triangoli '+(rr.triangles/1000).toFixed(0)+'k  geometrie '+m.geometries+'  texture '+m.textures,
+    'abitanti '+Sim.villagers().length+'  edifici '+Sim.buildings().size+'  modelli '+ents.size+'  velocità '+speed+'×',
+    verdict].join('\n');
+  el.textContent=PF.txt;
+  PF.t=now;PF.n=0;PF.fr=[];PF.sim=PF.simMax=PF.steps=PF.scn=PF.scnMax=PF.rnd=PF.rndMax=PF.long=0;
+}
+try{addEventListener('keydown',ev=>{if(ev.key==='P'&&ev.shiftKey&&!/INPUT|TEXTAREA/.test((ev.target&&ev.target.tagName)||''))pfToggle();});
+  const pe=$('perf');if(pe)pe.addEventListener('click',()=>{try{navigator.clipboard.writeText(PF.txt);pe.style.outline='2px solid #8f8';setTimeout(()=>{pe.style.outline='';},600);}catch(e){}});
+  if(PF.on)$('perf').hidden=false;}catch(e){}
 function frame(now){requestAnimationFrame(frame);try{frame2(now);}catch(e){console.error(e);}}
 function frame2(now){
   const raw=now-last;const dt=Math.min(0.1,raw/1000);last=now;clock+=dt;
   if(raw<250){perfEma+=(raw-perfEma)*0.05;if(perfEma>30){if(++perfSlow>=90){perfSlow=0;if(PR>1.01){PR=Math.max(1,PR-0.25);renderer.setPixelRatio(PR);resize();}else if(SH_EVERY<6)SH_EVERY=6;perfEma=22;}}else perfSlow=0;}
-  if(started&&speed>0){let rem=dt*speed;while(rem>0){const d=Math.min(0.05,rem);Sim.step(d);rem-=d;}}
+  const pf0=PF.on?pfNow():0;let pfS=0;
+  if(started&&speed>0){let rem=dt*speed;while(rem>0){const d=Math.min(0.05,rem);Sim.step(d);rem-=d;pfS++;}}
+  const pf1=PF.on?pfNow():0;
   if(started&&now-lastAuto>(COARSE?20000:60000)){lastAuto=now;autoSave(false);}
   updateCam(dt);
   if(treesDirty)rebuildTrees();if(rocksDirty)rebuildRocks();if(sapsDirty)rebuildSaps();
@@ -11717,7 +11768,9 @@ function frame2(now){
   {const f=((S.t+6)%Sim.DAY)/Sim.DAY;const T=Sim.TL;let Lh;if(f<T.nAm)Lh=0;else if(f<T.dawn)Lh=(f-T.nAm)/(T.dawn-T.nAm);else if(f<T.eve)Lh=1;else if(f<T.nPm)Lh=1-(f-T.eve)/(T.nPm-T.eve);else Lh=0;
    hemi.intensity=0.32+0.53*Lh;sun.intensity=0.08+0.77*Lh;skyC.copy(NIGHT).lerp(DAYC,Lh);scene.background.copy(skyC);scene.fog.color.copy(skyC);}
   if(shN++%SH_EVERY===0)renderer.shadowMap.needsUpdate=true;
+  const pf2=PF.on?pfNow():0;
   renderer.render(scene,camera);
+  if(PF.on){const pf3=pfNow(),ds=pf1-pf0,dc=pf2-pf1,dr=pf3-pf2;PF.n++;PF.sim+=ds;PF.steps+=pfS;PF.scn+=dc;PF.rnd+=dr;PF.simMax=Math.max(PF.simMax,ds);PF.scnMax=Math.max(PF.scnMax,dc);PF.rndMax=Math.max(PF.rndMax,dr);if(raw<1000){PF.fr.push(raw);if(raw>33)PF.long++;}if(now-PF.t>1500)pfReport(now);}
 }
 requestAnimationFrame(frame);
 })();

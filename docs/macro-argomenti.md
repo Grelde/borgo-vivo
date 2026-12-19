@@ -235,3 +235,9 @@ Prima fetta del castello: Mastio, cortina, torre d'angolo e porta, tutti progett
 - **Feste e cortile:** il Mastio è ospite di feste (`festHost`) solo a cinta chiusa; `courtSpot`/`festSpot` danno celle libere nel cortile; in `doNeed` 'social' metà delle visite va al cortile.
 - **Mura a gomito:** `wallPath(ax,ay,bx,by,rot)` (pura) dà pezzi e torre d'angolo; `wallPieces` e `endDrag` in `render.js` la usano.
 - Test: `tests/castello-livelli.js`.
+
+## Prestazioni e misure (v208)
+- **Pannello nel gioco** (`PF`, `pfToggle`, `pfReport` in `render.js`; `#perf` in `head.html`): Maiusc+P o `?perf`. Misura per fotogramma `Sim.step` (simulazione), il resto di `frame2` (scena) e `renderer.render` (invio al disegno); da `renderer.info` chiamate, triangoli, geometrie, texture. Verdetto: se la CPU è sotto il 70% della durata del fotogramma il limite è la GPU.
+- **Banco di prova in Node:** `scripts/bench-sim.js [anni] [seme]`; profilo di CPU con `PROFANNO`/`PROFFRAZ`.
+- **Punti caldi corretti:** `spawnStall` (finestra attorno al mercato + attesa `h.stallTry`), `expandGarden`/`claimLane` (cache dei fallimenti `gardenFail`, chiave = lotto + celle, valida finché `occStamp` non cambia). Candidato aperto: `marketTick`→`route`→`astar`.
+- Test: `tests/prestazioni-render.js`.
